@@ -76,3 +76,9 @@ pnpm tauri build --debug --bundles app
 bundle 只包括应用、`zufe-typst`、固定学校模板、图标和许可声明。当前没有自动发布、更新下载、签名或公证流程。Windows/Linux 构建与本机交互未验收，不能将 macOS 构建结果作为其通过证据。
 
 打包后应单独核对：学校模板与专用编译器可用、图标正确、缺字体提示与设置生效、新建/编辑/保存/重开/导出/退出可完成。结果按实际平台写入 [验证记录](verification-2026-11-16.md)。
+
+真实字形与输入坐标集成检查（需先构建专用编译器并准备 `.cache/fonts`）：
+
+```sh
+ZUFE_NATIVE_TEST=1 pnpm exec vitest run packages/zufe-thesis-editor/src/workbench/page-native.test.ts --maxWorkers=1
+```

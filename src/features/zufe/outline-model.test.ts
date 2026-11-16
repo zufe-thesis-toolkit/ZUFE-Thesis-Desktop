@@ -151,6 +151,22 @@ describe("outline template constraints", () => {
 			item.headings.map((heading) => outlineHeadingDepth(item, heading)),
 		).toEqual([3, 4]);
 	});
+	it("nests headings beneath abstract and appendix folders", () => {
+		const { project } = fixture();
+		project.sections.push(createSection("appendix", "问卷"));
+		for (const section of project.sections) {
+			if (["abstract-cn", "abstract-en", "appendix"].includes(section.kind))
+				section.content = chapter(section.kind, [1, 2, 3]).content;
+		}
+		const items = buildThesisOutline(project, null).filter((item) =>
+			["abstract-cn", "abstract-en", "appendix"].includes(item.section.kind),
+		);
+		expect(items).toHaveLength(3);
+		for (const item of items)
+			expect(
+				item.headings.map((heading) => outlineHeadingDepth(item, heading)),
+			).toEqual([2, 3, 4]);
+	});
 	it("allows practice reports to keep the acknowledgements block without outputting it", () => {
 		const { project } = fixture();
 		project.info.reportStyle = 1;

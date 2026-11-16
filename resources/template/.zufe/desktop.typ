@@ -64,10 +64,10 @@
     width: measure(it).width, clip: true, inset: (y: 1pt), it))
   table(columns: columns, stroke: none, inset: 0pt,
     table.hline(y: 0, stroke: .96pt),
-    if header-rows > 0 {
-      table.header(..normalized.filter(c => c.y < header-rows).map(make-cell))
-    },
-    if header-rows > 0 { table.hline(y: header-rows, stroke: .6pt) },
+    ..if header-rows > 0 { (
+      table.header(..normalized.filter(c => c.y < header-rows).map(make-cell)),
+      table.hline(y: header-rows, stroke: .6pt),
+    ) } else { () },
     ..normalized.filter(c => c.y >= header-rows).map(make-cell),
     table.hline(y: row-count, stroke: .96pt),
   )

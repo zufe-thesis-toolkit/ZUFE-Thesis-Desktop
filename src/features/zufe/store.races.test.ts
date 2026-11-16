@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createProject, generateProject, normalizeDocument, type Project } from '@zufe/thesis-editor/model';
+import { createProject, generateMappedProject, generateProject, normalizeDocument, type Project } from '@zufe/thesis-editor/model';
 import type { Compilation, ThesisEditorHandle } from '@zufe/thesis-editor';
 import { adoptThesisSession, compileThesisProject, loadThesisProject, saveThesisProject, updateThesisProject, useThesisStore } from './store';
 
@@ -23,7 +23,7 @@ beforeEach(() => {
 afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); });
 
 describe('thesis immutable snapshots and native IPC races', () => {
-  it('compiles a named immutable snapshot and leaves newer edits dirty without publishing old metadata', async () => {
+  it('publishes a completed mapped layout while keeping newer edits dirty and independent from autosave', async () => {
     const project = adopt('project'); project.assets['assets/a.png'] = 'AA==';
     updateThesisProject('project', { ...project, revision: 1, info: { ...project.info, title: '请求时题目' } });
     const pending = deferred<Compilation>();
@@ -33,13 +33,27 @@ describe('thesis immutable snapshots and native IPC races', () => {
     const request = native.invoke.mock.calls.find(([command]) => command === 'zufe_compile_project')![1];
     expect(request).toMatchObject({ projectId: 'project', revision: 1, anonymous: false, assets: { 'assets/a.png': 'AA==' } });
     expect(request.files['main.typ']).toContain('请求时题目');
-    const saved = native.invoke.mock.calls.find(([command]) => command === 'zufe_project_save')![1];
-    expect(saved.project.id).toBe(project.id); expect(saved.project.assets).toEqual(request.assets);
+    expect(native.invoke.mock.calls.some(([command]) => command === 'zufe_project_save')).toBe(false);
     updateThesisProject('project', { ...project, revision: 2, info: { ...project.info, title: '排版期间的新题目' } });
     pending.resolve(result(1)); await compiling;
-    expect(useThesisStore.getState()).toMatchObject({ dirty: true, compilation: null });
+    expect(useThesisStore.getState()).toMatchObject({ dirty: true, compilation: { revision: 1 } });
+    expect(useThesisStore.getState().compilation?.sourceMap).toEqual(expect.any(Array));
+    expect(native.invoke.mock.calls.some(([command]) => command === 'zufe_read_compiled_pdf')).toBe(false);
     expect(useThesisStore.getState().session!.project.info.title).toBe('排版期间的新题目');
     expect(request.files['main.typ']).not.toContain('排版期间的新题目');
+  });
+
+  it('attaches the source map belonging to the exact serialized revision', async () => {
+    const project = adopt('mapped');
+    const content = normalizeDocument({ type: 'doc', content: [{ type: 'paragraph', attrs: { id: 'mapped-block' }, content: [{ type: 'text', text: '中文 # 与 emoji🙂' }] }] });
+    const snapshot = { ...project, revision: 1, sections: project.sections.map((section, index) => index === 2 ? { ...section, content } : section) };
+    updateThesisProject('mapped', snapshot);
+    const expected = generateMappedProject(snapshot, { preview: true });
+    native.invoke.mockResolvedValue(result(1));
+    const compiled = await compileThesisProject('mapped');
+    expect(native.invoke.mock.calls[0][1].files).toEqual(expected.files);
+    expect(compiled.sourceMap).toEqual(expected.sourceMap);
+    expect(compiled.sourceMap).toEqual(expect.arrayContaining([expect.objectContaining({ blockId: 'mapped-block', file: expect.stringMatching(/^chapters\//) })]));
   });
 
   it('does not publish a compile response into another project even when revisions match', async () => {
@@ -113,15 +127,19 @@ describe('thesis immutable snapshots and native IPC races', () => {
     expect(useThesisStore.getState().dirty).toBe(false);
   });
 
-  it('cancels a compile waiting at the save barrier when that document session is replaced', async () => {
+  it('keeps compilation independent of a pending disk save and isolates both when the session changes', async () => {
     const original = adopt('workspace'); updateThesisProject('workspace', { ...original, revision: 1 });
-    const pending = deferred<void>(); native.invoke.mockReturnValue(pending.promise);
-    const compiling = compileThesisProject('workspace');
+    const pendingSave = deferred<void>(); const pendingCompile = deferred<Compilation>();
+    native.invoke.mockImplementation((command: string) => command === 'zufe_project_save' ? pendingSave.promise : pendingCompile.promise);
+    const saving = saveThesisProject('workspace');
     await vi.waitFor(() => expect(native.invoke).toHaveBeenCalledOnce());
+    const compiling = compileThesisProject('workspace');
+    expect(native.invoke.mock.calls.map(([command]) => command)).toEqual(['zufe_project_save', 'zufe_compile_project']);
     adopt('workspace');
     const rejected = expect(compiling).rejects.toThrow('会话已切换');
-    pending.resolve(); await rejected;
-    expect(native.invoke.mock.calls.map(([command]) => command)).toEqual(['zufe_project_save']);
+    pendingCompile.resolve(result(1)); await rejected;
+    pendingSave.resolve(); await saving;
+    expect(useThesisStore.getState()).toMatchObject({ compilation: null, dirty: false });
   });
 
   it('saves the complete editable JSON for a merged table needing repair while refusing strict export', async () => {
@@ -142,30 +160,64 @@ describe('thesis immutable snapshots and native IPC races', () => {
 });
 
 describe('minimal desktop preview and switching barriers', () => {
-  it('publishes the PDF and numbering from the same revision', async () => {
+  it('publishes mapped pages immediately and generates the matching PDF only after 350 ms of idle', async () => {
     adopt('paper'); const pdf = new Uint8Array([37, 80, 68, 70]).buffer;
+    const receive = vi.fn();
+    useThesisStore.setState({ handle: { flush: vi.fn(), setCompilation: receive } as unknown as ThesisEditorHandle });
     native.invoke.mockImplementation((command: string) => Promise.resolve(command === 'zufe_compile_project' ? result(0) : pdf));
-    await compileThesisProject('paper');
-    expect(useThesisStore.getState()).toMatchObject({ compiling: false, compileError: null });
-    expect(useThesisStore.getState().pdfBytes).toBe(pdf);
+    const compiled = await compileThesisProject('paper');
+    expect(useThesisStore.getState()).toMatchObject({ compiling: false, compileError: null, pdfBytes: null, pdfLoading: true });
     expect(useThesisStore.getState().compilation?.revision).toBe(0);
+    expect(receive).toHaveBeenCalledWith(compiled);
+    expect(native.invoke.mock.calls.map(([command]) => command)).toEqual(['zufe_compile_project']);
+    await vi.advanceTimersByTimeAsync(349);
+    expect(useThesisStore.getState().pdfBytes).toBeNull();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(useThesisStore.getState().pdfBytes).toBe(pdf);
+    expect(useThesisStore.getState()).toMatchObject({ pdfRevision: 0, pdfLoading: false });
     expect(native.invoke).toHaveBeenCalledWith('zufe_read_compiled_pdf', { projectId: 'paper', revision: 0 });
   });
 
   it('does not publish a PDF that finishes after another paper opens', async () => {
     adopt('paper'); const pdf = deferred<ArrayBuffer>();
     native.invoke.mockImplementation((command: string) => command === 'zufe_compile_project' ? Promise.resolve(result(0)) : pdf.promise);
-    const compiling = compileThesisProject('paper');
-    await vi.waitFor(() => expect(native.invoke).toHaveBeenCalledWith('zufe_read_compiled_pdf', expect.any(Object)));
-    adopt('second'); const rejected = expect(compiling).rejects.toThrow('会话已切换');
-    pdf.resolve(new ArrayBuffer(4)); await rejected;
-    expect(useThesisStore.getState()).toMatchObject({ projectId: 'second', compilation: null, pdfBytes: null, compiling: false });
+    await compileThesisProject('paper');
+    await vi.advanceTimersByTimeAsync(350);
+    expect(native.invoke).toHaveBeenCalledWith('zufe_read_compiled_pdf', expect.any(Object));
+    adopt('second'); pdf.resolve(new ArrayBuffer(4)); await Promise.resolve();
+    expect(useThesisStore.getState()).toMatchObject({ projectId: 'second', compilation: null, pdfBytes: null, compiling: false, pdfLoading: false });
+  });
+
+  it('rejects a slow PDF from an older revision after a newer PDF has arrived', async () => {
+    const project = adopt('paper'); const oldPdf = deferred<ArrayBuffer>(); const newPdf = new ArrayBuffer(8);
+    native.invoke.mockImplementation((command: string, args: { revision?: number }) => command === 'zufe_compile_project'
+      ? Promise.resolve(result(args.revision!))
+      : command === 'zufe_read_compiled_pdf' ? args.revision === 0 ? oldPdf.promise : Promise.resolve(newPdf) : Promise.resolve());
+    await compileThesisProject('paper'); await vi.advanceTimersByTimeAsync(350);
+    updateThesisProject('paper', { ...project, revision: 1 });
+    await compileThesisProject('paper'); await vi.advanceTimersByTimeAsync(350);
+    expect(useThesisStore.getState().pdfBytes).toBe(newPdf);
+    oldPdf.resolve(new ArrayBuffer(4)); await Promise.resolve();
+    expect(useThesisStore.getState().pdfBytes).toBe(newPdf);
+    expect(useThesisStore.getState().pdfRevision).toBe(1);
+  });
+
+  it('cancels pending PDF generation during typing and retains the last good pages on PDF failure', async () => {
+    const project = adopt('paper');
+    native.invoke.mockImplementation((command: string, args: { revision?: number }) => command === 'zufe_compile_project'
+      ? Promise.resolve(result(args.revision!)) : command === 'zufe_read_compiled_pdf' ? Promise.reject(new Error('PDF unavailable')) : Promise.resolve());
+    await compileThesisProject('paper'); await vi.advanceTimersByTimeAsync(300);
+    updateThesisProject('paper', { ...project, revision: 1 });
+    await vi.advanceTimersByTimeAsync(100);
+    expect(native.invoke.mock.calls.some(([command]) => command === 'zufe_read_compiled_pdf')).toBe(false);
+    await compileThesisProject('paper'); await vi.advanceTimersByTimeAsync(350);
+    expect(useThesisStore.getState()).toMatchObject({ compilation: { revision: 1 }, pdfBytes: null, pdfLoading: false, compileError: 'PDF 预览生成失败：Error: PDF unavailable' });
   });
 
   it('preserves the last good PDF when the next compile fails', async () => {
     const project = adopt('paper'); const pdf = new ArrayBuffer(4);
     native.invoke.mockImplementation((command: string) => Promise.resolve(command === 'zufe_compile_project' ? result(0) : pdf));
-    await compileThesisProject('paper'); updateThesisProject('paper', { ...project, revision: 1 });
+    await compileThesisProject('paper'); await vi.advanceTimersByTimeAsync(350); updateThesisProject('paper', { ...project, revision: 1 });
     native.invoke.mockImplementation((command: string) => command === 'zufe_compile_project' ? Promise.reject(new Error('invalid formula')) : Promise.resolve());
     await expect(compileThesisProject('paper')).rejects.toThrow('invalid formula');
     expect(useThesisStore.getState()).toMatchObject({ compilation: { revision: 0 }, pdfBytes: pdf, compiling: false, compileError: 'Error: invalid formula' });
@@ -183,6 +235,29 @@ describe('minimal desktop preview and switching barriers', () => {
     pending.resolve(result(0)); await Promise.all([first, second, third]);
     expect(native.invoke.mock.calls.filter(([command]) => command === 'zufe_compile_project')).toHaveLength(2);
     expect(useThesisStore.getState().compilation?.revision).toBe(1);
+  });
+
+  it('coalesces identical failed requests instead of retrying once per waiting keystroke', async () => {
+    adopt('paper');
+    let reject!: (error: Error) => void;
+    native.invoke.mockReturnValue(new Promise((_resolve, fail) => { reject = fail; }));
+    const attempts = [compileThesisProject('paper'), compileThesisProject('paper'), compileThesisProject('paper')];
+    const settled = Promise.allSettled(attempts);
+    reject(new Error('invalid formula'));
+    expect((await settled).every((result) => result.status === 'rejected')).toBe(true);
+    expect(native.invoke).toHaveBeenCalledOnce();
+    expect(useThesisStore.getState()).toMatchObject({ compiling: false, compileError: 'Error: invalid formula' });
+  });
+
+  it('never replaces a newer published layout with a lower revision', async () => {
+    adopt('paper'); const pending = deferred<Compilation>();
+    native.invoke.mockReturnValue(pending.promise);
+    const compiling = compileThesisProject('paper');
+    const receive = vi.fn();
+    useThesisStore.setState({ compilation: result(1), handle: { flush: vi.fn(), setCompilation: receive } as unknown as ThesisEditorHandle });
+    pending.resolve(result(0)); await compiling;
+    expect(useThesisStore.getState().compilation?.revision).toBe(1);
+    expect(receive).not.toHaveBeenCalled();
   });
 
   it('does not leave the old paper when saving its pending input fails', async () => {

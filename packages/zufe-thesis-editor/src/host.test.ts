@@ -69,10 +69,11 @@ describe('mounted thesis editor public contract', () => {
   });
   it('cleans owned menus and mounts when the host is destroyed', () => {
     const { handle, container } = mount();
-    expect(document.querySelector('.zufe-popup.bubble-menu')).not.toBeNull();
+    expect(document.querySelector('.zufe-cover-input')).not.toBeNull();
     handle.destroy(); handles.splice(handles.indexOf(handle), 1);
     expect(container.children).toHaveLength(0);
     expect(document.querySelectorAll('.zufe-popup')).toHaveLength(0);
+    expect(document.querySelectorAll('.zufe-cover-input,.zufe-cover-date-popover')).toHaveLength(0);
   });
 });
 

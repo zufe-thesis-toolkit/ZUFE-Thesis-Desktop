@@ -77,11 +77,11 @@ describe("retained Oleafly toolbar with the real thesis editor", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: kind === "body" ? "正文章节" : "附录" }));
     act(() => { vi.advanceTimersByTime(50); });
     const section = handle.getProject().sections.filter(item => item.kind === kind).at(-1)!;
-    expect(document.activeElement).toBe(handle.editor.view.dom);
+    expect(document.activeElement).toBe(document.querySelector(".zufe-page-input"));
     expect(handle.editor.state.selection.$head.node(1).attrs.id).toBe(section.id);
     act(() => { handle.editor.commands.insertContent("新增部分立即输入"); });
     expect(handle.getProject().sections.find(item => item.id === section.id)?.content.content?.[0].content?.some(node => node.text?.includes("新增部分立即输入"))).toBe(true);
-    expect(document.activeElement).toBe(handle.editor.view.dom);
+    expect(document.activeElement).toBe(document.querySelector(".zufe-page-input"));
   });
 
   it("returns focus to the Add button when its menu is cancelled", () => {

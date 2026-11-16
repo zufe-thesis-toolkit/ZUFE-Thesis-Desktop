@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	createProject,
@@ -8,6 +8,7 @@ import {
 } from "@zufe/thesis-editor/model";
 import { adoptThesisSession, useThesisStore } from "./store";
 import { ThesisOutline } from "./ThesisOutline";
+import { useBibliographySelection } from "./bibliography-selection";
 beforeEach(() => {
 	const project = createProject();
 	project.sections[2].content = normalizeDocument({
@@ -51,18 +52,91 @@ describe("thesis navigation hierarchy", () => {
 		expect(screen.queryByText("绪论")).toBeNull();
 		expect(screen.getByText("中文摘要")).toBeInTheDocument();
 	});
-	it("keeps special-part icons and bibliography in the template's output order", () => {
+	it("keeps fixed parts in output order and references in a separate sibling section", () => {
 		render(<ThesisOutline />);
+		const structure = screen.getByTestId("document-outline");
+		const bibliography = screen.getByTestId("document-bibliography");
+		expect(structure.parentElement).toBe(bibliography.parentElement);
+		expect(within(structure).queryByText("参考文献")).toBeNull();
 		for (const label of ["中文摘要", "英文摘要", "正文", "结论", "致谢"])
 			expect(
 				screen.getByRole("button", { name: label }).querySelector("svg"),
 			).not.toBeNull();
-		const labels = Array.from(document.querySelectorAll("button")).map(
-			(button) => button.textContent,
-		);
-		expect(labels.indexOf("结论")).toBeLessThan(labels.indexOf("参考文献"));
-		expect(labels.indexOf("参考文献")).toBeLessThan(labels.indexOf("附录 A"));
+		expect(
+			screen.getByRole("button", { name: "中文摘要" }).querySelector("svg"),
+		).toHaveClass("lucide-text-align-start");
+		const labels = within(structure)
+			.getAllByRole("button")
+			.map((button) => button.textContent);
+		expect(labels.indexOf("结论")).toBeLessThan(labels.indexOf("附录 A"));
 		expect(labels.indexOf("附录 A")).toBeLessThan(labels.indexOf("致谢"));
+	});
+	it("folds abstract and appendix folders independently and indents their children", () => {
+		const project = useThesisStore.getState().session!.project;
+		project.sections.push(createSection("appendix", "访谈"));
+		render(<ThesisOutline />);
+		const abstracts = screen.getByRole("group", { name: "摘要内容" });
+		const appendices = screen.getByRole("group", { name: "附录内容" });
+		for (const name of ["中文摘要", "英文摘要"])
+			expect(
+				within(abstracts).getByRole("button", { name }).parentElement,
+			).toHaveStyle({ paddingLeft: "24px" });
+		for (const name of ["附录 A", "附录 B"])
+			expect(
+				within(appendices).getByRole("button", { name }).parentElement,
+			).toHaveStyle({ paddingLeft: "24px" });
+		fireEvent.click(screen.getByRole("button", { name: "摘要" }));
+		expect(screen.queryByRole("group", { name: "摘要内容" })).toBeNull();
+		expect(screen.getByRole("button", { name: "附录 A" })).toBeInTheDocument();
+		fireEvent.click(screen.getByRole("button", { name: "展开或收起附录" }));
+		expect(screen.queryByRole("group", { name: "附录内容" })).toBeNull();
+		expect(screen.getByRole("button", { name: "1 绪论" })).toBeInTheDocument();
+		fireEvent.click(screen.getByRole("button", { name: "展开或收起摘要" }));
+		expect(
+			screen.getByRole("button", { name: "中文摘要" }),
+		).toBeInTheDocument();
+	});
+	it("navigates the cover from its row and opens full metadata only from its menu", () => {
+		const focusCover = vi.fn();
+		mockCommands();
+		useThesisStore.setState({
+			handle: { ...useThesisStore.getState().handle!, focusCover } as never,
+		});
+		render(<ThesisOutline />);
+		fireEvent.click(screen.getByRole("button", { name: "封面" }));
+		expect(focusCover).toHaveBeenCalledOnce();
+		expect(useThesisStore.getState().dialog).toBeNull();
+		openSectionMenu("封面");
+		fireEvent.click(screen.getByRole("menuitem", { name: "编辑论文信息" }));
+		expect(useThesisStore.getState().dialog).toBe("metadata");
+		expect(focusCover).toHaveBeenCalledOnce();
+	});
+	it("keeps references available when the outline is collapsed and opens the chosen entry", () => {
+		const project = useThesisStore.getState().session!.project;
+		project.bibliography = [
+			{ id: "first", key: "ref1", type: "book", fields: { title: "研究方法" } },
+			{
+				id: "second",
+				key: "ref2",
+				type: "article",
+				fields: { title: "计量分析" },
+			},
+		];
+		render(<ThesisOutline />);
+		fireEvent.click(screen.getByRole("button", { name: "论文结构" }));
+		expect(screen.queryByText("中文摘要")).toBeNull();
+		fireEvent.click(screen.getByRole("button", { name: "编辑文献：计量分析" }));
+		expect(useThesisStore.getState().dialog).toBe("bibliography");
+		expect(useBibliographySelection.getState()).toEqual({
+			projectId: "outline",
+			entryId: "second",
+		});
+		fireEvent.click(screen.getByRole("button", { name: "参考文献" }));
+		expect(
+			screen.queryByRole("button", { name: "编辑文献：计量分析" }),
+		).toBeNull();
+		fireEvent.click(screen.getByRole("button", { name: "管理参考文献" }));
+		expect(useBibliographySelection.getState().entryId).toBeNull();
 	});
 });
 
@@ -75,7 +149,14 @@ function openSectionMenu(name: string) {
 }
 function mockCommands() {
 	const dispatch = vi.fn().mockReturnValue(true);
-	useThesisStore.setState({ handle: { dispatch, flush: vi.fn(), editor: { isDestroyed: false, view: { focus: vi.fn() } } } as never });
+	useThesisStore.setState({
+		handle: {
+			dispatch,
+			flush: vi.fn(),
+			focus: vi.fn(),
+			editor: { isDestroyed: false },
+		} as never,
+	});
 	return dispatch;
 }
 
@@ -149,6 +230,42 @@ describe("fixed template sections", () => {
 			before: first.id,
 		});
 	});
+	it("moves a dragged content block into a chapter, appendix or abstract without moving its fixed container", () => {
+		const project = useThesisStore.getState().session!.project;
+		const dispatch = mockCommands();
+		render(<ThesisOutline />);
+		const transfer = new DataTransfer();
+		transfer.setData("application/x-zufe-block", "dragged-paragraph");
+		for (const [label, kind] of [
+			["1 绪论", "body"],
+			["附录 A", "appendix"],
+			["中文摘要", "abstract-cn"],
+		] as const) {
+			const target = screen
+				.getByRole("button", { name: label })
+				.closest("[draggable]")!;
+			fireEvent.dragOver(target, { dataTransfer: transfer });
+			expect(target).toHaveClass("[&>div]:bg-primary/15");
+			fireEvent.drop(target, { dataTransfer: transfer });
+			expect(dispatch).toHaveBeenLastCalledWith({
+				type: "moveBlockToSection",
+				id: "dragged-paragraph",
+				sectionId: project.sections.find((section) => section.kind === kind)!
+					.id,
+			});
+			expect(target).not.toHaveClass("[&>div]:bg-primary/15");
+		}
+		expect(dispatch).toHaveBeenCalledTimes(3);
+		const foreignTransfer = new DataTransfer();
+		foreignTransfer.setData("text/plain", "外部文本");
+		const target = screen
+			.getByRole("button", { name: "中文摘要" })
+			.closest("[draggable]")!;
+		fireEvent.dragOver(target, { dataTransfer: foreignTransfer });
+		expect(target).not.toHaveClass("[&>div]:bg-primary/15");
+		fireEvent.drop(target, { dataTransfer: foreignTransfer });
+		expect(dispatch).toHaveBeenCalledTimes(3);
+	});
 	it("accepts chapter drag order only between body sections", () => {
 		const project = useThesisStore.getState().session!.project;
 		const first = project.sections.find((section) => section.kind === "body")!;
@@ -163,9 +280,19 @@ describe("fixed template sections", () => {
 			.getByRole("button", { name: "第二章" })
 			.closest("[draggable]")!;
 		expect(target).toHaveAttribute("draggable", "true");
-		fireEvent.drop(target, { dataTransfer: { getData: () => appendix.id } });
+		fireEvent.drop(target, {
+			dataTransfer: {
+				getData: (type: string) =>
+					type === "application/x-zufe-section" ? appendix.id : "",
+			},
+		});
 		expect(dispatch).not.toHaveBeenCalled();
-		fireEvent.drop(target, { dataTransfer: { getData: () => first.id } });
+		fireEvent.drop(target, {
+			dataTransfer: {
+				getData: (type: string) =>
+					type === "application/x-zufe-section" ? first.id : "",
+			},
+		});
 		expect(dispatch).toHaveBeenCalledWith({
 			type: "moveSection",
 			id: first.id,

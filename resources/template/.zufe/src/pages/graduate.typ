@@ -2,7 +2,7 @@
 #import "../styles/fonts.typ": fonts, fixed-latin-line
 #import "bachelor.typ": at-baseline
 #import "../styles/paragraph.typ": cjk-paragraph
-#import "../editor-mapping.typ": editor-field
+#import "../editor-mapping.typ": editor-field, editor-value
 
 #let graduate-cover(config) = page(margin: 0pt, header: none, footer: none, background: none, foreground: none, numbering: none)[
   #set par(first-line-indent: 0pt, justify: false, spacing: 0pt)
@@ -22,10 +22,10 @@
       #set align(center)
       #set text(font: fonts.kai, size: 16pt, top-edge: 1em, bottom-edge: 0pt)
       #set par(leading: 2.132pt)
-      #config.title
+      #editor-value("title", config.title)
       #if config.subtitle-enabled {
         parbreak(); v(9.721pt)
-        text(size: 12pt)[—–#config.subtitle]
+        text(size: 12pt)[—–#editor-value("subtitle", config.subtitle)]
       }
     ]
     let height = measure(title).height
@@ -47,7 +47,7 @@
     let y = (572.573pt, 619.661pt, 666.873pt, 713.940pt, 761.090pt).at(i)
     at-baseline(y, text(font: fonts.hei, size: 16pt, weight: "bold", pair.first()), x: 50mm, width: 26mm)
     let value = if config.anonymous and i < 4 { "匿名" } else { pair.last() }
-    at-baseline(y, align(center, text(font: fonts.kai, size: 16pt, value)), x: 76mm, width: 84mm)
+    at-baseline(y, align(center, text(font: fonts.kai, size: 16pt, editor-value(("author", "major", "department", "supervisor", "date").at(i), value))), x: 76mm, width: 84mm)
     editor-field(("author", "major", "department", "supervisor", "date").at(i), 76mm, y - 20pt, 84mm, 30pt)
     context {
       let depth = measure(text(font: fonts.kai, size: 16pt,

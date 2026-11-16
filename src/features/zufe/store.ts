@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
-import { generateProject, validateProject, type Project } from "@zufe/thesis-editor/model";
+import { generateMappedProject, generateProject, validateProject, type Project } from "@zufe/thesis-editor/model";
 import type { Compilation, ThesisEditorHandle, ThesisEditorState } from "@zufe/thesis-editor";
 
 export interface ThesisSession {
@@ -21,6 +21,8 @@ interface ThesisState {
   error: string | null;
   compilation: Compilation | null;
   pdfBytes: ArrayBuffer | null;
+  pdfRevision: number | null;
+  pdfLoading: boolean;
   compiling: boolean;
   compileError: string | null;
   editorState: ThesisEditorState | null;
@@ -33,20 +35,23 @@ interface ThesisState {
 const emptySession = {
   projectId: null, session: null, status: "idle" as const,
   dirty: false, saving: false, error: null, compilation: null,
-  pdfBytes: null, compiling: false, compileError: null,
+  pdfBytes: null, pdfRevision: null, pdfLoading: false, compiling: false, compileError: null,
   editorState: null, handle: null, dialog: null, mode: "accurate" as const, editorRequest: null,
 };
 export const useThesisStore = create<ThesisState>(() => ({ ...emptySession, generation: 0 }));
 
 let loadSequence = 0;
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
+let pdfTimer: ReturnType<typeof setTimeout> | undefined;
+let pdfRequestSequence = 0;
 const writes = new Map<string, Promise<void>>();
-const compilations = new Map<number, Promise<Compilation>>();
+const compilations = new Map<number, { revision: number; promise: Promise<Compilation> }>();
 
 export function adoptThesisSession(session: ThesisSession): void {
   const project = validateProject(session.project);
   ++loadSequence;
   clearTimeout(saveTimer);
+  cancelPdfPreview();
   useThesisStore.setState({
     ...emptySession, projectId: session.projectId, session: { ...session, project }, status: "ready",
     generation: useThesisStore.getState().generation + 1,
@@ -82,6 +87,7 @@ export async function closeThesisProject(): Promise<void> {
   if (projectId) await saveThesisProject(projectId);
   if (sequence !== loadSequence) return;
   clearTimeout(saveTimer);
+  cancelPdfPreview();
   useThesisStore.setState({ ...emptySession, generation: useThesisStore.getState().generation + 1 });
 }
 
@@ -109,7 +115,8 @@ export async function loadThesisProject(projectId: string | null): Promise<Thesi
 export function updateThesisProject(projectId: string, project: Project): void {
   const state = useThesisStore.getState();
   if (!state.session || state.projectId !== projectId || project.id !== state.session.project.id) return;
-  useThesisStore.setState({ session: { ...state.session, project }, dirty: true, error: null });
+  cancelPdfPreview();
+  useThesisStore.setState({ session: { ...state.session, project }, dirty: true, error: null, pdfLoading: false });
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => { void saveThesisProject(projectId).catch(() => {}); }, 800);
 }
@@ -148,16 +155,54 @@ export async function saveThesisProject(projectId = useThesisStore.getState().pr
   try { await write; } finally { if (writes.get(projectId) === write) writes.delete(projectId); }
 }
 
+/** Keep expensive PDF generation off the interactive SVG/layout path. */
+function cancelPdfPreview(): void {
+  clearTimeout(pdfTimer);
+  pdfTimer = undefined;
+  ++pdfRequestSequence;
+}
+
+function schedulePdfPreview(projectId: string, generation: number, documentId: string, revision: number): void {
+  cancelPdfPreview();
+  const sequence = pdfRequestSequence;
+  const isCurrent = () => {
+    const state = useThesisStore.getState();
+    return sequence === pdfRequestSequence && state.projectId === projectId &&
+      state.generation === generation && state.session?.project.id === documentId &&
+      state.session.project.revision === revision && state.compilation?.revision === revision;
+  };
+  if (!isCurrent()) return;
+  useThesisStore.setState({ pdfLoading: true });
+  pdfTimer = setTimeout(() => {
+    pdfTimer = undefined;
+    if (!isCurrent()) return;
+    void (async () => {
+      try {
+        const pdf = await invoke<ArrayBuffer | number[]>("zufe_read_compiled_pdf", { projectId, revision });
+        if (!isCurrent()) return;
+        const pdfBytes = pdf instanceof ArrayBuffer ? pdf : new Uint8Array(pdf).buffer;
+        useThesisStore.setState({ pdfBytes, pdfRevision: revision, pdfLoading: false });
+      } catch (error) {
+        if (isCurrent()) useThesisStore.setState({ pdfLoading: false, compileError: `PDF 预览生成失败：${String(error)}` });
+      }
+    })();
+  }, 350);
+}
+
 export async function compileThesisProject(projectId = useThesisStore.getState().projectId): Promise<Compilation> {
   const owner = useThesisStore.getState();
   if (!projectId || owner.projectId !== projectId || !owner.session) throw new Error("论文项目已切换。");
   const generation = owner.generation;
   const pending = compilations.get(generation);
   if (pending) {
-    await pending.catch(() => {});
+    let failure: unknown;
+    try { await pending.promise; } catch (error) { failure = error; }
     const latest = useThesisStore.getState();
     if (latest.generation !== generation) throw new Error("论文会话已切换，排版请求已取消。");
     if (latest.compilation?.revision === latest.session?.project.revision) return latest.compilation!;
+    // Many keystrokes can wait for one worker. A failure only warrants another
+    // compile when the editable revision has changed, not once per waiter.
+    if (failure && latest.session?.project.revision === pending.revision) throw failure;
     return compileThesisProject(projectId);
   }
   const documentId = owner.session.project.id;
@@ -165,35 +210,42 @@ export async function compileThesisProject(projectId = useThesisStore.getState()
     const state = useThesisStore.getState();
     return state.projectId === projectId && state.generation === generation && state.session?.project.id === documentId;
   };
-  useThesisStore.setState({ compiling: true, compileError: null });
+  cancelPdfPreview();
+  useThesisStore.setState({ compiling: true, compileError: null, pdfLoading: false });
+  let requestedRevision = owner.session.project.revision;
   const work = (async () => {
-    await saveThesisProject(projectId);
+    // The native compiler accepts complete files/assets. Persistence has its own
+    // autosave and close barriers; typing must not wait for a disk save.
+    owner.handle?.flush();
     if (!ownsSession()) throw new Error("论文会话已切换，排版请求已取消。");
     const snapshot = structuredClone(useThesisStore.getState().session!.project);
-    const compilation = await invoke<Compilation>("zufe_compile_project", {
-      projectId, revision: snapshot.revision, files: generateProject(snapshot, { preview: true }),
+    requestedRevision = snapshot.revision;
+    const generated = generateMappedProject(snapshot, { preview: true });
+    const response = await invoke<Compilation>("zufe_compile_project", {
+      projectId, revision: snapshot.revision, files: generated.files,
       assets: snapshot.assets, anonymous: false,
     });
     if (!ownsSession()) throw new Error("论文会话已切换，排版结果已丢弃。");
-    if (compilation.revision !== snapshot.revision) throw new Error("排版结果与请求版本不一致。");
-    if (useThesisStore.getState().session?.project.revision !== compilation.revision) return compilation;
-    const pdf = await invoke<ArrayBuffer | number[]>("zufe_read_compiled_pdf", { projectId, revision: snapshot.revision });
-    if (!ownsSession()) throw new Error("论文会话已切换，排版结果已丢弃。");
+    if (response.revision !== snapshot.revision) throw new Error("排版结果与请求版本不一致。");
+    const compilation: Compilation = { ...response, sourceMap: generated.sourceMap };
     const latest = useThesisStore.getState();
-    if (latest.session?.project.revision === compilation.revision) {
-      const pdfBytes = pdf instanceof ArrayBuffer ? pdf : new Uint8Array(pdf).buffer;
-      useThesisStore.setState({ compilation, pdfBytes });
+    // The editor maps completed layouts through subsequent transactions. Deliver
+    // useful pages during sustained input without changing the editable project.
+    if (!latest.compilation || compilation.revision >= latest.compilation.revision) {
+      useThesisStore.setState({ compilation });
       latest.handle?.setCompilation(compilation);
+      schedulePdfPreview(projectId, generation, documentId, compilation.revision);
     }
     return compilation;
   })();
-  compilations.set(generation, work);
+  const entry = { revision: requestedRevision, promise: work };
+  compilations.set(generation, entry);
   try { return await work; }
   catch (error) {
     if (ownsSession()) useThesisStore.setState({ compileError: String(error) });
     throw error;
   } finally {
-    if (compilations.get(generation) === work) compilations.delete(generation);
+    if (compilations.get(generation) === entry) compilations.delete(generation);
     if (ownsSession()) useThesisStore.setState({ compiling: false });
   }
 }

@@ -9,17 +9,25 @@ use std::{
     io::Read,
     path::{Path, PathBuf},
     process::{Command, Stdio},
-    sync::{Mutex, OnceLock},
+    sync::{
+        atomic::{AtomicU64, Ordering},
+        Mutex, OnceLock,
+    },
     thread,
     time::{Duration, Instant},
 };
 
 static FONT_DIRECTORY: OnceLock<Mutex<Option<PathBuf>>> = OnceLock::new();
+static FONT_GENERATION: AtomicU64 = AtomicU64::new(0);
+pub fn font_generation() -> u64 {
+    FONT_GENERATION.load(Ordering::Relaxed)
+}
 pub fn set_font_directory(path: Option<PathBuf>) -> Result<(), String> {
     *FONT_DIRECTORY
         .get_or_init(|| Mutex::new(None))
         .lock()
         .map_err(|e| e.to_string())? = path;
+    FONT_GENERATION.fetch_add(1, Ordering::Relaxed);
     Ok(())
 }
 pub fn font_directory() -> Option<PathBuf> {
@@ -33,7 +41,7 @@ pub fn font_directory() -> Option<PathBuf> {
 #[derive(Default)]
 pub struct CompilerState {
     pub latest: Mutex<HashMap<String, u64>>,
-    pub gate: Mutex<()>,
+    pub workers: Mutex<HashMap<String, super::worker::CompilerWorker>>,
 }
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -46,6 +54,7 @@ pub struct Compilation {
     pub citations: Vec<Value>,
     pub compiler_version: String,
     pub compatibility: bool,
+    pub layout: Value,
 }
 
 pub fn execute(binary: &Path, args: &[String]) -> Result<(bool, Vec<u8>, String), String> {
@@ -163,10 +172,12 @@ pub fn snapshot(
     template: &Path,
 ) -> Result<tempfile::TempDir, String> {
     let temp = tempfile::tempdir().map_err(|e| e.to_string())?;
-    // Explicitly includes hidden .zufe; never copies .git or recovery data.
+    // The application owns its fixed template. Project-local fonts and assets
+    // are copied, but old template copies never replace the current renderer.
+    project::copy_tree(&template.join(".zufe"), &temp.path().join(".zufe"))?;
     if !path.is_empty() {
         let root = fs::canonicalize(path).map_err(|e| e.to_string())?;
-        for name in [".zufe", "assets"] {
+        for name in [".zufe/fonts", "assets"] {
             let source = root.join(name);
             if source.exists() {
                 if fs::symlink_metadata(&source)
@@ -179,9 +190,6 @@ pub fn snapshot(
                 project::copy_tree(&source, &temp.path().join(name))?;
             }
         }
-    }
-    if !temp.path().join(".zufe/lib.typ").exists() {
-        project::copy_tree(&template.join(".zufe"), &temp.path().join(".zufe"))?;
     }
     project::write_generated(temp.path(), files)?;
     project::write_assets(temp.path(), assets)?;
@@ -364,7 +372,7 @@ pub fn font_args(binary: &Path, root: &Path) -> Vec<String> {
     }
     args
 }
-pub fn compile_args(binary: &Path, root: &Path, anonymous: bool, map: bool) -> Vec<String> {
+pub(super) fn compile_args(binary: &Path, root: &Path, anonymous: bool, map: bool) -> Vec<String> {
     let mut args = vec![
         "--root".into(),
         root.to_string_lossy().into_owned(),
@@ -378,6 +386,14 @@ pub fn compile_args(binary: &Path, root: &Path, anonymous: bool, map: bool) -> V
     args.extend(font_args(binary, root));
     args
 }
+pub(super) const INTROSPECTION: &str = r#"{
+        import ".zufe/src/styles/body.typ": number-at
+        let mappings = query(metadata).filter(it => type(it.value) == dictionary and "zufe-editor" in it.value).map(it => { let target = it.value.at("target", default: none); let loc = if target != none and query(label(target)).len() > 0 { query(label(target)).first().location() } else { it.location() }; let p = loc.position(); (..it.value, page: p.page, x: p.x / 1pt, y: p.y / 1pt) })
+        let references = query(selector(figure).or(math.equation).or(heading)).filter(it => it.has("label")).map(it => (label: str(it.label), page: it.location().page(), x: it.location().position().x / 1pt, y: it.location().position().y / 1pt, number: if it.func() == heading { counter(heading).at(it.location()).map(str).join(".") } else { number-at(it) }))
+        let citations = query(cite).map(c => (key: str(c.key), numbers: query(metadata).filter(m => type(m.value) == dictionary and m.value.at("kind", default: none) == "zufe-citation-number" and m.value.group == c.location()).map(m => str(m.value.number))))
+        (mappings: mappings, references: references, citations: citations)
+    }"#;
+
 pub fn compile(
     binary: &Path,
     root: &Path,
@@ -386,9 +402,12 @@ pub fn compile(
 ) -> Result<Compilation, String> {
     let (version, compatible) = identity(binary)?;
     let mut args = vec!["compile".into()];
-    let options = compile_args(binary, root, anonymous, true);
-    args.extend(options.clone());
+    args.extend(compile_args(binary, root, anonymous, true));
     args.extend([
+        "--zufe-layout".into(),
+        root.join("layout.json").to_string_lossy().into_owned(),
+        "--zufe-query".into(),
+        INTROSPECTION.into(),
         root.join("main.typ").to_string_lossy().into_owned(),
         root.join("page-{0p}.svg").to_string_lossy().into_owned(),
     ]);
@@ -396,61 +415,47 @@ pub fn compile(
     if !ok {
         return Err(error);
     }
-    let mut paths = fs::read_dir(root)
-        .map_err(|e| e.to_string())?
-        .filter_map(Result::ok)
-        .map(|e| e.path())
-        .filter(|p| {
-            p.file_name()
-                .is_some_and(|n| n.to_string_lossy().starts_with("page-"))
-                && p.extension().is_some_and(|e| e == "svg")
-        })
-        .collect::<Vec<_>>();
-    paths.sort();
-    let pages = paths
-        .iter()
-        .map(fs::read_to_string)
-        .collect::<Result<Vec<_>, _>>()
-        .map_err(|e| e.to_string())?;
-    if pages.is_empty() {
+    read_compilation(
+        root,
+        revision,
+        version,
+        compatible,
+        error
+            .lines()
+            .filter(|line| !line.trim().is_empty())
+            .map(str::to_owned)
+            .collect(),
+    )
+}
+
+pub(super) fn read_compilation(
+    root: &Path,
+    revision: u64,
+    version: String,
+    compatible: bool,
+    mut diagnostics: Vec<String>,
+) -> Result<Compilation, String> {
+    let mut layout: Value =
+        serde_json::from_slice(&fs::read(root.join("layout.json")).map_err(|e| e.to_string())?)
+            .map_err(|e| format!("字形定位数据无效：{e}"))?;
+    if layout["version"] != 1 || layout["units"] != "pt" {
+        return Err("字形定位版本不匹配，请重新构建排版引擎".into());
+    }
+    let count = layout["pages"].as_array().ok_or("字形定位缺少页面")?.len();
+    if count == 0 {
         return Err("排版没有生成任何页面".into());
     }
-    let expression = r#"{
-        import ".zufe/src/styles/body.typ": number-at
-        let mappings = query(metadata).filter(it => type(it.value) == dictionary and "zufe-editor" in it.value).map(it => { let target = it.value.at("target", default: none); let loc = if target != none and query(label(target)).len() > 0 { query(label(target)).first().location() } else { it.location() }; let p = loc.position(); (..it.value, page: p.page, x: p.x / 1pt, y: p.y / 1pt) })
-        let references = query(selector(figure).or(math.equation).or(heading)).filter(it => it.has("label")).map(it => (label: str(it.label), page: it.location().page(), x: it.location().position().x / 1pt, y: it.location().position().y / 1pt, number: if it.func() == heading { counter(heading).at(it.location()).map(str).join(".") } else { number-at(it) }))
-        let citations = query(cite).map(c => (key: str(c.key), numbers: query(metadata).filter(m => type(m.value) == dictionary and m.value.at("kind", default: none) == "zufe-citation-number" and m.value.group == c.location()).map(m => str(m.value.number))))
-        (mappings: mappings, references: references, citations: citations)
-    }"#;
-    let mut query = vec![
-        "eval".into(),
-        expression.into(),
-        "--in".into(),
-        root.join("main.typ").to_string_lossy().into_owned(),
-    ];
-    query.extend(options);
-    let mut diagnostics = error
-        .lines()
-        .filter(|line| !line.trim().is_empty())
-        .map(str::to_owned)
-        .collect::<Vec<_>>();
-    let introspection = match execute(binary, &query) {
-        Ok((true, output, _)) => match serde_json::from_slice::<Value>(&output) {
-            Ok(value) => value,
-            Err(error) => {
-                diagnostics.push(format!("页面定位信息解析失败：{error}"));
-                Value::Null
-            }
-        },
-        Ok((false, _, errors)) => {
-            diagnostics.push(format!("页面定位信息不可用：{errors}"));
-            Value::Null
-        }
-        Err(error) => {
-            diagnostics.push(error);
-            Value::Null
-        }
-    };
+    let width = count.to_string().len();
+    // Read exactly this revision's pages; the persistent export cache can leave
+    // older trailing SVG files after the document becomes shorter.
+    let pages = (1..=count)
+        .map(|number| fs::read_to_string(root.join(format!("page-{number:0width$}.svg"))))
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| e.to_string())?;
+    let introspection = layout
+        .as_object_mut()
+        .and_then(|value| value.remove("introspection"))
+        .ok_or("字形定位缺少同版本引用数据")?;
     let values = |key: &str| {
         introspection
             .get(key)
@@ -458,9 +463,6 @@ pub fn compile(
             .cloned()
             .unwrap_or_default()
     };
-    let mappings = values("mappings");
-    let references = values("references");
-    let citations = values("citations");
     if !compatible {
         diagnostics.push("当前使用开发测试用官方编译器，尚未验证 ZUFE 精确排版。".into());
     }
@@ -468,13 +470,15 @@ pub fn compile(
         revision,
         pages,
         diagnostics,
-        mappings,
-        references,
-        citations,
+        mappings: values("mappings"),
+        references: values("references"),
+        citations: values("citations"),
         compiler_version: version,
         compatibility: compatible,
+        layout,
     })
 }
+
 pub fn export(binary: &Path, root: &Path, anonymous: bool, output: &Path) -> Result<(), String> {
     identity(binary)?;
     let mut args = vec!["compile".into()];

@@ -7,13 +7,13 @@
 | [Oleafly][oleafly] | `c7589760b1153d2ee6a5b92849a8538c1bf9790c` | 共享界面组件、工具栏布局、书本卡片、设置组件、主题样式、PDF 查看器 |
 | [typst-wysiwyg][ortic] | `0464c04d70a360535703481fe0b97a21ff453708` | TipTap 块编辑、NodeView、拖动、浮动菜单、查找替换 |
 | [ZUFE-Thesis-Typst][template] | `019b424a0509662f3e12fa2205864b195fb84d52` | 模板 1.0.1、校徽资源、Typst/Krilla 补丁 |
-| [dbv-typst-editor][dbv] | `575c8fb100679f2b95a970223393c7269091cf63` | 进程内编译与字符映射研究参考，未移植其引擎 |
+| [dbv-typst-editor][dbv] | `575c8fb100679f2b95a970223393c7269091cf63` | Frame/Span 字形映射适配与持久编译研究参考 |
 
 ## Oleafly 保留与适配
 
 | 上游路径或组件 | 本项目路径 | 当前处理 |
 | --- | --- | --- |
-| `src/components/ui/` | 同名目录 | 复用 Button、Dialog/ModalShell、NavItem、Select、Tabs、Tooltip、ToolbarOverflow 等共享组件和交互动画 |
+| `src/components/ui/` | 同名目录 | 复用 Button、Dialog/ModalShell、NavItem、Select、Tabs、Tooltip、ToolbarOverflow、Table、Calendar/DatePicker 等共享组件和交互动画；日历默认中文 |
 | `src/components/library/Book.tsx` | 同名文件 | 保留书本卡片外观及动效，显示本地论文 |
 | `src/components/editor/TypstToolbar.tsx` 与工具栏 primitives | 同名目录 | 保留紧凑分组、表格尺寸选择和响应式溢出布局，仅派发论文写作命令 |
 | 设置布局与 SettingsRow/Note/OptionCards | `src/features/zufe/ThesisSettings.tsx`、`src/components/settings/` | 保留侧栏分类和内容面板组件，缩减为外观、保存与字体、关于 |
@@ -31,11 +31,11 @@ AI、终端、云协作、科研工具、模板下载和多引擎的实现、依
 | 上游源码 | 本项目路径 | 适配 |
 | --- | --- | --- |
 | `src/editor.ts` | `packages/zufe-thesis-editor/src/editor.ts` | TipTap/ProseMirror 文档、共享撤销；增加论文 section、稳定 ID 和引用节点 |
-| `bubble.ts`、`slash.ts`、`blockhandle.ts` | 包内同名文件 | 选区浮动菜单、斜杠菜单、块手柄和拖动；限定实例生命周期，复制时重映射身份 |
+| `bubble.ts`、`slash.ts`、`blockhandle.ts` | 包内同名文件 | 保留通用编辑模块；论文页面复用稳定 ID 的移动/复制/删除事务，使用字形定位的页面手柄，不挂载依赖隐藏 DOM 的浮动/斜杠菜单 |
 | math/image/footnote NodeView | 包内对应 `*view.ts` | 复用节点视图；数学渲染注入当前项目原生服务 |
 | `search.ts`、`tablesync.ts`、`highlight.ts` | 包内同名文件 | 查找替换、表格列宽同步与代码高亮 |
 | 编辑区域 CSS | `packages/zufe-thesis-editor/src/style.css` | 使用论文编辑器作用域，不覆盖应用公共主题 |
-| 新增论文适配 | 包内 `host.ts`、`host-types.ts`、`thesis/`、`workbench/projection.ts` | 结构化论文模型、Typst 生成、稳定引用、块/字段投影和宿主端口 |
+| 新增论文适配 | 包内 `host.ts`、`host-types.ts`、`thesis/`、`workbench/page-surface.ts`、`page-input.ts`、`page-geometry.ts` | 结构化论文模型、Typst 生成、稳定引用、字形光标、原生输入、封面字段和宿主端口 |
 
 当前顶部工具栏使用 Oleafly 组件布局，编辑交互使用 typst-wysiwyg 核心；二者通过 `controller.ts` 和编辑器 handle 连接。
 
@@ -49,9 +49,11 @@ AI、终端、云协作、科研工具、模板下载和多引擎的实现、依
 
 ## DBV 参考边界
 
-已研究其 `engine/session.rs`、`worker.rs`、`world.rs`、`map.rs`、`commands.rs`、`pages.rs` 和 `typst_engine/compile.rs`。DBV 采用持久 World、内存 PagedDocument、Glyph/Span 定位和单页获取；本项目当前采用临时项目快照、CLI 编译、块 metadata 和整份 SVG/PDF。
+已研究其 `engine/session.rs`、`worker.rs`、`world.rs`、`map.rs`、`commands.rs`、`pages.rs` 和 `typst_engine/compile.rs`。本轮原生 `resources/typst-patches/zufe-layout.rs` 适配 `map.rs` 的 Frame 遍历、字形 advance 与 span 分类；保留 DBV MIT 许可。
 
-因此，本项目没有实现或复用 DBV 的字符级映射与增量引擎，也没有采用其性能数据作为本项目测试结果。后续替换编译模块时可以继续参考这些边界。
+当前专用 CLI 在持久进程中保留 SystemWorld、字体和编译缓存。一次编译返回同一个 PagedDocument 的 SVG、字形坐标、锚点及引用查询。学校模板拆分中文/西文时通过非打印 provenance 保留源跨度；序列化器独立记录 UTF-8 字节到 ProseMirror 位置，封面通过字段身份及字符偏移排除固定标签。前端显示原始 SVG，以透明原生输入、独立光标与选区操作同一个语义文档，已移除活动块 HTML 覆盖与局部输入回退。
+
+PDF 在输入停顿后使用冻结快照单独生成，不阻塞逐字 SVG 更新。性能数字来自本仓库实测，未套用 DBV 的性能数据。
 
 ## 源码核对与许可
 

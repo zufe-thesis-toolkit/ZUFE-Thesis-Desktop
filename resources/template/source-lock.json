@@ -6,7 +6,7 @@
   "compatibilityEnvironment": {
     "TYPST_ZUFE_COMPAT": "1"
   },
-  "desktopAdapterVersion": 1,
+  "desktopAdapterVersion": 2,
   "fontsBundled": false,
   "upstreamFiles": {
     ".zufe/src/config.typ": "ba294f4f673281a05aba845950911ad29e60d56baf5028d03d87860b5204ddcf",
@@ -41,7 +41,9 @@
     ".zufe/src/structure.typ",
     ".zufe/src/styles/prose.typ",
     ".zufe/src/pages/bachelor.typ",
-    ".zufe/src/pages/graduate.typ"
+    ".zufe/src/pages/graduate.typ",
+    ".zufe/src/styles/paragraph.typ",
+    ".zufe/src/styles/latin.typ"
   ],
   "added": [
     ".zufe/desktop.typ",

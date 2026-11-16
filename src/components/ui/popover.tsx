@@ -21,6 +21,7 @@ interface PopoverProps {
   disabled?: boolean;
   openOnHover?: boolean;
   onOpenAutoFocus?: (event: Event) => void;
+  onCloseAutoFocus?: (event: Event) => void;
 }
 
 export function Popover({
@@ -36,6 +37,7 @@ export function Popover({
   disabled = false,
   openOnHover = false,
   onOpenAutoFocus,
+  onCloseAutoFocus,
 }: Readonly<PopoverProps>) {
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
@@ -149,6 +151,7 @@ export function Popover({
             onClick={closeOnClick ? settleClosed : undefined}
             onPointerEnter={openOnHover ? clearHover : undefined}
             onPointerLeave={openOnHover ? hoverOut : undefined}
+            onCloseAutoFocus={onCloseAutoFocus}
             onOpenAutoFocus={(event) => {
               if (openedByHover.current) event.preventDefault();
               else onOpenAutoFocus?.(event);

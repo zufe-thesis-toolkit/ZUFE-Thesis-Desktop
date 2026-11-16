@@ -6,9 +6,13 @@ import {
 	render,
 	screen,
 	waitFor,
+	within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createProject } from "@zufe/thesis-editor/model";
+import {
+	createProject,
+	type BibliographyEntry,
+} from "@zufe/thesis-editor/model";
 const { invoke, save, compile } = vi.hoisted(() => ({
 	invoke: vi.fn(),
 	save: vi.fn(),
@@ -22,8 +26,10 @@ vi.mock("./store", async (importOriginal) => ({
 }));
 import { ThesisDialogs } from "./ThesisDialogs";
 import { useThesisStore } from "./store";
+import { useBibliographySelection } from "./bibliography-selection";
 
 beforeEach(() => {
+	useBibliographySelection.setState({ projectId: null, entryId: null });
 	invoke.mockReset();
 	save.mockReset().mockResolvedValue(undefined);
 	compile.mockReset().mockResolvedValue(undefined);
@@ -38,7 +44,11 @@ afterEach(() => {
 	});
 });
 
-function setup(dialog: "bibliography" | "export", author = "张三") {
+function setup(
+	dialog: "bibliography" | "export",
+	author = "张三",
+	additional: BibliographyEntry[] = [],
+) {
 	const project = createProject();
 	project.info.title = "一篇论文";
 	project.info.author = "实名作者";
@@ -55,6 +65,7 @@ function setup(dialog: "bibliography" | "export", author = "张三") {
 			},
 		},
 	];
+	project.bibliography.push(...additional);
 	const dispatch = vi.fn().mockReturnValue(true);
 	useThesisStore.setState({
 		projectId: "paper",
@@ -186,6 +197,158 @@ describe("thesis dialogs", () => {
 		);
 		expect(save).not.toHaveBeenCalled();
 		expect(useThesisStore.getState().dialog).toBe("bibliography");
+	});
+	it("opens the selected sidebar reference in the table and preserves each row's draft", async () => {
+		useBibliographySelection.setState({
+			projectId: "paper",
+			entryId: "second-reference",
+		});
+		const { dispatch } = setup("bibliography", "张三", [
+			{
+				id: "second-reference",
+				key: "second2025",
+				type: "book",
+				fields: {
+					title: "第二条文献",
+					author: "李四",
+					year: "2025",
+					publisher: "大学出版社",
+					note: "另一条保留字段",
+				},
+			},
+		]);
+		const table = screen.getByRole("table", { name: "文献列表" });
+		expect(
+			within(table)
+				.getAllByRole("columnheader")
+				.map((cell) => cell.textContent),
+		).toEqual(["标题", "作者", "年份", "文献类型"]);
+		expect(within(table).getAllByRole("row")).toHaveLength(3);
+		expect(screen.getByRole("textbox", { name: "标题" })).toHaveValue(
+			"第二条文献",
+		);
+		expect(screen.getByRole("textbox", { name: "出版社" })).toHaveValue(
+			"大学出版社",
+		);
+		fireEvent.change(screen.getByRole("textbox", { name: "标题" }), {
+			target: { value: "已修改的第二条" },
+		});
+		fireEvent.click(
+			within(table).getByRole("button", { name: "编辑文献：原文献标题" }),
+		);
+		fireEvent.change(screen.getByRole("textbox", { name: "作者" }), {
+			target: { value: "张三；王五" },
+		});
+		fireEvent.click(
+			within(table).getByRole("button", { name: "编辑文献：已修改的第二条" }),
+		);
+		expect(screen.getByRole("textbox", { name: "标题" })).toHaveValue(
+			"已修改的第二条",
+		);
+		fireEvent.click(screen.getByRole("button", { name: "保存" }));
+		await waitFor(() => expect(save).toHaveBeenCalledWith("paper"));
+		expect(dispatch).toHaveBeenCalledWith({
+			type: "setBibliography",
+			entries: [
+				expect.objectContaining({
+					id: "stable-reference",
+					key: "original2026",
+					fields: expect.objectContaining({
+						author: "张三 and 王五",
+						note: "保留导入字段",
+					}),
+				}),
+				expect.objectContaining({
+					id: "second-reference",
+					key: "second2025",
+					fields: expect.objectContaining({
+						title: "已修改的第二条",
+						note: "另一条保留字段",
+					}),
+				}),
+			],
+		});
+	});
+	it("filters references without discarding hidden entries or the selected draft", async () => {
+		const { dispatch } = setup("bibliography", "张三", [
+			{
+				id: "second-reference",
+				key: "second2025",
+				type: "book",
+				fields: { title: "第二条文献", author: "李四", year: "2025" },
+			},
+		]);
+		fireEvent.change(screen.getByRole("textbox", { name: "标题" }), {
+			target: { value: "第一条草稿" },
+		});
+		fireEvent.change(screen.getByRole("textbox", { name: "查找文献" }), {
+			target: { value: "李四" },
+		});
+		const table = screen.getByRole("table", { name: "文献列表" });
+		expect(within(table).getAllByRole("row")).toHaveLength(2);
+		expect(
+			within(table).queryByRole("button", { name: "编辑文献：第一条草稿" }),
+		).toBeNull();
+		expect(screen.getByRole("textbox", { name: "标题" })).toHaveValue(
+			"第一条草稿",
+		);
+		fireEvent.click(
+			within(table).getByRole("button", { name: "编辑文献：第二条文献" }),
+		);
+		expect(screen.getByRole("textbox", { name: "标题" })).toHaveValue(
+			"第二条文献",
+		);
+		fireEvent.click(screen.getByRole("button", { name: "保存" }));
+		await waitFor(() => expect(save).toHaveBeenCalledWith("paper"));
+		const entries = dispatch.mock.calls[0][0].entries;
+		expect(entries).toHaveLength(2);
+		expect(entries[0].fields.title).toBe("第一条草稿");
+	});
+	it("imports bibliographic fields into table rows and rejects duplicate libraries without overwriting them", async () => {
+		const { dispatch } = setup("bibliography");
+		const file = {
+			text: async () =>
+				"@book{new2024, title={导入的书籍}, author={Doe, Jane and 张三}, year={2024}, publisher={出版社}, note={完整保留}}",
+		};
+		fireEvent.change(screen.getByLabelText("导入文献库"), {
+			target: { files: [file] },
+		});
+		await waitFor(() =>
+			expect(screen.getByRole("textbox", { name: "标题" })).toHaveValue(
+				"导入的书籍",
+			),
+		);
+		expect(screen.getByRole("textbox", { name: "作者" })).toHaveValue(
+			"Doe, Jane；张三",
+		);
+		expect(
+			within(screen.getByRole("table", { name: "文献列表" })).getAllByRole(
+				"row",
+			),
+		).toHaveLength(3);
+		fireEvent.change(screen.getByLabelText("导入文献库"), {
+			target: { files: [file] },
+		});
+		expect(await screen.findByRole("alert")).toHaveTextContent("请勿重复导入");
+		fireEvent.click(screen.getByRole("button", { name: "保存" }));
+		await waitFor(() => expect(save).toHaveBeenCalledWith("paper"));
+		expect(dispatch.mock.calls[0][0].entries).toHaveLength(2);
+		expect(dispatch.mock.calls[0][0].entries[1]).toEqual(
+			expect.objectContaining({
+				key: "new2024",
+				fields: expect.objectContaining({ note: "完整保留" }),
+			}),
+		);
+	});
+	it("cancels table deletions without changing the saved thesis", () => {
+		const { project, dispatch } = setup("bibliography");
+		fireEvent.click(screen.getByRole("button", { name: "删除文献" }));
+		expect(screen.queryByRole("textbox", { name: "标题" })).toBeNull();
+		fireEvent.click(screen.getByRole("button", { name: "取消" }));
+		expect(project.bibliography).toHaveLength(1);
+		expect(project.bibliography[0].id).toBe("stable-reference");
+		expect(dispatch).not.toHaveBeenCalled();
+		expect(save).not.toHaveBeenCalled();
 	});
 	it("exports anonymous PDF through the native save picker without changing the identified document", async () => {
 		invoke.mockImplementation(async (command) =>

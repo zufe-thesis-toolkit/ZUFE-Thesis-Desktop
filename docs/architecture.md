@@ -14,7 +14,7 @@
 | PDF 阅读面板 | `src/features/workspace/ThesisPdfPreview.tsx` | 独立的滚动/翻页模式、页码跳转、缩放和重新排版 |
 | 共享界面组件 | `src/components/ui/`、`src/components/library/Book.tsx`、`src/components/settings/` | Oleafly 的按钮、弹窗、导航、书本和设置行等组件 |
 | 论文宿主 | `src/features/zufe/ThesisHost.tsx`、`store.ts`、`controller.ts` | 编辑器生命周期、会话、撤销命令、保存、编译和对话框 |
-| 编辑核心 | `packages/zufe-thesis-editor/` | 基于 typst-wysiwyg 的 TipTap/ProseMirror 文档、节点视图、块拖动、查找替换、稳定引用、序列化和页面投影 |
+| 编辑核心 | `packages/zufe-thesis-editor/` | 基于 typst-wysiwyg 的 TipTap/ProseMirror 文档、节点视图、块拖动、查找替换、稳定引用、序列化和字形页面输入 |
 | 应用偏好 | `src/features/zufe/preferences.ts`、`ThesisSettings.tsx` | 外观、界面字号、保存位置显示、论文字体、关于；不改变论文样式 |
 | 原生入口 | `src-tauri/src/lib.rs` | 注册固定论文命令、原生对话框和退出流程 |
 | 原生论文库 | `src-tauri/src/zufe_thesis/library.rs` | 稳定项目 ID、本地路径、名称和导入登记 |
@@ -57,20 +57,22 @@ Rust 使用同目录临时文件和原子替换。`.thesis/generated-hashes.json
 
 ```mermaid
 flowchart LR
-  UI[Oleafly 界面组件与论文工作区] --> E[TipTap 块文档]
-  E --> J[Project JSON + revision]
-  J --> S[生成 Typst / 冻结临时项目]
-  S --> C[固定 zufe-typst CLI]
-  C --> P[PDF 查看器]
-  C --> M[SVG / 块坐标 / 引用编号]
-  M --> E
+  UI[Oleafly 工作区] --> E[TipTap 语义块文档]
+  E --> S[Typst 文件 + UTF8/PM 源位置映射]
+  S --> C[持久 zufe-typst World / 字体 / 编译缓存]
+  C --> M[同一 PagedDocument 的 SVG / 字形 / 引用]
+  M --> P[原始 SVG + 光标和选区]
+  P --> I[透明原生输入 / 指针拖动]
+  I --> E
+  S --> F[输入停顿后冻结 PDF 快照]
+  F --> V[Oleafly PDF 查看器]
 ```
 
-唯一引擎是 `zufe-typst`，要求版本 `0.15.1+zufe.1`，编译时自动启用 `TYPST_ZUFE_COMPAT=1`。源码快照包含本次编辑内容、资源和模板；SVG、metadata 查询与 PDF 由同一快照分别生成。
+唯一引擎是 `zufe-typst 0.15.1+zufe.1`。固定模板的 CJK/Latin 手动排字通过非打印 source metadata 保留原始跨度；Typst 正则 show 规则切分文本时额外保留内部源字节偏移。源映射在序列化后剥离追踪标记，不改变生成文件。字形必须同时匹配源地址与 Block ID，避免目录和页眉复用标题跨度时抢走光标。封面值独立标记，固定标签不进入输入范围。
 
-左侧默认显示真实 Typst SVG 论文页面，通过块/封面字段 metadata 定位点击目标。活动块使用浏览器局部编辑层覆盖，其余页面仍是 Typst 输出。空块具有零尺寸、非打印的 start/end 定位标记，宿主绘制可点击输入区域，不向论文插入占位正文。跨页或复杂选区无法可靠覆盖时使用局部输入，纸面仍然保留，完成后返回页面。
+左侧仅显示 Typst SVG，不挂载 HTML 活动段落覆盖、文本遮罩或局部输入回退。光标/选区使用真实字形基线与 advance；点击不滚动，侧栏导航只在目标不在视口时最小移动。ProseMirror 处理语义事务、固定章节保护、稳定引用与撤销，透明 textarea 处理按键、剪贴板和 IME。段落、图片、表格等通过页面边缘手柄拖动，落点可为另一块之前/之后或侧栏章节末尾。
 
-原生记录项目最新 revision，过期请求不进入预览缓存。`zufe_read_compiled_pdf` 只返回指定 revision 的 PDF 字节；前端另外核对 generation、项目与内容身份，防止旧会话异步结果覆盖当前论文。
+编辑请求使用 35ms 防抖及 100ms 最大等待，且不等待磁盘保存。完成的旧 revision 页面按单调顺序交付，前端通过后续事务映射位置。PDF 在内容静止 350ms 后冻结快照并单独生成；worker 锁不跨 PDF 编译持有。异步结果同时核对 generation、项目身份和 revision，不能覆盖后来的论文或 PDF。自动保存、切换和退出仍经过独立保存屏障。
 
 右侧 PDF 复用 `@oleafly/preview`。默认滚动模式按单列连续展示；翻页模式只显示选中的一页，支持前后翻页与直接输入页码。默认缩放自动适配面板宽度并跟随分栏调整，手动 +/- 后保留用户缩放，点击百分比恢复持续适宽。切换阅读模式保留页内位置，同项目重新排版保留当前页，页数缩减时自动定位到最后一页。该阅读模式独立于左侧论文编辑方式。
 
@@ -91,8 +93,6 @@ flowchart LR
 
 ## 已知限制与扩展位置
 
-排版是整篇 CLI 调用，没有持久 World/comemo 增量缓存。页面定位是块/字段级，不是 Glyph/Span 字符范围；HTML 活动块的断行、字形和复杂内容可能与 Typst 不同。局部输入保留纸面上下文，不代表已经实现像素级一致的原位字符编辑。
-
-以后增加更精确的渲染可替换 `compiler.rs` 与编译接口适配，保持 Project、保存和工作区不变。新增论文操作从编辑命令/节点进入，新增设置复用现有设置组件。尚未实现的引擎、平台和交互不能由模块边界的存在推断为已完成。
+当前传输整篇 SVG 和字形数据，尚未按需加载单页。极长论文、所有字体组合及 Windows/Linux 输入法需要单独验收，不能仅凭单机测试推断。新增论文命令从文档节点/handle 接入，新增设置复用 Oleafly 设置组件，不需恢复被裁剪的通用平台模块。
 
 来源和具体保留代码见 [源码复用表](upstream-source-map.md)，运行与打包见 [开发说明](development.md)。

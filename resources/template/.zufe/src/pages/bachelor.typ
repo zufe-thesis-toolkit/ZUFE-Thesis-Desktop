@@ -1,6 +1,6 @@
 #import "../styles/fonts.typ": fonts
 #import "../styles/paragraph.typ": cjk-paragraph
-#import "../editor-mapping.typ": editor-field
+#import "../editor-mapping.typ": editor-field, editor-value
 
 // 固定页面坐标以 PDF 点为单位，定位文字基线。
 #let at-baseline(y, body, x: 25mm, width: 160mm) = place(top + left, dx: x, dy: y,
@@ -40,9 +40,9 @@
   }
   #cover-baseline(336.668pt + practice-offset, align(center)[
     #set text(font: fonts.hei, size: 17.9328pt)
-    #text(font: fonts.hei)[题目：]#config.title
+    #text(font: fonts.hei)[题目：]#editor-value("title", config.title)
     #if config.subtitle-enabled {
-      parbreak(); v(27.095pt); text(font: fonts.kai, size: 15.9402pt)[—–#config.subtitle]
+      parbreak(); v(27.095pt); text(font: fonts.kai, size: 15.9402pt)[—–#editor-value("subtitle", config.subtitle)]
     }
   ])
   #editor-field("title", 25mm, 314.668pt + practice-offset + logo-shift, 160mm, 38pt)
@@ -57,12 +57,12 @@
     let y = 490.685pt + practice-offset + fields-shift + i * 34.56pt
     cover-baseline(y, text(font: fonts.song, size: 16pt, pair.first()), x: 52mm, width: 30mm)
     let value-x = if i in (1, 5) { 230.583pt } else { 231.402pt }
-    cover-baseline(y, align(center, text(font: fonts.song, size: 16pt, if config.anonymous { "匿名" } else { pair.last() })), x: value-x, width: 78mm)
+    cover-baseline(y, align(center, text(font: fonts.song, size: 16pt, editor-value(("author", "student-id", "supervisor", "department", "major", "class").at(i), if config.anonymous { "匿名" } else { pair.last() }))), x: value-x, width: 78mm)
     editor-field(("author", "student-id", "supervisor", "department", "major", "class").at(i),
       value-x, y + logo-shift - 20pt, 78mm, 30pt)
     place(top + left, dx: value-x, dy: y + logo-shift + 10.46pt, line(length: 78mm, stroke: .9963pt))
   }
-  #cover-baseline(751.845pt + practice-offset + fields-shift, align(center, text(font: fonts.hei, size: 14pt, config.date-cn)))
+  #cover-baseline(751.845pt + practice-offset + fields-shift, align(center, text(font: fonts.hei, size: 14pt, editor-value("date", config.date-cn))))
   #editor-field("date", 25mm, 731.845pt + practice-offset + fields-shift + logo-shift, 160mm, 30pt)
   ]
 }

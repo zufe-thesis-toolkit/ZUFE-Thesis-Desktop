@@ -397,7 +397,7 @@ export function buildExtensions(slashItems: SlashItem[], thesis = false, options
   return [
     Search,
     ...(thesis ? [ThesisDocument, ThesisSection, BlockIdentity, SectionStructure.configure({ onReject: options.onStructureRejected })] : [Pagination]),
-    SlashMenu.configure({ items: slashItems }),
+    ...(!thesis ? [SlashMenu.configure({ items: slashItems })] : []),
     StarterKit.configure({
       ...(thesis ? { document: false as const, codeBlock: false as const } : {}),
       heading: false, // replaced by LabeledHeading

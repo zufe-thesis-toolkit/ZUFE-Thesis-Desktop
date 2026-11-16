@@ -17,12 +17,14 @@ const TABLE_SIZES = Array.from({ length: MAX_ROWS }, (_, row) =>
 export function TableSizePicker({
   menuRow,
   onPick,
-}: Readonly<{ menuRow?: boolean; onPick: (rows: number, cols: number) => void }>) {
+  onCloseAutoFocus,
+}: Readonly<{ menuRow?: boolean; onPick: (rows: number, cols: number) => void; onCloseAutoFocus?: (event: Event) => void }>) {
   const [hover, setHover] = useState<{ row: number; col: number } | null>(null);
 
   const picker = (
     <Popover
       ariaLabel={"插入表格"}
+      onCloseAutoFocus={onCloseAutoFocus}
       className="w-auto p-3"
       triggerClassName={menuRow ? "w-full justify-start gap-2 px-2 font-normal" : undefined}
       trigger={

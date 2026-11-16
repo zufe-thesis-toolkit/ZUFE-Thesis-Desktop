@@ -1,4 +1,5 @@
 // 按原生字形度量排放两端对齐的西文行。
+#import "../editor-mapping.typ": editor-source
 #let positioned-latin(items, flow: false, line-size: 12pt, width: 160mm) = context {
   let origin = here().position().x / 1pt
   let scale = 1.00375 * 65536
@@ -19,6 +20,7 @@
     }
     let letters = item.value.clusters()
     let word-cursor = 0.0
+    let source-offset = item.at("source-offset", default: 0)
     for (i, letter) in letters.enumerate() {
       let advance = measure(styled(letter)).width / item.size
       if i > 0 {
@@ -33,9 +35,10 @@
       if flow {
         inline.push(h(written - drawn))
         let glyph-width = measure(styled(letter)).width
-        inline.push(box(width: glyph-width, height: line-size, text(top-edge: line-size, bottom-edge: 0pt, styled(letter))))
+        inline.push(box(width: glyph-width, height: line-size, text(top-edge: line-size, bottom-edge: 0pt, editor-source(item.at("source", default: none), source-offset, styled(letter)))))
         drawn = written + glyph-width
-      } else { place(top + left, dx: written, text(top-edge: 0pt, bottom-edge: 0pt, styled(letter))) }
+      } else { place(top + left, dx: written, text(top-edge: 0pt, bottom-edge: 0pt, editor-source(item.at("source", default: none), source-offset, styled(letter)))) }
+      source-offset += letter.len()
       device += calc.floor(advance * tex-size)
       written += calc.round(advance * 1000) * unit
       word-cursor += advance * tex-size

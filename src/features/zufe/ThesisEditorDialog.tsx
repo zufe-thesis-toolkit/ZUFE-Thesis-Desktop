@@ -25,12 +25,12 @@ function EditorDialog({ request }: Readonly<{ request: ThesisEditorRequest }>) {
   const [replacement, setReplacement] = useState("");
   const [error, setError] = useState("");
   const close = () => useThesisStore.setState({ editorRequest: null });
-  const title = { link: "插入链接", object: "编辑题注", reference: "引用图表与章节", citation: "引用文献", find: "查找与替换" }[request];
+  const title = { link: "插入链接", object: "编辑题注", reference: "引用图、表或章节", citation: "引用文献", find: "查找与替换" }[request];
   const isReference = request === "reference" || request === "citation";
   const entries = project ? buildRegistry(project).filter(entry => entry.available && (request === "citation" ? entry.kind === "bibliography" : entry.kind !== "bibliography") && `${entry.title} ${entry.label}`.toLocaleLowerCase().includes(value.toLocaleLowerCase())) : [];
   const apply = (accepted: boolean | undefined) => { if (accepted) close(); else setError("未能应用，请回到正文选择要编辑的位置后重试。"); };
   return <Dialog open onOpenChange={open => { if (!open) close(); }}>
-    <DialogContent onCloseAutoFocus={event => { event.preventDefault(); handle?.editor.commands.focus(); }}>
+    <DialogContent onCloseAutoFocus={event => { event.preventDefault(); handle?.focus(); }}>
       <DialogTitle>{title}</DialogTitle>
       <DialogDescription>{request === "object" ? "编号与引用随内容位置自动更新。" : request === "citation" ? "选择文献即可插入引用，编号自动处理。" : request === "reference" ? "引用会跟随图表、公式和章节自动更新。" : request === "find" ? "查找正文中的文字，或替换当前、全部匹配内容。" : "输入网页或文档链接。"}</DialogDescription>
       <Input autoFocus aria-label={request === "object" ? "题注" : request === "link" ? "链接地址" : "查找内容"} placeholder={isReference ? "搜索名称" : request === "object" ? "填写题注" : undefined} value={value}
@@ -58,7 +58,7 @@ function EditorDialog({ request }: Readonly<{ request: ThesisEditorRequest }>) {
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <DialogFooter>
         {request === "citation" && <Button variant="outline" onClick={() => { close(); requestThesisDialog("bibliography"); }}>管理参考文献</Button>}
-        {request === "link" && <Button onClick={() => apply(value.trim() ? handle?.editor.chain().focus().extendMarkRange("link").setLink({ href: value.trim() }).run() : handle?.editor.chain().focus().unsetLink().run())}>应用</Button>}
+        {request === "link" && <Button onClick={() => apply(value.trim() ? handle?.editor.chain().extendMarkRange("link").setLink({ href: value.trim() }).run() : handle?.editor.chain().unsetLink().run())}>应用</Button>}
         {request === "object" && <Button disabled={!object} onClick={() => apply(handle?.dispatch({ type: "updateObject", id: object?.id, attrs: { caption: value, note } }))}>应用</Button>}
         {request === "find" && <>
           <Button variant="outline" disabled={!search?.count} onClick={() => handle?.dispatch({ type: "replace", replacement })}>替换</Button>

@@ -71,7 +71,8 @@ describe("minimal thesis desktop application flows", () => {
     expect(useThesisStore.getState().dialog).toBeNull();
     expect(screen.queryByRole("dialog", { name: "论文信息" })).toBeNull();
     fireEvent.click(within(screen.getByRole("dialog", { name: "设置" })).getByRole("button", { name: "关闭设置" }));
-    fireEvent.click(screen.getByText("封面与论文信息"));
+    fireEvent.pointerDown(screen.getByRole("button", { name: "设置封面" }), { button: 0, ctrlKey: false, pointerType: "mouse" });
+    fireEvent.click(screen.getByRole("menuitem", { name: "编辑论文信息" }));
     expect(useThesisStore.getState().dialog).toBe("metadata");
   });
 

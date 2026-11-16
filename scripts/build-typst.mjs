@@ -44,7 +44,11 @@ const krillaArchive = await download('krilla-0.8.2.crate',
   'https://static.crates.io/crates/krilla/krilla-0.8.2.crate',
   '27da593198b20eeba65caeb73c2bbeec3e53ab08fa549898312ce81c4fce5e33');
 const marker = resolve(source, '.zufe-patches-applied');
-if (!existsSync(marker)) {
+const patchFiles = ['typst.patch', 'krilla.patch', 'desktop-layout.patch', 'regex-source.patch', 'zufe-layout.rs', 'zufe-server.rs'];
+const patchHash = createHash('sha256');
+for (const name of patchFiles) patchHash.update(name).update(readFileSync(resolve(patchDir, name)));
+const patchIdentity = patchHash.digest('hex');
+if (!existsSync(marker) || readFileSync(marker, 'utf8').trim() !== patchIdentity) {
   mkdirSync(source, { recursive: true });
   run('tar', ['-xzf', typstArchive, '--strip-components=1', '-C', source]);
   const krilla = resolve(source, 'vendor/krilla');
@@ -52,10 +56,15 @@ if (!existsSync(marker)) {
   run('tar', ['-xzf', krillaArchive, '--strip-components=1', '-C', krilla]);
   run('git', ['apply', resolve(patchDir, 'typst.patch')], source);
   run('git', ['apply', '--directory=vendor/krilla', resolve(patchDir, 'krilla.patch')], source);
-  writeFileSync(marker, '0.15.1+zufe.1\n');
+  run('git', ['apply', resolve(patchDir, 'desktop-layout.patch')], source);
+  run('git', ['apply', resolve(patchDir, 'regex-source.patch')], source);
+  copyFileSync(resolve(patchDir, 'zufe-layout.rs'), resolve(source, 'crates/typst-cli/src/zufe_layout.rs'));
+  copyFileSync(resolve(patchDir, 'zufe-server.rs'), resolve(source, 'crates/typst-cli/src/zufe_server.rs'));
+  writeFileSync(marker, `${patchIdentity}\n`);
 }
 run(cargo, ['build', '--release', '--locked', '-p', 'typst-cli', '--target', target], source, {
   TYPST_VERSION: '0.15.1+zufe.1', CARGO_PROFILE_RELEASE_LTO: 'false',
+  CARGO_TARGET_DIR: resolve(source, 'target'),
   CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16', CARGO_BUILD_JOBS: process.env.CARGO_BUILD_JOBS || '4',
 });
 const extension = target.includes('windows') ? '.exe' : '';

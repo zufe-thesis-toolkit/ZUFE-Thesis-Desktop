@@ -35,6 +35,7 @@ export type ThesisCommand =
   | { type: 'moveSection'; id: string; before: string }
   | { type: 'deleteSection'; id: string }
   | { type: 'moveBlock'; id: string; before: string }
+  | { type: 'moveBlockToSection'; id: string; sectionId: string }
   | { type: 'duplicateBlock' | 'deleteBlock'; id?: string }
   | { type: 'setLink'; href: string }
   | { type: 'color' | 'highlight'; value: string }
@@ -51,6 +52,7 @@ export interface ThesisEditorOptions {
   onError?: (error: Error) => void;
   renderMath?: MathRenderer;
   editable?: boolean;
+  renderDatePicker?: (container: HTMLElement, value: string, onSelect: (date: string) => void) => () => void;
 }
 export interface ThesisEditorHandle {
   readonly editor: Editor;
@@ -64,5 +66,7 @@ export interface ThesisEditorHandle {
   setMode(mode: ThesisEditorMode): void;
   setZoom(scale: number): void;
   focusBlock(id: string): void;
+  focusCover(): void;
+  focus(): void;
   destroy(): void;
 }

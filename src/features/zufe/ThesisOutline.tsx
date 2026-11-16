@@ -1,17 +1,21 @@
 import { Fragment, useMemo, useRef, useState } from "react";
 import {
+	AlignLeft,
 	ArrowDown,
 	ArrowUp,
 	BookOpen,
 	BookOpenText,
 	CircleCheck,
 	FileText,
+	Folder,
+	FolderOpen,
 	Heart,
 	Languages,
 	List,
 	MoreHorizontal,
 	Paperclip,
 	Plus,
+	SquarePen,
 	type LucideIcon,
 } from "lucide-react";
 import {
@@ -48,9 +52,10 @@ import {
 	type OutlineSection,
 } from "./outline-model";
 import { requestThesisDialog, useThesisStore } from "./store";
+import { openBibliographyDialog } from "./bibliography-selection";
 
 const sectionIcons: Record<SectionKind, LucideIcon> = {
-	"abstract-cn": FileText,
+	"abstract-cn": AlignLeft,
 	"abstract-en": Languages,
 	body: FileText,
 	conclusion: CircleCheck,
@@ -90,13 +95,17 @@ export function ThesisOutline({
 	);
 	const handle = useThesisStore((state) => state.handle);
 	const [collapsed, setCollapsed] = useState(false);
+	const [referencesOpen, setReferencesOpen] = useState(true);
+	const [dropSection, setDropSection] = useState<string | null>(null);
 	const [folded, setFolded] = useState<Set<string>>(() => new Set());
 	const [renaming, setRenaming] = useState<Section | null>(null);
 	const [deleting, setDeleting] = useState<Section | null>(null);
 	const [name, setName] = useState("");
 	const list = useRef<HTMLDivElement>(null);
+	const referencesList = useRef<HTMLDivElement>(null);
 	const editorToFocusAfterAdd = useRef<typeof handle>(null);
 	useOverlayScrollbar(list);
+	useOverlayScrollbar(referencesList);
 	const outline = useMemo(
 		() => (session ? buildThesisOutline(session.project, compilation) : []),
 		[session, compilation],
@@ -105,6 +114,12 @@ export function ThesisOutline({
 	const project = session.project;
 	const closed = controlled ?? collapsed;
 	const bodySections = outline.filter((item) => item.section.kind === "body");
+	const abstractSections = outline.filter(
+		(item) =>
+			item.section.kind === "abstract-cn" ||
+			item.section.kind === "abstract-en",
+	);
+	const appendices = outline.filter((item) => item.section.kind === "appendix");
 	const toggle = (id: string) =>
 		setFolded((current) => {
 			const next = new Set(current);
@@ -274,7 +289,11 @@ export function ThesisOutline({
 		return (
 			<Fragment key={section.id}>
 				<div
+					data-zufe-section-drop={section.id}
 					draggable={draggable}
+					className={
+						dropSection === section.id ? "[&>div]:bg-primary/15" : undefined
+					}
 					onDragStart={(event) => {
 						if (!draggable) {
 							event.preventDefault();
@@ -286,9 +305,38 @@ export function ThesisOutline({
 						);
 					}}
 					onDragOver={(event) => {
-						if (draggable) event.preventDefault();
+						const types = Array.from(event.dataTransfer.types);
+						if (
+							types.includes("application/x-zufe-block") ||
+							(draggable && types.includes("application/x-zufe-section"))
+						) {
+							event.preventDefault();
+							event.dataTransfer.dropEffect = "move";
+							setDropSection(section.id);
+						}
 					}}
+					onDragLeave={(event) => {
+						if (
+							!event.currentTarget.contains(event.relatedTarget as Node | null)
+						)
+							setDropSection(null);
+					}}
+					onDragEnd={() => setDropSection(null)}
 					onDrop={(event) => {
+						setDropSection(null);
+						const blockId = event.dataTransfer.getData(
+							"application/x-zufe-block",
+						);
+						if (blockId) {
+							event.preventDefault();
+							event.stopPropagation();
+							handle?.dispatch({
+								type: "moveBlockToSection",
+								id: blockId,
+								sectionId: section.id,
+							});
+							return;
+						}
 						if (!draggable) return;
 						event.preventDefault();
 						const id = event.dataTransfer.getData("application/x-zufe-section");
@@ -304,7 +352,13 @@ export function ThesisOutline({
 					}}
 				>
 					<TreeRow
-						depth={body ? 1 : 0}
+						depth={
+							["body", "abstract-cn", "abstract-en", "appendix"].includes(
+								section.kind,
+							)
+								? 1
+								: 0
+						}
 						active={
 							selected === section.id || (!!primary && selected === primary.id)
 						}
@@ -340,7 +394,7 @@ export function ThesisOutline({
 		);
 	};
 	return (
-		<>
+		<div className="flex h-full min-h-0 flex-col">
 			<SidebarSection
 				id="document-outline"
 				title="论文结构"
@@ -352,7 +406,7 @@ export function ThesisOutline({
 					setCollapsed(!open);
 					onCollapsedChange?.(!open);
 				}}
-				className={closed ? "shrink-0" : "h-full flex-1"}
+				className={closed ? "shrink-0" : "flex-1"}
 				contentClassName="flex min-h-0 flex-1 flex-col pb-0"
 				actions={
 					<DropdownMenu>
@@ -375,7 +429,7 @@ export function ThesisOutline({
 								// The new section already owns the document selection. Do not
 								// let Radix move keyboard input back to the Add button.
 								event.preventDefault();
-								editor.editor.view.focus();
+								editor.focus();
 							}}
 						>
 							{(["body", "appendix"] as const).map((kind) => {
@@ -404,21 +458,67 @@ export function ThesisOutline({
 				<div ref={list} className="min-h-0 flex-1 overflow-y-auto pb-2">
 					<TreeRow
 						depth={0}
-						onSelect={() => requestThesisDialog("metadata")}
+						onSelect={() => {
+							const editor = useThesisStore.getState().handle;
+							(
+								editor as typeof editor & { focusCover?: () => void }
+							)?.focusCover?.();
+						}}
 						label={
 							<>
 								<FileText aria-hidden className={iconClass} />
-								封面与论文信息
+								封面
 							</>
 						}
+						trailing={
+							<DropdownMenu>
+								<DropdownMenuTrigger asChild>
+									<Button
+										variant="ghost"
+										size="icon"
+										className="size-6"
+										aria-label="设置封面"
+									>
+										<MoreHorizontal className="size-3.5" />
+									</Button>
+								</DropdownMenuTrigger>
+								<DropdownMenuContent align="end">
+									<DropdownMenuItem
+										onSelect={() => requestThesisDialog("metadata")}
+									>
+										编辑论文信息
+									</DropdownMenuItem>
+								</DropdownMenuContent>
+							</DropdownMenu>
+						}
 					/>
-					{outline
-						.filter(
-							(item) =>
-								item.section.kind === "abstract-cn" ||
-								item.section.kind === "abstract-en",
-						)
-						.map(renderSection)}
+					<TreeRow
+						depth={0}
+						expanded={!folded.has("abstract-group")}
+						onToggle={() => toggle("abstract-group")}
+						toggleLabel="展开或收起摘要"
+						onSelect={() => toggle("abstract-group")}
+						label={
+							<>
+								{folded.has("abstract-group") ? (
+									<Folder aria-hidden className={iconClass} />
+								) : (
+									<FolderOpen aria-hidden className={iconClass} />
+								)}
+								摘要
+							</>
+						}
+						trailing={
+							<span className="text-xs tabular-nums text-muted-foreground">
+								{abstractSections.length}
+							</span>
+						}
+					/>
+					{!folded.has("abstract-group") && (
+						<div role="group" aria-label="摘要内容">
+							{abstractSections.map(renderSection)}
+						</div>
+					)}
 					<TreeRow
 						depth={0}
 						expanded={!folded.has("body-group")}
@@ -443,28 +543,94 @@ export function ThesisOutline({
 						.map(renderSection)}
 					<TreeRow
 						depth={0}
-						onSelect={() => requestThesisDialog("bibliography")}
+						expanded={!folded.has("appendix-group")}
+						onToggle={() => toggle("appendix-group")}
+						toggleLabel="展开或收起附录"
+						onSelect={() => toggle("appendix-group")}
 						label={
 							<>
-								<BookOpenText aria-hidden className={iconClass} />
-								参考文献
+								{folded.has("appendix-group") ? (
+									<Folder aria-hidden className={iconClass} />
+								) : (
+									<FolderOpen aria-hidden className={iconClass} />
+								)}
+								附录
 							</>
 						}
 						trailing={
 							<span className="text-xs tabular-nums text-muted-foreground">
-								{project.bibliography.length}
+								{appendices.length}
 							</span>
 						}
 					/>
+					{!folded.has("appendix-group") && (
+						<div role="group" aria-label="附录内容">
+							{appendices.map(renderSection)}
+							{!appendices.length && (
+								<p className="px-6 py-2 text-xs text-muted-foreground">
+									可从上方 + 添加附录
+								</p>
+							)}
+						</div>
+					)}
 					{outline
-						.filter(
-							(item) =>
-								item.section.kind === "appendix" ||
-								item.section.kind === "acknowledgements",
-						)
+						.filter((item) => item.section.kind === "acknowledgements")
 						.map(renderSection)}
 				</div>
 			</SidebarSection>
+			<SidebarSection
+				id="document-bibliography"
+				title="参考文献"
+				icon={<BookOpenText aria-hidden className="size-3.5" />}
+				count={project.bibliography.length}
+				open={referencesOpen}
+				onOpenChange={setReferencesOpen}
+				className={referencesOpen ? "max-h-[40%] shrink-0" : "shrink-0"}
+				contentClassName="flex min-h-0 flex-col pb-0"
+				actions={
+					<Button
+						variant="ghost"
+						size="icon"
+						className="size-6"
+						aria-label="管理参考文献"
+						onClick={() => openBibliographyDialog()}
+					>
+						<SquarePen aria-hidden className="size-3.5" />
+					</Button>
+				}
+			>
+				<div ref={referencesList} className="min-h-0 overflow-y-auto pb-2">
+					{project.bibliography.map((entry) => (
+						<TreeRow
+							key={entry.id}
+							depth={0}
+							onSelect={() => openBibliographyDialog(entry.id)}
+							ariaLabel={`编辑文献：${entry.fields.title || "未命名文献"}`}
+							label={
+								<>
+									<BookOpenText aria-hidden className={iconClass} />
+									{entry.fields.title || "未命名文献"}
+								</>
+							}
+						/>
+					))}
+					{!project.bibliography.length && (
+						<div className="space-y-2 px-3 py-3">
+							<p className="text-xs text-muted-foreground">还没有参考文献</p>
+							<Button
+								variant="outline"
+								size="sm"
+								className="w-full"
+								onClick={() => openBibliographyDialog()}
+							>
+								<Plus aria-hidden className="size-3.5" />
+								添加参考文献
+							</Button>
+						</div>
+					)}
+				</div>
+			</SidebarSection>
+
 			<Dialog
 				open={!!deleting}
 				onOpenChange={(open) => {
@@ -524,6 +690,6 @@ export function ThesisOutline({
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>
-		</>
+		</div>
 	);
 }

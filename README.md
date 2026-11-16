@@ -85,9 +85,9 @@ pnpm tauri build --debug --bundles app
 
 ## 当前能力边界
 
-默认编辑界面使用真实 Typst SVG 页面；当前活动块由浏览器局部输入层覆盖，其他内容保留纸面。跨页、跨块或复杂选区采用局部输入，并保留论文页面，完成后可返回页面。浏览器输入层的断行和字形位置不保证与 Typst 逐字符一致。
+编辑与阅读始终显示同一份 Typst SVG，选择内容不会改变字体、行距和断行。透明原生输入负责键盘与组合输入；光标、选区和拖动位置使用编译器的字形坐标、源跨度和稳定 Block ID。封面文字双击直接填写，日期使用选择器；完整论文信息仍可从封面旁按钮或侧栏菜单打开。
 
-编译仍为整篇文档的原生 CLI 调用。尚未实现 DBV 的持久进程内 World、Glyph/Span 字符映射或按需单页传输。保留模块边界便于后续替换编译服务，不需要重新引入已删除的通用平台功能。
+排版进程保留 World、字体与编译缓存。输入后 35 毫秒请求更新，持续输入时最多等待 100 毫秒；SVG/字形先交付，PDF 在停顿后单独生成。当前仍传输整篇 SVG，没有按需单页传输；跨平台输入法与超长论文性能仍须分别实测。
 
 ## 来源与许可
 
@@ -96,6 +96,6 @@ pnpm tauri build --debug --bundles app
 - [Oleafly](https://github.com/Oleafly/Oleafly/tree/c7589760b1153d2ee6a5b92849a8538c1bf9790c)：应用组件和视觉基础。
 - [typst-wysiwyg](https://github.com/ortic/typst-wysiwyg/tree/0464c04d70a360535703481fe0b97a21ff453708)：块编辑源码，原 MIT 许可保留。
 - [ZUFE-Thesis-Typst](https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Typst/tree/019b424a0509662f3e12fa2205864b195fb84d52)：固定学校模板及编译器补丁。
-- [dbv-typst-editor](https://github.com/davidbuenov/dbv-typst-editor/tree/575c8fb100679f2b95a970223393c7269091cf63)：编译和定位架构参考，未复制其进程内引擎。
+- [dbv-typst-editor](https://github.com/davidbuenov/dbv-typst-editor/tree/575c8fb100679f2b95a970223393c7269091cf63)：Frame/Span 字形定位代码参考与适配，保留 MIT 许可。
 
 模板、CSL、字体和编译器各保留原许可，详见 [第三方声明](THIRD_PARTY_NOTICES.md)。图标使用项目提供的蓝色吉祥物。

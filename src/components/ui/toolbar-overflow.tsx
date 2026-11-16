@@ -312,6 +312,7 @@ export function ToolbarDropdown({
   heading,
   className,
   items,
+  onCloseAutoFocus,
 }: Readonly<{
   variant: "bar" | "menu";
   icon: LucideIcon;
@@ -321,6 +322,7 @@ export function ToolbarDropdown({
   heading?: string;
   className?: string;
   items: readonly ToolbarDropdownItem[];
+  onCloseAutoFocus?: (event: Event) => void;
 }>) {
   if (variant === "menu") {
     return (
@@ -336,6 +338,7 @@ export function ToolbarDropdown({
   return (
     <Popover
       ariaLabel={ariaLabel}
+      onCloseAutoFocus={onCloseAutoFocus}
       className={className}
       triggerClassName={chevron ? "gap-0.5 px-1.5" : undefined}
       trigger={

@@ -47,7 +47,7 @@
     }
 
     if node.func() == [ ].func() { result.push((value: " ", bold: bold, mono: false)) }
-    else if node.func() == text { result.push((value: node.text, bold: bold, mono: false)) }
+    else if node.func() == text { result.push((value: node.text, bold: bold, mono: false, source: node, source-offset: 0)) }
     else if node.func() == strong and node.fields().at("delta", default: 300) == 300 {
       let nested = runs(flat(node.body), bold: true, references: references)
       if nested == none { return none }

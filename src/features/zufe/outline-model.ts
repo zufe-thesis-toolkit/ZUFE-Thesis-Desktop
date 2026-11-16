@@ -123,13 +123,16 @@ export function buildThesisOutline(
 	});
 }
 
-/** A body container with no primary H1 needs its own level above its headings. */
+/** Account for section folders without duplicating the primary body heading. */
 export function outlineHeadingDepth(
 	item: OutlineSection,
 	heading: OutlineHeading,
 ): number {
 	return (
 		heading.level +
-		(item.section.kind === "body" && item.headings[0]?.level !== 1 ? 1 : 0)
+		((item.section.kind === "body" && item.headings[0]?.level !== 1) ||
+		["abstract-cn", "abstract-en", "appendix"].includes(item.section.kind)
+			? 1
+			: 0)
 	);
 }

@@ -40,19 +40,21 @@
     "@tiptap/extension-table": "^3.31.2",
     "@tiptap/pm": "^3.29.0",
     "@tiptap/starter-kit": "^3.29.0",
+    "@zufe/thesis-editor": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "date-fns": "^4.4.0",
     "i18next": "26.4.2",
     "lucide-react": "^0.577.0",
     "pdfjs-dist": "6.3.289",
     "react": "^19.3.0",
+    "react-day-picker": "^10.0.2",
     "react-dom": "^19.3.0",
     "react-i18next": "17.0.14",
     "react-resizable-panels": "^4.13.2",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.0",
-    "zustand": "^5.0.15",
-    "@zufe/thesis-editor": "workspace:*"
+    "zustand": "^5.0.15"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.14",

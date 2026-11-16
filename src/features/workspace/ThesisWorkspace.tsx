@@ -184,21 +184,10 @@ export function ThesisWorkspace({
                 </Button>
               </Tooltip>
               <span className="text-xs font-medium">可视编辑</span>
-              {state.mode === "continuous" && (
-                <Button
-                  size="xs"
-                  variant="outline"
-                  onClick={() => state.handle?.setMode("accurate")}
-                >
-                  返回页面
-                </Button>
-              )}
               <span className="ml-auto text-[0.6875rem] text-muted-foreground">
                 {state.compiling
                   ? "正在更新排版…"
-                  : state.mode === "accurate"
-                    ? "点击页面中的内容开始编辑"
-                    : "正在编辑所选内容"}
+                  : "点击页面中的内容开始编辑"}
               </span>
             </div>
             <ThesisHost projectId={state.projectId} />

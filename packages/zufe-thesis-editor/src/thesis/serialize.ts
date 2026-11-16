@@ -1,6 +1,7 @@
 import { serializeBibTeX } from './bibliography';
 import { plainText, safeAssetPath, type NodeJSON, type Project, type Section } from './model';
 import { buildRegistry, findBrokenReferences, objectLabel, sectionAvailable, type Target } from './references';
+import { SourceTracker } from './source-map';
 
 export interface GenerateOptions { preview?: boolean; anonymous?: boolean; }
 export function quoteTypst(value: string): string {
@@ -18,11 +19,16 @@ export function escapeTypst(value: string): string {
 function color(value: unknown): string | undefined {
   return typeof value === 'string' && /^#[\da-f]{3}([\da-f]{3})?([\da-f]{2})?$/i.test(value) ? `rgb(${quoteTypst(value)})` : undefined;
 }
-function formatted(node: NodeJSON): string {
-  let result = escapeTypst(node.text ?? '');
+function formatted(node: NodeJSON, context: Context): string {
+  let offset = 0;
+  let result = context.tracker ? context.tracker.text(node, char => {
+    const index = offset; offset += char.length;
+    const numbered = char === '.' && /^\s*\d+$/.test((node.text ?? '').slice(0, index)) && /^(?:\s|$)/.test((node.text ?? '').slice(index + 1));
+    return numbered ? '\\.' : escapeTypst(char);
+  }) : escapeTypst(node.text ?? '');
   for (const mark of node.marks ?? []) {
     switch (mark.type) {
-      case 'code': result = `#raw(${quoteTypst(node.text ?? '')})`; break;
+      case 'code': result = `#raw(${context.tracker ? '"' + context.tracker.text(node, char => quoteTypst(char).slice(1, -1)) + '"' : quoteTypst(node.text ?? '')})`; break;
       case 'bold': result = `#strong[${result}]`; break;
       case 'italic': result = `#emph[${result}]`; break;
       case 'strike': result = `#strike[${result}]`; break;
@@ -38,7 +44,7 @@ function formatted(node: NodeJSON): string {
   }
   return result;
 }
-interface Context { preview: boolean; targets: Map<string, Target>; }
+interface Context { preview: boolean; targets: Map<string, Target>; tracker?: SourceTracker }
 function missing(message: string, context: Context): string {
   if (!context.preview) throw new Error(message);
   return `#text(fill: red)[${escapeTypst(`［${message}］`)}]`;
@@ -51,14 +57,15 @@ function math(node: NodeJSON, context: Context, block: boolean): string {
 }
 function inline(node: NodeJSON, context: Context): string {
   return (node.content ?? []).map(child => {
-    if (child.type === 'text') return formatted(child);
-    if (child.type === 'hardBreak') return ' \\ ';
-    if (child.type === 'mathInline') return math(child, context, false);
-    if (child.type === 'footnote') return `#footnote[${escapeTypst(String(child.attrs?.content ?? ''))}]`;
+    if (child.type === 'text') return formatted(child, context);
+    const tracked = (source: string) => context.tracker?.token(child, source) ?? source;
+    if (child.type === 'hardBreak') return tracked(' \\ ');
+    if (child.type === 'mathInline') return tracked(math(child, context, false));
+    if (child.type === 'footnote') return tracked(`#footnote[${escapeTypst(String(child.attrs?.content ?? ''))}]`);
     if (child.type === 'reference') {
       const target = context.targets.get(String(child.attrs?.target ?? ''));
       if (!target?.available) return missing(target ? '引用目标未包含在本稿中' : '引用目标已不存在', context);
-      return `#ref(label(${quoteTypst(target.label)}))`;
+      return tracked(`#ref(label(${quoteTypst(target.label)}))`);
     }
     return inline(child, context);
   }).join('');
@@ -159,13 +166,13 @@ function serializeNode(node: NodeJSON, context: Context): string {
     case 'bulletList': case 'orderedList': result = serializeList(node, context); break;
     case 'horizontalRule': result = '#line(length: 100%)'; break;
     case 'pageBreak': result = '#pagebreak()'; break;
-    case 'text': result = formatted(node); break;
+    case 'text': result = formatted(node, context); break;
     case 'doc': case 'tableCell': case 'tableHeader': case 'listItem': result = serializeChildren(node, context); break;
     default: throw new Error(`不支持的论文内容块：${node.type}`);
   }
   const label = objectLabel(node);
   if (label && !(node.type === 'codeListing' && !attr(node, 'caption'))) result += ` <${label}>`;
-  return result;
+  return ['image', 'mathBlock', 'codeListing', 'horizontalRule', 'pageBreak'].includes(node.type) ? context.tracker?.token(node, result) ?? result : result;
 }
 
 function sectionSource(section: Section, context: Context): string {
@@ -187,17 +194,17 @@ function sectionSource(section: Section, context: Context): string {
 }
 
 /** Preview permits visible missing-value markers. Export validates before serialization. */
-export function generateProject(project: Project, options: GenerateOptions = {}): Record<string, string> {
+export function generateProject(project: Project, options: GenerateOptions = {}, tracker?: SourceTracker): Record<string, string> {
   const preview = options.preview ?? true;
   const anonymous = options.anonymous ?? false;
   if (!preview && !project.info.title.trim()) throw new Error('导出前请填写论文题目');
   if (!preview && findBrokenReferences(project, anonymous).length) throw new Error('请修复失效引用后再导出');
   const targets = new Map<string, Target>();
   buildRegistry(project, anonymous).forEach(target => { targets.set(target.id, target); targets.set(target.label, target); });
-  const context: Context = { preview, targets };
+  const context: Context = { preview, targets, tracker };
   const info = project.info;
   const fields: Record<string, unknown> = {
-    title: info.title.trim() || '未填写题目', 'title-en': info.titleEn, author: info.author,
+    title: info.title || '未填写题目', 'title-en': info.titleEn, author: info.author,
     degree: info.degree, 'report-style': info.degree === 'bachelor' ? info.reportStyle : 0,
     anonymous: false, provenance: true,
     department: info.department, major: info.major, 'student-id': info.studentId, supervisor: info.supervisor, class: info.class,
@@ -207,7 +214,13 @@ export function generateProject(project: Project, options: GenerateOptions = {})
   };
   const encode = (value: unknown): string => typeof value === 'string' ? quoteTypst(value)
     : Array.isArray(value) ? `(${value.map(item => quoteTypst(String(item))).join(', ')}${value.length ? ',' : ''})` : String(value);
-  const lines = Object.entries(fields).map(([key, value]) => `    ${key}: ${encode(value)},`).join('\n');
+  const coverKeys = new Set(['title', 'subtitle', 'author', 'student-id', 'supervisor', 'department', 'major', 'class', 'date-cn']);
+  const lines = Object.entries(fields).map(([key, value]) => {
+    const rendered = tracker && coverKeys.has(key) && typeof value === 'string' && !(key === 'title' && !info.title)
+      ? '"' + tracker.field(key === 'date-cn' ? 'date' : key, value, char => quoteTypst(char).slice(1, -1)) + '"'
+      : encode(value);
+    return `    ${key}: ${rendered},`;
+  }).join('\n');
   const files: Record<string, string> = {};
   const included: string[] = [];
   // Special parts are arranged by the template; body and appendices retain user order.
@@ -226,4 +239,9 @@ export function generateProject(project: Project, options: GenerateOptions = {})
     ')', '', ...included, '',
   ].join('\n');
   return files;
+}
+
+export function generateMappedProject(project: Project, options: GenerateOptions = {}) {
+  const tracker = new SourceTracker(project);
+  return tracker.finish(generateProject(project, options, tracker));
 }

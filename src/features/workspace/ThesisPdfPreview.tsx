@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 /** The Oleafly PDF renderer, with a reading mode independent of left-side editing. */
 export function ThesisPdfPreview() {
   const state = useThesisStore();
+  const loading = state.compiling || state.pdfLoading;
   const [mode, setMode] = useState<"continuous" | "paged">("continuous");
   const [scale, setScale] = useState(0.8);
   const [fitWidth, setFitWidth] = useState(true);
@@ -60,7 +61,7 @@ export function ThesisPdfPreview() {
     </div>
     {state.compileError && <div role="alert" className="shrink-0 border-b bg-destructive/5 px-3 py-2 text-xs text-destructive">{state.compileError}</div>}
     <div ref={scrollPane} className="relative min-h-0 flex-1 overflow-auto overscroll-contain" data-testid="thesis-pdf-scroll-pane">
-      {data ? <PdfViewer key={state.projectId} ref={viewer} data={data} scale={scale} layout={mode === "paged" ? "paged" : "single"} documentIdentity={state.projectId ?? "thesis-preview"} onPageChange={(current, total) => setPages({ current, total })} onLoadStateChange={load => { if (fitWidth && load.status === "ready") fitToWidth(); }} /> : <div className="flex h-full min-h-48 flex-col items-center justify-center gap-3 p-5 text-center text-sm text-muted-foreground"><FileText className="size-8 opacity-40" /><p>{state.compiling ? "正在生成预览…" : "排版后将在这里显示论文"}</p>{!state.compiling && <Button size="sm" variant="outline" onClick={compile}>生成预览</Button>}</div>}
+      {data ? <PdfViewer key={state.projectId} ref={viewer} data={data} scale={scale} layout={mode === "paged" ? "paged" : "single"} documentIdentity={state.projectId ?? "thesis-preview"} onPageChange={(current, total) => setPages({ current, total })} onLoadStateChange={load => { if (fitWidth && load.status === "ready") fitToWidth(); }} /> : <div className="flex h-full min-h-48 flex-col items-center justify-center gap-3 p-5 text-center text-sm text-muted-foreground"><FileText className="size-8 opacity-40" /><p>{loading ? "正在生成预览…" : "排版后将在这里显示论文"}</p>{!loading && <Button size="sm" variant="outline" onClick={compile}>生成预览</Button>}</div>}
     </div>
     <div className="flex min-h-9 shrink-0 flex-wrap items-center justify-between gap-1 border-t bg-background px-2 py-1 text-xs text-muted-foreground">
       <div className="flex items-center gap-0.5">

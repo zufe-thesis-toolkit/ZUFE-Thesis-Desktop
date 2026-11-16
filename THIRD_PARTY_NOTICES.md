@@ -26,8 +26,10 @@ The private thesis fonts used for local validation are not distributed.
 Existing open-source interface fonts retain their original licenses.
 
 davidbuenov/dbv-typst-editor at `575c8fb100679f2b95a970223393c7269091cf63`
-was studied as an architectural reference. Its in-process engine and glyph
-mapping implementation are not incorporated into this application.
+informs the frame traversal and span classification adapted in
+`resources/typst-patches/zufe-layout.rs`. Its [MIT license](licenses/dbv-typst-editor-MIT.txt)
+is retained. The application adds school-template provenance, serializer byte
+maps, and a persistent Typst CLI worker; it does not embed DBV’s whole engine.
 
 The inherited full dependency report is retained as provenance; removed dependencies
 are not thereby included in the current runtime.
