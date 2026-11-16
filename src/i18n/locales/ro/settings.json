@@ -1,0 +1,2700 @@
+{
+  "ai": {
+    "agents": {
+      "bridgePathLabel": "Executabil",
+      "bridgeSourceLabel": "Sursă",
+      "bridgeTitle": "Punte ACP",
+      "bridgeUnresolved": "Încă nu s-a găsit niciun executabil de punte.",
+      "checkAgain": "Verifică din nou",
+      "checkFailedTitle": "Agenții instalați nu au putut fi verificați",
+      "checkInstalled": "Verifică agenții instalați",
+      "checkingAction": "Se verifică",
+      "checkingDescription": "Poate dura un moment, cât timp Oleafly verifică instrumentele de linie de comandă de pe acest computer.",
+      "checkingInstalled": "Se verifică agenții instalați",
+      "checkingTitle": "Se caută agenți din linia de comandă",
+      "cliPathLabel": "Detectat la",
+      "cliTitle": "Instrument de linie de comandă",
+      "copySignInCommand": "Copiază comanda de autentificare",
+      "emptyDescription": "Instalează un agent de linie de comandă acceptat, apoi verifică din nou.",
+      "emptyTitle": "Nu s-a găsit niciun agent de linia de comandă",
+      "custom": {
+        "description": "Lipește o definiție de agent ca să înregistrezi un agent pe care Oleafly nu îl include.",
+        "hint": "Lipește o definiție de agent cu un pachet npm sau uv fixat pe versiune, un binar verificat ori un executabil instalat. Nu pune parole și chei API în acest JSON.",
+        "label": "Înregistrează un agent personalizat",
+        "submit": "Înregistrează definiția",
+        "title": "Adaugă un agent personalizat",
+        "useExample": "Folosește exemplul"
+      },
+      "install": {
+        "confirm": "Instalează",
+        "description": "Oleafly descarcă acest pachet fixat pe versiune în propriul lui folder de agenți. Agentul rulează apoi cu contul tău din linia de comandă atunci când începi o conversație.",
+        "installing": "Se instalează",
+        "location": "Folderul de agenți Oleafly, {{id}}/{{version}}",
+        "locationLabel": "Se instalează în",
+        "packageLabel": "Pachet",
+        "title": "Instalează puntea {{name}} {{version}}"
+      },
+      "installBridge": "Instalează puntea",
+      "installBridgeNextStep": "Instalează puntea ACP, apoi autentifică-te din instrumentul de linie de comandă.",
+      "intro": "Agenții din linia de comandă precum Claude Code, Codex și Gemini CLI se conectează prin Agent Client Protocol (ACP). Unii au nevoie de o punte, un mic adaptor pe care Oleafly îl instalează ca să poată vorbi cu ei. Fiecare agent își gestionează propriile modele, instrumente și autentificare, iar setările furnizorilor de API rămân separate. Folosește contul oficial din linia de comandă pentru autentificare: Oleafly nu importă tokenuri de cont și nu estimează cotele de abonament.",
+      "nextStepTitle": "Pasul următor",
+      "notReported": "Neraportat",
+      "notice": {
+        "installed": "{{name}} este instalat. Autentifică-te din linia lui de comandă înainte să începi o conversație.",
+        "registered": "{{name}} este înregistrat. Înregistrarea nu îl instalează și nu îl pornește.",
+        "removed": "Definiția agentului a fost eliminată. Fișierele instalate și conversațiile salvate rămân disponibile.",
+        "terminalOpen": "Terminalul proiectului este deschis. Rulează comanda de autentificare afișată pentru agentul tău, apoi reconectează conversația."
+      },
+      "openSignInTerminal": "Deschide terminalul de autentificare",
+      "openTerminal": "Deschide terminalul",
+      "platformLabel": "Platformă",
+      "refreshingStatus": "Se reîmprospătează starea agenților. Lista curentă rămâne pe loc.",
+      "registry": {
+        "description": "Caută în registrul ACP agenți din linia de comandă publicați de alte echipe.",
+        "hideDistribution": "Ascunde distribuția",
+        "register": "Înregistrează agentul",
+        "registered": "Înregistrat",
+        "reviewHint": "Intrările din registru descriu programe așa cum le prezintă editorii lor. Verifică distribuția înainte să o înregistrezi sau să o instalezi.",
+        "search": "Caută",
+        "searchLabel": "Găsește un agent din linia de comandă",
+        "searchPlaceholder": "Caută agenți din linia de comandă",
+        "searching": "Se caută",
+        "showDistribution": "Arată distribuția",
+        "title": "Găsește mai mulți agenți"
+      },
+      "sectionLabel": "Agenți din linia de comandă",
+      "signInCommandLabel": "Comandă de autentificare",
+      "versionLabel": "Versiune",
+      "updateBridge": "Actualizează puntea",
+      "program": {
+        "label": "Program",
+        "bridgeLabel": "Programul {{cli}}",
+        "notFound": "Nu a fost găsit pe acest computer",
+        "bridgeDefault": "Puntea folosește propria copie.",
+        "source": {
+          "auto": "Găsit automat",
+          "override": "Ales de tine",
+          "managed": "Instalat de Oleafly"
+        },
+        "choose": "Alege…",
+        "test": "Testează",
+        "testing": "Se testează",
+        "saving": "Se salvează",
+        "useAutomatic": "Folosește detectarea automată",
+        "useAnyway": "Folosește oricum",
+        "inputLabel": "Locația pentru {{name}}",
+        "pathPlaceholder": "De exemplu, {{example}}",
+        "saved": "Salvat. Oleafly va folosi acest program.",
+        "skippedTitle": "Fișiere omise de Oleafly",
+        "skippedReason": {
+          "notFound": "Lipsește",
+          "isDirectory": "Folder",
+          "notExecutable": "Nu poate fi pornit",
+          "unsupportedScript": "Tip de script neacceptat",
+          "guiProgram": "Aplicație desktop",
+          "interpreter": "Shell sau mediu de rulare",
+          "networkPath": "Locație din rețea"
+        },
+        "check": {
+          "ready": "{{name}} {{version}} a pornit și a răspuns.",
+          "readyNoVersion": "{{name}} a pornit și a răspuns.",
+          "notFound": "Nu există niciun fișier la {{path}}.",
+          "isDirectory": "{{path}} este un folder. Alege fișierul programului din el.",
+          "powershellScript": "Scripturile PowerShell nu pot fi pornite. Alege {{command}}.cmd sau {{command}}.exe.",
+          "unsupportedScript": "Oleafly nu poate porni direct {{file}}. Alege {{command}}.exe.",
+          "notExecutable": "{{path}} nu este un program pe care Oleafly îl poate porni.",
+          "guiProgram": "{{path}} este o aplicație desktop. Alege programul de linie de comandă.",
+          "interpreter": "{{path}} este un shell sau un mediu de rulare pentru scripturi. Alege chiar programul {{name}}.",
+          "networkPath": "{{path}} se află într-o locație din rețea. Alege un program de pe acest computer.",
+          "cliMissing": "Oleafly nu a putut rula {{cli}}. Alege programul {{cli}}.",
+          "bridgeMissing": "Puntea pentru {{name}} nu este încă instalată.",
+          "nodeMissing": "{{name}} are nevoie de Node.js, iar Oleafly nu l-a găsit.",
+          "nodeTooOld": "{{name}} are nevoie de o versiune mai nouă de Node.js.",
+          "startFailed": "{{name}} nu a putut fi pornit.",
+          "timeout": "{{name}} a pornit, dar nu a răspuns la timp.",
+          "exited": "{{name}} s-a oprit înainte să răspundă.",
+          "notAcp": "{{name}} a pornit, dar Oleafly nu i-a înțeles răspunsul.",
+          "needsSignIn": "{{name}} funcționează. Autentifică-te înainte să începi o conversație.",
+          "sessionFailed": "{{name}} a pornit, dar nu a putut deschide o conversație."
+        },
+        "getNode": "Descarcă Node.js",
+        "copyDetails": "Copiază detaliile",
+        "signIn": "Autentifică-te",
+        "afterSignIn": "Termină autentificarea în terminal, apoi testează din nou programul."
+      },
+      "experimental": {
+        "title": "Experimental",
+        "description": "Acestea folosesc părți în stadiu de ciornă din Agent Client Protocol. Se pot schimba sau pot înceta să funcționeze.",
+        "v2": "Folosește ACP v2 când este disponibil",
+        "v2Description": "Agenții care acceptă ciorna versiunii 2 o folosesc. Ceilalți agenți rămân la versiunea 1.",
+        "providers": "Permite agenților să folosească cheile mele API din Oleafly",
+        "providersDescription": "Un agent care își poate redirecționa apelurile către model folosește cheia pe care o alegi pe cardul lui. Cheia ajunge doar la procesul acelui agent."
+      },
+      "inactivity": {
+        "label": "Oprește un agent tăcut după",
+        "description": "Când un agent nu trimite nimic atâta timp, Oleafly îl oprește. Te poți reconecta.",
+        "minutes_one": "{{count}} minut",
+        "minutes_few": "{{count}} minute",
+        "minutes_other": "{{count}} de minute"
+      },
+      "protocolLabel": "Protocol",
+      "remembered": {
+        "title": "Alegeri memorate",
+        "effort": "Efort: {{name}}",
+        "mode": "Mod: {{name}}",
+        "forget": "Uită",
+        "none": "Conversațiile noi folosesc valorile implicite ale agentului."
+      },
+      "providers": {
+        "label": "Folosește cheia mea API din Oleafly",
+        "off": "Dezactivat (agentul se autentifică singur)",
+        "note": "Oleafly trimite cheia acestui agent când începe o conversație și o ține în afara transcrierilor.",
+        "unavailable": "Adaugă o cheie API în Setări, Asistentul AI, Furnizori și chei ca s-o folosești aici."
+      },
+      "hermes": {
+        "title": "Profilul Hermes pentru acest proiect",
+        "default": "Profil implicit (comun)",
+        "project": "Profilul proiectului",
+        "remote": "La distanță, prin SSH",
+        "profileName": "Profilul {{name}}",
+        "memory": "Memoria proiectului",
+        "memoryDescription": "Hermes ține minte lucruri de la o conversație la alta în acest proiect.",
+        "toolGateway": "Tool Gateway",
+        "toolGatewayDescription": "Folosește instrumentele găzduite pentru căutare pe web, imagini, vorbire și browser din abonamentul tău Nous.",
+        "status": {
+          "ready": "Gateway pornit",
+          "starting": "Gateway în curs de pornire",
+          "stopped": "Gateway oprit",
+          "unknown": "Starea gateway-ului este necunoscută",
+          "outdated": "Actualizează Hermes ca să verifici gateway-ul"
+        },
+        "refresh": "Verifică din nou",
+        "keepsRunning": "Deconectarea Oleafly nu oprește niciodată gateway-ul.",
+        "host": "Gazdă",
+        "port": "Port",
+        "folder": "Folderul proiectului pe acel computer",
+        "command": "Comanda Hermes",
+        "remoteProfile": "Profil (opțional)",
+        "test": "Testează conexiunea",
+        "testOk": "Conectat: {{version}}",
+        "save": "Salvează",
+        "sshNote": "Oleafly se autentifică doar cu cheile tale SSH.",
+        "folderHint": "Calea completă de pe acel computer, de exemplu /home/ada/paper.",
+        "needsValid": "Testează conexiunea și Salvează au nevoie de valori valide pentru: {{fields}}.",
+        "unsavedEdit": "Încă nesalvat. Salvează ca să folosești aceste modificări.",
+        "unsavedMode": "Încă nesalvat. Până salvezi, acest proiect continuă să folosească: {{mode}}.",
+        "errors": {
+          "hostRequired": "Introdu numele gazdei sau utilizator@gazdă.",
+          "hostInvalid": "Folosește doar litere, cifre, puncte, cratime și @, și nu începe cu o cratimă.",
+          "port": "Folosește un port de la 1 la 65535.",
+          "folderRequired": "Introdu calea completă a folderului de proiect de pe acel computer.",
+          "folderInvalid": "Folosește calea completă, începând cu /.",
+          "command": "Folosește hermes sau calea completă către el, începând cu /.",
+          "profile": "Folosește litere mici, cifre, cratime și liniuțe de subliniere."
+        }
+      }
+    },
+    "approvals": {
+      "file": {
+        "description": "Fișierul se află la ~/.oleafly/approvals.toml și se aplică fiecărui proiect de pe acest dispozitiv. Regulile de refuz blochează un instrument în orice mod de aprobare. Regulile de permitere au efect doar în modul Personalizat.",
+        "discard": "Renunță la modificări",
+        "emptyFile": "Deocamdată fișierul este gol.",
+        "help": {
+          "comments": "Comentariile care încep cu # se păstrează când salvezi de aici, dar o alegere „Întotdeauna în acest proiect” de pe un card de aprobare rescrie fișierul fără ele.",
+          "modes": "Primul tabel, <modesTable>[\"$approval_modes\"]</modesTable>, stabilește modul de aprobare pentru fiecare proiect: <ask>\"ask-for-approval\"</ask>, <approve>\"approve-for-me\"</approve>, <full>\"full-access\"</full> sau <custom>\"custom\"</custom>. Un proiect care nu apare în listă folosește Aprobă în locul meu.",
+          "openProject": "Proiectul deschis, {{name}}, are identificatorul <projectId>{{id}}</projectId>.",
+          "projectIds": "Identificatorii proiectelor sunt numele folderelor din ~/.oleafly/projects.",
+          "rules": "Apoi câte un tabel pentru fiecare identificator de proiect, cu o regulă pentru fiecare instrument: <allow>\"allow\"</allow> rulează instrumentul fără să întrebe, iar <deny>\"deny\"</deny> îl refuză. Regulile de refuz sunt respectate în orice mod, inclusiv în Acces complet. Regulile de permitere au efect doar în modul Personalizat.",
+          "toolNames": "Nume de instrumente pe care le poți folosi: <names>{{names}}</names> și orice instrument MCP, după numele lui complet din lista Instrumente."
+        },
+        "helpToggle": "Cum funcționează fișierul",
+        "insertExample": "Inserează un exemplu",
+        "reload": "Reîncarcă",
+        "saved": "Salvat. Regulile se aplică de la următorul apel de instrument.",
+        "saving": "Se salvează",
+        "title": "Fișierul cu reguli de aprobare"
+      },
+      "project": {
+        "allowed": "Întotdeauna permis",
+        "denied": "Întotdeauna refuzat",
+        "description": "Reguli salvate pentru {{name}}. Instrumentele refuzate rămân blocate în orice mod de aprobare. Instrumentele permise sar peste confirmare doar în modul Personalizat. Elimină o regulă ca să folosești politica standard de risc pentru acel instrument.",
+        "empty": "Încă nu există reguli salvate. Folosește „Întotdeauna în acest proiect” pe o cerere de aprobare ca să adaugi una.",
+        "removeRule": "Elimină regula pentru {{tool}}",
+        "thisProject": "acest proiect",
+        "title": "Aprobări pentru instrumente"
+      }
+    },
+    "budget": {
+      "clear": "Șterge bugetul",
+      "inputLabel": "Buget AI în dolari americani",
+      "inputPlaceholder": "Fără buget",
+      "limit": "Rulările se opresc când bugetul este atins.",
+      "save": "Salvează bugetul",
+      "spent": "Cheltuială estimată până acum: {{amount}}. Rulările se opresc când bugetul este atins.",
+      "title": "Buget AI"
+    },
+    "customProvider": {
+      "addDescription": "Conectează orice punct de acces compatibil cu OpenAI, după URL-ul lui de bază.",
+      "addTitle": "Adaugă un furnizor personalizat",
+      "baseUrlLabel": "URL de bază",
+      "baseUrlNote": "Cheia API salvată nu este trimisă către o adresă nouă. Introdu-o din nou sau lasă câmpul gol dacă noul server nu are nevoie de cheie.",
+      "baseUrlPlaceholder": "https://api.example.com/v1",
+      "discovery": {
+        "auth": "{{url}} a refuzat cheia API.",
+        "rejected": "{{url}} nu a returnat o listă de modele. Majoritatea serverelor locale au nevoie de /v1 la sfârșitul adresei, de exemplu http://localhost:13305/v1.",
+        "timeout": "{{url}} a durat prea mult să-și listeze modelele.",
+        "unreachable": "Nu s-a putut ajunge la {{url}}. Verifică dacă serverul rulează și dacă adresa este corectă.",
+        "unreadable": "{{url}} a răspuns, dar nu a listat niciun model. Verifică dacă serverul are un model descărcat."
+      },
+      "editDescription": "Schimbă numele sau URL-ul de bază.",
+      "editTitle": "Editează furnizorul personalizat",
+      "errors": {
+        "addFailed": "Furnizorul acela nu a putut fi adăugat.",
+        "baseUrlCredentials": "Pune cheia în câmpul Cheie API, nu în URL.",
+        "baseUrlHost": "URL-ului îi lipsește gazda.",
+        "baseUrlInvalid": "Introdu un URL complet, de exemplu https://api.example.com/v1 sau http://localhost:1234/v1.",
+        "baseUrlProtocol": "Folosește https:// sau http:// pentru un server local.",
+        "baseUrlQuery": "Șterge ? și tot ce urmează după el.",
+        "baseUrlRequired": "URL-ul de bază este obligatoriu.",
+        "idFormat": "Folosește doar litere mici, cifre și cratime, de exemplu acme.",
+        "idRequired": "Identificatorul este obligatoriu.",
+        "idTooLong": "Folosește cel mult 64 de caractere.",
+        "nameRequired": "Numele este obligatoriu.",
+        "saveFailed": "Furnizorul acela nu a putut fi salvat."
+      },
+      "idLabel": "Identificator",
+      "idPlaceholder": "acme",
+      "keyLabel": "Cheie API (opțional)",
+      "keyLabelKeepSaved": "Cheie API (lasă gol ca să păstrezi cheia salvată)",
+      "keyPlaceholder": "Lasă gol dacă nu este necesară",
+      "keyPlaceholderStored": "Cheia salvată rămâne dacă nu introduci alta",
+      "namePlaceholder": "Acme",
+      "presetsLabel": "Furnizori obișnuiți",
+      "reasoningEffortDescription": "Activează opțiunea dacă serverul acceptă câmpul reasoning_effort. Meniul Efort din chat oferă atunci Scăzut, Mediu și Ridicat.",
+      "reasoningEffortLabel": "Trimite efortul de raționament",
+      "saveAnyway": "Salvează oricum",
+      "submitAdd": "Adaugă furnizorul",
+      "submitAddAnyway": "Adaugă fără modele"
+    },
+    "instructions": {
+      "capabilitiesTitle": "Capabilitățile agentului",
+      "customDescription": "Se adaugă la fiecare cerere AI, ca stil și preferințe personale. Asistentul le urmează peste comportamentul lui implicit. Ele nu îi pot schimba instrumentele sau regulile de siguranță.",
+      "customPlaceholder": "de exemplu: Scrie întotdeauna în engleză britanică. Păstrează explicațiile scurte. Preferă pachetul enumitem pentru liste.",
+      "customTitle": "Instrucțiuni personalizate",
+      "defaultModelDescription": "Se folosește ori de câte ori începi o conversație nouă. Poți schimba modelul pentru o anumită conversație din panoul de discuție.",
+      "defaultModelTitle": "Modelul implicit pentru conversații",
+      "pdfCaptureDescription": "Îi permite agentului să transforme paginile compilate în imagini (verify_pdf_pages) pentru verificări vizuale ale aspectului. Dezactivează dacă preferi să nu trimiți imagini de pagină furnizorului tău.",
+      "pdfCaptureLabel": "Permite capturarea paginilor PDF pentru AI",
+      "reasoningSummariesDescription": "Modelele care gândesc înainte să răspundă trimit un scurt rezumat al raționamentului. Se aplică modelelor Anthropic și OpenAI.",
+      "reasoningSummariesLabel": "Arată rezumatele raționamentului",
+      "save": "Salvează instrucțiunile",
+      "saved": "Salvat",
+      "toolsHint": "Cere-i lucruri precum „repară erorile LaTeX”, „adaugă o secțiune Publicații” sau „recompilează și verifică PDF-ul”.",
+      "toolsTitle": "Asistentul acceptă momentan aceste instrumente"
+    },
+    "models": {
+      "addError": {
+        "duplicate": "Modelul acela este deja în listă.",
+        "empty": "Introdu un identificator de model.",
+        "spaces": "Identificatorii de model nu pot conține spații."
+      },
+      "addPlaceholder": "Adaugă un identificator de model",
+      "changeSummary": "{{added}} adăugate, {{removed}} eliminate",
+      "custom": "Personalizat",
+      "deleteAriaLabel": "Șterge modelul {{model}}",
+      "deleteDialog": {
+        "description": "Elimini „{{model}}” din lista de modele a acestui furnizor? Modelele incluse pot reveni prin Restabilește valorile implicite. Modelele personalizate pot fi adăugate din nou după identificator.",
+        "title": "Șterge modelul"
+      },
+      "deleteTooltip": "Șterge modelul",
+      "disableAll": "Dezactivează tot",
+      "empty": "Încă nu există modele. Adaugă unul mai jos.",
+      "enableAll": "Activează tot",
+      "enabledCount": "{{enabled}} din {{total}} activate",
+      "invalidKey": "Cheie API nevalidă.",
+      "metadata": {
+        "refreshFailed": "Datele despre modele nu au putut fi reîmprospătate.",
+        "unknownDate": "dată necunoscută",
+        "updated": "Datele despre modele au fost actualizate la {{date}}",
+        "updatedBundled": "Datele despre modele au fost actualizate la {{date}}, incluse în aplicație",
+        "updatedFromCache": "Datele despre modele au fost actualizate la {{date}}, din ultima descărcare"
+      },
+      "noChanges": "Nicio modificare",
+      "refresh": "Reîmprospătează",
+      "refreshThrottled": "Reîmprospătat acum un moment. Încearcă din nou în {{seconds}} s",
+      "restore": "Restabilește valorile implicite",
+      "restoreTooltip": "Adaugă la loc modelele incluse ale acestui furnizor",
+      "title": "Modele",
+      "unreachable": "Furnizorul nu a putut fi contactat.",
+      "unreadableList": "Furnizorul a returnat modele pe care Oleafly nu le-a putut citi.",
+      "updated": "Actualizat la {{time}}"
+    },
+    "personas": {
+      "addStarter": "Adaugă personajul",
+      "addStarterFailed": "{{name}} nu a putut fi adăugat. {{error}}",
+      "addStarterNamed": "Adaugă personajul {{name}}",
+      "colors": {
+        "forest": "Pădure",
+        "grape": "Strugure",
+        "ocean": "Ocean",
+        "slate": "Ardezie",
+        "sunset": "Apus"
+      },
+      "create": "Creează un personaj",
+      "delete": "Șterge personajul",
+      "deleteDescription": "Ștergi „{{name}}”? Promptul lui se elimină definitiv, iar orice conversație care îl folosește revine la instrucțiunile tale implicite.",
+      "deleteNamed": "Șterge personajul {{name}}",
+      "description": "Instrucțiuni refolosibile despre felul în care ar trebui să lucreze asistentul. Alege unul în conversație, pentru o anumită sarcină. Cât este selectat, îți înlocuiește instrucțiunile implicite.",
+      "edit": "Editează personajul",
+      "editNamed": "Editează personajul {{name}}",
+      "empty": "Încă nu ai adăugat niciun personaj.",
+      "form": {
+        "color": "Culoare",
+        "create": "Creează",
+        "createTitle": "Creează un personaj",
+        "description": "Stabilește instrucțiuni refolosibile despre felul în care ar trebui să lucreze asistentul.",
+        "editTitle": "Editează personajul",
+        "instructions": "Instrucțiuni",
+        "instructionsPlaceholder": "Verifică-mi textul din punctul de vedere al clarității și enumeră mai întâi problemele cele mai importante.",
+        "namePlaceholder": "Redactor concis",
+        "required": "Numele și promptul sunt obligatorii.",
+        "saveFailed": "Personajul acela nu a putut fi salvat."
+      },
+      "starters": {
+        "criticalReviewer": "Găsește slăbiciuni în argumente, metode, dovezi și prezentare.",
+        "documentEditor": "Repară textul, structura, citările și codul LaTeX sau Typst prin modificări punctuale și sigure.",
+        "figure": "Generează figuri și diagrame de calitate editorială, cu TikZ în LaTeX sau CeTZ în Typst.",
+        "researchWriter": "Redactează și structurează text științific fără să inventeze dovezi sau citări."
+      },
+      "suggestedDescription": "Începe cu unul dintre acestea, apoi modifică-i instrucțiunile ca să ți se potrivească.",
+      "suggestedTitle": "Personaje sugerate",
+      "title": "Personaje"
+    },
+    "providers": {
+      "addCustom": "Adaugă un furnizor personalizat",
+      "badge": {
+        "connected": "Conectat",
+        "notRunning": "Nu rulează",
+        "running": "Rulează",
+        "suggested": "Recomandat"
+      },
+      "blurbs": {
+        "anthropic": "Modele Claude, bune la cod și la scriere.",
+        "custom": "Furnizor personalizat.",
+        "deepseek": "Modele DeepSeek V4.",
+        "google": "Modele Gemini de la Google AI Studio.",
+        "groq": "Inferență foarte rapidă pe modele deschise.",
+        "mistral": "Modele Mistral și Codestral.",
+        "ollama": "Rulează modele pe computerul tău. Nu are nevoie de cheie: instalează Ollama și descarcă un model.",
+        "openai": "Modele GPT.",
+        "openrouter": "O singură cheie, acces la modele de la multe laboratoare.",
+        "perplexity": "Modele Sonar, cu ancorare în web în timp real.",
+        "xai": "Modele Grok de la xAI.",
+        "zai": "Modele GLM printr-un abonament Z.AI GLM Coding Plan."
+      },
+      "deleteKeyAriaLabel": "Șterge cheia {{provider}}",
+      "deleteKeyTooltip": "Șterge cheia",
+      "docs": "Documentație",
+      "editAriaLabel": "Editează {{provider}}",
+      "editTooltip": "Editează numele sau punctul de acces",
+      "getKey": "Obține o cheie",
+      "intro": "Conectează mai jos furnizorii pe care îi folosești. Cheile se păstrează doar local. Salvarea uneia o setează ca implicită. Poți trece de la un furnizor și de la un model la altul din meniul derulant al panoului de discuție.",
+      "keyPlaceholder": "Lipește aici cheia ta API",
+      "modelLabel": "Model",
+      "ollama": {
+        "active": "Activ",
+        "changeHost": "Schimbă gazda (avansat)",
+        "check": "Caută Ollama",
+        "checking": "Se verifică…",
+        "disconnect": "Deconectează",
+        "hideHost": "Ascunde gazda",
+        "installedHint": "Ollama este instalat aici. Pornirea lui durează puțin.",
+        "modelPlaceholder": "Alege un model de folosit",
+        "noModels": "Ollama rulează, dar nu are niciun model instalat. Rulează <pull>ollama pull llama3.2</pull>, apoi verifică din nou.",
+        "noneResponding": "Niciun Ollama nu răspunde la <host>{{host}}</host>.",
+        "notChecked": "Încă neverificat",
+        "notDetected": "Nedetectat",
+        "recheck": "Verifică din nou",
+        "runningModels_one": "Rulează · {{count}} model",
+        "runningModels_few": "Rulează · {{count}} modele",
+        "runningModels_other": "Rulează · {{count}} de modele",
+        "setupSteps": "1. Instalează de la <download>ollama.com <icon></icon></download> · 2. Pornește automat (sau rulează <serve>ollama serve</serve>) · 3. Descarcă un model, de exemplu <pull>ollama pull llama3.2</pull> · 4. Verifică din nou.",
+        "start": "Pornește Ollama"
+      },
+      "removeAriaLabel": "Elimină {{provider}}",
+      "removeDialog": {
+        "description": "Elimini „{{provider}}”? Cheia lui salvată și lista lui de modele se șterg odată cu el.",
+        "title": "Elimină furnizorul personalizat"
+      },
+      "removeTooltip": "Elimină furnizorul personalizat",
+      "replaceKey": "Înlocuiește cheia",
+      "status": {
+        "error": "Eroare: {{message}}",
+        "errorFallback": "Cheia nu a putut fi validată.",
+        "valid": "Cheia este validă. Modelele sunt pregătite mai jos.",
+        "validating": "Se verifică cheia..."
+      }
+    },
+    "section": {
+      "agentsLoading": "Se încarcă agenții…",
+      "errors": {
+        "invalidKey": "Cheie API nevalidă.",
+        "keyNotKept": "URL-ul de bază a fost salvat, dar cheia nu. Introdu cheia din nou.",
+        "providerGone": "Furnizorul acela nu mai există.",
+        "providerIdInUse": "Identificatorul acela de furnizor este deja folosit."
+      },
+      "messages": {
+        "keyRemoved": "Cheia {{provider}} a fost eliminată.",
+        "keyRemovedAccessDisabled": "Cheia {{provider}} a fost eliminată. Accesul AI este dezactivat.",
+        "keySavedCheckedOnUse": "Cheia {{provider}} a fost salvată. Se verifică la prima folosire.",
+        "keySavedModelsNotListed": "Cheia {{provider}} a fost salvată, dar nu a fost listat niciun model. {{reason}}",
+        "ollamaConnected": "Ollama conectat · {{model}}",
+        "preferencesReset": "Preferințele Asistentului AI au revenit la valorile implicite.",
+        "providerAdded": "{{provider}} a fost adăugat.",
+        "providerAddedAt": "{{provider}} a fost adăugat la {{url}}.",
+        "providerAddedWithoutModels": "{{provider}} a fost adăugat fără modele. Adaugă mai jos un model după nume.",
+        "providerConnected": "{{provider}} este conectat.",
+        "providerUpdated": "{{provider}} a fost actualizat.",
+        "providerUpdatedWithoutModels": "{{provider}} a fost actualizat. Lista lui de modele nu a putut fi reîmprospătată."
+      },
+      "reset": {
+        "confirmWithProject": "Readu preferințele Asistentului AI la valorile implicite, inclusiv disponibilitatea modelelor, abilitățile activate și bugetul acestui proiect. Furnizorul și modelul active, cheile furnizorilor, personajele, regulile de aprobare, istoricul de utilizare și serverele MCP rămân neschimbate.",
+        "confirmWithoutProject": "Readu preferințele Asistentului AI la valorile implicite, inclusiv disponibilitatea modelelor și abilitățile activate. Furnizorul și modelul active, cheile furnizorilor, personajele, regulile de aprobare, istoricul de utilizare și serverele MCP rămân neschimbate.",
+        "sectionName": "Asistentul AI"
+      },
+      "tabs": {
+        "agents": "Agenți din linia de comandă",
+        "instructions": "Instrucțiuni",
+        "mcp": "MCP",
+        "personas": "Personaje",
+        "providers": "Furnizori și chei",
+        "skills": "Abilități"
+      }
+    },
+    "skills": {
+      "addFolder": "Adaugă un folder",
+      "addFolderDialogTitle": "Adaugă un folder de abilități",
+      "catalog": {
+        "allDomains": "Toate",
+        "description": "Abilități suplimentare pentru domenii de cercetare specifice. Instalează una ca să o adaugi în lista de mai sus.",
+        "domainFilterLabel": "Filtrează raftul după domeniu",
+        "empty": "Catalogul nu are abilități suplimentare de instalat.",
+        "install": "Instalează",
+        "loading": "Se încarcă catalogul...",
+        "messages": {
+          "installed": "{{name}} a fost instalată.",
+          "removed": "{{name}} a fost eliminată."
+        },
+        "progress": {
+          "downloading": "Se descarcă...",
+          "downloadingPercent": "Se descarcă {{percent}}%",
+          "extracting": "Se despachetează...",
+          "extractingPercent": "Se despachetează {{percent}}%",
+          "failed": "Instalarea a eșuat.",
+          "finishing": "Se încheie instalarea..."
+        },
+        "refresh": "Reîmprospătează",
+        "source": {
+          "bundled": "Catalog inclus",
+          "bundledOffline": "Catalog inclus, rețeaua nu a putut fi contactată",
+          "cached": "Catalog din cache de la cdn.oleafly.com, adus ultima dată la {{when}}",
+          "cachedOffline": "Catalog din cache de la cdn.oleafly.com, adus ultima dată la {{when}}, rețeaua nu a putut fi contactată",
+          "cachedUnknown": "Catalog din cache de la cdn.oleafly.com, adus ultima dată la o oră necunoscută",
+          "cachedUnknownOffline": "Catalog din cache de la cdn.oleafly.com, adus ultima dată la o oră necunoscută, rețeaua nu a putut fi contactată",
+          "remote": "Catalog de la cdn.oleafly.com, adus la {{when}}",
+          "remoteUnknown": "Catalog de la cdn.oleafly.com, adus la o oră necunoscută"
+        },
+        "title": "Raftul pe domenii",
+        "uninstall": "Dezinstalează",
+        "update": "Actualizează"
+      },
+      "changedForProject": "Modificată pentru acest proiect",
+      "createSkill": "Creează o abilitate",
+      "description": "Asistentul încarcă instrucțiunile complete ale unei abilități doar când are nevoie de ele sau imediat, dacă scrii /identificator-abilitate în conversație. O abilitate pe care o activezi aici este activă în toate proiectele. Ca s-o schimbi doar în proiectul deschis, comută la Acest proiect.",
+      "editAria": "Editează {{name}}",
+      "editor": {
+        "createDescription": "Creează o ciornă SKILL.md în folderul tău de abilități Oleafly.",
+        "createTitle": "Creează o abilitate",
+        "descriptionPlaceholder": "Verifică dacă fiecare afirmație are sprijin.",
+        "editDescription": "Ajustează metadatele și instrucțiunile păstrate în SKILL.md.",
+        "editTitle": "Editează abilitatea",
+        "instructions": "Instrucțiuni",
+        "instructionsHint": "Lasă gol ca să se creeze un schelet minimal de instrucțiuni.",
+        "instructionsPlaceholder": "Enumeră când se folosește această abilitate și pașii pe care ar trebui să îi urmeze asistentul.",
+        "namePlaceholder": "Verificator de afirmații",
+        "requiredAll": "Numele, descrierea și instrucțiunile sunt obligatorii.",
+        "requiredBasics": "Numele și descrierea sunt obligatorii.",
+        "submitCreate": "Creează"
+      },
+      "empty": "Nu s-a găsit nicio abilitate. Adaugă un folder sau creează una.",
+      "fileCount_one": "{{count}} fișier",
+      "fileCount_few": "{{count}} fișiere",
+      "fileCount_other": "{{count}} de fișiere",
+      "groups": {
+        "shelf": "Raftul pe domenii",
+        "user": "Abilitățile tale"
+      },
+      "invalidBadge": "Nevalidă",
+      "loadFailed": "Abilitățile nu au putut fi încărcate. {{message}}",
+      "loading": "Se încarcă abilitățile...",
+      "messages": {
+        "added": "{{name}} a fost adăugată.",
+        "created": "{{name}} a fost creată.",
+        "editorClosed": "Editorul de abilități nu mai este deschis.",
+        "removed": "{{name}} a fost eliminată.",
+        "saved": "{{name}} a fost salvată.",
+        "updated": "{{name}} a fost actualizată."
+      },
+      "missingDescription": "Această abilitate are nevoie de o descriere.",
+      "phases": {
+        "authoring": "Redactare",
+        "communication": "Comunicare",
+        "figures": "Figuri",
+        "research": "Cercetare",
+        "review": "Recenzie",
+        "submission": "Trimitere",
+        "tooling": "Instrumente"
+      },
+      "removeAria": "Elimină {{name}}",
+      "removeDialog": {
+        "description": "Elimini „{{name}}” și folderul ei din Oleafly? Această acțiune nu poate fi anulată.",
+        "title": "Elimină abilitatea"
+      },
+      "resetProject": "Resetează",
+      "resetProjectAria": "Readu {{name}} la setarea pentru toate proiectele",
+      "scope": {
+        "device": "Toate proiectele",
+        "label": "Unde se aplică aceste setări",
+        "project": "Acest proiect"
+      },
+      "search": {
+        "ariaLabel": "Caută în abilități și în raftul pe domenii",
+        "empty": "Nicio abilitate nu se potrivește",
+        "placeholder": "Caută abilități"
+      },
+      "share": {
+        "description": "Leagă-ți abilitățile în folderele pe care ceilalți agenți de programare de pe acest computer le citesc deja, ca să scrii o abilitate o singură dată și să o poată folosi orice agent.",
+        "emptyBody": "Nu s-a găsit niciun alt folder de agent pe acest computer.",
+        "status": {
+          "linked": "{{linked}} din {{total}} legate",
+          "undetected": "Negăsit pe acest dispozitiv",
+          "unsupported": "Neacceptat pe acest sistem"
+        },
+        "summary": {
+          "checking": "Se verifică folderele agenților",
+          "linked_one": "{{linked}} din {{count}} agent este legat",
+          "linked_few": "{{linked}} din {{count}} agenți sunt legați",
+          "linked_other": "{{linked}} din {{count}} de agenți sunt legați",
+          "none": "Nu s-a găsit niciun alt folder de agent"
+        },
+        "title": "Împarte abilitățile cu ceilalți agenți de pe acest computer"
+      },
+      "source": {
+        "added": "Adăugată",
+        "bundled": "Inclusă",
+        "catalog": "Instalată"
+      },
+      "tier": {
+        "credits": "De la {{credits}}",
+        "native": "Flux de lucru Oleafly",
+        "shelf": "Abilitate din raftul pe domenii",
+        "shelfWithLicense": "Raftul pe domenii, {{license}}",
+        "user": "Abilitatea ta",
+        "vendored": "Abilitate preluată"
+      },
+      "title": "Abilități",
+      "updateAction": "Actualizează",
+      "updateDialog": {
+        "description": "Înlocuiești „{{name}}” cu cea mai recentă versiune inclusă? Modificările locale asupra fișierelor ei se vor pierde.",
+        "title": "Actualizează abilitatea"
+      },
+      "useInAllProjectsAria": "Folosește {{name}} în toate proiectele",
+      "useInProjectAria": "Folosește {{name}} în acest proiect",
+      "validateAria": "Validează {{name}}",
+      "shadowNote": "Este disponibilă o versiune Oleafly mai nouă a acestei abilități.",
+      "replaceAction": "Folosește versiunea Oleafly",
+      "replaceTitle": "Înlocuiești copia ta pentru {{name}}?",
+      "replaceBody": "Copia ta se mută într-un folder de rezervă. Nu se șterge nimic.",
+      "replaced": "Copia ta este în {{path}}."
+    },
+    "tools": {
+      "tabLabel": "Instrumente",
+      "loading": "Se încarcă setările Instrumentelor…",
+      "modelTitle": "Model pentru Instrumente",
+      "modelDescription": "Conversia din imagine în LaTeX, imaginile cu ecuații și fișierele PDF scanate folosesc acest model. Alegerea automată folosește Ollama, așa că imaginile rămân pe acest computer. Dacă Ollama nu rulează sau nu are niciun model care citește imagini, conversiile din imagine în LaTeX și în Typst din editor trimit imaginea la modelul asistentului. Poți alege și un agent din linia de comandă conectat, cum ar fi Claude Code. Folosește propria ta autentificare, deci nu are nevoie de cheie API.",
+      "ocrHint": "Pentru cele mai bune rezultate locale, descarcă un model OCR în Ollama:",
+      "mathpix": {
+        "title": "Mathpix",
+        "description": "Opțional. Mathpix citește ecuații, tabele și fișiere PDF scanate și îți facturează propriul cont Mathpix pentru fiecare imagine și pagină.",
+        "docs": "Obține chei Mathpix",
+        "appIdLabel": "ID-ul aplicației",
+        "appKeyLabel": "Cheia aplicației",
+        "save": "Salvează cheile",
+        "remove": "Elimină cheile",
+        "connected": "Conectat ca {{appId}}",
+        "saved": "Cheile Mathpix au fost salvate.",
+        "removed": "Cheile Mathpix au fost eliminate.",
+        "privacy": "Oleafly îi cere lui Mathpix să nu-ți păstreze imaginile și șterge fiecare PDF de pe Mathpix după ce citește rezultatul."
+      }
+    }
+  },
+  "appearance": {
+    "app": {
+      "accent": {
+        "description": "Se folosește pentru butoane, selecții și cursorul din editor.",
+        "label": "Culoare de accent",
+        "swatchAriaLabel": "Accent {{name}}"
+      },
+      "appIcon": {
+        "about": "Unde apare pictograma aplicației",
+        "aurora": "Auroră",
+        "blue": "Albastră",
+        "classic": "Clasică",
+        "coral": "Coral",
+        "description": "Alege pictograma pe care Oleafly o arată în Dock sau în bara de activități cât timp este deschis.",
+        "iridescent": "Irizat",
+        "label": "Pictograma aplicației",
+        "light": "Deschisă",
+        "mint": "Mentă",
+        "note": "Finder, meniul Start și lansatoarele de aplicații arată în continuare pictograma implicită.",
+        "ocean": "Ocean",
+        "pastel": "Pastel",
+        "prism": "Prismă",
+        "sunset": "Apus"
+      },
+      "bgPattern": {
+        "description": "Alege modelul din spatele raftului de proiecte.",
+        "dots": "Puncte",
+        "grid": "Grilă",
+        "label": "Model de fundal"
+      },
+      "dock": {
+        "bottom": "Jos",
+        "description": "Alege unde stă bara de pe ecranul principal.",
+        "label": "Poziția barei",
+        "left": "Stânga",
+        "right": "Dreapta"
+      },
+      "font": {
+        "description": "Alege pentru meniuri, panouri și dialoguri orice font instalat pe computer.",
+        "label": "Fontul aplicației"
+      },
+      "fontSize": {
+        "description": "Scalează textul din meniuri, panouri și butoane.",
+        "label": "Dimensiunea fontului aplicației"
+      },
+      "zoom": {
+        "description": "Face tot Oleafly mai mare sau mai mic, inclusiv editorul și PDF-ul.",
+        "label": "Zoom",
+        "option": "{{value}}%"
+      },
+      "theme": {
+        "description": "Varianta Sistem urmează sistemul de operare și se schimbă odată cu el.",
+        "label": "Aspect"
+      }
+    },
+    "customTheme": {
+      "cleared": "Personalizarea temei a fost ștearsă.",
+      "customCss": {
+        "description": "Declarațiile opționale se aplică doar în interiorul aplicației. Regulile, importurile și adresele URL sunt blocate.",
+        "label": "Declarații CSS limitate la aplicație"
+      },
+      "darkRestored": "Elementele temei întunecate au fost restabilite.",
+      "description": "Schimbă elementele de culoare ale aplicației pentru fiecare mod. Modificările se salvează local și au efect imediat.",
+      "exportTheme": "Exportă tema",
+      "fileTooLarge": "Fișierul temei depășește 128 KiB.",
+      "importFileAriaLabel": "Importă un fișier de temă",
+      "importTheme": "Importă o temă",
+      "imported": "Tema a fost importată și aplicată.",
+      "importedSkippedMore_one": "Tema a fost importată și aplicată. S-a sărit peste {{count}} element pe care Oleafly nu îl folosește: {{tokens}} și altele.",
+      "importedSkippedMore_few": "Tema a fost importată și aplicată. S-a sărit peste {{count}} elemente pe care Oleafly nu le folosește: {{tokens}} și altele.",
+      "importedSkippedMore_other": "Tema a fost importată și aplicată. S-a sărit peste {{count}} de elemente pe care Oleafly nu le folosește: {{tokens}} și altele.",
+      "importedSkipped_one": "Tema a fost importată și aplicată. S-a sărit peste {{count}} element pe care Oleafly nu îl folosește: {{tokens}}.",
+      "importedSkipped_few": "Tema a fost importată și aplicată. S-a sărit peste {{count}} elemente pe care Oleafly nu le folosește: {{tokens}}.",
+      "importedSkipped_other": "Tema a fost importată și aplicată. S-a sărit peste {{count}} de elemente pe care Oleafly nu le folosește: {{tokens}}.",
+      "lightRestored": "Elementele temei deschise au fost restabilite.",
+      "modeDark": "Mod întunecat",
+      "modeFieldsetAriaLabel": "Modul de temă de editat",
+      "modeLight": "Mod deschis",
+      "pickColorDark": "Alege culoarea {{token}} pentru modul întunecat",
+      "pickColorLight": "Alege culoarea {{token}} pentru modul deschis",
+      "radius": {
+        "description": "Folosește o valoare precum 8px, 0.5rem sau 1em. Lasă gol pentru valoarea implicită.",
+        "label": "Raza colțurilor"
+      },
+      "resetAll": "Resetează tot",
+      "resetMode": "Resetează",
+      "title": "Personalizarea temei",
+      "tokenInputDark": "Elementul {{token}} pentru modul întunecat",
+      "tokenInputLight": "Elementul {{token}} pentru modul deschis",
+      "tokens": {
+        "accent": "Accent",
+        "accentForeground": "Text pe accent",
+        "background": "Fundal",
+        "border": "Contur",
+        "card": "Panou",
+        "cardForeground": "Text pe panou",
+        "destructive": "Pericol",
+        "destructiveForeground": "Text pe pericol",
+        "foreground": "Text",
+        "input": "Conturul câmpurilor",
+        "muted": "Estompat",
+        "mutedForeground": "Text estompat",
+        "popover": "Fereastră flotantă",
+        "popoverForeground": "Text pe fereastra flotantă",
+        "primary": "Principal",
+        "primaryForeground": "Text pe principal",
+        "ring": "Inel de focalizare",
+        "secondary": "Secundar",
+        "secondaryForeground": "Text pe secundar",
+        "sidebar": "Bară laterală",
+        "sidebarAccent": "Accentul barei laterale",
+        "sidebarAccentForeground": "Text pe accentul barei laterale",
+        "sidebarBorder": "Conturul barei laterale",
+        "sidebarForeground": "Text în bara laterală"
+      }
+    },
+    "editor": {
+      "autoCloseBrackets": {
+        "description": "Inserează automat parantezele de închidere.",
+        "label": "Închidere automată a parantezelor"
+      },
+      "autoCloseEnvironments": {
+        "description": "Inserează \\end când apeși Enter după \\begin.",
+        "label": "Închidere automată a mediilor"
+      },
+      "autoCloseMath": {
+        "description": "Împerechează $, \\( și \\[ pe măsură ce scrii.",
+        "label": "Închidere automată a formulelor"
+      },
+      "groupScripts": {
+        "description": "Pune între acolade un indice sau un exponent imediat ce are mai mult de un caracter, astfel x^10 devine x^{10}. În Typst, x^-1 devine x^(-1).",
+        "label": "Acolade pentru indici și exponenți"
+      },
+      "autocomplete": {
+        "description": "Arată completările de cod pe măsură ce scrii. Ctrl+Space le deschide oricum, chiar dacă este dezactivată.",
+        "label": "Completare automată"
+      },
+      "font": {
+        "description": "Alege pentru fișierele sursă orice font instalat pe computer.",
+        "label": "Fontul editorului",
+        "monospace": "Monospațiat"
+      },
+      "cjkFont": {
+        "description": "Se folosește pentru caracterele chinezești, japoneze și coreene care lipsesc din Fontul editorului.",
+        "label": "Font CJK"
+      },
+      "useAppFont": {
+        "description": "Editorul urmează fontul și dimensiunea fontului aplicației.",
+        "disabledHint": "Dezactivează Folosește fontul aplicației ca să schimbi asta.",
+        "label": "Folosește fontul aplicației"
+      },
+      "fontSize": {
+        "description": "Stabilește dimensiunea textului din editorul de sursă.",
+        "label": "Dimensiunea fontului din editor",
+        "custom": "Personalizată",
+        "customLabel": "Dimensiune personalizată a fontului din editor, în pixeli"
+      },
+      "ghostCompletion": {
+        "description": "Arată completarea probabilă după cursor. Apasă Tab ca să o accepți.",
+        "label": "Sugestie în text"
+      },
+      "stickyScroll": {
+        "description": "Păstrează în partea de sus secțiunile, titlurile și mediile curente în timp ce derulezi.",
+        "label": "Derulare cu antet fix"
+      },
+      "theme": {
+        "dark": {
+          "description": "Tema editorului cât timp aplicația este întunecată.",
+          "label": "Tema în modul întunecat"
+        },
+        "light": {
+          "description": "Tema editorului cât timp aplicația este deschisă.",
+          "label": "Tema în modul deschis"
+        }
+      },
+      "colors": {
+        "description": "Schimbă orice culoare a unei teme a editorului. Modificările se păstrează pentru fiecare temă.",
+        "editing": "Se editează {{theme}}",
+        "editorGroup": "Editor",
+        "mode": {
+          "dark": "Mod întunecat",
+          "light": "Mod deschis"
+        },
+        "modeAriaLabel": "Tema de personalizat",
+        "names": {
+          "background": "Fundal",
+          "command": "Comenzi",
+          "comment": "Comentarii",
+          "environment": "Medii",
+          "formatting": "Formatare",
+          "heading": "Titluri",
+          "lineNumbers": "Numere de linie",
+          "link": "Linkuri",
+          "math": "Formule",
+          "name": "Nume și chei",
+          "reference": "Citări și referințe",
+          "selection": "Selecție",
+          "structure": "Preambul și importuri",
+          "symbol": "Paranteze și simboluri",
+          "text": "Text",
+          "value": "Valori și șiruri"
+        },
+        "pick": "Alege o culoare pentru {{color}}",
+        "previewAriaLabel": "Limbajul previzualizării",
+        "reset": "Resetează",
+        "syntaxGroup": "Sintaxă",
+        "title": "Culorile editorului",
+        "useThemeColor": "Folosește culoarea temei pentru {{color}}"
+      },
+      "keymap": {
+        "description": "Alege setul de scurtături folosit de editorul de sursă.",
+        "label": "Scurtături",
+        "options": {
+          "default": "Implicit",
+          "emacs": "Emacs",
+          "vim": "Vim"
+        }
+      },
+      "lineHeight": {
+        "description": "Stabilește spațierea verticală dintre liniile de sursă.",
+        "label": "Înălțimea liniei",
+        "options": {
+          "compact": "Compactă",
+          "normal": "Normală",
+          "wide": "Largă",
+          "custom": "Personalizată"
+        },
+        "customLabel": "Înălțime personalizată a liniei"
+      },
+      "letterSpacing": {
+        "customLabel": "Spațiere personalizată a literelor, în pixeli",
+        "description": "Adaugă spațiu între caracterele din editorul de sursă. Lasă și mai mult loc în jurul cursorului.",
+        "label": "Spațierea literelor",
+        "option": "+{{value}}px",
+        "options": {
+          "normal": "Normală",
+          "custom": "Personalizată"
+        }
+      },
+      "cursorWidth": {
+        "label": "Lățimea cursorului",
+        "description": "Setează cât de gros este cursorul din editor.",
+        "option": "{{width}}px"
+      },
+      "cursorHeight": {
+        "label": "Înălțimea cursorului",
+        "description": "Setează cât de înalt este cursorul din editor. Linie îl face la fel de înalt ca întreaga linie.",
+        "options": {
+          "text": "Text",
+          "line": "Linie"
+        }
+      },
+      "cursorBlinking": {
+        "label": "Clipirea cursorului",
+        "description": "Setează cum clipește cursorul din editor. Oprit îl lasă fix.",
+        "options": {
+          "blink": "Clipire",
+          "smooth": "Lin",
+          "phase": "Fază",
+          "expand": "Extindere",
+          "off": "Oprit"
+        }
+      },
+      "cursorColor": {
+        "label": "Culoarea cursorului",
+        "description": "Temele deschise și cele întunecate ale editorului au fiecare propria culoare a cursorului. Până alegi una, se folosește culoarea temei.",
+        "light": "Deschisă",
+        "dark": "Întunecată",
+        "pickLight": "Alege culoarea cursorului pentru temele deschise ale editorului",
+        "pickDark": "Alege culoarea cursorului pentru temele întunecate ale editorului",
+        "useTheme": "Folosește culorile temei"
+      },
+      "lineWrap": {
+        "description": "Rupe liniile lungi în loc să derulezi lateral.",
+        "label": "Rupe liniile lungi"
+      },
+      "highlightCurrentLine": {
+        "label": "Evidențiază linia curentă",
+        "description": "Colorează fundalul liniei pe care se află cursorul."
+      },
+      "tabSize": {
+        "description": "Spațiile inserate pentru fiecare nivel de indentare și lățimea cu care se afișează un tab.",
+        "label": "Dimensiunea tabului"
+      },
+      "mathPreview": {
+        "description": "Arată formula randată deasupra celei în care se află cursorul.",
+        "label": "Previzualizarea formulelor"
+      },
+      "keepVisualMode": {
+        "description": "Când ești în modul Vizual, un salt din cuprins, de la o referință sau de la o problemă deschide fișierul tot în modul Vizual. Dacă opțiunea e oprită, saltul trece la Cod.",
+        "label": "Rămâi în modul Vizual"
+      },
+      "typst": {
+        "title": "Typst",
+        "formatOnSave": {
+          "description": "Aranjează fișierele Typst cu typstyle când apeși ⌘S sau Ctrl+S. Salvarea automată nu le atinge.",
+          "label": "Formatează la salvare"
+        },
+        "lineWidth": {
+          "description": "typstyle rupe liniile mai lungi decât această valoare.",
+          "label": "Lățimea liniei la formatare"
+        },
+        "indent": {
+          "description": "Spațiile pentru fiecare nivel de indentare în codul Typst formatat.",
+          "label": "Indentarea la formatare"
+        },
+        "inlayHints": {
+          "description": "Arată numele parametrilor înaintea argumentelor în apelurile de funcții Typst.",
+          "label": "Indicii cu numele parametrilor"
+        },
+        "lint": {
+          "description": "Verifică fișierele Typst pentru greșeli probabile ori de câte ori sunt salvate. Activarea sau dezactivarea repornește serverul de limbaj Typst.",
+          "label": "Verificări lint Typst"
+        }
+      },
+      "fileMove": {
+        "label": "Când un fișier este mutat",
+        "description": "Actualizează căile către un fișier redenumit sau mutat în sursele LaTeX, Typst și Markdown.",
+        "options": {
+          "ask": "Întreabă",
+          "always": "Actualizează mereu",
+          "never": "Nu actualiza niciodată"
+        }
+      }
+    },
+    "files": {
+      "hidden": {
+        "addAriaLabel": "Adaugă un tipar de fișiere ascunse",
+        "description": "Alege ce fișiere și foldere generate rămân în afara arborelui de proiect.",
+        "inputAriaLabel": "Numele sau tiparul fișierului de ascuns",
+        "placeholder": "Adaugă un nume de fișier sau un tipar",
+        "removeAriaLabel": "Elimină {{pattern}} din fișierele ascunse",
+        "title": "Ascunde fișiere din arborele de fișiere"
+      },
+      "homeView": {
+        "description": "Alege cum sunt aranjate proiectele în bibliotecă.",
+        "grid": "Grilă",
+        "label": "Vizualizarea implicită de pe ecranul principal",
+        "list": "Listă"
+      },
+      "openIn": {
+        "description": "Alege aranjarea folosită la deschiderea unui proiect.",
+        "label": "Deschide proiectele în"
+      },
+      "showTree": {
+        "description": "Deschide arborele de fișiere sursă ori de câte ori intri într-un proiect.",
+        "label": "Arată arborele de fișiere la deschidere"
+      }
+    },
+    "fontSizeOption": "{{size}}px",
+    "fontNotInstalled": "{{font}} nu este instalat, așa că se folosește fontul implicit.",
+    "preview": {
+      "darkMode": {
+        "description": "Inversează implicit culorile PDF-ului. Poți schimba oricând culorile din bara previzualizării.",
+        "label": "Mod întunecat pentru PDF"
+      },
+      "hoverPreview": {
+        "description": "Arată ultima pagină compilată atunci când treci cu mouse-ul peste un proiect din bibliotecă.",
+        "label": "Previzualizează PDF-ul la trecerea cu mouse-ul"
+      }
+    },
+    "sectionName": "Aspect",
+    "tabs": {
+      "app": "Aplicație",
+      "editor": "Editor",
+      "files": "Proiect",
+      "pdf": "Previzualizare PDF",
+      "terminal": "Terminal",
+      "notes": "Notițe"
+    },
+    "terminal": {
+      "colorTheme": {
+        "ariaLabel": "Tema de culoare a terminalului",
+        "description": "Alege paleta de culori ANSI a terminalului.",
+        "label": "Temă de culoare",
+        "optionDark": "{{name}} · întunecată",
+        "optionLight": "{{name}} · deschisă"
+      },
+      "colors": {
+        "background": "Fundal",
+        "backgroundAriaLabel": "Culoarea de fundal a terminalului",
+        "cursor": "Cursor",
+        "cursorAriaLabel": "Culoarea cursorului din terminal",
+        "description": "Ajustează culorile de bază păstrând paleta ANSI aleasă.",
+        "followingAppTheme": "Urmează tema aplicației: paletă întunecată în modul întunecat, paletă deschisă în modul deschis. Alege mai sus o paletă anume ca să le poți personaliza.",
+        "foreground": "Text",
+        "foregroundAriaLabel": "Culoarea textului din terminal",
+        "label": "Culorile terminalului"
+      },
+      "confirmClose": {
+        "description": "Întreabă mai întâi când un program încă rulează într-un terminal pe care îl închizi, inclusiv când închizi proiectul sau ieși din aplicație.",
+        "label": "Întreabă înainte să închizi un terminal ocupat"
+      },
+      "copyOnSelect": {
+        "description": "Copiază textul din terminal imediat ce îl selectezi.",
+        "label": "Copiază la selectare"
+      },
+      "cursorBlink": {
+        "description": "Fă cursorul din terminal să clipească.",
+        "label": "Cursor care clipește"
+      },
+      "cursorStyle": {
+        "ariaLabel": "Stilul cursorului din terminal",
+        "bar": "Bară",
+        "block": "Bloc",
+        "description": "Alege forma cursorului din terminal.",
+        "label": "Stilul cursorului",
+        "underline": "Linie dedesubt"
+      },
+      "font": {
+        "ariaLabel": "Familia de fonturi a terminalului",
+        "description": "Alege fontul monospațiat folosit de terminal.",
+        "label": "Fontul terminalului"
+      },
+      "fontSize": {
+        "description": "Stabilește dimensiunea textului din terminal.",
+        "label": "Dimensiunea fontului din terminal"
+      },
+      "fontWeight": {
+        "description": "Stabilește grosimea textului obișnuit din terminal.",
+        "label": "Grosimea fontului obișnuit"
+      },
+      "fontWeightBold": {
+        "description": "Stabilește grosimea textului aldin din terminal.",
+        "label": "Grosimea fontului aldin"
+      },
+      "optionIsMeta": {
+        "description": "Trimite către shell combinațiile cu tasta Option ca Meta. Option nu mai scrie caractere speciale.",
+        "label": "Folosește Option ca Meta"
+      },
+      "scrollback": {
+        "ariaLabel": "Istoricul de derulare al terminalului",
+        "description": "Câte rânduri păstrează fiecare terminal. Mai multe rânduri folosesc mai multă memorie.",
+        "label": "Istoric de derulare",
+        "lines_one": "{{value}} rând",
+        "lines_few": "{{value}} rânduri",
+        "lines_other": "{{value}} de rânduri"
+      },
+      "openWith": {
+        "ariaLabel": "Terminalul în care se deschid folderele și comenzile",
+        "builtin": "Terminal încorporat",
+        "cmd": "Linie de comandă",
+        "description": "Se folosește pentru „Deschide în terminal” din Explorator și pentru comenzile pe care Oleafly le rulează pentru tine, de exemplu autentificarea unui agent. Panoul terminalului folosește mereu terminalul încorporat.",
+        "gnome-terminal": "GNOME Terminal",
+        "iterm": "iTerm",
+        "konsole": "Konsole",
+        "label": "Deschide folderele în",
+        "mac-terminal": "Terminal",
+        "notFound": "{{name}} (nu a fost găsit)",
+        "powershell": "PowerShell",
+        "systemDefault": "Implicit de la sistem ({{name}})",
+        "windows-terminal": "Windows Terminal",
+        "x-terminal-emulator": "Terminalul implicit al sistemului"
+      },
+      "shell": {
+        "ariaLabel": "Programul shell al terminalului",
+        "description": "Terminalele noi pornesc acest shell. Terminalele deschise îl păstrează pe al lor.",
+        "label": "Shell",
+        "notFound": "{{name}} (nu a fost găsit)",
+        "notFoundNote": "{{name}} nu este disponibil pe acest computer, deci terminalele noi nu pot porni. Alege alt shell.",
+        "options": {
+          "auto": "Implicit ({{name}})",
+          "cmd": "Linie de comandă",
+          "custom": "Cale personalizată",
+          "defaultShell": "Programul shell implicit",
+          "gitBash": "Git Bash",
+          "powershell": "Windows PowerShell",
+          "pwsh": "PowerShell 7",
+          "wsl": "WSL"
+        },
+        "path": {
+          "ariaLabel": "Calea personalizată către shell",
+          "description": "Programul pe care îl rulează terminalele noi.",
+          "label": "Calea către shell",
+          "missing": "Introdu calea completă către un shell. Terminalele noi nu pot porni până nu o faci."
+        },
+        "windowsOnly": "{{name}} (doar Windows)",
+        "windowsOnlyNote": "{{name}} rulează doar pe Windows. Terminalele noi de aici pornesc în schimb {{fallback}}.",
+        "windowsOnlyNoteDefault": "{{name}} rulează doar pe Windows. Terminalele noi de aici pornesc în schimb shell-ul implicit."
+      },
+      "shiftEnter": {
+        "ariaLabel": "Shift+Enter în terminal",
+        "description": "Ce trimite Shift+Enter programului din terminal. Un rând nou lasă instrumentele de tip chat, precum Claude Code, să adauge un rând la promptul lor. Enter trimite, ca tasta Enter.",
+        "enter": "Trimite Enter",
+        "label": "Shift+Enter",
+        "newline": "Inserează un rând nou"
+      },
+      "startWithProject": {
+        "description": "Pornește shell-ul la deschiderea unui proiect, nu prima dată când arăți terminalul.",
+        "label": "Pornește shell-ul odată cu proiectul"
+      }
+    },
+    "zen": {
+      "fullScreen": {
+        "description": "Umple ecranul în modul Zen și restabilește fereastra la ieșire.",
+        "label": "Treci pe ecran complet"
+      },
+      "showPdf": {
+        "description": "Dacă PDF-ul este ascuns în modul Zen, îl deschide lângă editor la compilare.",
+        "label": "Arată PDF-ul la compilare"
+      },
+      "title": "Modul Zen"
+    }
+  },
+  "checkpoints": {
+    "afterCompile": {
+      "description": "Oleafly îl salvează în fundal și numai dacă sursa s-a schimbat.",
+      "label": "Salvează un punct de control după fiecare compilare reușită"
+    },
+    "config": {
+      "loadFailed": "Setările punctelor de control nu au putut fi încărcate.",
+      "saveFailed": "Setările punctelor de control nu au putut fi salvate."
+    },
+    "description": "Un punct de control înregistrează fișierele sursă folosite de o compilare reușită.",
+    "notifyOnFailure": {
+      "description": "Oleafly îți spune când un punct de control nu poate fi salvat, inclusiv la probleme de stocare sau la fișiere pe care nu le-a putut captura.",
+      "label": "Arată o notificare când un punct de control nu poate fi salvat"
+    },
+    "title": "Puncte de control"
+  },
+  "citations": {
+    "actions": {
+      "removeApiKey": "Elimină cheia API",
+      "removeEmail": "Elimină adresa de e-mail",
+      "removeKey": "Elimină cheia",
+      "saveApiKey": "Salvează cheia API",
+      "saveEmail": "Salvează adresa de e-mail",
+      "saveKey": "Salvează cheia"
+    },
+    "braveSearch": {
+      "docsLink": "Brave Search API",
+      "hint": "Opțional. Permite asistentului să caute pe web când furnizorul lui nu are propria căutare.",
+      "keyLabel": "Cheie Brave Search API",
+      "keyRemoveFailed": "Cheia Brave Search API nu a putut fi eliminată.",
+      "keyRemoved": "Cheia Brave Search API a fost eliminată",
+      "keySaveFailed": "Cheia Brave Search API nu a putut fi salvată.",
+      "keySaved": "Cheia Brave Search API a fost salvată"
+    },
+    "connected": "Conectat",
+    "description": "Gestionează credențialele folosite de sursele de căutare științifică.",
+    "keyFree": {
+      "description": "Aceste surse sunt disponibile fără cheie API.",
+      "title": "Surse fără credențiale"
+    },
+    "openAlex": {
+      "docsLink": "Limitele de acces OpenAlex",
+      "emailLabel": "Adresa de contact OpenAlex",
+      "emailPlaceholder": "you@example.com",
+      "emailRemoveFailed": "Adresa de contact OpenAlex nu a putut fi eliminată.",
+      "emailRemoved": "Adresa de contact OpenAlex a fost eliminată",
+      "emailSaveFailed": "Adresa de contact OpenAlex nu a putut fi salvată.",
+      "emailSaved": "Adresa de contact OpenAlex a fost salvată",
+      "hint": "O cheie API este recomandată. OpenAlex cere chei pentru acces obișnuit, iar căutările fără cheie împart o cotă zilnică mică. O adresă de contact activează și accesul preferențial. Amândouă rămân pe acest dispozitiv.",
+      "keyLabel": "Cheie API OpenAlex",
+      "keyRemoveFailed": "Cheia API OpenAlex nu a putut fi eliminată.",
+      "keyRemoved": "Cheia API OpenAlex a fost eliminată",
+      "keySaveFailed": "Cheia API OpenAlex nu a putut fi salvată.",
+      "keySaved": "Cheia API OpenAlex a fost salvată"
+    },
+    "semanticScholar": {
+      "docsLink": "Informații despre API-ul Semantic Scholar",
+      "hint": "O cheie API este opțională. Căutările anonime folosesc limitele publice ale Semantic Scholar.",
+      "keyLabel": "Cheie API Semantic Scholar",
+      "keyRemoveFailed": "Cheia API Semantic Scholar nu a putut fi eliminată.",
+      "keyRemoved": "Cheia API Semantic Scholar a fost eliminată",
+      "keySaveFailed": "Cheia API Semantic Scholar nu a putut fi salvată.",
+      "keySaved": "Cheia API Semantic Scholar a fost salvată"
+    },
+    "serper": {
+      "docsLink": "Serper API",
+      "hint": "Opțional. Activează sursa Google Scholar din Căutarea de citări, prin Serper. Fără o cheie, acea sursă este sărită atunci când o selectezi.",
+      "keyLabel": "Cheie API Serper",
+      "keyRemoveFailed": "Cheia API Serper nu a putut fi eliminată.",
+      "keyRemoved": "Cheia API Serper a fost eliminată",
+      "keySaveFailed": "Cheia API Serper nu a putut fi salvată.",
+      "keySaved": "Cheia API Serper a fost salvată"
+    },
+    "tavily": {
+      "docsLink": "Tavily API",
+      "hint": "Opțional. Permite asistentului să caute pe web când furnizorul lui nu are propria căutare.",
+      "keyLabel": "Cheie Tavily API",
+      "keyRemoveFailed": "Cheia Tavily API nu a putut fi eliminată.",
+      "keyRemoved": "Cheia Tavily API a fost eliminată",
+      "keySaveFailed": "Cheia Tavily API nu a putut fi salvată.",
+      "keySaved": "Cheia Tavily API a fost salvată"
+    },
+    "title": "Căutare de citări",
+    "webSearchOrder": "Pentru căutarea pe web, asistentul folosește întâi Brave, apoi Tavily, apoi Serper."
+  },
+  "cite": {
+    "apa": "Aceeași referință în stil APA se află în spatele opțiunii Cite this repository de pe GitHub",
+    "description": "Oleafly este gratuit și open source și rămâne așa atât timp cât lumea știe că există. Dacă ți-a ajutat o lucrare, o singură intrare în bibliografia ta îi spune următorului cercetător de unde vine instrumentul. Copiaz-o, lipește-o în fișierul tău .bib și citează cheia <citeKey>oleafly</citeKey>.",
+    "title": "Citează Oleafly în lucrarea ta"
+  },
+  "downloads": {
+    "actions": {
+      "addToProject": "Adaugă în proiect",
+      "allDownloaded": "Toate sunt descărcate",
+      "download": "Descarcă",
+      "downloadAll": "Descarcă tot"
+    },
+    "fontAddedToProject": "Fontul {{family}} a fost adăugat în acest proiect. Folosește-l după nume, de exemplu {{example}}.",
+    "fontAlreadyInProject": "Fontul {{family}} este deja în acest proiect.",
+    "yourTemplates": {
+      "toggle": "Gestionează șabloanele tale",
+      "import": "Importă un șablon",
+      "empty": "Încă nu ai șabloane proprii. Importă unul aici, salvează un proiect ca șablon din meniul lui sau generează unul în galeria de șabloane.",
+      "aiDescription": "Șablon generat cu AI",
+      "customDescription": "Șablonul tău",
+      "deleteTitle": "Șterge șablonul",
+      "deleteDescription": "Ștergi „{{name}}” din șabloanele tale? Proiectele pe care le-ai creat deja din el își păstrează propria copie.",
+      "deleted": "„{{name}}” a fost șters din șabloanele tale",
+      "deleteFailed": "„{{name}}” nu a putut fi șters."
+    },
+    "fontPacks": {
+      "lato": {
+        "description": "Un font sans-serif umanist și cald, folosit de multe șabloane moderne de CV.",
+        "label": "Lato"
+      },
+      "ptsans": {
+        "description": "Un sans-serif curat și neutru, care se citește bine pe ecran și pe hârtie.",
+        "label": "PT Sans"
+      },
+      "ptserif": {
+        "description": "Un serif de tranziție rafinat, potrivit pentru documente academice și executive.",
+        "label": "PT Serif"
+      },
+      "typst-cjk": {
+        "description": "Noto Sans și Serif CJK, Fandol și LXGW WenKai. Ele țin locul și pentru SimSun, SimHei și KaiTi.",
+        "label": "Chineză, japoneză și coreeană"
+      },
+      "typst-icons": {
+        "description": "Font Awesome 6 și 7 Free și Noto Color Emoji.",
+        "label": "Pictograme și emoji"
+      },
+      "typst-mono": {
+        "description": "JetBrains Mono, IBM Plex Mono, Inconsolata, Fira Mono, Cascadia Code și Source Code Pro.",
+        "label": "Cod"
+      },
+      "typst-sans": {
+        "description": "Source Sans, Source Serif, Noto, Fira, Roboto, Inter, Open Sans și IBM Plex.",
+        "label": "Sans și serif moderne"
+      },
+      "typst-text": {
+        "description": "TeX Gyre, Latin Modern, CMU, Liberation, DejaVu, Libertine, Libertinus și New Computer Modern Sans și Mono.",
+        "label": "Text clasic"
+      }
+    },
+    "fonts": {
+      "empty": "Nu există fonturi de descărcat.",
+      "engineNote": "Motorul LuaLaTeX (pentru fișiere PDF etichetate și accesibile) se gestionează în secțiunea Motor LaTeX.",
+      "heading": "Fonturi",
+      "tooltip": "Unele șabloane folosesc aceste fonturi open-source. Se descarcă doar când e nevoie, ca Oleafly să rămână mic. Când creezi un astfel de șablon, fonturile sunt copiate în proiect, așa că se compilează offline. Proiectele Typst pot folosi un font descărcat după nume, dacă proiectul nu dezactivează fonturile sistemului. Pentru LaTeX, deschide un proiect și fă clic pe „Adaugă în proiect” ca să copiezi fontul în el."
+    },
+    "packProgress": "{{index}} din {{total}}",
+    "progress": "{{label}} ({{index}} din {{total}})",
+    "size": {
+      "kilobytes": "{{value}} KB",
+      "megabytes": "{{value}} MB"
+    },
+    "tabs": {
+      "fonts": "Fonturi",
+      "templates": "Șabloane",
+      "dictionaries": "Dicționare",
+      "sources": "Surse"
+    },
+    "templates": {
+      "empty": "Nu există pachete de șabloane de descărcat.",
+      "heading": "Șabloane",
+      "tooltip": "Pachetele suplimentare de șabloane se descarcă la cerere, ca Oleafly să rămână mic. Descarcă un pachet de aici ca să îi folosești șabloanele offline sau elimină-le mai târziu ca să eliberezi spațiu."
+    },
+    "dictionaries": {
+      "empty": "Încă nu este descărcată nicio limbă suplimentară.",
+      "heading": "Dicționare ortografice",
+      "note": "Alege o limbă în secțiunea General ca să o descarci. Cele cinci pachete incluse sunt mereu disponibile și nu apar aici.",
+      "tooltip": "Cinci pachete de limbă vin cu Oleafly. Orice altă limbă se descarcă la cerere, când o alegi ca dicționar ortografic, și se păstrează aici ca să funcționeze offline după aceea. Eliminarea uneia eliberează spațiul și revine la setarea aplicației."
+    },
+    "errors": {
+      "fontDownloadFailed": "Fontul nu a putut fi descărcat.",
+      "fontsDownloadFailed": "Fonturile nu au putut fi descărcate.",
+      "fontRemoveFailed": "Fontul nu a putut fi eliminat.",
+      "fontAddFailed": "Fontul nu a putut fi adăugat în acest proiect.",
+      "packDownloadFailed": "Pachetul de șabloane nu a putut fi descărcat.",
+      "packsDownloadFailed": "Pachetele de șabloane nu au putut fi descărcate.",
+      "packRemoveFailed": "Pachetul de șabloane nu a putut fi eliminat.",
+      "templateDownloadFailed": "Șablonul nu a putut fi descărcat.",
+      "packsRefreshFailed": "Nu s-au putut căuta pachete noi."
+    },
+    "typstFonts": {
+      "heading": "Fonturi pentru Typst",
+      "tooltip": "Fonturi gratuite pe care le cer multe șabloane Typst. După descărcare, orice proiect Typst le poate folosi, mai puțin un proiect care dezactivează fonturile sistemului."
+    },
+    "packs": {
+      "browse": "Răsfoiește",
+      "back": "Înapoi la pachete",
+      "count_one": "{{count}} șablon",
+      "count_few": "{{count}} șabloane",
+      "count_other": "{{count}} de șabloane",
+      "installedCount": "{{installed}} din {{total}} instalate",
+      "downloadPack": "Descarcă pachetul",
+      "refresh": "Caută pachete noi",
+      "searchPacks": "Caută pachete",
+      "searchTemplates": "Caută șabloane",
+      "noPacks": "Niciun pachet nu se potrivește",
+      "noTemplates": "Niciun șablon nu se potrivește",
+      "loading": "Se încarcă șabloanele",
+      "loadFailed": "Pachetul nu a putut fi încărcat.",
+      "retry": "Încearcă din nou",
+      "installed": "Instalat",
+      "engineFilter": "Motor",
+      "kindFilter": "Tip",
+      "languageFilter": "Limbă",
+      "allEngines": "Toate motoarele",
+      "allKinds": "Toate tipurile",
+      "allLanguages": "Toate limbile",
+      "groups": {
+        "curated": "Selectate",
+        "community": "Comunitate",
+        "typst": "Typst",
+        "university": "Universități"
+      },
+      "preview": {
+        "image": "Prima pagină din {{name}}",
+        "previous": "Șablonul anterior",
+        "next": "Șablonul următor",
+        "engine": "Motor",
+        "license": "Licență",
+        "kind": "Tip",
+        "languages": "Limbi",
+        "country": "Țară",
+        "institution": "Instituție",
+        "originalSource": "Sursa originală",
+        "getTemplate": "Obține acest șablon",
+        "useTemplate": "Folosește acest șablon",
+        "getAndCreate": "Obține și creează proiectul"
+      }
+    },
+    "sources": {
+      "save": "Salvează",
+      "environment": "Variabila {{variable}} setează această opțiune la {{value}} pe acest computer. Elimin-o ca să alegi aici.",
+      "files": {
+        "heading": "De unde vin descărcările",
+        "intro": "Oleafly verifică fiecare descărcare după o sumă de control SHA-256 inclusă în aplicație, așa că o oglindă nu îți poate da un alt fișier.",
+        "addressLabel": "Adresa oglinzii",
+        "addressPlaceholder": "https://mirror.example.edu/oleafly",
+        "choices": {
+          "automatic": {
+            "name": "Mai întâi oglinda Oleafly",
+            "detail": "Descărcările vin de la {{host}}. Dacă nu poate fi accesat, Oleafly folosește gazda originală."
+          },
+          "original": {
+            "name": "Gazdele originale",
+            "detail": "Descărcările vin direct de pe GitHub și de pe gazdele proprii ale celorlalte proiecte. Fișierele găzduite doar de Oleafly vin în continuare de pe oglinda sa."
+          },
+          "custom": {
+            "name": "Propria ta oglindă",
+            "detail": "O copie a oglinzii {{host}} pe propriul tău server, cum ar fi oglinda unei universități sau a unui laborator. Oleafly încearcă mai întâi această oglindă, apoi oglinda Oleafly, apoi gazdele originale."
+          }
+        }
+      },
+      "repository": {
+        "heading": "Depozitul de pachete TeX",
+        "intro": "tlmgr descarcă de aici pachetele TeX Live când adaugi unul. TinyTeX instalat de Oleafly folosește mereu acest depozit. TeX Live-ul tău îl folosește doar dacă introduci o adresă.",
+        "addressLabel": "Adresa depozitului",
+        "addressPlaceholder": "https://mirror.example.edu/CTAN/systems/texlive/tlnet",
+        "choices": {
+          "automatic": {
+            "name": "Cea mai apropiată oglindă CTAN",
+            "detail": "{{host}} trimite fiecare cerere la o oglindă CTAN din apropierea ta."
+          },
+          "custom": {
+            "name": "Un depozit anume",
+            "detail": "O oglindă CTAN sau depozitul TeX Live propriu al instituției tale. Adresa se termină cu /systems/texlive/tlnet."
+          }
+        },
+        "miktex": "MiKTeX are propriul manager de pachete, așa că această setare nu îl afectează."
+      }
+    }
+  },
+  "engine": {
+    "choices": {
+      "latexmk": {
+        "detail": "Doar pentru proiecte în care ai încredere. Rulează o distribuție TeX locală, care poate citi fișierele accesibile contului tău. Acceptă seturi complete de pachete și fluxuri cu mai multe treceri. Execuția comenzilor din sistem rămâne o permisiune separată, per proiect.",
+        "name": "latexmk (TeX din sistem)"
+      },
+      "tectonic": {
+        "detail": "Vine cu Oleafly. Rapid, offline, fără configurare. Acoperă LaTeX simplu și cele mai obișnuite pachete.",
+        "name": "Tectonic (inclus)"
+      }
+    },
+    "defaultEngine": {
+      "heading": "Motorul de compilare implicit",
+      "tooltip": "Se aplică proiectelor noi. Fiecare proiect își fixează propriul motor în project.json, așa că cine deschide același proiect îl compilează la fel, indiferent de această setare."
+    },
+    "distributions": {
+      "automatic": "Automat",
+      "automaticTooltip": "Lasă din nou Oleafly să aleagă: întâi un TeX complet din sistem, apoi TinyTeX.",
+      "chooseFolder": "Alege un folder TeX",
+      "chooseFolderHint": "Dacă TeX e instalat într-un loc unde Oleafly nu caută, alege aici folderul lui. Merge folderul care conține latexmk, dar și folderul anului TeX Live de deasupra lui, de exemplu texlive/2026.",
+      "chooseFolderTitle": "Alege folderul instalării tale TeX",
+      "empty": "Nu s-a detectat nicio distribuție TeX pe această mașină.",
+      "heading": "Gestionează distribuțiile TeX",
+      "inUse": "În uz",
+      "inUseTooltip": "Compilările latexmk rulează din această distribuție.",
+      "rowTooltip": "Inclusă cu {{tools}}. Oleafly își rulează instrumentele TeX din {{binDir}}.",
+      "rowTooltipNoTools": "În această instalare nu s-a găsit niciun latexmk sau tlmgr. Oleafly își rulează instrumentele TeX din {{binDir}}.",
+      "tinytexChooseHint": "Compilările folosesc în continuare distribuția marcată „În uz”. Ca să comuți după instalare, dă clic pe „Folosește pentru compilări” la TinyTeX.",
+      "tooltip": "Tot ce poate folosi motorul latexmk pe această mașină. TinyTeX se instalează fără drepturi de administrator. Instalările de sistem (MacTeX, TeX Live, MiKTeX) sunt detectate automat.",
+      "use": "Folosește pentru compilări"
+    },
+    "latexmkMissing": "nu s-a găsit latexmk",
+    "latexmkNeedsPerl": "latexmk are nevoie de Perl",
+    "markdown": {
+      "downloading": "Se descarcă…",
+      "heading": "Compilator Markdown",
+      "install": "Instalează pandoc",
+      "repair": "Repară Pandoc",
+      "note": "Alegerea altui motor PDF pentru Markdown sau a unui pandoc din sistem în locul celui gestionat nu este încă disponibilă.",
+      "status": {
+        "checking": "Se caută pandoc…",
+        "installing": "Se aduce o versiune fixată de pandoc. Prima dată durează un moment.",
+        "missing": "Nu a fost găsit. Oleafly poate descărca un pandoc compatibil (2.19 sau mai nou) în propriul lui folder. Nimic altceva din sistemul tău nu se schimbă.",
+        "ready": "Detectat. Proiectele Markdown se convertesc în LaTeX cu pandoc, apoi se compilează cu Tectonic-ul inclus."
+      },
+      "tectonicDetail": "Tehnoredactează codul LaTeX produs de pandoc. Vine cu Oleafly și nu necesită configurare.",
+      "tooltip": "Proiectele Markdown sunt convertite cu pandoc (Pandoc Markdown: tabele, note de subsol, citări, formule) în LaTeX, apoi tehnoredactate în PDF de Tectonic-ul inclus. Pandoc vine cu Oleafly."
+    },
+    "packages": {
+      "ariaLabel": "Pachete LaTeX",
+      "badge": {
+        "breaks": "strică etichetarea",
+        "caution": "etichetare: atenție"
+      },
+      "emptySearch": "Nu s-a găsit niciun pachet. Încearcă alt nume sau alt cuvânt-cheie.",
+      "emptySuggested": "Niciun pachet sugerat nu corespunde. Caută în TeX Live ca să verifici tot catalogul.",
+      "error": {
+        "install": "{{name}} nu a putut fi instalat.",
+        "read": "Pachetele instalate nu au putut fi citite.",
+        "remove": "{{name}} nu a putut fi eliminat.",
+        "withDetail": "{{message}} {{detail}}"
+      },
+      "filterAriaLabel": "Găsește pachete LaTeX",
+      "filterPlaceholder": "Filtrează pachetele…",
+      "heading": "Pachete",
+      "includedIn": "Inclus în {{package}}. Eliminarea lui elimină și celelalte fișiere din acel pachet.",
+      "intro": {
+        "available": "Aceste pachete sunt pentru proiectele care folosesc latexmk (TeX din sistem). Tectonic își folosește propriul set de pachete.",
+        "systemManaged": "Acest TeX Live vine cu distribuția ta Linux, așa că adaugă pachetele cu {{manager}}. Oleafly nu îl poate modifica.",
+        "systemManagedTinytex": "Acest TeX Live vine cu distribuția ta Linux, așa că adaugă pachetele cu {{manager}}. Ca să lași Oleafly să gestioneze pachetele, descarcă TinyTeX mai sus.",
+        "unavailable": "Gestionarea pachetelor are nevoie de TeX Live sau TinyTeX. Pentru MiKTeX, folosește MiKTeX Console."
+      },
+      "refreshInstalled": "Reîmprospătează pachetele instalate",
+      "resultsCapped": "{{total}} de rezultate TeX Live. Folosește o căutare mai precisă ca să restrângi lista.",
+      "results_one": "{{count}} rezultat TeX Live.",
+      "results_few": "{{count}} rezultate TeX Live.",
+      "results_other": "{{count}} de rezultate TeX Live.",
+      "search": "Caută în TeX Live",
+      "searching": "Se caută…",
+      "suggested": "Pachete sugerate. Caută în TeX Live pentru mai multe.",
+      "tree": {
+        "both": "în ambii arbori",
+        "system": "în arborele de sistem",
+        "user": "în arborele tău personal"
+      }
+    },
+    "sectionName": "Motoare",
+    "tagging": {
+      "heading": "Export etichetat și accesibil",
+      "hint": {
+        "none": "Instalează TinyTeX din „Gestionează distribuțiile TeX” de mai sus ca să activezi exportul etichetat.",
+        "system": "Detectat în sistemul tău. Nu ai nimic de instalat.",
+        "tinytex": "Oferit de TinyTeX (gestionat mai sus)."
+      },
+      "status": {
+        "none": "Niciun motor de etichetare instalat",
+        "system": "Se folosește un LuaLaTeX / TeX Live din sistem",
+        "tinytex": "TinyTeX este instalat"
+      },
+      "tooltip": "Motorul implicit (Tectonic) este rapid și funcționează offline, dar nu poate produce fișiere PDF etichetate, conforme Section 508 / PDF-UA. Pentru asta este nevoie de LuaLaTeX din sistem, care poate citi fișierele locale accesibile contului tău și ar trebui folosit doar cu proiecte în care ai încredere. Oleafly poate folosi o distribuție existentă sau TinyTeX-ul gestionat de el."
+    },
+    "tinytex": {
+      "detail": "O distribuție TeX Live compactă, care nu are nevoie de drepturi de administrator. Descărcarea de bază este de circa 250 MB. Șabloanele de reviste pot adăuga pachete mai târziu, până la circa 1 GB în total. Instalarea din timp face LaTeX-ul din sistem disponibil atunci când îl alegi explicit.",
+      "download": "Descarcă TinyTeX (~250 MB)",
+      "resume": "Reia descărcarea ({{size}} MB descărcați)",
+      "update": "Actualizează"
+    },
+    "typst": {
+      "detail": "Vine cu Oleafly, deci nu ai nimic de configurat. Are nevoie de conexiune la rețea doar prima dată când un document importă un pachet @preview.",
+      "heading": "Compilator Typst",
+      "name": "Typst (inclus)",
+      "note": "Alege versiunea folosită de un proiect din meniul Compilare. Proiectul păstrează acea versiune până o schimbi.",
+      "tooltip": "Oleafly vine cu o versiune Typst și le poate descărca pe celelalte. Fiecare proiect se compilează cu versiunea fixată sau cu cea implicită, dacă nu are una fixată.",
+      "system": {
+        "name": "Typst de pe acest computer",
+        "detail": "Proiectele care fixează versiunea {{version}} se pot compila cu el."
+      },
+      "versions": {
+        "heading": "Versiuni",
+        "tooltip": "Proiectele noi pornesc cu versiunea implicită, la fel și proiectele fără o versiune fixată.",
+        "loading": "Se verifică versiunile Typst",
+        "default": "Implicită",
+        "setDefault": "Folosește implicit Typst {{version}}",
+        "released": "Lansată pe {{date}}",
+        "install": "Instalează",
+        "installAria": "Instalează Typst {{version}}",
+        "removeAria": "Elimină Typst {{version}}",
+        "removeDefault": "Aceasta este versiunea implicită. Alege altă versiune implicită înainte să o elimini.",
+        "tinymist": "Tinymist {{version}}",
+        "source": {
+          "bundled": "Inclusă",
+          "downloaded": "Descărcată",
+          "system": "Din sistem"
+        }
+      },
+      "progress": {
+        "starting": "Se pornește",
+        "downloading": "Se descarcă {{percent}}%",
+        "verifying": "Se verifică",
+        "extracting": "Se dezarhivează",
+        "done": "Se finalizează"
+      },
+      "languageServer": {
+        "unused_one": "{{count}} descărcare de server de limbaj nu este folosită de nicio versiune Typst instalată.",
+        "unused_few": "{{count}} descărcări de server de limbaj nu sunt folosite de nicio versiune Typst instalată.",
+        "unused_other": "{{count}} de descărcări de server de limbaj nu sunt folosite de nicio versiune Typst instalată.",
+        "remove": "Elimină descărcările nefolosite de servere de limbaj",
+        "removed_one": "S-a eliminat {{count}} descărcare de server de limbaj.",
+        "removed_few": "S-au eliminat {{count}} descărcări de server de limbaj.",
+        "removed_other": "S-au eliminat {{count}} de descărcări de server de limbaj."
+      },
+      "error": {
+        "load": "Versiunile Typst nu au putut fi citite.",
+        "install": "Typst {{version}} nu a putut fi instalat.",
+        "remove": "Typst {{version}} nu a putut fi eliminat.",
+        "default": "Versiunea Typst implicită nu a putut fi schimbată.",
+        "removeTinymist": "Descărcările nefolosite de servere de limbaj nu au putut fi eliminate."
+      },
+      "upgrade": {
+        "heading": "Încearcă o versiune mai nouă",
+        "detail": "Compilează proiectul deschis cu o versiune instalată mai nouă și compară rezultatele înainte să treci la ea.",
+        "check": "Verifică cu Typst {{version}}"
+      }
+    },
+    "notebook": {
+      "loading": "Se caută pe acest computer Quarto, Calepin și limbajele",
+      "source": {
+        "system": "Pe acest computer",
+        "managed": "Descărcat de Oleafly"
+      },
+      "active": {
+        "version": "{{tool}} {{version}}",
+        "missing": "Nu a fost găsit pe acest computer.",
+        "outdated": "{{tool}} {{version}} de pe acest computer este prea vechi. Oleafly are nevoie de {{minimum}} sau mai nou, așa că folosește copia pe care o descarcă."
+      },
+      "managedIdle": "Nu este în uz. Oleafly folosește mai întâi copia găsită pe acest computer.",
+      "superseded": "Nu este în uz. Oleafly folosește acum {{tool}} {{version}}.",
+      "download": {
+        "optional": "Opțional. Oleafly folosește deja copia de pe acest computer.",
+        "license": "Licența {{license}}.",
+        "action": "Descarcă {{tool}} {{version}} ({{size}})",
+        "actionNoSize": "Descarcă {{tool}} {{version}}",
+        "notOffered": "Oleafly nu poate descărca {{tool}} pentru acest computer. Instalează-l tu și Oleafly îl va găsi."
+      },
+      "removeAria": "Elimină copia {{tool}} descărcată de Oleafly",
+      "languages": {
+        "heading": "Limbaje",
+        "tooltip": "Codul din documentele Quarto și Calepin rulează cu aceste programe.",
+        "notFound": "Negăsit",
+        "note": "Oleafly rulează codul cu R, Python și Julia care există deja pe acest computer. Nu le instalează niciodată."
+      },
+      "codeNote": "Codul dintr-un document rulează doar după ce permiți rularea codului pentru acel proiect din meniul Compilare.",
+      "progress": {
+        "starting": "Se pornește",
+        "downloading": "Se descarcă {{percent}}%",
+        "verifying": "Se verifică",
+        "extracting": "Se dezarhivează",
+        "done": "Se finalizează"
+      },
+      "error": {
+        "load": "Nu s-au putut căuta Quarto, Calepin și limbajele.",
+        "install": "{{tool}} nu a putut fi instalat.",
+        "remove": "{{tool}} nu a putut fi eliminat."
+      }
+    },
+    "quarto": {
+      "heading": "Quarto",
+      "tooltip": "Quarto transformă documentele .qmd și .Rmd într-un PDF, o pagină web sau diapozitive. Oleafly folosește Quarto de pe acest computer, dacă îl găsește, sau o copie pe care o descarcă.",
+      "detail": "Oleafly compilează documentele .qmd și .Rmd cu această copie.",
+      "downloadDetail": "Oleafly își păstrează propria copie în folderul aplicației. Quarto include Pandoc și alte instrumente, fiecare cu propria licență."
+    },
+    "calepin": {
+      "heading": "Calepin",
+      "tooltip": "Calepin rulează codul dintr-un document Typst și pune rezultatele în PDF. Oleafly folosește Calepin de pe acest computer, dacă îl găsește, sau o copie pe care o descarcă.",
+      "detail": "Oleafly compilează documentele Calepin cu această copie.",
+      "downloadDetail": "Oleafly își păstrează propria copie în folderul aplicației.",
+      "typstNote": "Calepin randează cu Typst-ul inclus în Oleafly. Are nevoie de Typst 0.15 sau mai nou."
+    }
+  },
+  "gitHosting": {
+    "account": {
+      "ariaLabel": "{{login}} pe {{host}}",
+      "caAdd": "Adaugă un fișier de certificat",
+      "caChange": "Schimbă fișierul de certificat",
+      "caFile": "Fișier de certificat: {{file}}",
+      "checking": "Se verifică…",
+      "signInAgain": "Autentifică-te din nou",
+      "signOut": "Deconectează-te",
+      "signedInAs": "Autentificat ca {{login}}",
+      "signedOut": "Deconectat",
+      "unreachable": "Serverul nu poate fi accesat"
+    },
+    "add": {
+      "browserHint": "Te autentifică printr-un cod de unică folosință, în browser.",
+      "caChoose": "Alege fișierul…",
+      "caFilter": "Fișiere de certificat",
+      "caHint": "Necesar doar când certificatul serverului provine de la autoritatea proprie a organizației tale.",
+      "caLabel": "Fișierul autorității de certificare",
+      "caPickerTitle": "Alege un fișier de certificat",
+      "caRemove": "Elimină",
+      "chooseKind": "Tipul serverului",
+      "connect": "Conectează",
+      "continue": "Continuă",
+      "createToken": "Creează un token pe {{host}}",
+      "detecting": "Se verifică serverul…",
+      "found": "Acesta este un server {{kind}}.",
+      "kindGitea": "Gitea sau Forgejo",
+      "kindGithub": "GitHub Enterprise Server",
+      "otherServer": "Alt server",
+      "replaces": "Autentificarea îl înlocuiește pe {{login}} pe {{host}}.",
+      "scopesGitea": "Dă-i acces de citire și scriere pentru repository și user.",
+      "scopesGithub": "Dă-i permisiunile repo și read:user.",
+      "scopesGitlab": "Dă-i permisiunile api și write_repository.",
+      "serverLabel": "Adresa serverului",
+      "serverPlaceholder": "https://git.example.org",
+      "signInBrowser": "Autentifică-te cu {{host}}",
+      "title": "Adaugă un cont de găzduire Git",
+      "tokenLabel": "Token de acces",
+      "useToken": "Folosește în schimb un token de acces"
+    },
+    "addAccount": "Adaugă un cont",
+    "description": "Autentifică-te ca să trimiți și să aduci modificări, să publici proiecte și să imporți depozite. Funcționează cu GitHub, GitLab, Gitea, Forgejo și Codeberg, precum și cu serverele pe care le administrezi tu.",
+    "device": {
+      "open": "Deschide {{host}}",
+      "opened": "Oleafly a deschis <verificationLink>{{url}}</verificationLink> în browserul tău. Introdu codul acolo ca să termini autentificarea.",
+      "timedOut": "Timpul pentru autentificare a expirat. Încearcă din nou.",
+      "title": "Introdu acest cod pe {{host}}",
+      "waiting": "Se așteaptă să termini în browser…"
+    },
+    "empty": "Încă nu ai conturi. Proiectele legate după adresă trimit și aduc în continuare modificări cu propria ta autentificare Git sau cu cheia SSH.",
+    "notice": {
+      "signedIn": "Autentificat pe {{host}} ca {{login}}.",
+      "signedOut": "Deconectat de la {{host}}."
+    },
+    "title": "Găzduire Git"
+  },
+  "github": {
+    "autoInit": {
+      "description": "Proiectele noi și cele deschise primesc un depozit Git, ca panoul Git să poată urmări modificările. De obicei, un proiect nou începe cu o comitere a fișierelor lui. După aceea, Oleafly comite doar când îi ceri.",
+      "label": "Inițializează Git pentru fiecare proiect"
+    },
+    "config": {
+      "loadFailed": "Setările Git nu au putut fi încărcate.",
+      "saveFailed": "Setările Git nu au putut fi salvate."
+    }
+  },
+  "integrations": {
+    "actions": {
+      "connect": "Conectează",
+      "disconnect": "Deconectează"
+    },
+    "alphaxiv": {
+      "apiKeyHint": "Ca să obții o cheie: autentifică-te la <siteLink>alphaxiv.org</siteLink>, deschide Settings > API Keys, creează o cheie și lipește-o aici. Oleafly o folosește ca să se conecteze la <docsLink>serverul MCP</docsLink> al alphaXiv.",
+      "apiKeyLabel": "Cheie API alphaXiv",
+      "connected": "Conectat. Asistentul poate folosi acum alphaXiv și te întreabă de fiecare dată înainte.",
+      "connectFailed": "alphaXiv nu a acceptat această cheie sau nu poate fi accesat. Verifică cheia și încearcă din nou.",
+      "description": "Instrumente de căutare în literatură și de analiză a lucrărilor, pentru asistent.",
+      "disconnectFailed": "alphaXiv nu a putut fi deconectat. Încearcă din nou."
+    },
+    "cookies": {
+      "confirmTitle": "Confirmă importul de cookie-uri",
+      "detecting": "Se caută profilurile de browser instalate...",
+      "dialogDescription": "Alege un singur profil de browser instalat. Oleafly îl citește doar după ce verifici și confirmi importul. Cookie-urile Chromium se deblochează local, prin macOS Keychain. Oleafly nu trimite valorile cookie-urilor către niciun serviciu Oleafly.",
+      "dialogTitle": "Importă cookie-uri din browser",
+      "empty": "Nu s-a găsit niciun profil de browser acceptat.",
+      "errors": {
+        "chooseProfile": "Alege un profil de browser disponibil."
+      },
+      "profileGroupLabel": "Profiluri de browser",
+      "profileLegend": "Profil de browser",
+      "review": "Verifică importul",
+      "status": {
+        "available": "Disponibil",
+        "comingSoon": "În curând",
+        "noCookieStore": "Fără depozit de cookie-uri",
+        "notInstalled": "Neinstalat"
+      },
+      "tryAgain": "Încearcă din nou",
+      "label": "Autentificare din browser",
+      "useBrowserSignIn": "Folosește autentificarea din browserul meu",
+      "signInDescription": "Copiază autentificarea pentru {{server}} dintr-un browser de pe acest computer, ca să nu fie nevoie să te autentifici din nou.",
+      "site": "Site: {{domain}}",
+      "confirmCopy": "Oleafly va citi cookie-urile pentru {{domain}} din profilul {{profile}} din {{browser}}. Rămân în Oleafly și ajung doar la {{domain}}. Vei confirma încă o dată într-un dialog al sistemului.",
+      "copyAction": "Copiază autentificarea",
+      "copying": "Se copiază…",
+      "notSignedIn_one": "S-a copiat {{count}} cookie din {{browser}}, dar nu te-a autentificat. Autentifică-te direct.",
+      "notSignedIn_few": "S-au copiat {{count}} cookie-uri din {{browser}}, dar nu te-au autentificat. Autentifică-te direct.",
+      "notSignedIn_other": "S-au copiat {{count}} de cookie-uri din {{browser}}, dar nu te-au autentificat. Autentifică-te direct."
+    },
+    "zotero": {
+      "apiKeyHint": "Ca să obții o cheie: autentifică-te la <siteLink>zotero.org</siteLink>, deschide <keyLink>pagina cheilor API</keyLink> ca să creezi o cheie și copiază-ți identificatorul numeric de utilizator din aceeași pagină.",
+      "apiKeyLabel": "Cheie API Zotero",
+      "connected": "Conectat la biblioteca ta Zotero.",
+      "connectedAs": "Conectat ca {{username}}.",
+      "disconnectFailed": "Oleafly nu a putut elimina cheia Zotero salvată. Încearcă din nou.",
+      "userIdLabel": "Identificator de utilizator Zotero",
+      "userIdPlaceholder": "Identificator de utilizator",
+      "citeDescription": "Caută în toată biblioteca ta Zotero în timp ce scrii și adaugă doar ce citezi. Oleafly îți citește biblioteca și nu o modifică niciodată.",
+      "local": {
+        "heading": "Zotero pe acest computer",
+        "ready": "Conectat la Zotero {{version}}.",
+        "readyNoVersion": "Conectat la Zotero.",
+        "bbtFound": "Better BibTeX {{version}} este instalat, așa că cheile de citare vin din Better BibTeX.",
+        "bbtMissing": "Better BibTeX nu este instalat, așa că cheile de citare vin din Zotero.",
+        "notRunning": "Zotero nu rulează. Deschide Zotero ca să cauți în bibliotecă sau conectează-ți mai jos contul zotero.org.",
+        "apiDisabled": "În Zotero, deschide Setări > Avansate și activează „Allow other applications on this computer to communicate with Zotero”.",
+        "unsupported": "Această versiune de Zotero nu își poate partaja biblioteca. Actualizează la Zotero 7 sau la o versiune mai nouă.",
+        "unknown": "Oleafly nu a căutat încă Zotero."
+      },
+      "test": "Testează conexiunea",
+      "syncNow": "Sincronizează acum",
+      "report": {
+        "zotero": "Zotero {{version}}",
+        "bbt": "Better BibTeX {{version}}",
+        "noBbt": "Better BibTeX nu a fost găsit",
+        "local": "Citit din Zotero de pe acest computer",
+        "web": "Citit de pe zotero.org",
+        "library_one": "{{name}}: {{formatted}} element",
+        "library_few": "{{name}}: {{formatted}} elemente",
+        "library_other": "{{name}}: {{formatted}} de elemente"
+      },
+      "library": {
+        "heading": "Biblioteci în care să cauți",
+        "myLibrary": "Biblioteca mea",
+        "toggle": "Caută în {{name}}",
+        "items_one": "{{formatted}} element",
+        "items_few": "{{formatted}} elemente",
+        "items_other": "{{formatted}} de elemente"
+      },
+      "sync": {
+        "never": "Nesincronizat încă.",
+        "syncing": "Se sincronizează biblioteca ta Zotero…",
+        "progress": "Se sincronizează elementele: {{done}} din {{total}}…",
+        "status_one": "{{formatted}} element gata de citat, sincronizat {{time}}.",
+        "status_few": "{{formatted}} elemente gata de citat, sincronizate {{time}}.",
+        "status_other": "{{formatted}} de elemente gata de citat, sincronizate {{time}}.",
+        "fromCache": "Zotero este închis, așa că căutarea cu @ folosește copia din ultima sincronizare.",
+        "rateLimited": "zotero.org i-a cerut lui Oleafly să aștepte. Va încerca din nou după {{time}}."
+      },
+      "account": {
+        "heading": "Contul zotero.org",
+        "description": "Folosește contul când Zotero nu este deschis pe acest computer. Sunt incluse și bibliotecile de grup."
+      }
+    },
+    "overleaf": {
+      "description": "Adu proiecte din contul tău Overleaf sau de pe serverul Overleaf al universității tale și păstrează-le sincronizate. Oleafly păstrează autentificarea și tokenul Git criptate pe acest computer.",
+      "signedInAs": "Autentificat ca {{email}} pe {{server}}",
+      "signedIn": "Autentificat pe {{server}}",
+      "signOut": "Deconectează-te",
+      "signOutFailed": "Oleafly nu s-a putut deconecta de la Overleaf.",
+      "gitTitle": "Token Git pentru sincronizare",
+      "gitSaved": "Un token Git este salvat. Proiectele pe care le asociezi rămân sincronizate cu Overleaf.",
+      "gitMissing": "Niciun token Git încă. Creează unul la Integrare Git în setările contului tău Overleaf ca să sincronizezi proiecte.",
+      "gitOpenSettings": "Deschide setările contului Overleaf",
+      "gitPlanNote": "Integrarea Git necesită ca proprietarul proiectului să aibă un plan Overleaf plătit sau universitar.",
+      "gitLabel": "Token Git pentru Overleaf",
+      "gitSave": "Salvează",
+      "gitRemove": "Elimină",
+      "gitFailed": "Oleafly nu a putut salva tokenul Git. Verifică dacă ai lipit tot tokenul."
+    },
+    "desktopApps": {
+      "tab": "Computer Use",
+      "title": "Computer Use",
+      "description": "Permite agenților să folosească aplicații și site-uri de pe acest computer prin Cua Driver. Ajung doar la aplicațiile și site-urile pe care le treci aici.",
+      "docsLink": "Documentația Cua Driver",
+      "status": {
+        "installed": "Cua Driver {{version}} este instalat.",
+        "installedNoVersion": "Cua Driver este instalat.",
+        "notInstalled": "Cua Driver nu este instalat.",
+        "tooOld": "Cua Driver {{version}} este prea vechi. Oleafly are nevoie de {{minimum}} sau de o versiune mai nouă.",
+        "noAppBundle": "Instalează Cua Driver cu programul de instalare oficial, ca să poată păstra permisiunile macOS.",
+        "unreadableVersion": "Oleafly nu a putut citi versiunea Cua Driver. Verifică dacă rulează, apoi verifică din nou.",
+        "path": "Găsit la {{path}}"
+      },
+      "install": {
+        "heading": "Instalează Cua Driver",
+        "hint": "Rulează această comandă într-un terminal sau folosește „Rulează în terminal”. Comanda pornește programul oficial de instalare Cua, iar Oleafly nu descarcă singur Cua Driver.",
+        "run": "Rulează în terminal",
+        "needsProject": "Deschide un proiect ca s-o rulezi în terminalul Oleafly sau copiază comanda.",
+        "confirm": "Comanda descarcă programul de instalare Cua Driver de pe cua.ai și îl rulează în terminalul tău. Continui?",
+        "terminalTitle": "Instalarea Cua Driver",
+        "checkAgain": "Verifică din nou"
+      },
+      "permissions": {
+        "heading": "Permisiuni macOS",
+        "granted": "Cua Driver poate folosi Accesibilitatea și Înregistrarea ecranului.",
+        "needed": "Cua Driver are nevoie de Accesibilitate și Înregistrarea ecranului. Rulează pasul de acordare și urmează instrucțiunile.",
+        "unknown": "Oleafly nu a putut citi permisiunile Cua Driver.",
+        "unchecked": "Cua Driver nu și-a verificat încă permisiunile. Folosește „Acordă permisiunile”, apoi activează Accesibilitatea și Înregistrarea ecranului pentru CuaDriver în Configurări sistem.",
+        "grant": "Acordă permisiunile",
+        "terminalTitle": "Permisiunile Cua Driver"
+      },
+      "gnome": {
+        "heading": "Asistentul GNOME",
+        "needed": "În GNOME, rulează o dată asistentul de ferestre Cua, apoi deconectează-te și autentifică-te din nou.",
+        "active": "Asistentul de ferestre GNOME este activ."
+      },
+      "enable": {
+        "label": "Permite agenților să folosească aplicații desktop",
+        "description": "Agenții pot vedea și folosi aplicațiile și site-urile de mai jos."
+      },
+      "apps": {
+        "heading": "Aplicații permise",
+        "empty": "Încă nu există aplicații. Agenții pot folosi doar aplicațiile pe care le adaugi aici.",
+        "add": "Adaugă o aplicație",
+        "remove": "Elimină {{name}}",
+        "missing": "Acest program nu a fost găsit pe acest computer. Elimin-o sau reinstalează aplicația.",
+        "dialog": {
+          "title": "Adaugă o aplicație",
+          "description": "Alege o aplicație pe care o pot folosi agenții. O pot deschide, îi pot citi ferestrele și pot acționa în ea.",
+          "search": "Caută aplicații",
+          "loading": "Se caută aplicații…",
+          "none": "Nicio aplicație nu se potrivește.",
+          "choose": "Alege altă aplicație…",
+          "add": "Adaugă",
+          "added": "Deja adăugată.",
+          "more": "Se arată {{shown}} din {{total}}. Caută ca să restrângi lista.",
+          "refresh": "Reîmprospătează"
+        },
+        "blocked": {
+          "oleafly": "Oleafly nu se poate controla pe sine.",
+          "driver": "Cua Driver nu se poate controla pe sine.",
+          "terminal": "Terminalele și editoarele de cod rulează comenzi fără aprobarea de comenzi din Oleafly.",
+          "system_settings": "Setările sistemului pot schimba permisiuni.",
+          "passwords": "Aplicațiile de parole rămân în afara accesului.",
+          "scripting": "Programele care rulează scripturi pot face orice pe acest computer.",
+          "wrapper": "Această intrare pornește alt program. Alege în schimb acel program.",
+          "sandboxed": "Aplicațiile Flatpak și Snap nu sunt încă acceptate.",
+          "browser": "Adaugă în schimb site-urile unui browser la Site-uri permise."
+        }
+      },
+      "sites": {
+        "heading": "Site-uri permise",
+        "empty": "Încă nu există site-uri.",
+        "add": "Adaugă un site",
+        "placeholder": "https://www.example.org",
+        "remove": "Elimină {{origin}}",
+        "signedIn": {
+          "label": "Folosește browserul meu autentificat",
+          "labelFor": "Folosește browserul meu autentificat pe {{origin}}",
+          "description": "Activează „Folosește browserul meu autentificat” pentru un site, ca agenții să lucreze acolo în propriul tău Chrome sau Edge. Când opțiunea este dezactivată, folosesc un profil de browser separat."
+        }
+      },
+      "scripted": {
+        "label": "Control prin scripturi",
+        "description": "Permite agenților să ruleze scripturi Cua care fac mulți pași deodată."
+      },
+      "ask": {
+        "label": "Întreabă înainte de fiecare acțiune",
+        "description": "Aprobă fiecare clic, apăsare de tastă, schimbare de pagină și script într-o casetă de dialog. Poți permite un tip de acțiune pentru restul unei conversații, sesiuni sau sarcini, cu excepția browserului tău autentificat și a scripturilor. Adăugarea unei aplicații sau a unui site șterge aceste alegeri."
+      },
+      "test": {
+        "action": "Testează conexiunea",
+        "running": "Se testează…",
+        "ok": "Cua Driver rulează cu limitele tale.",
+        "problems": "Verificarea proprie a Cua Driver a raportat în plus:",
+        "failed": "Testul a eșuat: {{detail}}"
+      },
+      "tool": {
+        "description": "Folosește aplicațiile desktop și site-urile pe care le-ai permis în Setări.",
+        "note": "Funcționează doar în aplicațiile și pe site-urile pe care le-ai permis. Acțiunile cer voie mai întâi când „Întreabă înainte de fiecare acțiune” este pornit."
+      },
+      "task": {
+        "label": "Computer Use",
+        "description": "Permite acestei sarcini să folosească aplicațiile desktop permise. Cu „Întreabă înainte de fiecare acțiune” pornit, trebuie să fii la computer ca să aprobi acțiunile.",
+        "off": "Activează mai întâi Computer Use în Setări.",
+        "unattended": "Sarcinile care rulează programat sau după ce se închide Oleafly nu pot folosi aplicații desktop."
+      },
+      "spaces": {
+        "title": "Cua Spaces",
+        "description": "Conectează desktopuri și containere izolate din Cua Spaces ca server MCP.",
+        "notInstalled": "Comanda cua nu este instalată.",
+        "connect": {
+          "label": "Conectează Cua Spaces",
+          "description": "Agenții îți pot lista Space-urile și pot urmări agenții care rulează acolo."
+        },
+        "fullAccess": {
+          "label": "Permite modificări",
+          "description": "Agenții pot și să creeze sau să șteargă Space-uri și să ruleze comenzi în ele."
+        },
+        "credentials": {
+          "label": "Partajează autentificările agenților mei",
+          "description": "Permite agenților care pornesc într-un Space să folosească autentificarea ta Claude Code sau Codex."
+        },
+        "failed": "Oleafly nu a putut actualiza conexiunea cu Cua Spaces.",
+        "install": {
+          "terminalTitle": "Instalarea Cua",
+          "confirm": "Comanda descarcă programul de instalare Cua de pe cua.ai și îl rulează în terminalul tău. Continui?"
+        }
+      }
+    }
+  },
+  "language": {
+    "ariaLabel": "Limba interfeței",
+    "description": "Alege limba interfeței. Varianta implicită a sistemului urmează sistemul tău de operare.",
+    "label": "Limbă",
+    "note": "Schimbarea limbii interfeței nu schimbă limba documentului și nici setările de corectură.",
+    "system": "Implicit de la sistem"
+  },
+  "mcp": {
+    "import": {
+      "candidateLabel": "Importă {{name}} din {{source}}",
+      "description": "Alege servere dintre instrumentele instalate pe acest computer.",
+      "detecting": "Se caută servere MCP...",
+      "duplicateOverwritten": "Există deja. Va fi suprascris.",
+      "duplicateSkipped": "Există deja. Va fi sărit.",
+      "duplicates": {
+        "legend": "Când numele coincid",
+        "overwrite": {
+          "description": "Înlocuiește-l cu serverul selectat.",
+          "label": "Suprascrie-l pe cel existent"
+        },
+        "skip": {
+          "description": "Păstrează serverul deja salvat în Oleafly.",
+          "label": "Sari peste cel existent"
+        }
+      },
+      "emptyState": "Nu s-a găsit nicio configurație de server MCP.",
+      "importing": "Se importă...",
+      "keys": {
+        "environment": "Mediu: {{names}}",
+        "headers": "Anteturi: {{names}}"
+      },
+      "sourceError": "{{source}}: {{message}}",
+      "submit": "Importă selecția",
+      "summary": {
+        "commandFallback": "Comandă locală",
+        "remote": "Server la distanță: {{origin}}.",
+        "remoteUnknown": "Server la distanță.",
+        "stdio_one": "Comandă locală: {{command}}. {{count}} argument.",
+        "stdio_few": "Comandă locală: {{command}}. {{count}} argumente.",
+        "stdio_other": "Comandă locală: {{command}}. {{count}} de argumente."
+      },
+      "title": "Importă servere MCP"
+    },
+    "registry": {
+      "argumentsLine": "Argumente: {{args}}",
+      "description": "Caută metadate publice despre servere. Aici nu se instalează și nu se pornește nimic. Verifică comanda sau URL-ul înainte să îl adaugi.",
+      "emptyQuery": "Introdu un nume de server ca să cauți în registrul MCP oficial.",
+      "environmentLine": "Mediu: {{names}}",
+      "loadMore": "Încarcă mai multe",
+      "noResults": "Nu s-a returnat nicio intrare din registru care să corespundă.",
+      "review": "Verifică înainte să adaugi",
+      "searchLabel": "Caută în registrul MCP oficial",
+      "searchPlaceholder": "Caută nume de servere",
+      "title": "Registrul MCP oficial",
+      "unsupportedEntry": "Această intrare nu indică un pachet sau un transport la distanță pe care Oleafly să îl poată verifica.",
+      "version": "v{{version}}"
+    },
+    "section": {
+      "clients": {
+        "title": "Conectează-ți aplicațiile"
+      },
+      "description": "Claude Desktop, Claude Code, Cursor și alți clienți MCP pot citi, modifica și compila proiectul deschis, cu aprobarea ta pentru fiecare schimbare.",
+      "enable": {
+        "ariaLabel": "Activează serverul MCP",
+        "description": "Ascultă doar pe acest computer, cât timp Oleafly este deschis.",
+        "label": "Activează serverul MCP"
+      },
+      "footer": "Serverul ascultă doar pe acest computer (127.0.0.1) și cere tokenul de mai sus. Sub primele două politici, ștergerea fișierelor cere întotdeauna confirmarea ta în Oleafly. claude.ai din browser nu poate ajunge la un server local. Folosește în schimb Claude Desktop.",
+      "policy": {
+        "ask": {
+          "description": "Scrierile, redenumirile și ștergerile arată în Oleafly un card de aprobare cu o comparație, înainte să se aplice ceva.",
+          "label": "Confirmă fiecare schimbare"
+        },
+        "autoWrites": {
+          "description": "Scrierile și redenumirile se aplică imediat. Ștergerile arată în continuare un card de aprobare.",
+          "label": "Aprobă automat modificările, confirmă ștergerile"
+        },
+        "legend": "Politică de aprobare",
+        "trust": {
+          "description": "Modificările de fișiere se aplică fără să ceară voie. Comenzile shell și sarcinile noi de cercetare cer întotdeauna mai întâi voie. Clientul tău MCP poate totuși să ceară și el.",
+          "label": "Am încredere în această conexiune"
+        }
+      },
+      "port": {
+        "ariaLabel": "Portul selectat automat pentru serverul MCP",
+        "label": "Port",
+        "restartAriaLabel": "Repornește serverul MCP și alege un port disponibil",
+        "restartTooltip": "Repornește serverul MCP. Oleafly refolosește acest port dacă este liber sau alege alt port liber."
+      },
+      "readOnly": {
+        "ariaLabel": "Mod fără scriere",
+        "description": "Aplicațiile externe pot citi și compila, dar nu pot modifica niciodată fișiere.",
+        "label": "Doar citire"
+      },
+      "status": {
+        "restartedAt": "Repornit la {{url}}",
+        "runningAt": "Rulează la {{url}}"
+      },
+      "title": "Serverul MCP Oleafly",
+      "token": {
+        "copyUrl": "Copiază URL-ul",
+        "enableToView": "Activează serverul ca să vezi tokenul.",
+        "help": "Arată sau copiază tokenul de acces, copiază URL-ul serverului sau generează un token nou pentru clienții MCP conectați.",
+        "hide": "Ascunde",
+        "label": "Token de acces",
+        "regenerate": "Generează din nou",
+        "regenerateWarning": "Clienții existenți vor avea nevoie de tokenul nou.",
+        "reveal": "Arată"
+      }
+    },
+    "servers": {
+      "addServer": "Adaugă un server",
+      "browseRegistry": "Răsfoiește registrul",
+      "card": {
+        "editLabel": "Editează {{name}}",
+        "enableLabel": "Activează {{name}}",
+        "noTools": "Niciun instrument raportat.",
+        "removeLabel": "Elimină {{name}}",
+        "toolCount_one": "{{count}} instrument",
+        "toolCount_few": "{{count}} instrumente",
+        "toolCount_other": "{{count}} de instrumente",
+        "toolsLabel": "Instrumente de la {{name}}",
+        "validate": "Validează",
+        "validateLabel": "Validează {{name}}"
+      },
+      "description": "Conectează Asistentul AI la comenzi locale sau la puncte de acces MCP la distanță. Oleafly verifică fiecare server activat când se deschide această pagină, în fiecare minut și la cerere. Arată și instrumentele oferite de fiecare server.",
+      "editor": {
+        "addAndValidate": "Adaugă și validează",
+        "argsHint": "Introdu câte un argument pe linie.",
+        "argsLabel": "Argumente",
+        "commandLabel": "Comandă",
+        "description": "Serverele activate sunt verificate înainte ca setările lor să fie salvate.",
+        "formView": "Formular",
+        "jsonHint": "Lipește un singur server, sub numele lui, sau un bloc încadrat în mcpServers.",
+        "jsonLabel": "Configurație completă",
+        "jsonView": "JSON",
+        "nameLabel": "Numele serverului",
+        "pairs": {
+          "addHeader": "Adaugă un antet",
+          "addVariable": "Adaugă o variabilă",
+          "environmentKeyLabel": "Cheia {{index}} din mediu",
+          "environmentTitle": "Variabile de mediu",
+          "environmentValueLabel": "Valoarea {{index}} din mediu",
+          "headerKeyLabel": "Cheia antetului {{index}}",
+          "headerValueLabel": "Valoarea antetului {{index}}",
+          "headersTitle": "Anteturi de cerere",
+          "removeHeaderLabel": "Elimină antetul {{index}}",
+          "removeVariableLabel": "Elimină variabila {{index}}",
+          "storedValuePlaceholder": "Valoare salvată",
+          "valuePlaceholder": "Valoare"
+        },
+        "saveAndValidate": "Salvează și validează",
+        "saveChanges": "Salvează modificările",
+        "titleAdd": "Adaugă un server MCP",
+        "titleEdit": "Editează serverul MCP",
+        "transportLegend": "Transport",
+        "transportRemote": "URL la distanță",
+        "transportStdio": "Comandă locală",
+        "urlLabel": "URL la distanță",
+        "viewSwitchLabel": "Editor de configurație"
+      },
+      "empty": {
+        "description": "Adaugă un server ca să îi dai asistentului instrumente noi sau importă-le pe cele pe care le folosești deja în alt editor.",
+        "title": "Niciun server adăugat"
+      },
+      "hideRegistry": "Ascunde registrul",
+      "importButton": "Importă din alte instrumente",
+      "importFailure": "{{name}}: {{reason}}",
+      "importSummary": "S-au importat {{imported}}, s-au sărit {{skipped}}, au eșuat {{failed}}.",
+      "live": {
+        "checking": "Se verifică {{name}}.",
+        "connected_one": "{{name}} este conectat. {{count}} instrument disponibil.",
+        "connected_few": "{{name}} este conectat. {{count}} instrumente disponibile.",
+        "connected_other": "{{name}} este conectat. {{count}} de instrumente disponibile.",
+        "disabled": "{{name}} este dezactivat.",
+        "disabledLastCheckFailed": "{{name}} este dezactivat. Ultima verificare a eșuat.",
+        "disabledLastCheckFound_one": "{{name}} este dezactivat. Ultima verificare a găsit {{count}} instrument.",
+        "disabledLastCheckFound_few": "{{name}} este dezactivat. Ultima verificare a găsit {{count}} instrumente.",
+        "disabledLastCheckFound_other": "{{name}} este dezactivat. Ultima verificare a găsit {{count}} de instrumente.",
+        "failed": "Validarea {{name}} a eșuat."
+      },
+      "loading": "Se încarcă serverele...",
+      "remove": {
+        "confirm": "Elimină serverul",
+        "description": "Aceasta elimină {{name}} din Oleafly. Îl poți adăuga din nou mai târziu.",
+        "descriptionFallback": "Aceasta elimină serverul din Oleafly. Îl poți adăuga din nou mai târziu.",
+        "title": "Elimini serverul?"
+      },
+      "status": {
+        "checking": "Se verifică...",
+        "connected": "Conectat",
+        "disabled": "Dezactivat",
+        "error": "Eroare"
+      },
+      "title": "Serverele MCP ale asistentului"
+    }
+  },
+  "proofreading": {
+    "addWord": {
+      "globalAriaLabel": "Adaugă un cuvânt ignorat peste tot",
+      "placeholder": "Adaugă un cuvânt sau un termen",
+      "projectAriaLabel": "Adaugă un cuvânt ignorat în {{project}}",
+      "submitAriaLabel": "Adaugă cuvântul ignorat"
+    },
+    "clear": {
+      "confirm": "Șterge cuvintele",
+      "descriptionFallback": "Aceasta elimină toți termenii din acest dicționar. Ei vor fi verificați din nou imediat.",
+      "descriptionGlobal": "Aceasta elimină toți termenii din dicționarul global. Ei vor fi verificați din nou imediat.",
+      "descriptionProject": "Aceasta elimină toți termenii din {{project}}. Ei vor fi verificați din nou imediat.",
+      "descriptionSuppressed": "Aceasta elimină toți termenii din rezultatele ignorate în {{project}}. Ei vor fi verificați din nou imediat.",
+      "suppressedConfirm": "Arată-le din nou",
+      "suppressedTitle": "Arăți din nou rezultatele ignorate?",
+      "title": "Ștergi cuvintele ignorate?"
+    },
+    "dismissed": {
+      "countTitle": "{{dismissed}} ignorate, din {{limit}} câte poate reține proiectul",
+      "hidden_one": "{{count}} rezultat gramatical este ascuns în acest proiect fiindcă ai ales Ignoră în acest proiect. Dacă le arăți din nou, ele redevin subliniate.",
+      "hidden_few": "{{count}} rezultate gramaticale sunt ascunse în acest proiect fiindcă ai ales Ignoră în acest proiect. Dacă le arăți din nou, ele redevin subliniate.",
+      "hidden_other": "{{count}} de rezultate gramaticale sunt ascunse în acest proiect fiindcă ai ales Ignoră în acest proiect. Dacă le arăți din nou, ele redevin subliniate.",
+      "none": "Nu este nimic ignorat. Când alegi Ignoră în acest proiect pentru un rezultat gramatical, el apare aici.",
+      "showAgain": "Arată-le din nou",
+      "title": "Rezultate ignorate",
+      "titleInProject": "Rezultate ignorate în {{project}}"
+    },
+    "global": {
+      "emptyDescription": "Cuvintele pe care le adaugi aici sunt sărite de corector în toate proiectele.",
+      "scope": "Se aplică fiecărui proiect"
+    },
+    "intro": "Adaugă cuvinte în dicționarul tău personal de verificare ortografică. Aceste cuvinte se păstrează în setările locale și sunt ignorate în toate proiectele. Potrivirea se face normalizat Unicode și fără să țină cont de majuscule.",
+    "profileRules": {
+      "description": "Dezactivate implicit, fiindcă încurcă la lucrările științifice. Activează-le pe cele pe care le vrei.",
+      "example": "Exemplu: {{example}}",
+      "help": "Harper este reglat pentru conversații și e-mailuri. Aceste reguli fie impun un stil pe care lucrările nu îl urmează, precum scrierea în litere a lui kB și min, fie se împiedică de marcajele care țin locul codului LaTeX, așa că Oleafly le ține dezactivate. Fiecare arată ce ar semnala. Activeaz-o dacă vrei acele rezultate.",
+      "reasons": {
+        "AvoidContractions": "Îți cere să scrii pe larg fiecare formă contrasă.",
+        "CompoundNouns": "Unește un substantiv compus care a fost scris în două cuvinte.",
+        "Dashes": "Înlocuiește un -- sau --- scris de mână cu caracterul de linie potrivit.",
+        "DiscourseMarkers": "Semnalează o propoziție care începe cu un marcator precum however și nu are virgulă după el.",
+        "EllipsisLength": "Corectează punctele de suspensie care nu sunt trei.",
+        "ExpandAlgorithm": "Vrea ca algo să fie scris pe larg.",
+        "ExpandArgument": "Vrea ca arg să fie scris pe larg.",
+        "ExpandCoordinate": "Vrea ca coord să fie scris pe larg.",
+        "ExpandMemoryShorthands": "Vrea ca KB și MB să fie scrise pe larg.",
+        "ExpandParameter": "Vrea ca param să fie scris pe larg.",
+        "ExpandStandardInputAndOutput": "Vrea ca stdin și stdout să fie scrise pe larg.",
+        "ExpandTimeShorthands": "Vrea ca min și sec să fie scrise pe larg.",
+        "ExplainLikeImFive": "Desface o abreviere în cuvintele ei complete.",
+        "FillerWords": "Semnalează cuvintele pe care le consideră umplutură.",
+        "Hedging": "Semnalează formulările prudente, precum I would argue that și to a certain degree.",
+        "LongSentences": "Semnalează orice propoziție care trece de limita ei de lungime.",
+        "MergeWords": "Unește un cuvânt pe care un spațiu rătăcit l-a rupt în două, precum to gether.",
+        "MoreAdjective": "Preferă forma comparativă în locul lui more plus un adjectiv.",
+        "NoFrenchSpaces": "Elimină spațiul dinaintea semnelor de punctuație, folosit în tipografia franceză.",
+        "NoOxfordComma": "Elimină virgula dinaintea ultimului element dintr-o enumerare.",
+        "NumericRangeEnDash": "Vrea o linie en dash între capetele unui interval numeric.",
+        "OxfordComma": "Cere virgula dinaintea ultimului element dintr-o enumerare.",
+        "SentenceCapitalization": "Scrie cu majusculă primul cuvânt al unei propoziții, inclusiv al uneia care începe după un marcaj mascat.",
+        "Spaces": "Comasează spațiile repetate, pe care masca de text le lasă oriunde a fost ascuns cod.",
+        "SplitWords": "Desparte un cuvânt care ar trebui să fie două, precum alot.",
+        "TransposedSpace": "Mută un spațiu aflat de partea greșită a semnului de punctuație, lucru produs adesea de mascare."
+      },
+      "title": "Regulile pe care profilul academic le ține dezactivate",
+      "toggleAriaLabel": "Activează {{rule}}"
+    },
+    "projects": {
+      "empty": "Deschide un proiect ca să adaugi termeni specifici lui.",
+      "emptyDescription": "Cuvintele adăugate pentru acest proiect sunt sărite de corector doar aici.",
+      "terms_one": "{{used}} / {{limit}} termen",
+      "terms_few": "{{used}} / {{limit}} termeni",
+      "terms_other": "{{used}} / {{limit}} de termeni"
+    },
+    "reset": {
+      "confirmationDescription": "Aceasta elimină definitiv fiecare cuvânt ignorat, global și pe proiect, și reactivează fiecare regulă gramaticală pe care ai dezactivat-o. Profilul academic își păstrează propriile reguli dezactivate. Corectura va semnala din nou acele cuvinte.",
+      "sectionName": "Dicționar"
+    },
+    "search": {
+      "ariaLabel": "Caută printre cuvintele ignorate",
+      "placeholder": "Caută în dicționar"
+    },
+    "tabs": {
+      "global": "Global",
+      "projects": "Proiecte"
+    },
+    "turnedOff": {
+      "description": "Reguli pe care le-ai dezactivat și rezultate pe care le-ai ignorat în acest proiect.",
+      "help": "Treci cu mouse-ul peste un cuvânt sau o propoziție subliniată în editor și un card mic arată ce a găsit Harper, cu acțiuni prin care îl poți corecta sau ignora. Regulile dezactivate din acel card și rezultatele ignorate în acest proiect apar aici, ca să poți readuce oricare dintre ele.",
+      "listAriaLabel": "Reguli gramaticale dezactivate",
+      "none": "Nu ai dezactivat nicio regulă.",
+      "restoreAriaLabel": "Reactivează regula {{rule}}",
+      "restoreTitle": "Reactivează regula „{{rule}}”",
+      "title": "Reguli gramaticale și rezultate ignorate"
+    },
+    "words": {
+      "emptyCompact": "Încă nu este nimic ignorat.",
+      "emptyTitle": "Încă nu este nimic ignorat",
+      "listAriaLabel": "Cuvinte ignorate",
+      "noMatches": "Niciun cuvânt ignorat nu corespunde acestei căutări.",
+      "removeAriaLabel": "Nu mai ignora {{word}}",
+      "removeTitle": "Nu mai ignora „{{word}}”"
+    }
+  },
+  "reset": {
+    "button": "Resetează la valorile implicite",
+    "changed": "Unele setări din această secțiune diferă de valorile implicite.",
+    "confirmDescription": "Readu preferințele din {{sectionName}} la valorile implicite. Celelalte setări rămân neschimbate.",
+    "confirmTitle": "Resetezi setările din {{sectionName}}?",
+    "description": "Readu preferințele din {{sectionName}} la valorile implicite.",
+    "label": "Resetează setările"
+  },
+  "shellCommand": {
+    "afterSignIn": "{{directory}} va fi în PATH după ce te deconectezi și te conectezi din nou. Apoi deschide un terminal nou.",
+    "checking": "Se verifică…",
+    "description": "Scrie <code>oleafly .</code> într-un terminal ca să deschizi folderul în Oleafly.",
+    "install": "Instalează",
+    "installing": "Se instalează…",
+    "loadFailed": "Comanda de terminal nu a putut fi verificată.",
+    "notOnPath": {
+      "file": "{{directory}} nu este încă în PATH. Adaugă această linie în {{file}}, apoi deschide un terminal nou:",
+      "run": "{{directory}} nu este încă în PATH. Rulează asta o dată, apoi deschide un terminal nou:"
+    },
+    "removing": "Se elimină…",
+    "result": {
+      "copied": "Comanda a fost copiată în {{path}}.",
+      "linked": "{{path}} indică acum această copie a Oleafly.",
+      "removed": "{{path}} a fost eliminat."
+    },
+    "state": {
+      "installed": "Instalată în {{path}}.",
+      "moveApp": "Mută mai întâi Oleafly în folderul Aplicații, apoi instalează comanda aici.",
+      "notInstalled": "Adaugă oleafly în {{directory}}.",
+      "occupied": "{{path}} există deja și nu a fost creat de Oleafly.",
+      "outdated": "{{path}} indică încă o copie mai veche a Oleafly. Actualizeaz-o ca să folosească această copie.",
+      "packaged": "Instalată în {{path}} de pachetul Oleafly.",
+      "unavailable": "Această copie a Oleafly nu include comanda."
+    },
+    "title": "Comandă de terminal",
+    "update": "Actualizează",
+    "newTerminal": "Deschide un terminal nou ca să folosești oleafly. Terminalele deja deschise nu văd schimbarea.",
+    "replace": "Înlocuiește",
+    "replaceTitle": "Înlocuiești comanda oleafly?",
+    "replaceDescription": "După aceea, comanda oleafly dintr-un terminal pornește această copie Oleafly. Fișierul care e acolo acum va fi înlocuit.",
+    "replaceConfirm": "Înlocuiește"
+  },
+  "shortcuts": {
+    "actions": {
+      "commandPalette": {
+        "description": "Caută și rulează comenzi Oleafly.",
+        "label": "Paleta de comenzi"
+      },
+      "forwardSync": {
+        "description": "Sari de la cursorul din editor la PDF-ul compilat.",
+        "label": "Mergi la PDF"
+      },
+      "recompile": {
+        "description": "Compilează proiectul curent și îi arată PDF-ul.",
+        "label": "Recompilează"
+      },
+      "searchDocuments": {
+        "description": "Caută în proiecte și documente.",
+        "label": "Caută în toate documentele"
+      },
+      "shortcutReference": {
+        "description": "Deschide lista de scurtături a proiectului.",
+        "label": "Lista de scurtături"
+      },
+      "toggleSidebar": {
+        "description": "Arată sau ascunde bara laterală a proiectului.",
+        "label": "Arată sau ascunde bara laterală"
+      },
+      "togglePreview": {
+        "label": "Arată sau ascunde previzualizarea PDF",
+        "description": "Afișează sau ascunde PDF-ul de lângă editor, și în modul Zen."
+      },
+      "toggleTerminal": {
+        "description": "Arată sau ascunde terminalul proiectului.",
+        "label": "Arată sau ascunde terminalul"
+      },
+      "newTerminal": {
+        "description": "Deschide altă filă de terminal.",
+        "label": "Terminal nou"
+      },
+      "closeTerminal": {
+        "description": "Închide fila de terminal în care scrii.",
+        "label": "Închide terminalul"
+      },
+      "nextTerminal": {
+        "description": "Treci la următoarea filă de terminal.",
+        "label": "Terminalul următor"
+      },
+      "previousTerminal": {
+        "description": "Treci la fila de terminal anterioară.",
+        "label": "Terminalul anterior"
+      },
+      "openFolder": {
+        "label": "Deschide un folder",
+        "description": "Deschide un folder de pe computer ca proiect."
+      },
+      "toggleZenMode": {
+        "description": "Ascunde tot în afară de text sau readu totul.",
+        "label": "Comută modul Zen"
+      },
+      "openSettings": {
+        "label": "Deschide setările",
+        "description": "Deschide setările Oleafly."
+      },
+      "zoomIn": {
+        "description": "Mărește toată aplicația.",
+        "label": "Mărește"
+      },
+      "zoomOut": {
+        "description": "Micșorează toată aplicația.",
+        "label": "Micșorează"
+      },
+      "resetZoom": {
+        "description": "Readuce aplicația la 100%.",
+        "label": "Resetează zoomul"
+      },
+      "notesQuickSwitcher": {
+        "description": "Găsește o notiță după nume și deschide-o.",
+        "label": "Notițe: mergi la o notiță"
+      },
+      "notesTodayNote": {
+        "description": "Deschide notița de azi sau începe-o.",
+        "label": "Notițe: notița de azi"
+      },
+      "notesGraph": {
+        "description": "Deschide graful tuturor notițelor tale.",
+        "label": "Notițe: graf"
+      },
+      "notesLocalGraph": {
+        "description": "Arată sau ascunde legăturile din jurul notiței deschise.",
+        "label": "Notițe: graf local"
+      },
+      "notesOutline": {
+        "description": "Arată sau ascunde cuprinsul notiței deschise.",
+        "label": "Notițe: cuprins"
+      },
+      "notesAskAgent": {
+        "description": "Întreabă agentul despre textul selectat sau deschide și închide agentul notiței.",
+        "label": "Notițe: întreabă agentul"
+      },
+      "notesNewNote": {
+        "label": "Notițe: notiță nouă",
+        "description": "Începe o notiță nouă în panoul curent."
+      },
+      "notesSearch": {
+        "label": "Notițe: caută în notițe",
+        "description": "Mergi la caseta de căutare din partea de sus a barei laterale Notițe."
+      },
+      "notesBookmark": {
+        "label": "Notițe: adaugă la favorite",
+        "description": "Adaugă notița deschisă la Favorite sau scoate-o de acolo."
+      },
+      "notesCopyLink": {
+        "label": "Notițe: copiază legătura către notiță",
+        "description": "Copiază o legătură către notița deschisă, pe care o poți lipi în altă notiță sau într-o conversație."
+      },
+      "notesProperties": {
+        "label": "Notițe: arată sau ascunde proprietățile",
+        "description": "Deschide sau închide proprietățile de sub titlul notiței."
+      },
+      "notesQuickCapture": {
+        "description": "Deschide o fereastră mică pentru a nota ceva din orice aplicație, chiar și când Oleafly este în fundal.",
+        "label": "Notițe: notare rapidă"
+      },
+      "notesCopyBlockLink": {
+        "description": "Copiază o legătură către paragraful, elementul de listă sau tabelul în care se află cursorul.",
+        "label": "Notițe: copiază legătura către bloc"
+      },
+      "notesBack": {
+        "description": "Revino unde erai în această filă.",
+        "label": "Notițe: înapoi"
+      },
+      "notesForward": {
+        "description": "Mergi din nou înainte după ce te-ai întors.",
+        "label": "Notițe: înainte"
+      }
+    },
+    "application": {
+      "editAriaLabel": "Editează {{action}}, acum {{shortcut}}",
+      "heading": "Scurtături ale aplicației",
+      "prompt": "Apasă noua combinație de taste",
+      "recordAriaLabel": "Se înregistrează {{action}}. Apasă o scurtătură.",
+      "recording": "Se înregistrează",
+      "resetAriaLabel": "Resetează {{action}}"
+    },
+    "builtIn": {
+      "labels": {
+        "askAiEditSelection": "Cere-i AI-ului să modifice selecția",
+        "bold": "Aldin",
+        "findAndReplace": "Caută și înlocuiește",
+        "findReferences": "Găsește referințele",
+        "goToDefinition": "Mergi la definiție",
+        "goToDefinitionWithPointer": "Mergi la definiție cu mouse-ul",
+        "indentOrAcceptAutocomplete": "Indentează sau acceptă completarea automată",
+        "italic": "Cursiv",
+        "jumpToSourceFromPdf": "Sari la sursă din PDF",
+        "redo": "Refă",
+        "renameSymbol": "Redenumește simbolul sau fișierul în tot proiectul",
+        "slashCommandMenu": "Meniu de inserare cu bară oblică",
+        "triggerAutocomplete": "Pornește completarea automată",
+        "undo": "Anulează",
+        "noteBold": "Aldin",
+        "noteItalic": "Cursiv",
+        "noteUnderline": "Subliniat",
+        "noteStrike": "Tăiat",
+        "noteCode": "Cod în text",
+        "noteHighlight": "Evidențiază cu ultima culoare folosită",
+        "noteSuperscript": "Exponent",
+        "noteSubscript": "Indice",
+        "noteHeadings": "Titlu 1 până la 6",
+        "noteText": "Transformă în text",
+        "noteQuote": "Citat",
+        "noteCodeBlock": "Bloc de cod",
+        "noteBulletList": "Listă cu marcatori",
+        "noteNumberedList": "Listă numerotată",
+        "noteTaskList": "Listă de sarcini",
+        "noteToggleTask": "Bifează sau debifează o sarcină",
+        "noteIndent": "Indentează un element de listă",
+        "noteOutdent": "Reduce indentarea unui element de listă",
+        "noteLineBreak": "Rând nou în același paragraf",
+        "noteFind": "Caută și înlocuiește",
+        "noteSelectAll": "Selectează toată notița",
+        "noteUndo": "Anulează",
+        "noteRedo": "Refă",
+        "noteInsertMenu": "Deschide meniul de inserare la începutul unei linii",
+        "noteLinkMenu": "Legătură către o notiță",
+        "noteTag": "Adaugă o etichetă"
+      },
+      "managed": "Gestionate de editor"
+    },
+    "categories": {
+      "codeIntelligence": "Inteligență de cod",
+      "editor": "Editor",
+      "pdf": "PDF",
+      "notes": "Notițe"
+    },
+    "error": {
+      "conflict": "Este deja atribuită acțiunii {{action}}.",
+      "nativeKey": "Comenzile rapide din meniu nu acceptă această tastă. Funcționează literele, cifrele și tastele funcționale.",
+      "reserved": "{{shortcut}} este rezervată de sistemul de operare."
+    },
+    "intro": "Personalizează scurtăturile aplicației și consultă combinațiile de taste proprii editorului.",
+    "reserved": {
+      "closeWindow": "Închide fereastra",
+      "copy": "Copiază",
+      "cut": "Decupează",
+      "hide": "Ascunde aplicația",
+      "minimize": "Minimizează fereastra",
+      "paste": "Lipește",
+      "quit": "Ieși",
+      "save": "Salvează",
+      "selectAll": "Selectează tot",
+      "systemSearch": "Căutarea din sistem",
+      "windowSwitching": "Schimbarea ferestrei"
+    },
+    "reset": {
+      "sectionName": "Scurtături de tastatură"
+    },
+    "tabs": {
+      "application": "Aplicație"
+    },
+    "editorKeys": {
+      "clearHint": "Apasă Backspace ca să lași această acțiune fără scurtătură.",
+      "heading": "Tastele editorului",
+      "intro": "Aceste taste funcționează în editorul de sursă. Modurile Vim și Emacs își păstrează propriile scurtături.",
+      "labels": {
+        "addCursorAbove": "Adaugă un cursor deasupra",
+        "addCursorBelow": "Adaugă un cursor dedesubt",
+        "deleteLine": "Șterge linia",
+        "duplicate": "Duplică selecția sau linia",
+        "gotoLine": "Mergi la linia",
+        "indentLess": "Redu indentarea",
+        "indentMore": "Mărește indentarea",
+        "lowercase": "Litere mici",
+        "selectNextOccurrence": "Selectează apariția următoare",
+        "titleCase": "Inițiale majuscule",
+        "toggleComment": "Comentează sau decomentează",
+        "uppercase": "Litere mari"
+      },
+      "unbound": "Nesetată"
+    },
+    "quickCapture": {
+      "label": "Notare rapidă de oriunde",
+      "description": "Scurtătura pentru notare rapidă funcționează în toate aplicațiile de pe acest computer.",
+      "ready": "Apasă {{shortcut}} în orice aplicație ca să deschizi notarea rapidă.",
+      "taken": "Altă aplicație folosește deja {{shortcut}}. Alege altă scurtătură pentru Notițe: notare rapidă.",
+      "invalid": "{{shortcut}} nu poate funcționa în afara Oleafly. Alege o scurtătură care se termină cu o literă, o cifră sau o tastă funcțională.",
+      "failed": "Oleafly nu a putut configura scurtătura. Dezactivează și reactivează notarea rapidă ca să încerci din nou.",
+      "wayland": "Wayland nu permite aplicațiilor să asculte tastele în afara propriilor ferestre. Ca să deschizi notarea rapidă cu o tastă, adaugă în setările de tastatură ale sistemului o scurtătură personalizată care rulează această comandă:"
+    }
+  },
+  "systemIntegration": {
+    "title": "Integrare cu sistemul",
+    "description": "Deschide foldere în Oleafly direct din managerul de fișiere.",
+    "checking": "Se verifică…",
+    "loadFailed": "Nu s-a putut verifica configurarea managerului de fișiere.",
+    "state": {
+      "installed": "Instalat",
+      "notInstalled": "Neinstalat",
+      "needsAttention": "Necesită atenție"
+    },
+    "actions": {
+      "install": "Instalează",
+      "repair": "Repară"
+    },
+    "failed": {
+      "install": "Nu s-a putut instala. Încearcă din nou.",
+      "remove": "Nu s-a putut elimina. Încearcă din nou."
+    },
+    "packaged": "Instalat împreună cu pachetul Oleafly.",
+    "quickAction": {
+      "label": "Acțiuni rapide în Finder",
+      "description": "Adaugă Deschide în Oleafly în meniul Servicii când faci clic dreapta pe un folder în Finder.",
+      "menuHint": "Nu apare încă în Acțiuni rapide. Fă clic dreapta pe un folder, alege Acțiuni rapide › Personalizare și activează {{title}}."
+    },
+    "explorerMenu": {
+      "label": "Meniul contextual din Explorer",
+      "description": "Fă clic dreapta pe un folder sau pe un spațiu gol din el și alege Deschide cu Oleafly. În Windows 11 se află sub Afișați mai multe opțiuni.",
+      "toggle": "Afișează Deschide cu Oleafly în Explorer"
+    },
+    "dolphin": {
+      "label": "Dolphin",
+      "description": "Adaugă Deschide cu Oleafly când faci clic dreapta pe un folder în Dolphin."
+    },
+    "nemo": {
+      "label": "Nemo",
+      "description": "Adaugă Deschide cu Oleafly când faci clic dreapta pe un folder în Nemo."
+    },
+    "nautilus": {
+      "label": "Fișiere",
+      "description": "Adaugă Deschide cu Oleafly în meniul Scripturi când faci clic dreapta pe un folder în Fișiere GNOME."
+    },
+    "folderOpenWith": {
+      "label": "Meniul Deschide cu pentru foldere",
+      "description": "Afișează Oleafly în Deschide cu pentru foldere. Managerul de fișiere implicit rămâne același."
+    },
+    "attention": {
+      "outdated": "Este învechită sau macOS a blocat-o. Repar-o ca să o readuci.",
+      "elsewhere": "Meniul deschide o altă copie Oleafly. Repară-l ca să folosești aceasta.",
+      "moved": "Indică o copie Oleafly care a fost mutată. Repar-o ca să folosești aceasta.",
+      "noDefaultFileManager": "Sistemul nu are un manager de fișiere implicit pentru foldere, așa că această intrare ar putea deschide orice folder în Oleafly. Elimin-o."
+    }
+  },
+  "research": {
+    "background": {
+      "title": "Sarcini în fundal",
+      "enabled": {
+        "label": "Păstrează sarcinile în execuție după ce închizi Oleafly",
+        "description": "Sarcinile pe care le marchezi să continue trec la un mic proces auxiliar din fundal când ieși din aplicație. Oleafly le preia înapoi când îl deschizi."
+      },
+      "atLogin": {
+        "label": "Pornește procesul auxiliar când te conectezi la computer",
+        "description": "Reia sarcinile din fundal după o repornire. Procesul auxiliar se închide când nu are nimic de făcut.",
+        "moveApp": "Mută mai întâi Oleafly în folderul Aplicații.",
+        "needsBackground": "Activează mai întâi sarcinile în fundal."
+      },
+      "status": {
+        "label": "Proces auxiliar din fundal",
+        "running": "Rulează",
+        "stopped": "Nu rulează",
+        "notResponding": "Nu răspunde",
+        "tasks_one": "Lucrează la {{count}} sarcină",
+        "tasks_few": "Lucrează la {{count}} sarcini",
+        "tasks_other": "Lucrează la {{count}} de sarcini"
+      },
+      "stop": "Oprește procesul auxiliar",
+      "stopHint": "Sarcinile lui se mută înapoi în Oleafly și continuă să ruleze aici.",
+      "stopConfirm": {
+        "title": "Oprești procesul auxiliar din fundal?",
+        "description_one": "Are {{count}} sarcină, care se mută înapoi în Oleafly și continuă să ruleze aici.",
+        "description_few": "Are {{count}} sarcini, care se mută înapoi în Oleafly și continuă să ruleze aici.",
+        "description_other": "Are {{count}} de sarcini, care se mută înapoi în Oleafly și continuă să ruleze aici."
+      },
+      "stopFailed": "Procesul auxiliar nu s-a oprit. Încearcă din nou.",
+      "openLog": "Arată jurnalul",
+      "statusFailed": "Starea procesului auxiliar din fundal nu a putut fi citită.",
+      "toggleFailed": "Setarea nu a putut fi schimbată. Încearcă din nou."
+    },
+    "mcpServers": {
+      "loadFailed": "Lista serverelor MCP nu a putut fi citită.",
+      "missing": "{{name}} (nu a fost găsit)"
+    }
+  },
+  "logs": {
+    "searchLabel": "Search logs",
+    "searchPlaceholder": "Search logs",
+    "levels": {
+      "label": "Level",
+      "all": "All",
+      "warning": "Warnings",
+      "error": "Errors"
+    },
+    "level": {
+      "info": "Info",
+      "warning": "Warning",
+      "error": "Error"
+    },
+    "actions": {
+      "export": "Export",
+      "openFolder": "Open log folder",
+      "clear": "Clear"
+    },
+    "groups": {
+      "today": "Today",
+      "yesterday": "Yesterday"
+    },
+    "newestFirst": "Newest first",
+    "privateDetails": "Private, left out when you export",
+    "copyEntry": "Copy entry",
+    "copied": "Copied",
+    "loading": "Reading the logs",
+    "loadFailed": "Couldn't read the logs.",
+    "retry": "Try again",
+    "empty": {
+      "title": "No log entries",
+      "description": "Builds and errors show up here as they happen."
+    },
+    "noMatch": {
+      "title": "No entries match \"{{query}}\"",
+      "levelTitle": "No entries at this level",
+      "description": "Try another search or level.",
+      "clearSearch": "Clear search",
+      "showAll": "Show all levels"
+    },
+    "clear": {
+      "title": "Clear all logs?",
+      "confirm": "Clear logs",
+      "description_few": "This deletes all {{count}} entries and the log file on this computer. Logs you already exported stay where you saved them.",
+      "description_one": "This deletes {{count}} entry and the log file on this computer. Logs you already exported stay where you saved them.",
+      "description_other": "This deletes all {{count}} entries and the log file on this computer. Logs you already exported stay where you saved them."
+    },
+    "toast": {
+      "exported": "Saved the logs to {{name}}.",
+      "exportFailed": "Couldn't export the logs.",
+      "clearFailed": "Couldn't clear the logs.",
+      "revealFailed": "Couldn't open the log folder."
+    },
+    "dialog": {
+      "filterName": "Zip archive"
+    },
+    "count_few": "{{count}} entries",
+    "count_one": "{{count}} entry",
+    "count_other": "{{count}} entries",
+    "filteredCount_few": "{{shown}} of {{count}} entries",
+    "filteredCount_one": "{{shown}} of {{count}} entry",
+    "filteredCount_other": "{{shown}} of {{count}} entries"
+  }
+}

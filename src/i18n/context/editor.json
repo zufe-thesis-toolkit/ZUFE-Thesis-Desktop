@@ -1,0 +1,217 @@
+{
+  "headings": {
+    "part": "LaTeX \\part sectioning level, the coarsest one",
+    "chapter": "LaTeX \\chapter sectioning level",
+    "section": "Sectioning level, not a UI section",
+    "subsection": "Sectioning level below section",
+    "subsubsection": "Sectioning level below subsection",
+    "paragraph": "LaTeX \\paragraph sectioning level, not a body paragraph",
+    "title": "Top heading level in Typst and Markdown",
+    "minor": "Fifth heading level",
+    "paragraphHeading": "Sixth heading level"
+  },
+  "toolbar": {
+    "code": "Label of the source-code editing mode, the opposite of Visual",
+    "visual": "Label of the rich-text editing mode, the opposite of Code",
+    "canvas": "Label of the diagram drawing mode, replaces Visual for diagram projects",
+    "heading": "Toolbar dropdown that inserts a sectioning command",
+    "list": "Toolbar dropdown that inserts a list",
+    "math": "Inserts a Typst math block",
+    "fraction": "Inserts a LaTeX fraction",
+    "blockquote": "Inserts a quoted block",
+    "linkPlaceholder": "Example URL shown in an empty link field",
+    "imagePlaceholder": "Example image path shown in an empty image field",
+    "apply": "Confirms the value typed in the link or image popover"
+  },
+  "contextMenu": {
+    "itemize": "LaTeX itemize environment, keep the environment name recognisable",
+    "enumerate": "LaTeX enumerate environment, keep the environment name recognisable",
+    "label": "Inserts a \\label command, not a checkpoint label",
+    "figure": "Inserts a figure environment",
+    "table": "Inserts a table (a tabular environment in LaTeX)",
+    "align": "Inserts an align environment",
+    "equation": "Inserts a display equation (an equation environment in LaTeX)",
+    "cut": "Clipboard command, use the platform's usual Edit menu wording",
+    "copy": "Clipboard command, use the platform's usual Edit menu wording",
+    "paste": "Clipboard command, use the platform's usual Edit menu wording",
+    "selectAll": "Clipboard command, use the platform's usual Edit menu wording",
+    "format": "Submenu of text formatting such as bold and italic. Not the code formatter behind Format document",
+    "insert": "Submenu of things to insert at the caret, such as headings, tables and equations",
+    "importExport": "Submenu for importing a table from a file, saving an equation as an image, and converting LaTeX math"
+  },
+  "selectionActions": {
+    "customPrompt": "Placeholder of the field where the person types their own instruction for rewriting the selected text"
+  },
+  "shell": {
+    "diffIndex": "Git index side of a diff tab, shown in parentheses after the file name",
+    "diffWorkingTree": "Git working tree side of a diff tab, shown in parentheses after the file name",
+    "diffOnDisk": "Suffix on a comparison tab whose left side is the file as saved on disk",
+    "assistantTab": "Screen reader text and tooltip for the small sparkle mark on an editor tab that the AI assistant opened",
+    "closeAssistantTabs": "Editor tab right-click menu item that closes every tab the AI assistant opened, leaving the tabs the user opened",
+    "closeAssistantTabsCount_one": "Tooltip of the tab bar button that closes the one editor tab the AI assistant opened",
+    "closeAssistantTabsCount_other": "Tooltip of the tab bar button that closes every editor tab the AI assistant opened. {{count}} is how many such tabs are open"
+  },
+  "log": {
+    "open": "Jumps to the source line of a compile error",
+    "info": "Group heading for informational compile log entries",
+    "typesetting": "Group heading for overfull and underfull box warnings"
+  },
+  "diff": {
+    "stagedHeading": "Compares the staged copy with HEAD",
+    "workingHeading": "Compares the working copy with the Git index",
+    "splitView": "Shows the two versions side by side",
+    "unifiedView": "Shows both versions in one column"
+  },
+  "history": {
+    "restore": "Replaces every project file with this commit's version",
+    "overwriteAll": "Confirms the destructive restore"
+  },
+  "checkpoints": {
+    "justNow": "Relative time for a checkpoint less than a minute old",
+    "fallbackName": "Placeholder name for a checkpoint with no version number yet",
+    "panel": {
+      "sourceOnly": "Badge saying checkpoints capture source files only, not build output",
+      "advanced": "Expands the advanced checkpoint settings"
+    },
+    "entry": {
+      "restore": "Restores the files in this checkpoint over the current ones"
+    },
+    "storeSummary": {
+      "stored": "Bytes the checkpoint store occupies on disk after deduplication",
+      "sourceSize": "Total size of the source files the checkpoints cover",
+      "reclaimable": "Bytes that would be freed by compacting the store"
+    },
+    "catalog": {
+      "lineage": "Identifier tying this store to the project that created it",
+      "pack": "Column header for the pack file name",
+      "size": "Column header for the pack file size",
+      "chunkCount": "Column header for the number of chunks in a pack",
+      "inspect": "Expands the raw checkpoint catalog"
+    },
+    "maintenance": {
+      "reset": "Deletes every checkpoint for the project",
+      "keepLatest": "Deletes every checkpoint except the newest one"
+    },
+    "capture": {
+      "paused": "Checkpoints panel line for a folder opened in place whose files exceed the checkpoint budget; files is a formatted file count and size a formatted byte size",
+      "skipped_one": "Checkpoints panel line counting files a folder checkpoint left out (links, files over 25 MB, cloud placeholders, names that are not portable)",
+      "skipped_other": "Checkpoints panel line counting files a folder checkpoint left out (links, files over 25 MB, cloud placeholders, names that are not portable)"
+    },
+    "files": {
+      "folderSettings": "Shown in a checkpoint's file list instead of the internal path that stores this device's settings for a folder opened in place"
+    }
+  },
+  "table": {
+    "selectSize": "Shown before the user hovers a cell in the table size grid"
+  },
+  "visual": {
+    "suggestionRemove": "Proofreading fix that deletes the flagged text",
+    "suggestionInsert": "Proofreading fix that adds text",
+    "suggestionReplace": "Proofreading fix that swaps the flagged text",
+    "spelling": "Category of a spelling finding",
+    "grammarAndStyle": "Category of a grammar or style finding",
+    "endOfDocument": "Marker printed under the last line of the visual editor"
+  },
+  "inlineAi": {
+    "accept": "Keeps the AI's proposed edit",
+    "reject": "Discards the AI's proposed edit",
+    "retry": "Asks the AI for the edit again",
+    "dismiss": "Closes the error, or the note about a withdrawn suggestion, without retrying",
+    "withdrawn": "Replaces the inline AI suggestion after a collaborator edits the same text. The suggestion can no longer be accepted"
+  },
+  "citations": {
+    "trigger": "Opens a picker that inserts a citation from the project bibliography"
+  },
+  "preview": {
+    "loading": "Shown while the PDF viewer chunk downloads"
+  },
+  "package": {
+    "search": {
+      "find": "Placeholder and accessible name of the search field in the editor find bar",
+      "replace": "Placeholder and accessible name of the replacement field, not the action",
+      "replaceAction": "Button that replaces the current match only",
+      "replaceAllAction": "Short button label next to Replace, replaces every match",
+      "invalid": "Shown in place of a match count when the regular expression does not parse",
+      "matchPosition": "Which match the cursor is on out of the total, for example 3 of 12",
+      "matchCount_one": "Match count shown when the cursor is not on a match; total may read 2000+",
+      "matchCount_other": "Match count shown when the cursor is not on a match; total may read 2000+"
+    },
+    "spellcheck": {
+      "ignore": "Short card button that ignores the flagged word in the current project",
+      "suggestionRemove": "Applies a proofreading fix that deletes the flagged text",
+      "suggestionReplace": "Quoted replacement text offered as a proofreading fix, quotes included",
+      "suggestionAdd": "Applies a proofreading fix that inserts the quoted text"
+    },
+    "latex": {
+      "completion": {
+        "label": "Autocomplete hint marking the entry as a LaTeX cross-reference label",
+        "citation": "Autocomplete hint marking the entry as a bibliography citation key",
+        "environment": "Autocomplete hint for an environment that ships with LaTeX itself",
+        "documentEnvironment": "Autocomplete hint for an environment defined in the open document"
+      },
+      "macro": {
+        "plain": "Autocomplete hint for a macro defined in the document that takes no arguments"
+      },
+      "command": {
+        "title": "Autocomplete hint for the LaTeX command that sets the document title",
+        "author": "Autocomplete hint for the LaTeX command that sets the author",
+        "date": "Autocomplete hint for the LaTeX command that sets the date",
+        "label": "Autocomplete hint for the LaTeX command that defines a cross-reference target",
+        "ref": "Autocomplete hint for the LaTeX command that refers to a label",
+        "cite": "Autocomplete hint for the LaTeX command that cites a bibliography entry",
+        "section": "Autocomplete hint for a sectioning command",
+        "subsection": "Autocomplete hint for a sectioning command",
+        "subsubsection": "Autocomplete hint for a sectioning command",
+        "underline": "Autocomplete hint for the command that underlines text",
+        "footnote": "Autocomplete hint for the command that adds a footnote",
+        "url": "Autocomplete hint for the command that typesets a web address"
+      },
+      "snippet": {
+        "label": "Slash-command hint for inserting a cross-reference target",
+        "bold": "Slash-command hint for inserting bold text",
+        "italic": "Slash-command hint for inserting italic text"
+      }
+    },
+    "markdown": {
+      "snippet": {
+        "table": "Slash-command hint for inserting a Markdown pipe table",
+        "equation": "Slash-command hint for inserting a $$ display equation"
+      }
+    },
+    "wysiwyg": {
+      "block": {
+        "title": "Chip label over a preserved LaTeX block that sets the document title",
+        "date": "Chip label over a preserved LaTeX block that sets the date",
+        "figure": "Chip label over a preserved LaTeX figure block",
+        "table": "Chip label over a preserved LaTeX table block",
+        "author": "Chip label over a preserved LaTeX block listing the authors",
+        "comment": "Chip label over a preserved LaTeX comment line",
+        "editSource": "Opens the exact LaTeX of the block for editing in place"
+      },
+      "inline": {
+        "edit": "Small button that opens the exact inline LaTeX for editing"
+      }
+    },
+    "quarto": {
+      "completion": {
+        "chunkOption": "Autocomplete hint for a Quarto code chunk option, offered after #| at the top of a chunk. Quarto is a product name"
+      }
+    },
+    "calepin": {
+      "completion": {
+        "chunkOption": "Autocomplete hint for a Calepin code chunk option, offered after #| at the top of a raw block in a Typst file. Calepin is a product name"
+      }
+    }
+  },
+  "projectInfo": {
+    "spellLanguageFailed": "Error after picking a different spell-check language for the project in Project info",
+    "spellLanguageFolderHint": "Note under the spell-check language picker in Project info when the opened folder has its own project.json, which records the choice for everyone who opens the folder",
+    "spellLanguageReadOnly": "Note that replaces the hint when that folder is read-only, so the picker is disabled"
+  },
+  "changedOnDisk": {
+    "keepMine": "Button that saves the user's unsaved version over the newer file on disk",
+    "reload": "Button that discards the unsaved edits and loads the newer file from disk",
+    "compare": "Button that opens a side-by-side comparison of the file on disk and the unsaved edits",
+    "tabMark": "Tooltip and screen reader label on an editor tab whose file changed on disk while it had unsaved edits"
+  }
+}

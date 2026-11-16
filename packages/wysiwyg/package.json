@@ -1,0 +1,34 @@
+{
+  "name": "@oleafly/wysiwyg",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./block-id-marker": "./src/block-id-marker.ts",
+    "./link-destination": "./src/link-destination.ts",
+    "./front-matter": "./src/front-matter.ts"
+  },
+  "sideEffects": false,
+  "dependencies": {
+    "@oleafly/i18n-contract": "workspace:*",
+    "@oleafly/latex": "workspace:*",
+    "@tiptap/core": "*",
+    "@tiptap/extension-code-block": "*",
+    "@tiptap/extension-image": "*",
+    "@tiptap/extension-link": "*",
+    "@tiptap/extension-table": "*",
+    "@tiptap/starter-kit": "*",
+    "@unified-latex/unified-latex-types": "*",
+    "@unified-latex/unified-latex-util-parse": "*",
+    "@unified-latex/unified-latex-util-print-raw": "*",
+    "dompurify": "*",
+    "tiptap-markdown": "*"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.12"
+  }
+}

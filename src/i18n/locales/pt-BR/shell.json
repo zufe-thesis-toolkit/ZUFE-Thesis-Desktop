@@ -1,0 +1,1685 @@
+{
+  "about": {
+    "close": "Fechar a caixa Sobre",
+    "closeBackdrop": "Fechar Sobre o Oleafly",
+    "connect": "Acompanhe o Oleafly",
+    "links": {
+      "discord": {
+        "description": "Faça perguntas, relate bugs e compartilhe ideias",
+        "label": "Discord"
+      },
+      "docs": {
+        "description": "Conheça cada parte do Oleafly",
+        "label": "Documentação"
+      },
+      "social": {
+        "description": "Acompanhe as versões e o desenvolvimento",
+        "label": "Oleafly"
+      }
+    },
+    "star": "Dar estrela no GitHub",
+    "tagline": "O espaço de trabalho de código aberto para o artigo inteiro. Escreva, compile, revise, gerencie citações, avalie PDFs, acompanhe mudanças no Git e trabalhe com os modelos de IA que você escolher.",
+    "version": "Versão {{version}}",
+    "viewSource": "Ver o código-fonte"
+  },
+  "addCitation": {
+    "added": "{{cite}} adicionada",
+    "adding": "Adicionando…",
+    "close": "Fechar a caixa de citação",
+    "confirm": "Adicionar ao .bib e citar",
+    "entry": "Entrada",
+    "examples": {
+      "arxiv": "arXiv",
+      "doi": "DOI",
+      "title": "Título"
+    },
+    "hint": "Cole um DOI, um id do arXiv ou uma URL para buscar a entrada direto, ou digite um título para pesquisar no Crossref. Experimente um destes:",
+    "lookUp": "Buscar",
+    "lookingUp": "Buscando \"{{query}}\"…",
+    "matches_one": "{{count}} resultado do Crossref. Escolha um:",
+    "matches_many": "{{count}} resultados do Crossref. Escolha um:",
+    "matches_other": "{{count}} resultados do Crossref. Escolha um:",
+    "noResults": "Nenhum resultado encontrado. Confira o identificador ou tente outras palavras do título.",
+    "placeholder": "DOI, id do arXiv, URL ou um título de artigo…",
+    "privacyNote": "Só o identificador ou o título é enviado, para doi.org, arXiv ou Crossref.",
+    "title": "Adicionar citação",
+    "bibliography": "Bibliografia",
+    "bibliographyHint": "Este projeto tem mais de uma bibliografia. A entrada vai para o arquivo que você escolher aqui.",
+    "zoteroMatches": "Da sua biblioteca do Zotero",
+    "zoteroPlaceholder": "Pesquise na sua biblioteca do Zotero ou cole um DOI, um id do arXiv ou um título"
+  },
+  "backendProtocol": {
+    "mismatch": "Esta janela e o backend dela foram compilados para versões diferentes do Oleafly, então alguns recursos podem não funcionar. Reinstalar o aplicativo resolve isso."
+  },
+  "branding": {
+    "assistantMascot": "Mascote do assistente de IA do Oleafly"
+  },
+  "changelog": {
+    "installed": "Você está nesta versão"
+  },
+  "citeOleafly": {
+    "description": "Nenhum arquivo de bibliografia foi encontrado neste projeto, então nada foi alterado. Copie a entrada abaixo para a sua bibliografia ou encontre-a depois em Configurações, Ajuda e sobre.",
+    "openHelp": "Abrir Ajuda e sobre",
+    "title": "Citar o Oleafly neste artigo"
+  },
+  "commandGroups": {
+    "commands": "Comandos",
+    "compile": "Compilação",
+    "editor": "Editor",
+    "insert": "Inserir",
+    "project": "Projeto",
+    "settings": "Configurações",
+    "tools": "Ferramentas"
+  },
+  "commandPalette": {
+    "empty": "Nenhum resultado encontrado.",
+    "label": "Paleta de comandos",
+    "placeholder": "Digite um comando ou busque…"
+  },
+  "commands": {
+    "addCitation": {
+      "hint": "DOI / arXiv / título",
+      "label": "Adicionar citação"
+    },
+    "appearance": {
+      "keywords": "tema aparência modo",
+      "useDark": "Usar a aparência escura",
+      "useLight": "Usar a aparência clara",
+      "useSystem": "Usar a aparência do sistema"
+    },
+    "autoCompile": {
+      "disable": "Desativar a compilação automática",
+      "enable": "Ativar a compilação automática"
+    },
+    "bold": {
+      "label": "Negrito"
+    },
+    "checkpoints": {
+      "label": "Pontos de verificação"
+    },
+    "citeOleafly": {
+      "keywords": "citação bibtex bibliografia agradecer oleafly",
+      "label": "Citar o Oleafly neste artigo"
+    },
+    "clearCache": {
+      "keywords": "limpar cache compilação recompilar desatualizado redefinir aux",
+      "label": "Limpar o cache de compilação e compilar de novo"
+    },
+    "closeEnvironment": {
+      "keywords": "fechar encerrar ambiente begin latex",
+      "label": "Fechar o ambiente LaTeX"
+    },
+    "formatDocument": {
+      "keywords": "formatar arrumar recuo typstyle typst",
+      "label": "Formatar documento"
+    },
+    "formatSelection": {
+      "keywords": "formatar seleção arrumar recuo typstyle typst",
+      "label": "Formatar seleção"
+    },
+    "createProject": {
+      "keywords": "novo projeto criar modelo galeria",
+      "label": "Criar um novo projeto"
+    },
+    "diagramComposer": {
+      "keywords": "diagrama figura tikz compositor desenhar tela",
+      "label": "Abrir o Compositor de diagramas"
+    },
+    "typstPackages": {
+      "keywords": "typst universe pacotes importar biblioteca navegar incorporar",
+      "label": "Navegar pelos pacotes Typst"
+    },
+    "latexPackages": {
+      "keywords": "latex ctan pacotes usepackage preâmbulo instalar tlmgr navegar",
+      "label": "Navegar pelos pacotes LaTeX"
+    },
+    "documentCitationScan": {
+      "keywords": "citações literatura varredura documento parágrafo referências localizar",
+      "label": "Localizar citações no documento"
+    },
+    "equation": {
+      "label": "Equação"
+    },
+    "exportPdf": {
+      "label": "Exportar PDF…"
+    },
+    "figure": {
+      "label": "Figura"
+    },
+    "generateFigure": {
+      "keywords": "figura diagrama desenhar tikz gráfico ilustração",
+      "label": "Gerar uma figura com IA"
+    },
+    "gitHistory": {
+      "label": "Histórico do Git"
+    },
+    "italic": {
+      "label": "Itálico"
+    },
+    "label": {
+      "label": "Rótulo"
+    },
+    "list": {
+      "label": "Lista com marcadores"
+    },
+    "newProject": {
+      "label": "Novo projeto…"
+    },
+    "newTerminal": {
+      "keywords": "terminal shell console novo",
+      "label": "Novo terminal"
+    },
+    "closeAllEditorTabs": {
+      "keywords": "fechar todas abas editor arquivos",
+      "label": "Fechar todas as abas do editor"
+    },
+    "closeAssistantTabs": {
+      "keywords": "fechar abas arquivos assistente ia agente abertos",
+      "label": "Fechar os arquivos abertos pelo assistente"
+    },
+    "offline": {
+      "offline": "Modo offline (--only-cached)",
+      "online": "Modo online (permitir baixar pacotes)"
+    },
+    "openTool": "Abrir {{name}}",
+    "recompile": {
+      "label": "Compilar de novo"
+    },
+    "saveSettingsToFolder": {
+      "keywords": "salvar configurações projeto pasta project.json compartilhar documento principal",
+      "label": "Salvar as configurações do projeto nesta pasta",
+      "saved": "As configurações do projeto foram salvas em project.json nesta pasta."
+    },
+    "section": {
+      "label": "Seção"
+    },
+    "settings": {
+      "keywords": "configurações preferências opções",
+      "label": "Abrir as configurações"
+    },
+    "spellcheck": {
+      "disable": "Desativar a verificação ortográfica",
+      "enable": "Ativar a verificação ortográfica"
+    },
+    "surroundEnvironment": {
+      "keywords": "envolver cercar ambiente begin end latex",
+      "label": "Envolver com um ambiente"
+    },
+    "synctex": {
+      "label": "Ir para o PDF (SyncTeX)",
+      "typstLabel": "Ir para o PDF"
+    },
+    "table": {
+      "label": "Tabela"
+    },
+    "theme": {
+      "keywords": "tema escuro claro aparência modo",
+      "toDark": "Mudar para o tema escuro",
+      "toLight": "Mudar para o tema claro"
+    },
+    "tools": {
+      "keywords": "ferramentas latex pdf equação bibtex tabela laboratórios busca prazos galeria",
+      "label": "Abrir as Ferramentas do Oleafly"
+    },
+    "vim": {
+      "disable": "Desativar o modo Vim",
+      "enable": "Ativar o modo Vim"
+    },
+    "wordCount": {
+      "label": "Contagem de palavras"
+    },
+    "editorCommands": {
+      "keywords": {
+        "deleteLine": "excluir linha remover",
+        "duplicate": "duplicar linha seleção copiar",
+        "lowercase": "minúsculas caixa texto",
+        "titleCase": "iniciais maiúsculas capitalizar texto",
+        "uppercase": "maiúsculas caixa texto"
+      }
+    },
+    "openFolder": {
+      "label": "Abrir pasta…",
+      "keywords": "abrir pasta diretório existente local arquivos disco"
+    },
+    "underline": {
+      "label": "Sublinhado"
+    },
+    "strikethrough": {
+      "label": "Tachado"
+    },
+    "inlineCode": {
+      "label": "Código em linha"
+    },
+    "link": {
+      "label": "Link"
+    },
+    "footnote": {
+      "label": "Nota de rodapé"
+    },
+    "quote": {
+      "label": "Citação em bloco"
+    },
+    "inlineMath": {
+      "label": "Matemática em linha"
+    },
+    "numberedEquation": {
+      "label": "Equação numerada"
+    },
+    "alignedEquations": {
+      "label": "Equações alinhadas"
+    },
+    "fraction": {
+      "label": "Fração"
+    },
+    "crossReference": {
+      "label": "Referência cruzada"
+    },
+    "typstInsights": {
+      "label": "Análise do documento",
+      "keywords": "figuras tabelas equações títulos rótulos citações todo fixme metadados resumo submissão"
+    },
+    "typstDocumentSettings": {
+      "label": "Configurações do documento",
+      "keywords": "tamanho da página margens colunas fonte tamanho idioma região justificar entrelinha espaçamento numeração"
+    },
+    "toggleComment": {
+      "label": "Alternar comentário",
+      "keywords": "comentar descomentar linha bloco"
+    },
+    "goToDefinition": {
+      "label": "Ir para a definição",
+      "keywords": "definição pular símbolo navegar"
+    },
+    "findReferences": {
+      "label": "Localizar referências",
+      "keywords": "referências usos símbolo"
+    },
+    "renameSymbol": {
+      "label": "Renomear símbolo",
+      "keywords": "renomear símbolo refatorar"
+    },
+    "migrateToTypst": {
+      "label": "Converter em um projeto Typst",
+      "keywords": "typst converter migrar latex projeto novo"
+    },
+    "typstMigrationReport": {
+      "label": "Mostrar o relatório de conversão para Typst",
+      "keywords": "typst converter migrar relatório latex"
+    },
+    "present": {
+      "label": "Apresentar slides",
+      "keywords": "apresentar slides apresentação tela cheia beamer touying polylux notas apresentador pdfpc"
+    },
+    "presentWithPresenter": {
+      "label": "Apresentar slides com o modo do apresentador",
+      "keywords": "apresentar slides modo apresentador notas cronômetro próximo slide"
+    },
+    "zenMode": {
+      "keywords": "sem distrações foco tela cheia ocultar interface mínimo escrita",
+      "label": "Alternar o modo Zen"
+    },
+    "togglePreview": {
+      "keywords": "pdf prévia mostrar ocultar dividir só editor",
+      "label": "Alternar a prévia do PDF"
+    },
+    "swapEditorPreview": {
+      "keywords": "trocar editor prévia pdf lados painel ordem layout",
+      "label": "Trocar editor e prévia"
+    },
+    "movePaneToEdge": {
+      "bottom": "Mover {{pane}} para a borda inferior",
+      "keywords": "mover painel borda encaixar lado dividir empilhar layout",
+      "left": "Mover {{pane}} para a borda esquerda",
+      "right": "Mover {{pane}} para a borda direita",
+      "top": "Mover {{pane}} para a borda superior"
+    },
+    "paneNames": {
+      "assistant": "o assistente",
+      "editor": "o editor",
+      "pdf": "a prévia",
+      "sidebar": "a barra lateral",
+      "terminal": "o terminal"
+    },
+    "resetPaneLayout": {
+      "keywords": "redefinir layout painéis ordem mover barra lateral assistente editor prévia terminal padrão",
+      "label": "Redefinir a disposição dos painéis em todos os projetos"
+    },
+    "saveLayout": {
+      "keywords": "salvar layout personalizado disposição painéis tamanhos nome",
+      "label": "Salvar o layout atual"
+    },
+    "applySavedLayout": {
+      "keywords": "layout salvo personalizado disposição painéis trocar aplicar",
+      "label": "Layout: {{name}}"
+    },
+    "zoomIn": {
+      "keywords": "aumentar maior",
+      "label": "Aumentar o zoom"
+    },
+    "zoomOut": {
+      "keywords": "diminuir menor",
+      "label": "Diminuir o zoom"
+    },
+    "resetZoom": {
+      "keywords": "tamanho real 100",
+      "label": "Redefinir zoom"
+    },
+    "zoteroAddMissing": {
+      "label": "Adicionar citações ausentes do Zotero",
+      "keywords": "zotero citações ausentes chaves indefinidas bibliografia corrigir"
+    },
+    "zoteroUpdate": {
+      "label": "Atualizar entradas do .bib a partir do Zotero",
+      "keywords": "zotero atualizar sincronizar bibliografia entradas alteradas"
+    },
+    "zoteroSync": {
+      "label": "Sincronizar biblioteca do Zotero",
+      "keywords": "zotero sincronizar atualizar biblioteca"
+    },
+    "insertFileLink": {
+      "label": "Inserir link para arquivo",
+      "keywords": "link arquivo caminho nota referência"
+    },
+    "projectNotes": {
+      "open": "Abrir as notas deste projeto",
+      "newShared": "Nova nota do projeto",
+      "newPersonal": "Nova nota pessoal para este projeto",
+      "keywords": "notas pesquisa vinculadas relacionadas projeto"
+    },
+    "notes": {
+      "label": "Abrir Notas",
+      "keywords": "notas caderno conhecimento ideias pesquisa diário notes notebook knowledge ideas research journal"
+    },
+    "notesQuickCapture": {
+      "label": "Captura rápida",
+      "keywords": "captura rápida anotar nota entrada hoje quick capture jot note inbox today"
+    }
+  },
+  "community": {
+    "discordOnline": "{{online}} online",
+    "discordOnlineAria": "{{online}} membros online no Discord",
+    "followOnX": "Siga-nos no X",
+    "joinDiscord": "Entre no Discord"
+  },
+  "compile": {
+    "autoCompile": {
+      "off": "Desligada",
+      "on": "Ligada",
+      "title": "Compilação automática",
+      "help": "Compila alguns segundos depois que você para de digitar. O arquivo aberto é salvo antes.",
+      "typstHelp": "O Typst continua rodando e atualiza o PDF logo depois que você para de digitar. O arquivo aberto é salvo sozinho enquanto esta opção estiver ligada.",
+      "typstStarting": "Iniciando o Typst",
+      "typstRestarting": "O Typst está reiniciando",
+      "typstFailed": "O Typst parou depois de erros repetidos. Edite o arquivo para iniciá-lo de novo."
+    },
+    "compile": "Compilar",
+    "compiler": {
+      "auto": "Automático <note>[TeX do sistema]</note>",
+      "help": "O Tectonic já vem embutido e não precisa de instalação. As outras opções usam o TeX do sistema, que pode ler arquivos locais acessíveis à sua conta e só deve ser usado em projetos confiáveis. O modo Automático escolhe o compilador a partir do código. O pdfLaTeX combina com a maioria dos modelos de periódico. XeLaTeX e LuaLaTeX acrescentam fontes do sistema e Unicode. upLaTeX e pLaTeX compilam documentos em japonês.",
+      "lualatex": "LuaLaTeX <note>[TeX do sistema]</note>",
+      "pdflatex": "pdfLaTeX <note>[TeX do sistema]</note>",
+      "platex": "pLaTeX <note>[TeX do sistema]</note>",
+      "tectonic": "Tectonic <note>[embutido]</note>",
+      "title": "Compilador (deste projeto)",
+      "uplatex": "upLaTeX <note>[TeX do sistema]</note>",
+      "xelatex": "XeLaTeX <note>[TeX do sistema]</note>"
+    },
+    "errors": {
+      "continue": "Tentar compilar apesar dos erros",
+      "stop": "Parar no primeiro erro",
+      "title": "Tratamento de erros de compilação"
+    },
+    "fromScratch": "Compilar do zero",
+    "mode": {
+      "fast": "Rápido <note>[rascunho]</note>",
+      "normal": "Normal",
+      "title": "Modo de compilação"
+    },
+    "options": "Opções de compilação",
+    "recompile": "Compilar de novo",
+    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "stop": "Parar a compilação",
+    "syntax": {
+      "check": "Verificar a sintaxe antes de compilar",
+      "skip": "Não verificar a sintaxe",
+      "title": "Verificações de sintaxe"
+    },
+    "texRootBroken": "O % !TEX root em {{file}} aponta para um arquivo inexistente ({{target}})",
+    "texRootLabel": "TEX root",
+    "texRootName": "raiz: {{name}}",
+    "texRootNotTex": "O % !TEX root em {{file}} aponta para {{target}}, que não é um arquivo LaTeX",
+    "texRootOverride": "raiz: {{path}} (definida por % !TEX root em {{file}})",
+    "typstVersion": {
+      "title": "Versão do Typst (deste projeto)",
+      "help": "Fixe uma versão para manter igual a saída deste projeto quando o Oleafly atualizar o Typst. A opção Padrão segue a versão escolhida em Configurações. Para instalar versões ou testar este projeto em uma mais nova, acesse Configurações → Motores → Typst.",
+      "default": "Padrão ({{version}})",
+      "defaultPlain": "Padrão",
+      "builtIn": "[embutido]",
+      "system": "[sistema]",
+      "missing": "[não instalado]",
+      "switchFailed": "Não foi possível mudar a versão do Typst."
+    },
+    "typstFonts": {
+      "title": "Fontes (deste projeto)",
+      "help": "O Typst lê fontes da pasta fonts do projeto e das pastas listadas em font_paths no project.json. Usando só as fontes do projeto, o PDF não depende das fontes instaladas neste computador. Em Configurações do documento, você vê as fontes que o Typst consegue encontrar.",
+      "systemFonts": "Usar fontes do sistema",
+      "projectOnly": "Só fontes do projeto",
+      "unsupported": "Precisa de um Typst mais novo",
+      "saveFailed": "Não foi possível salvar a configuração de fontes."
+    },
+    "typstBuild": {
+      "title": "Compilação (deste projeto)",
+      "help": "Uma compilação reproduzível usa só as fontes do projeto e data o PDF com o último commit. Assim, o mesmo código gera o mesmo PDF em qualquer computador.",
+      "standard": "Compilação padrão",
+      "reproducible": "Compilação reproduzível",
+      "saveFailed": "Não foi possível salvar a configuração de compilação."
+    },
+    "typstVariant": {
+      "title": "Variante (deste projeto)",
+      "help": "Uma variante passa os próprios valores para sys.inputs, como uma versão de rascunho ou a final. A variante escolhida fica neste computador. Adicione ou edite variantes em Configurações do documento.",
+      "none": "Nenhuma variante"
+    },
+    "typEngine": {
+      "title": "Motor (deste projeto)",
+      "help": "O Typst compila o documento como está escrito. O Calepin também executa o código que ele contém e coloca os resultados no PDF.",
+      "typst": "Typst <note>[embutido]</note>",
+      "calepin": "Calepin <note>[executa código]</note>",
+      "calepinMissing": "Calepin <note>[não instalado]</note>",
+      "installCalepin": "Instalar o Calepin…"
+    },
+    "code": {
+      "title": "Código (deste computador)",
+      "help": "O Quarto e o Calepin podem executar o código R, Python e Julia deste projeto. O código roda com as suas permissões, então só permita isso em um projeto em que você confia. A escolha vale só para este computador.",
+      "off": "Desligado",
+      "run": "Executar código neste computador"
+    },
+    "sharedViewer": "Só proprietários e editores podem alterar essas configurações em um projeto compartilhado."
+  },
+  "datePicker": {
+    "placeholder": "Escolha uma data"
+  },
+  "monthPicker": {
+    "label": "Escolher um mês",
+    "previousYear": "Ano anterior",
+    "nextYear": "Próximo ano"
+  },
+  "devMenu": {
+    "inspect": "Inspecionar",
+    "refreshApp": "Atualizar o aplicativo"
+  },
+  "dock": {
+    "assistant": {
+      "hide": "Ocultar o assistente de IA",
+      "show": "Mostrar o assistente de IA"
+    },
+    "settings": "Configurações",
+    "sidebar": {
+      "hide": "Ocultar a barra lateral ({{shortcut}})",
+      "show": "Mostrar a barra lateral ({{shortcut}})"
+    },
+    "terminal": {
+      "hide": "Ocultar o terminal ({{shortcut}})",
+      "show": "Mostrar o terminal ({{shortcut}})"
+    }
+  },
+  "enginePicker": {
+    "descriptionCompileFailure": "A última compilação esbarrou em uma limitação conhecida do motor Tectonic embutido. Escolha como este projeto deve compilar. A escolha fica salva no projeto, então quem colabora recebe a mesma configuração.",
+    "descriptionImportScan": "A varredura de importação encontrou recursos que o motor Tectonic embutido não orquestra. Escolha como este projeto deve compilar. A escolha fica salva no projeto, então quem colabora recebe a mesma configuração.",
+    "descriptionTexMissing": "Este projeto agora compila com o latexmk, e este computador ainda não consegue executá-lo. O Oleafly pode instalar o TinyTeX para você, ou você pode voltar ao motor Tectonic embutido.",
+    "engineNames": {
+      "latexmk": "latexmk",
+      "pdflatexViaLatexmk": "pdfLaTeX pelo latexmk"
+    },
+    "findingNotes": {
+      "epsFile": "A compilação parou em {{file}}.",
+      "missingFiles": "A compilação não encontrou {{files}}.",
+      "mirrorStatus": "O espelho devolveu HTTP {{status}}."
+    },
+    "findings": {
+      "biblatex-biber": {
+        "title": "A bibliografia usa biblatex e Biber",
+        "detail": "Este projeto precisa do Biber para montar a lista de referências. O Oleafly traz um Biber compatível com o motor embutido. Se as citações continuarem como “?” depois de compilar, procure uma nota do Biber no log."
+      },
+      "bundle-fetch-failed": {
+        "title": "O download dos pacotes TeX falhou",
+        "detail": "O Oleafly não conseguiu baixar os pacotes TeX do espelho dele, então a compilação nem chegou ao seu documento. Confira sua conexão e compile de novo. O download continua de onde parou."
+      },
+      "cjk-pdftex-package": {
+        "title": "O CJKutf8 precisa do pdfLaTeX",
+        "detail": "O CJKutf8 e o CJK só funcionam no pdfLaTeX. No motor embutido (XeTeX), o documento ainda compila, mas o texto em chinês, japonês ou coreano some do PDF. Mude para o pdfLaTeX no TeX do sistema ou troque o pacote pelo xeCJK."
+      },
+      "class-compat": {
+        "title": "A classe do documento esbarra nos limites do motor",
+        "detail": "Os erros de compilação vêm de uma classe ou de um arquivo de estilo, não do seu documento. Classes de editoras costumam depender de ferramentas ou de comportamentos do pdfTeX que o motor embutido não tem. O latexmk compila com uma distribuição TeX completa."
+      },
+      "eps-image": {
+        "title": "Imagens EPS precisam de um conversor",
+        "detail": "O motor embutido não consegue inserir imagens EPS. Converta-as para PDF com o epstopdf ou o Inkscape, ou mude para o pdfLaTeX no TeX do sistema, que converte EPS pelo Ghostscript."
+      },
+      "fontspec": {
+        "title": "Fontes personalizadas (fontspec)",
+        "detail": "O fontspec precisa que as fontes citadas estejam neste computador. As fontes que vinham com um editor online podem estar faltando aqui."
+      },
+      "glossaries-index": {
+        "title": "Ferramenta de glossário ou índice",
+        "detail": "O glossaries e o makeindex precisam de uma execução extra do makeindex, do xindy ou do bib2gls, que o motor embutido não faz."
+      },
+      "hyperref-pdftex-driver": {
+        "title": "O hyperref está configurado para o driver pdfTeX",
+        "detail": "Esta classe ou este preâmbulo força o driver pdftex do hyperref, que o motor embutido não consegue usar. Mude para o pdfLaTeX no TeX do sistema ou remova a opção pdftex para o hyperref escolher o driver sozinho."
+      },
+      "minted": {
+        "title": "O minted precisa de shell escape e do Pygments",
+        "detail": "Listagens de código com o minted precisam de uma distribuição TeX do sistema e do pygmentize. Mude para o LaTeX do sistema e só permita comandos externos neste computador se você confiar em todos os arquivos do projeto."
+      },
+      "missing-sty-on-bundled-engine": {
+        "title": "Falta um pacote no conjunto embutido",
+        "detail": "Algo que este projeto carrega não está no conjunto de pacotes TeX embutido. Adicione o arquivo ao projeto se ele veio com o seu modelo, ou mude para o TeX do sistema e instale o pacote pelo TeX Live."
+      },
+      "pdftex-only": {
+        "title": "Pacotes exclusivos do pdfTeX",
+        "detail": "O motor embutido é baseado no XeTeX, e este projeto depende de pacotes ou comandos que só funcionam com o pdfTeX. O latexmk compila com o pdfLaTeX de verdade."
+      },
+      "pythontex": {
+        "title": "PythonTeX",
+        "detail": "O PythonTeX precisa do auxiliar dele, que vem da distribuição TeX do sistema ativa. Mude para o LaTeX do sistema e só permita comandos externos neste computador se você confiar em todos os arquivos do projeto."
+      },
+      "shell-escape": {
+        "title": "Comandos de shell escape",
+        "detail": "O código usa \\write18 ou outro shell escape. Mude para o LaTeX do sistema e só permita comandos externos neste computador se você confiar em todos os arquivos do projeto e as ferramentas necessárias estiverem instaladas."
+      }
+    },
+    "recommended": "Recomendado",
+    "shellEscape": {
+      "included": "Isso também permite que o projeto execute os comandos externos de que precisa. O LaTeX poderá executar qualquer programa com as suas permissões, então só faça isso em um projeto em que você confia."
+    },
+    "shellEscapeFailed": "Não foi possível atualizar o acesso a comandos externos.",
+    "switchFailed": "Não foi possível trocar o motor de compilação.",
+    "switched": "Este projeto agora compila com o {{engine}}.",
+    "switchedAfterInstall": "TinyTeX instalado. Este projeto agora compila com o {{engine}}.",
+    "systemTex": {
+      "found": "Uma distribuição TeX foi encontrada nesta máquina. O TeX do sistema pode ler arquivos locais acessíveis à sua conta, então use-o só em projetos em que você confia. O TeX Live continua rodando os auxiliares da própria lista de permissões dele, como a conversão de EPS.",
+      "missing": "Nenhuma distribuição TeX ({{names}}) foi encontrada nesta máquina.",
+      "switchPdflatex": "Mudar para pdfLaTeX e compilar de novo",
+      "title": "Usar o LaTeX do meu sistema (latexmk)",
+      "titlePdflatex": "Usar o pdfLaTeX no LaTeX do meu sistema (latexmk)",
+      "use": "Usar o LaTeX do sistema"
+    },
+    "tectonic": {
+      "description": "Sem instalação, funciona offline. Dá conta de LaTeX simples e da maioria dos pacotes comuns.",
+      "keep": "Continuar com o Tectonic",
+      "switchBack": "Voltar para o Tectonic",
+      "title": "Continuar usando o Tectonic",
+      "withFailures_one": "Sem instalação, funciona offline. O problema acima não vai desaparecer.",
+      "withFailures_many": "Sem instalação, funciona offline. Os problemas acima não vão desaparecer.",
+      "withFailures_other": "Sem instalação, funciona offline. Os problemas acima não vão desaparecer."
+    },
+    "tinytex": {
+      "description": "Instala um TeX Live compacto, sem precisar de permissões de administrador. O download principal tem cerca de 250 MB. Modelos de periódico podem baixar mais pacotes depois, chegando a cerca de 1 GB no total.",
+      "download": "Baixar e usar o TinyTeX",
+      "resume": "Retomar o download ({{megabytes}} MB prontos)",
+      "title": "Baixar o TinyTeX"
+    },
+    "titleCompileFailure": "Esta compilação precisa de mais do que o motor embutido",
+    "titleImportScan": "Este projeto precisa de mais do que o motor embutido",
+    "titleTexMissing": "Este compilador precisa de uma distribuição TeX que funcione"
+  },
+  "shellCommands": {
+    "allow": "Permitir comandos externos",
+    "banner": "Este documento executa comandos externos durante a compilação, e este projeto os bloqueia. Permita-os apenas se você confiar em todos os arquivos do projeto."
+  },
+  "codeExecution": {
+    "allow": "Permitir código neste projeto",
+    "needed": "Este documento precisa executar o código dele para ser gerado, e o código está desligado neste projeto. Só permita código se você confiar em todos os arquivos do projeto.",
+    "skipped": "O código deste documento não foi executado porque o código está desligado neste projeto. Só permita código se você confiar em todos os arquivos do projeto.",
+    "storedResults": "O PDF mostra resultados de código salvos de uma execução anterior porque o código está desligado neste projeto. Só permita código se você confiar em todos os arquivos do projeto."
+  },
+  "typstCjkFonts": {
+    "message": "Este documento tem texto em chinês, japonês ou coreano que nenhuma fonte deste computador consegue mostrar, então ele não aparece no PDF.",
+    "download": "Baixar fontes",
+    "downloadSize": "Baixar fontes ({{size}})",
+    "downloading": "Baixando fontes"
+  },
+  "errorBoundary": {
+    "copyDiagnostics": "Copiar os diagnósticos",
+    "description": "O Oleafly encontrou um erro inesperado e não conseguiu renderizar esta tela. Seus arquivos de projeto continuam no disco. Os detalhes de diagnóstico estão abaixo.",
+    "halted": "Parado",
+    "logSaved": "Log salvo em <path>{{path}}</path>",
+    "reload": "Recarregar o Oleafly",
+    "report": "Relatar no GitHub",
+    "runtimeError": "Erro de execução",
+    "specimen": {
+      "diagramLabel": "Diagrama decorativo de espécime",
+      "layer": "CAMADA {{current}}/{{total}}",
+      "specimen": "ESPÉCIME:",
+      "transversePlane": "PLANO TRANSVERSAL",
+      "veinDensity": "DENSIDADE DE NERVURAS:"
+    },
+    "specimenViewer": "Visualizador de espécime",
+    "stackTrace": "Rastreamento de pilha",
+    "surfaceCrashed": "O {{surface}} travou.",
+    "surfaceCrashedAgain": "O {{surface}} travou de novo. Recarregue o Oleafly para começar do zero.",
+    "surfaceClosed": "A janela encontrou um erro e foi fechada. Os detalhes foram salvos no log.",
+    "surfaces": {
+      "aiAssistant": "assistente de IA",
+      "assistantPanel": "painel do assistente",
+      "chat": "chat",
+      "diagramComposer": "compositor de diagramas",
+      "editor": "editor",
+      "pdfPreview": "visualizador de PDF",
+      "researchAssistant": "assistente de pesquisa",
+      "terminalDock": "painel de terminal",
+      "library": "painel da biblioteca",
+      "tool": "painel da ferramenta"
+    },
+    "title": "Algo deu errado"
+  },
+  "folderUnavailable": {
+    "missing": {
+      "title": "Esta pasta não está disponível.",
+      "body": "Reconecte a unidade ou encontre a pasta. Seus arquivos abertos continuam aqui, e o Oleafly não vai salvar nem compilar até a pasta voltar."
+    },
+    "replaced": {
+      "title": "Esta pasta foi substituída.",
+      "body": "Agora há outra pasta no lugar dela. O Oleafly parou de salvar para não sobrescrever nada lá."
+    },
+    "permissionDenied": {
+      "title": "O Oleafly não consegue abrir esta pasta.",
+      "body": "Verifique as permissões da pasta e tente de novo. Seus arquivos abertos continuam aqui."
+    },
+    "locate": "Localizar",
+    "useThisFolder": "Usar esta pasta",
+    "saveCopy": "Salvar uma cópia",
+    "tryAgain": "Tentar de novo",
+    "savedCopy": "Seus arquivos abertos foram salvos em {{folder}}."
+  },
+  "home": {
+    "ariaLabel": "Início",
+    "label": "Início",
+    "tooltip": "Voltar para a biblioteca de projetos"
+  },
+  "importDestination": {
+    "scansGoTo": "As digitalizações vão para {{provider}}"
+  },
+  "keys": {
+    "enter": "Enter",
+    "esc": "esc"
+  },
+  "mcpActivity": {
+    "clearLog": "Limpar o log",
+    "clearLogAriaLabel": "Limpar o log do MCP",
+    "live": "Ativo",
+    "off": "Desligado",
+    "openSettings": "Abrir as configurações de MCP",
+    "serverOff": "O servidor MCP está desligado.",
+    "timeWithDuration": "{{time}} · {{ms}}ms",
+    "toolsTitle": "Ferramentas disponíveis via MCP",
+    "waiting": "Aguardando agentes externos…",
+    "waitingHint": "As ferramentas chamadas via MCP (Claude, Cursor, Grok, …) aparecem aqui ao vivo."
+  },
+  "omnibar": {
+    "bookmarked": "Com marcador",
+    "createProject": "Criar um novo projeto",
+    "groups": {
+      "action": "Ação",
+      "documents": "Documentos",
+      "notes": "Notas",
+      "references": "Referências"
+    },
+    "label": "Buscar",
+    "noMatches": "Nenhum resultado encontrado",
+    "openReferences": "Abrir as referências deste projeto",
+    "placeholder": "Busque projetos, documentos ou digite / para ver comandos…",
+    "placeholderDocuments": "Buscar dentro dos documentos…",
+    "placeholderNotes": "Buscar notas e os blocos dentro delas…",
+    "placeholderProjects": "Busque projetos por nome, motor, tipo, data ou metadados…",
+    "referencesNeedProject": "Abra um projeto antes para navegar pelas referências dele.",
+    "slash": {
+      "create": "abrir a galeria de modelos",
+      "docs": "buscar dentro dos documentos",
+      "notes": "buscar notas e os blocos dentro delas",
+      "projects": "buscar nos seus projetos",
+      "refs": "abrir as referências deste projeto",
+      "settings": "abrir as configurações",
+      "theme": "trocar o tema de cores"
+    },
+    "tryCommand": "Experimente um comando",
+    "unknownCommand": "Comando desconhecido. Digite / para ver os comandos disponíveis."
+  },
+  "openedFolder": {
+    "picker": {
+      "askTitle": "Qual documento o Oleafly deve compilar?",
+      "askDescription": "Esta pasta tem mais de um documento. Escolha o principal. Você pode mudar depois.",
+      "askDescriptionOne": "Esta pasta tem um documento. Abra-o como principal ou só navegue pelos arquivos. Você pode mudar depois.",
+      "listLabel": "Documentos nesta pasta",
+      "open": "Abrir",
+      "browse": "Só navegar pelos arquivos",
+      "bestMatch": "Melhor opção",
+      "empty": "O Oleafly não encontrou documentos aqui. Clique com o botão direito em um arquivo na árvore de arquivos e escolha Definir como documento principal.",
+      "truncated": "Esta pasta é grande, então o Oleafly parou de procurar antes. Alguns documentos podem não aparecer na lista.",
+      "openFailed": "Não foi possível definir {{path}} como documento principal."
+    },
+    "kind": {
+      "document": "Documento",
+      "book": "Livro",
+      "presentation": "Apresentação",
+      "poster": "Pôster",
+      "standalone": "Figura independente",
+      "typst": "Typst",
+      "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Notebook Calepin",
+      "unknown": "Outro"
+    },
+    "reason": {
+      "declared": "Marcado como arquivo principal",
+      "top_level": "Na pasta de nível superior",
+      "named_main": "Chama-se main",
+      "named_after_folder": "Tem o nome da pasta",
+      "includes_files": "Inclui outros arquivos",
+      "has_bibliography": "Tem bibliografia",
+      "no_begin_document": "Sem \\begin{document}",
+      "standalone_figure": "Figura independente",
+      "placeholder": "Ainda não baixado"
+    },
+    "noMain": "Ainda não há documento principal. Escolha um arquivo e selecione Definir como documento principal.",
+    "trust": {
+      "banner": "O Oleafly limitou alguns recursos nesta pasta. Confiar nela para ativar o Git, o terminal, os agentes e o shell escape?",
+      "trustFolder": "Confiar nesta pasta",
+      "trustParent": "Confiar na pasta superior",
+      "trustRepository": "Confiar no repositório",
+      "hide": "Ocultar",
+      "terminal": "Os hooks do Git e as configurações do repositório ficam desativados neste terminal até você confiar na pasta.",
+      "terminalReopen": "Este terminal foi aberto antes de você confiar na pasta. Abra-o de novo para ativar os hooks do Git.",
+      "reopenTerminal": "Reabrir terminal",
+      "failed": "Não foi possível confiar nesta pasta."
+    },
+    "readOnly": {
+      "banner": "Esta pasta é somente leitura. Você pode compilar, mas as edições não podem ser salvas.",
+      "copy": "Copiar para a biblioteca",
+      "copied": "O Oleafly copiou esta pasta para a sua biblioteca. Agora você está editando a cópia."
+    },
+    "sync": {
+      "syncsWith": "Sincroniza com o {{service}}",
+      "cloudStorage": "Sincroniza com um serviço de nuvem",
+      "services": {
+        "icloud_drive": "iCloud Drive",
+        "one_drive": "OneDrive",
+        "dropbox": "Dropbox",
+        "google_drive": "Google Drive",
+        "box": "Box"
+      }
+    }
+  },
+  "projectSearch": {
+    "hint": "Busque em todos os arquivos deste projeto.",
+    "noResults": "Nenhum resultado.",
+    "placeholder": "Localizar no projeto…",
+    "title": "Busca"
+  },
+  "quitGuard": {
+    "failure": {
+      "descriptionQuit": "{{reason}} Suas mudanças não salvas continuam abertas. Fique para resolver o problema ou encerre mesmo assim e perca-as.",
+      "descriptionReload": "{{reason}} Suas mudanças não salvas continuam abertas. Fique para resolver o problema ou recarregue mesmo assim e perca-as.",
+      "descriptionRestart": "{{reason}} Suas mudanças não salvas continuam abertas. Fique para resolver o problema ou reinicie mesmo assim e perca-as.",
+      "quitAnyway": "Encerrar mesmo assim",
+      "reloadAnyway": "Recarregar mesmo assim",
+      "restartAnyway": "Reiniciar mesmo assim",
+      "stay": "Ficar",
+      "title": "Alguns arquivos não puderam ser salvos"
+    },
+    "flushTimeout": "O salvamento não terminou em 5 segundos.",
+    "installing": {
+      "description": "Salvando seus arquivos e instalando a atualização. O Oleafly vai reiniciar quando estiver pronto.",
+      "title": "Preparando para reiniciar"
+    }
+  },
+  "rail": {
+    "files": "Explorador",
+    "mcp": "Atividade MCP",
+    "pendingBadge_one": "{{count}} pendente",
+    "pendingBadge_many": "{{count}} pendentes",
+    "pendingBadge_other": "{{count}} pendentes",
+    "preflight": "Pré-verificação",
+    "references": "Referências e citações",
+    "research": "Espaço de pesquisa",
+    "search": "Buscar no projeto",
+    "sourceControl": "Controle de versão",
+    "withShortcut": "{{label}} ({{shortcut}})",
+    "notes": "Notas"
+  },
+  "remoteMenu": {
+    "accountLabel": "{{login}} em {{host}}",
+    "actions": "Ações do repositório",
+    "copyRepositoryLink": "Copiar o link do repositório",
+    "openOnHost": "Abrir em {{host}}",
+    "settings": "Configurações de hospedagem Git",
+    "signedInAs": "Conectado a {{host}} como {{login}}"
+  },
+  "renameDialog": {
+    "close": "Fechar a caixa de renomeação",
+    "collision": "Já existe {{kind}} com o nome \"{{name}}\".",
+    "commit": "Confirmar a renomeação",
+    "newName": "Novo nome",
+    "planFiles_one": "{{count}} arquivo",
+    "planFiles_many": "{{count}} arquivos",
+    "planFiles_other": "{{count}} arquivos",
+    "planSummary_one": "{{count}} edição em $t(shell:renameDialog.planFiles, { \"count\": {{files}} })",
+    "planSummary_many": "{{count}} edições em $t(shell:renameDialog.planFiles, { \"count\": {{files}} })",
+    "planSummary_other": "{{count}} edições em $t(shell:renameDialog.planFiles, { \"count\": {{files}} })",
+    "symbolKinds": {
+      "atuse": "uma referência",
+      "bibentry": "uma entrada de bibliografia",
+      "cite": "uma citação",
+      "environment": "um ambiente",
+      "envuse": "um uso de ambiente",
+      "file": "um arquivo",
+      "glossary": "uma entrada de glossário",
+      "glossaryuse": "um uso de glossário",
+      "inputedge": "uma inclusão",
+      "label": "um rótulo",
+      "macro": "uma macro",
+      "macrouse": "um uso de macro",
+      "ref": "uma referência",
+      "section": "uma seção",
+      "theorem": "um teorema"
+    },
+    "title": "Renomear <symbol>{{name}}</symbol>"
+  },
+  "settings": {
+    "close": "Fechar as configurações",
+    "data": {
+      "danger": {
+        "confirmDeleteAllAction": "Excluir todos os projetos",
+        "confirmDeleteAllDescription": "Todos os projetos atuais vão para a Lixeira, com os arquivos e o histórico do Git. Depois você pode restaurar os projetos um a um.",
+        "confirmDeleteAllTitle_one": "Excluir todo o {{count}} projeto?",
+        "confirmDeleteAllTitle_many": "Excluir todos os {{count}} projetos?",
+        "confirmDeleteAllTitle_other": "Excluir todos os {{count}} projetos?",
+        "deleteAll": "Excluir todos os projetos",
+        "deleteAllAction": "Excluir tudo",
+        "deleteAllDescription": "Move todos os projetos para a Lixeira. Nada é excluído em definitivo.",
+        "deleting": "Excluindo…",
+        "moveFailed": "Não foi possível mover os projetos para a Lixeira.",
+        "movePartial_one": "{{count}} projeto movido para a Lixeira. Os demais não foram movidos.",
+        "movePartial_many": "{{count}} projetos movidos para a Lixeira. Os demais não foram movidos.",
+        "movePartial_other": "{{count}} projetos movidos para a Lixeira. Os demais não foram movidos.",
+        "movedCount_one": "{{count}} projeto movido para a Lixeira.",
+        "movedCount_many": "{{count}} projetos movidos para a Lixeira.",
+        "movedCount_other": "{{count}} projetos movidos para a Lixeira.",
+        "title": "Zona de risco"
+      },
+      "gitHostingHint": "Faça backup de um projeto ou sincronize entre dispositivos: vincule-o a um repositório Git e use <push>Enviar</push> / <pull>Receber</pull> no controle de versão. <setup>Configurar a hospedagem Git →</setup>",
+      "localFirst": "O Oleafly é local-first. Todos os projetos ficam no seu disco:",
+      "plainFolders": "Cada projeto é uma pasta comum. O histórico Git é opcional, e nada sai da sua máquina a menos que você envie para um servidor Git.",
+      "recycleBin": {
+        "clearAll": "Esvaziar",
+        "clearFailed": "Não foi possível esvaziar a Lixeira.",
+        "clearPartial_one": "{{count}} projeto excluído em definitivo. Os demais continuam na Lixeira.",
+        "clearPartial_many": "{{count}} projetos excluídos em definitivo. Os demais continuam na Lixeira.",
+        "clearPartial_other": "{{count}} projetos excluídos em definitivo. Os demais continuam na Lixeira.",
+        "clearedCount_one": "{{count}} projeto excluído em definitivo.",
+        "clearedCount_many": "{{count}} projetos excluídos em definitivo.",
+        "clearedCount_other": "{{count}} projetos excluídos em definitivo.",
+        "clearing": "Esvaziando…",
+        "confirmClearAction": "Esvaziar a Lixeira",
+        "confirmClearDescription": "Isso exclui em definitivo todos os projetos que estão na Lixeira, com os arquivos e o histórico do Git. Esta ação não pode ser desfeita.",
+        "confirmClearTitle_one": "Remover {{count}} projeto da Lixeira?",
+        "confirmClearTitle_many": "Remover {{count}} projetos da Lixeira?",
+        "confirmClearTitle_other": "Remover {{count}} projetos da Lixeira?",
+        "confirmDeleteAction": "Excluir em definitivo",
+        "confirmDeleteDescription": "Isso remove o projeto, os arquivos dele e o histórico do Git da Lixeira. Esta ação não pode ser desfeita.",
+        "confirmDeleteTitle": "Excluir “{{name}}” em definitivo?",
+        "deleteFailed": "Não foi possível excluir \"{{name}}\" em definitivo.",
+        "deleteOne": "Excluir {{name}} em definitivo",
+        "deleted": "\"{{name}}\" excluído em definitivo.",
+        "deletedAt": "Excluído em {{date}} · {{size}}",
+        "empty": "A Lixeira está vazia.",
+        "loading": "Carregando a Lixeira…",
+        "restore": "Restaurar",
+        "restoreFailed": "Não foi possível restaurar \"{{name}}\".",
+        "restored": "\"{{name}}\" restaurado.",
+        "size": "{{size}} · sem limpeza automática",
+        "subtitle": "Os projetos excluídos ficam aqui até você removê-los",
+        "title": "Lixeira"
+      },
+      "reveal": "Mostrar a pasta de projetos no Finder",
+      "storage": {
+        "calculating": "Calculando o uso de armazenamento…",
+        "desktopOnly": "Os detalhes de armazenamento estão disponíveis no aplicativo para desktop.",
+        "error": "Não foi possível calcular os detalhes de armazenamento.",
+        "linkedFolders_one": "{{size}} de saída de compilação e configurações para {{count}} pasta aberta",
+        "linkedFolders_many": "{{size}} de saída de compilação e configurações para {{count}} pastas abertas",
+        "linkedFolders_other": "{{size}} de saída de compilação e configurações para {{count}} pastas abertas",
+        "refresh": "Atualizar o uso de armazenamento",
+        "stats": {
+          "files": "Arquivos",
+          "folders_one": "{{count}} pasta",
+          "folders_many": "{{count}} pastas",
+          "folders_other": "{{count}} pastas",
+          "images": "Imagens",
+          "pdfs": "PDFs",
+          "projects": "Projetos",
+          "projectsAndNotes": "Projetos e notas"
+        },
+        "subtitle": "Projetos, prévias, histórico e dados do aplicativo",
+        "title": "Uso de armazenamento",
+        "total": "{{size}} na pasta de dados do Oleafly",
+        "unreadable_one": "{{count}} item inacessível ficou de fora.",
+        "unreadable_many": "{{count}} itens inacessíveis ficaram de fora.",
+        "unreadable_other": "{{count}} itens inacessíveis ficaram de fora.",
+        "groups": {
+          "projects": "Projetos",
+          "appData": "Dados do aplicativo",
+          "elsewhere": "Em outros locais"
+        },
+        "parts": {
+          "documents": "Documentos e código",
+          "images": "Imagens",
+          "pdfs": "PDFs",
+          "media": "Áudio e vídeo",
+          "data": "Arquivos de dados",
+          "otherFiles": "Outros arquivos",
+          "git": "Histórico do Git",
+          "build": "Cache de compilação",
+          "texDistribution": "Distribuição TeX",
+          "agents": "Agentes de IA",
+          "researchTasks": "Tarefas de pesquisa",
+          "tools": "Ferramentas",
+          "checkpoints": "Pontos de verificação",
+          "compileCache": "Cache do compilador",
+          "otherAppData": "Configurações e outros dados",
+          "recycleBin": "Lixeira",
+          "linkedFolders": "Pastas abertas"
+        },
+        "other": "Outros"
+      },
+      "tabs": {
+        "cloud": "Sincronização na nuvem",
+        "local": "Armazenamento local"
+      }
+    },
+    "experimentation": {
+      "latexTools": {
+        "description": "Mostra a galeria de Ferramentas do Oleafly e as ferramentas individuais (importação de PDF, equações, tabelas, BibTeX, busca de laboratórios e de literatura, prazos), além dos comandos de barra delas. Desligado por padrão enquanto está em beta.",
+        "label": "Ferramentas LaTeX"
+      },
+      "notes": {
+        "description": "Adiciona Notas ao painel da tela inicial. Uma nota é um arquivo Markdown com diagramas, gráficos e matemática que você e seus agentes podem editar. As notas ficam fora da sua biblioteca de projetos, e cada nota pode ser vinculada a um projeto. Desligado por padrão enquanto está em beta.",
+        "label": "Notas"
+      },
+      "researchTasks": {
+        "description": "Um agente trabalha sozinho em uma cópia do projeto e deixa as alterações para você revisar. Muito instável: as execuções podem travar, falhar ou deixar alterações para resolver à mão, e usam a cota do seu provedor o tempo todo. Adiciona uma seção Pesquisa às Configurações. Ao desligar, todas as tarefas em andamento são interrompidas. Desligado por padrão. Ligue por sua conta e risco.",
+        "label": "Tarefas de pesquisa",
+        "saveFailed": "Não foi possível salvar o interruptor das tarefas de pesquisa. Tente de novo."
+      },
+      "warning": "Estes recursos são experimentais e ainda estão em beta. Eles não foram totalmente testados e podem mudar, quebrar ou sumir em uma versão futura. Ligue-os só se você quiser experimentar o que está em andamento."
+    },
+    "footer": {
+      "followOnX": "Siga no X",
+      "joinDiscord": "Entre na comunidade do Discord",
+      "releaseNotes": "Ver notas da versão",
+      "viewSource": "Ver código-fonte"
+    },
+    "general": {
+      "dialect": {
+        "ariaLabel": "Variante do inglês na revisão de texto",
+        "description": "Aplica a ortografia, a gramática e as convenções regionais selecionadas.",
+        "label": "Variante do inglês"
+      },
+      "dictionary": {
+        "ariaLabel": "Dicionário ortográfico da revisão de texto",
+        "description": "Pacote Hunspell usado pelas verificações ortográficas nos modos Código e Visual. Idiomas além dos cinco pacotes incluídos são baixados sob demanda.",
+        "label": "Dicionário ortográfico",
+        "downloadFailed": "Não foi possível baixar o dicionário {{name}}.",
+        "downloaded": "{{name}} está pronto para a verificação ortográfica.",
+        "downloading": "Baixando {{name}}",
+        "offlineRefused": "O modo offline está ligado. Desligue para baixar {{name}}."
+      },
+      "harper": {
+        "description": "Verifica gramática e estilo do inglês em LaTeX, Typst e Markdown, nos modos Código e Visual, com correções em um clique.",
+        "label": "Gramática e estilo (Harper)",
+        "englishOnly": "A verificação gramatical só funciona em inglês. Ela fica pausada enquanto o dicionário ortográfico for {{name}}."
+      },
+      "offline": {
+        "description": "Compila com --only-cached e nunca busca pacotes pela rede.",
+        "label": "Modo offline"
+      },
+      "proofreadingNote": "A revisão de texto roda localmente, em um processo de segundo plano. O Harper segue a variante de inglês selecionada e a ortografia sempre usa exatamente o pacote Hunspell escolhido. Matemática, código, comentários, sintaxe de citação, metadados e URLs ficam de fora.",
+      "regionalism": {
+        "description": "Aponta termos que não combinam com a variante de inglês selecionada. Desligue se você usa esses termos como nomes de produto ou de código.",
+        "label": "Sugestões de regionalismo"
+      },
+      "spellcheck": {
+        "description": "Sublinha as palavras com erro de ortografia usando o dicionário Hunspell offline selecionado e oferece sugestões de substituição na edição em Código e Visual.",
+        "label": "Verificação ortográfica"
+      },
+      "wordChoice": {
+        "description": "Sugere palavras alternativas (por exemplo, “too” e “to”). Desligue para manter só ortografia e gramática.",
+        "label": "Sugestões de escolha de palavras"
+      }
+    },
+    "help": {
+      "community": "Comunidade",
+      "copyInfo": "Copiar informações",
+      "forksTitle": "Forks no GitHub",
+      "forks_one": "{{count}} fork no GitHub",
+      "forks_many": "{{count}} forks no GitHub",
+      "forks_other": "{{count}} forks no GitHub",
+      "logoAlt": "Oleafly",
+      "project": "Projeto",
+      "resources": {
+        "documentation": "Documentação",
+        "learn": "Aprender",
+        "license": "Licença",
+        "reportCrash": "Relatar uma falha (com os logs anexados)",
+        "startTour": "Iniciar o tour",
+        "whatsNew": "Novidades"
+      },
+      "resourcesTitle": "Recursos",
+      "starRepo": "Dar estrela e explorar no GitHub",
+      "starsTitle": "Estrelas no GitHub",
+      "stars_one": "{{count}} estrela no GitHub",
+      "stars_many": "{{count}} estrelas no GitHub",
+      "stars_other": "{{count}} estrelas no GitHub",
+      "support": "Se o Oleafly ajuda no seu trabalho, <star>dê uma estrela ao projeto no GitHub</star>. Esse cliquezinho ajuda mais pesquisadores a encontrá-lo e sustenta o desenvolvimento.",
+      "supportAriaLabel": "Apoiar o Oleafly",
+      "tagline": "Escreva, compile, revise, gerencie citações, avalie PDFs, acompanhe mudanças no Git e use os modelos de IA que você escolher. Tudo em um espaço de trabalho de código aberto.",
+      "versionShort": "v{{version}}"
+    },
+    "nav": {
+      "ai": "Assistente de IA",
+      "appearance": "Aparência",
+      "collaboration": "Colaboração",
+      "data": "Armazenamento de dados",
+      "dictionary": "Dicionário",
+      "downloads": "Downloads",
+      "engine": "Motores",
+      "experimentation": "Experimentação",
+      "general": "Geral",
+      "help": "Ajuda e sobre",
+      "integrations": "Integrações",
+      "shortcuts": "Atalhos de teclado",
+      "research": "Pesquisa",
+      "logs": "Logs"
+    },
+    "search": {
+      "empty": "Nenhuma configuração encontrada",
+      "keywords": {
+        "ai": "assistente, chat, conversa, modelos, provedores, chaves de API, agentes, prompts, orçamento, servidores MCP",
+        "appearance": "tema, modo escuro, modo claro, cor, fontes, tamanho do texto, zoom, layout",
+        "collaboration": "servidores, login, entrar, dispositivos, membros, mantenedores, compartilhamento, equipes, laboratórios, edição ao vivo, tempo real, registro de segurança",
+        "data": "backup, pasta da biblioteca, pasta de projetos, armazenamento, espaço em disco, lixeira, excluir projetos, pontos de verificação",
+        "dictionary": "ortografia, palavras personalizadas, palavras ignoradas, revisão, regras gramaticais",
+        "downloads": "pacotes, fontes, dicionários, arquivos offline, espelho, CTAN, repositório, tlmgr",
+        "engine": "compilador, LaTeX, TeX, Typst, Markdown, pandoc, compilação, compilar, PDF",
+        "experimentation": "labs, laboratório, beta, recursos antecipados, experimental",
+        "general": "preferências, idioma, região, verificação ortográfica, ortografia, erros de digitação, offline, tour, comando do terminal",
+        "help": "sobre, versão, atualizações, registro de alterações, novidades, documentação, suporte, ajuda, comunidade, Discord, licença, relatório de falha",
+        "integrations": "Zotero, GitHub, GitLab, Gitea, Forgejo, Codeberg, hospedagem Git, Computer Use, aplicativos de desktop, Cua, MCP, citações, contas, conexões",
+        "shortcuts": "atalhos de teclado, atalhos, teclas, teclado",
+        "research": "pesquisa tarefas orçamento notificações manter ativo experimentos execuções research tasks",
+        "logs": "log, logs, errors, warnings, crashes, builds, diagnostics, troubleshooting, export logs, app.log, debug"
+      },
+      "label": "Buscar nas configurações",
+      "results_one": "{{count}} seção corresponde",
+      "results_many": "{{count}} seções correspondem",
+      "results_other": "{{count}} seções correspondem"
+    },
+    "sectionsNav": "Seções das configurações",
+    "title": "Configurações",
+    "tours": {
+      "confirmDescription": "Isso dispensa todos os tours restantes e desliga os guias. Você pode ativá-los de novo nas configurações Gerais para começar do zero.",
+      "disableConfirm": "Desativar os tours",
+      "disableTitle": "Desativar os guias de tour?",
+      "dismissAll": "Dispensar todos os tours",
+      "dismissAllConfirm": "Dispensar todos",
+      "dismissAllTitle": "Dispensar todos os tours?",
+      "enable": "Ativar os guias de tour",
+      "enableAll": "Ativar todos os guias de tour",
+      "enableOne": "Ativar o tour de {{name}}",
+      "progress": "Progresso dos tours",
+      "progressDetail": "{{completed}} concluídos e {{dismissed}} dispensados.",
+      "status": {
+        "completed": "Concluído",
+        "dismissed": "Dispensado",
+        "pending": "Pendente"
+      },
+      "summary": "{{completed}} concluídos · {{dismissed}} dispensados · {{total}} no total"
+    }
+  },
+  "sourceControl": {
+    "abortMerge": "Abortar a mesclagem",
+    "abortMergeDescription": "As resoluções de conflito feitas até agora são descartadas e os arquivos voltam ao estado anterior ao início da mesclagem.",
+    "abortMergeTitle": "Abortar esta mesclagem?",
+    "aheadBehind": "{{ahead}} à frente · {{behind}} atrás de origin/{{branch}}",
+    "branch": "Branches",
+    "branchName": "Nome da branch",
+    "changeRepo": "Trocar de repositório",
+    "changes": "Alterações",
+    "checking": "Verificando o controle de versão…",
+    "clean": "Nenhuma alteração. A árvore de trabalho está limpa.",
+    "commit": "Fazer commit",
+    "commitActions": "Mais ações de commit",
+    "commitAmend": "Emendar o último commit",
+    "amendedKeptMessage": "O último commit foi emendado e a mensagem dele foi mantida.",
+    "commitAndPush": "Commit e envio",
+    "commitAndSync": "Commit e sincronização",
+    "commitDescription": "Descrição do commit",
+    "commitDescriptionPlaceholder": "Descrição (opcional)",
+    "commitTitle": "Título do commit",
+    "committed": "Commit feito: \"{{subject}}\"",
+    "committedRemoteFailed": "Commit feito localmente, mas {{step}} falhou: {{reason}}",
+    "committedWithConflicts": "Commit feito localmente. Resolva os conflitos recebidos antes de enviar.",
+    "confirmDiscard": "Confirmar o descarte",
+    "confirmDiscardTitle": "Descartar todas as alterações deste arquivo",
+    "continueMerge": "Concluir a mesclagem",
+    "copyCommitId": "Copiar o ID do commit",
+    "create": "Criar",
+    "createBranch": "Criar branch…",
+    "credentialRemoved": "A credencial salva foi removida deste remoto do Git.",
+    "credentialWarning": "Versões mais antigas do Oleafly salvavam uma credencial neste remoto do Git.",
+    "discard": "Descartar alterações",
+    "discardFor": "Descartar as alterações de {{path}}",
+    "discardAll": "Descartar todas as alterações",
+    "discardChangesDescription": "Estas alterações da árvore de trabalho serão perdidas. Isso não pode ser desfeito.",
+    "discardChangesTitle": "Descartar as alterações selecionadas?",
+    "discardTitle": "Descartar alterações (voltar à última versão)",
+    "enterTitle": "Digite um título de commit",
+    "finishMergeToCommit": "Conclua a mesclagem antes de fazer o commit.",
+    "fetch": "Buscar",
+    "gitMissing": {
+      "copied": "Copiado",
+      "copyCommand": "Copiar o comando",
+      "download": "Baixar o Git for Windows",
+      "linux": "O controle de versão precisa do Git. Instale o pacote git com o seu gerenciador de pacotes e depois atualize este painel.",
+      "mac": "O controle de versão precisa do Git. Execute este comando no Terminal para instalar as ferramentas de linha de comando da Apple, que incluem o Git, e depois atualize este painel.",
+      "title": "O Git não está instalado",
+      "windows": "O controle de versão precisa do Git. Instale o Git for Windows e depois reinicie o Oleafly."
+    },
+    "graph": "Grafo",
+    "commitCount_one": "{{count}} commit",
+    "commitCount_many": "{{count}} commits",
+    "commitCount_other": "{{count}} commits",
+    "initialize": "Inicializar o repositório",
+    "initialized": "Git inicializado na branch {{branch}}.",
+    "markResolved": "Marcar como resolvido",
+    "mergeNeedsAttention": "Resolva os conflitos de mesclagem",
+    "moreActions": "Mais ações do controle de versão",
+    "noHistory": "Ainda não há commits",
+    "noProject": "Abra um projeto para usar o controle de versão.",
+    "noStagedChanges": "Nenhuma alteração preparada",
+    "notInitialized": "O controle de versão não está inicializado",
+    "notInitializedHint": "O Oleafly não faz commit em um repositório Git automaticamente.",
+    "nothingStaged": "Nada preparado para o commit.",
+    "openAllChanges": "Abrir todas as alterações",
+    "openFile": "Abrir arquivo",
+    "openFileFor": "Abrir {{path}}",
+    "popStash": "Aplicar o stash mais recente",
+    "publishRepository": "Publicar…",
+    "publishTo": "Publicar em {{host}}",
+    "published": "Publicado em {{url}}",
+    "pull": "Receber do origin",
+    "pullShort": "Receber",
+    "push": "Fazer commit e enviar para o origin",
+    "pushShort": "Enviar",
+    "pushSkippedNoRemote": "⚠ Envio ignorado - nenhum remoto origin definido abaixo.",
+    "refresh": "Atualizar",
+    "remote": "Remoto",
+    "remoteHint": "Crie um repositório novo ou vincule um existente como remoto deste projeto e depois envie.",
+    "removeCredential": "Remover a credencial salva",
+    "repositoryLinkCopied": "Link do repositório copiado",
+    "restoreCommit": "Restaurar versão",
+    "restoreCommitDescription": "Isso substitui todos os arquivos rastreados do projeto por esta versão e remove os arquivos adicionados depois. Sua branch continua no commit atual.",
+    "restoreCommitTitle": "Restaurar esta versão?",
+    "sectionActions": "Mais ações para {{section}}",
+    "stage": "Preparar",
+    "stageFor": "Preparar {{path}}",
+    "stageAll": "Preparar tudo",
+    "stageFirst": "Prepare um arquivo antes",
+    "stageToCommit": "Prepare um arquivo para o commit.",
+    "staged": "Preparadas",
+    "stagedChanges": "Alterações preparadas",
+    "stagedChangeCount_one": "{{count}} alteração preparada",
+    "stagedChangeCount_many": "{{count}} alterações preparadas",
+    "stagedChangeCount_other": "{{count}} alterações preparadas",
+    "stash": "Guardar as alterações",
+    "stashNeedsAttention": "Resolva os conflitos do stash",
+    "status": {
+      "modified": "Modificado",
+      "added": "Adicionado",
+      "deleted": "Excluído",
+      "renamed": "Renomeado",
+      "untracked": "Não rastreado",
+      "conflict": "Conflito",
+      "containsChanges": "Contém alterações"
+    },
+    "sync": "Sincronizar",
+    "title": "Controle de versão",
+    "titleRequired": "O título do commit é obrigatório.",
+    "titleRequiredStatus": "Digite um título de commit antes de confirmar.",
+    "unlink": "Desvincular",
+    "unlinkedFrom": "Desvinculado de {{host}}.",
+    "unstage": "Tirar da preparação",
+    "unstageFor": "Tirar {{path}} da preparação",
+    "unstageAll": "Tirar tudo da preparação",
+    "workingChangeCount_one": "{{count}} alteração na árvore de trabalho",
+    "workingChangeCount_many": "{{count}} alterações na árvore de trabalho",
+    "workingChangeCount_other": "{{count}} alterações na árvore de trabalho",
+    "useCurrent": "Usar a atual",
+    "useIncoming": "Usar a recebida"
+  },
+  "splash": {
+    "initializing": "Inicializando o Oleafly",
+    "loadingCore": "Carregando o núcleo do Oleafly",
+    "loadingHarness": "Carregando o ambiente do Oleafly",
+    "loadingParsers": "Carregando os analisadores do Oleafly",
+    "starting": "Iniciando o Oleafly",
+    "opening": "Abrindo {{name}}…"
+  },
+  "theme": {
+    "dark": "Escuro",
+    "light": "Claro",
+    "menuLabel": "Aparência: {{name}}",
+    "system": "Sistema",
+    "useDark": "Usar o tema escuro",
+    "useLight": "Usar o tema claro",
+    "useSystem": "Usar o tema do sistema"
+  },
+  "tinytexGuards": {
+    "quit": {
+      "confirm": "Encerrar mesmo assim",
+      "description": "{{phase}} agora. Se você encerrar, a instalação pausa. A parte já baixada é mantida e continua na próxima vez que você abrir o Oleafly.",
+      "title": "O TinyTeX ainda está instalando"
+    },
+    "wait": {
+      "description": "{{phase}} Sua compilação está na fila e começa sozinha assim que o motor estiver pronto.",
+      "stop": "Parar a instalação",
+      "title": "O TinyTeX ainda está baixando"
+    },
+    "typstQuit": {
+      "title": "O Typst ainda está sendo instalado",
+      "description": "O Typst {{version}} está sendo baixado. Se você encerrar agora, o download para e você vai precisar recomeçá-lo em Configurações."
+    },
+    "packageQuit": {
+      "title": "O Oleafly ainda está alterando pacotes do TeX",
+      "description": "Se você encerrar agora, a instalação ou a remoção para no meio e pode deixar o gerenciador de pacotes do TeX quebrado."
+    }
+  },
+  "toolbar": {
+    "cancelRename": "Cancelar (Esc)",
+    "closeForkDialog": "Fechar a caixa de bifurcação",
+    "compileFigureFirst": "Compile a figura antes",
+    "compilePdfFirst": "O PDF precisa de uma compilação antes",
+    "export": "Exportar",
+    "exportComplete": "Exportação em {{format}} concluída",
+    "exportDocx": "Exportar como Word (.docx)",
+    "exportEpub": "Exportar como EPUB (.epub)",
+    "exportHtml": "Exportar como HTML (.html)",
+    "exportMarkdown": "Exportar como Markdown (.md)",
+    "exportPdf": "Exportar como PDF",
+    "exportPdfVector": "Exportar como PDF (imagem vetorial)",
+    "exportPngRaster": "Exportar como PNG",
+    "exportPagePng": "Exportar a página como PNG",
+    "exportAs": "Exportar como {{format}}",
+    "exportPptx": "Exportar como PowerPoint (.pptx)",
+    "exportSourceZip": "Exportar o código-fonte (.zip)",
+    "exportTxt": "Exportar como texto simples (.txt)",
+    "exportZipFailed": "Não foi possível exportar o zip do projeto",
+    "exporting": "Exportando .{{format}}…",
+    "exportingStep": "Exportando .{{format}}: {{step}}",
+    "stopExport": "Parar",
+    "fork": "Bifurcar",
+    "forkDescription": "Copia <name>{{name}}</name> e o histórico dele no Git para um novo projeto. Os pontos de verificação começam vazios.",
+    "forkFailed": "Não foi possível bifurcar o projeto.",
+    "forkProject": "Bifurcar projeto",
+    "layout": "Layout",
+    "layouts": {
+      "aiOnly": "Só IA",
+      "editorAi": "Editor + IA",
+      "editorOnly": "Só editor",
+      "editorPreview": "Editor + visualização",
+      "editorPreviewAi": "Editor + visualização + IA",
+      "previewAi": "Visualização + IA",
+      "previewOnly": "Só visualização",
+      "zenMode": "Modo Zen"
+    },
+    "newProjectName": "Nome do novo projeto",
+    "projectName": "Nome do projeto",
+    "saveName": "Salvar (Enter)",
+    "saveNameAriaLabel": "Salvar nome",
+    "untitledProject": "projeto",
+    "versioning": "Versionamento",
+    "viewFile": "Ver arquivo",
+    "views": {
+      "editor": "Visão de código",
+      "pdf": "Visão do PDF",
+      "split": "Visão dividida"
+    },
+    "moreActions": "Mais ações",
+    "resetPaneLayout": "Redefinir a disposição dos painéis",
+    "resetPaneLayoutScope": "Todos os projetos",
+    "savedLayouts": {
+      "close": "Fechar",
+      "delete": "Excluir",
+      "deleteConfirm": "Excluir o layout {{name}}?",
+      "limit": "Você pode manter até {{count}} layouts. Exclua um para salvar outro.",
+      "manage": "Gerenciar layouts",
+      "name": "Nome do layout",
+      "rename": "Renomear",
+      "renameTitle": "Renomear layout",
+      "replace": "Substituir",
+      "replaceConfirm": "Já existe um layout chamado {{name}}. Substituí-lo?",
+      "save": "Salvar o layout atual",
+      "saveButton": "Salvar",
+      "saveTitle": "Salvar layout",
+      "update": "Atualizar para o atual"
+    },
+    "renameFailed": "Não foi possível renomear o projeto."
+  },
+  "tour": {
+    "chooseColor": "Escolha a sua cor",
+    "diagramArrow": "Seta curva apontando para a tela de diagramas",
+    "pointer": "Ponteiro da dica do tour",
+    "quitConfirm": "Sair do tour",
+    "quitDescription": "Seu progresso não é salvo. Você pode reiniciar qualquer tour depois, pelo menu Ajuda.",
+    "quitTitle": "Sair do tour?",
+    "setMood": "Defina o clima",
+    "showMeAround": "Quero conhecer",
+    "skip": "Pular",
+    "step": "Etapa {{step}}",
+    "stepOfTotal": "Etapa {{step}} de {{total}}",
+    "stepOfTour": "Etapa {{step}} · {{tour}}",
+    "useAccent": "Usar a cor de destaque {{name}}",
+    "welcomeArrow": "Seta desenhada à mão apontando para o parágrafo de boas-vindas",
+    "welcomeBody": "Leve um artigo do primeiro rascunho ao PDF final em um só espaço de trabalho de código aberto. Escreva, compile, revise, gerencie citações, monte figuras, acompanhe cada mudança no Git e use os modelos de IA que você escolher. Seus projetos ficam na sua máquina.",
+    "welcomeTitle": "Boas-vindas ao Oleafly"
+  },
+  "updateChecker": {
+    "available": "Atualização disponível · v{{version}}",
+    "check": "Verificar atualizações",
+    "checkAgain": "Verificar de novo",
+    "checkFailed": "Não foi possível verificar as atualizações.",
+    "checking": "Verificando…",
+    "downloadFromGithub": "Baixar do GitHub",
+    "downloading": "Baixando… {{percent}}%",
+    "installing": "Instalando…",
+    "lastCheckFailed": "A última verificação automática falhou.",
+    "lastCheckFailedAt": "A última verificação automática falhou · {{when}}.",
+    "latest": "Você está na versão mais recente",
+    "releaseNotes": "Notas da versão",
+    "restartNotice": "O Oleafly vai reiniciar para concluir.",
+    "tryAgain": "Tentar de novo",
+    "unsupported": "As atualizações são gerenciadas pelo aplicativo para desktop.",
+    "updateNow": "Atualizar agora"
+  },
+  "updateWindow": {
+    "available": "Atualização disponível",
+    "checking": "Verificando atualizações…",
+    "currentVersion": "Você está na v{{version}}",
+    "error": "A atualização não conseguiu terminar. Tente de novo mais tarde.",
+    "historyFailed": "Não foi possível carregar as notas das versões anteriores.",
+    "later": "Depois",
+    "looking": "Procurando a versão mais recente…",
+    "packageInstall": "Instalado a partir de um pacote. Baixe a nova versão para atualizar.",
+    "ready": "Uma nova versão está pronta para instalar.",
+    "released": "Lançada {{when}}",
+    "upToDate": "Você está em dia",
+    "upToDateGeneric": "Você está com a versão mais recente do Oleafly",
+    "upToDateHeadline": "Você está em dia!",
+    "upToDateVersion": "O Oleafly v{{version}} é a versão mais recente",
+    "viewRelease": "Ver a versão"
+  },
+  "windowControls": {
+    "group": "Controles da janela",
+    "maximize": "Maximizar",
+    "minimize": "Minimizar",
+    "restore": "Restaurar"
+  },
+  "windows": {
+    "preview": "Visualização: {{title}}",
+    "update": "Atualização do Oleafly"
+  },
+  "openFolder": {
+    "confirmTitle": "Parar e abrir {{name}}?",
+    "confirmCompile": "{{project}} ainda está compilando. Abrir {{name}} interrompe a compilação. Suas alterações são salvas antes.",
+    "confirmAssistant": "O assistente ainda está trabalhando em {{project}}. Abrir {{name}} interrompe a resposta. Suas alterações são salvas antes.",
+    "confirmBoth": "{{project}} ainda está compilando e o assistente ainda está trabalhando. Abrir {{name}} interrompe os dois. Suas alterações são salvas antes.",
+    "confirmAction": "Parar e abrir",
+    "chooseSubfolder": "Escolher uma subpasta",
+    "refusedTitle": "Não foi possível abrir {{name}}",
+    "refused": "Não foi possível abrir {{name}}. {{reason}}",
+    "reasonWithHint": "{{reason}} {{hint}}",
+    "permissionHint": {
+      "mac": "Nos Ajustes do Sistema, abra Privacidade e Segurança, depois Arquivos e Pastas, e ative o Oleafly. Se o Oleafly não aparecer, adicione-o em Acesso Total ao Disco e tente de novo.",
+      "windows": "Verifique na guia Segurança das Propriedades da pasta se a sua conta consegue lê-la e tente de novo.",
+      "linux": "Verifique se a sua conta consegue ler esta pasta e tente de novo."
+    }
+  },
+  "quickActionOffer": {
+    "title": "Abra pastas pelo Finder",
+    "body": "Adicione Abrir no Oleafly ao Finder. Funciona na hora pelo menu Serviços, e por Ações Rápidas depois que você a ativar.",
+    "add": "Adicionar ao Finder",
+    "notNow": "Agora não",
+    "added": "Pronto. Ela já está no menu Serviços do Finder. Para usá-la também em Ações Rápidas, clique com o botão direito em uma pasta e ative-a em Ações Rápidas › Personalizar.",
+    "addedInQuickActions": "Pronto. Clique com o botão direito em uma pasta e você vai encontrá-la em Ações Rápidas.",
+    "failed": "Não foi possível adicionar. Você pode tentar de novo em Configurações › Geral."
+  },
+  "typstMigration": {
+    "title": "Converter em um projeto Typst",
+    "closeLabel": "Fechar a conversão para Typst",
+    "intro": "O Oleafly cria um novo projeto Typst a partir deste projeto LaTeX. Este projeto não é alterado.",
+    "points": {
+      "text": "O Pandoc converte o texto, a matemática, as figuras e as tabelas.",
+      "files": "Cada arquivo de input e include vira um arquivo Typst próprio.",
+      "bibliography": "Os arquivos BibTeX são copiados como estão.",
+      "compile": "O Typst compila o novo projeto para verificá-lo."
+    },
+    "nameLabel": "Nome do novo projeto",
+    "defaultName": "{{name}} (Typst)",
+    "notLatex": "Abra um projeto LaTeX para convertê-lo.",
+    "convert": "Converter",
+    "retry": "Tentar de novo",
+    "progress": {
+      "reading": "Lendo o projeto LaTeX",
+      "converting": "Convertendo com o Pandoc",
+      "creating": "Criando o projeto Typst",
+      "compiling": "Compilando com o Typst"
+    },
+    "errors": {
+      "pandoc": "O Pandoc não está pronto. Repare-o em Configurações > Motores > Markdown e tente de novo.",
+      "noMain": "Não foi possível ler o arquivo LaTeX principal.",
+      "emptyOutput": "O Pandoc devolveu um documento vazio.",
+      "failed": "A conversão parou: {{detail}}"
+    },
+    "report": {
+      "created": "{{name}} criado.",
+      "compiled": "Ele compila com o Typst.",
+      "compileFailed_one": "Ainda não compila. {{count}} erro precisa de correção.",
+      "compileFailed_many": "Ainda não compila. {{count}} erros precisam de correção.",
+      "compileFailed_other": "Ainda não compila. {{count}} erros precisam de correção.",
+      "compileUnavailable": "O Oleafly não conseguiu compilá-lo: {{detail}}",
+      "converted": "Convertido",
+      "sources_one": "{{count}} arquivo de código",
+      "sources_many": "{{count}} arquivos de código",
+      "sources_other": "{{count}} arquivos de código",
+      "figures_one": "{{count}} figura",
+      "figures_many": "{{count}} figuras",
+      "figures_other": "{{count}} figuras",
+      "tables_one": "{{count}} tabela",
+      "tables_many": "{{count}} tabelas",
+      "tables_other": "{{count}} tabelas",
+      "equations_one": "{{count}} equação destacada",
+      "equations_many": "{{count}} equações destacadas",
+      "equations_other": "{{count}} equações destacadas",
+      "references_one": "{{count}} referência cruzada",
+      "references_many": "{{count}} referências cruzadas",
+      "references_other": "{{count}} referências cruzadas",
+      "mathFixed_one": "{{count}} fórmula corrigida pelo conversor de matemática",
+      "mathFixed_many": "{{count}} fórmulas corrigidas pelo conversor de matemática",
+      "mathFixed_other": "{{count}} fórmulas corrigidas pelo conversor de matemática",
+      "copied_one": "{{count}} arquivo copiado",
+      "copied_many": "{{count}} arquivos copiados",
+      "copied_other": "{{count}} arquivos copiados",
+      "style": "Estilo de bibliografia {{style}}",
+      "mapping": "{{source}} para {{target}}",
+      "attention": "Precisa de atenção",
+      "noAttention": "Nada precisa de atenção.",
+      "problems": "Erros e avisos de compilação",
+      "location": "{{file}}, linha {{line}}",
+      "noLocation": "Sem local no arquivo",
+      "openAt": "Abrir {{file}} na linha {{line}}",
+      "open": "Abrir o projeto Typst"
+    },
+    "notes": {
+      "missingInclude": "O arquivo {{detail}} não foi encontrado, então ficou de fora.",
+      "lostInclude": "{{detail}} não pôde ganhar um arquivo próprio. O texto dele fica no arquivo que o incluía.",
+      "missingImage": "A imagem {{detail}} não foi encontrada.",
+      "unsupportedImage": "O Typst não consegue mostrar {{detail}}. Converta para PDF, PNG ou SVG.",
+      "math": "Esta matemática precisa de correção manual: {{detail}}",
+      "bibliographyStyle": "O estilo BibTeX {{detail}} não tem equivalente no Typst. O estilo padrão é usado.",
+      "skippedFile": "{{detail}} não foi copiado porque o projeto é grande demais.",
+      "unreadableFile": "Não foi possível ler {{detail}}.",
+      "equationLabel": "O Typst numera equações inteiras, então as referências a {{detail}} agora apontam para a equação em que ele estava."
+    }
+  },
+  "typstExport": {
+    "menuItem": "Imagens e HTML",
+    "title": "Exportar com o Typst",
+    "close": "Fechar a exportação do Typst",
+    "format": "Formato",
+    "png": "Imagens PNG",
+    "svg": "Imagens SVG",
+    "html": "HTML",
+    "experimental": "Experimental",
+    "htmlNote": "A exportação HTML do Typst ainda é experimental. Ela mantém o texto e as imagens, mas não a configuração de página nem os desenhos.",
+    "htmlNoteOldTypst": "O Typst {{version}} deixa as equações de fora do HTML. O Typst 0.15 ou mais recente as mantém.",
+    "ppi": "Resolução",
+    "ppiValue": "{{ppi}} PPI",
+    "pages": "Páginas",
+    "pagesPlaceholder": "Todas as páginas",
+    "pagesHelp": "Use números e intervalos de páginas, como 1, 3-5 ou 8-.",
+    "pagesInvalid": "Confira o intervalo de páginas. Use números e intervalos de páginas, como 1, 3-5 ou 8-.",
+    "pagesUnsupported": "Esta versão do Typst sempre exporta todas as páginas.",
+    "multiPage": "Cada página é salva em um arquivo próprio, numerado a partir do nome que você escolher.",
+    "export": "Exportar",
+    "cancel": "Cancelar"
+  },
+  "typstUpgrade": {
+    "title": "Testar uma versão mais nova do Typst",
+    "description": "O Oleafly compila este projeto com as duas versões em pastas temporárias. Nada muda no seu projeto a menos que você troque de versão.",
+    "compareWith": "Versão mais nova",
+    "running": "Compilando com o Typst {{current}} e {{candidate}}",
+    "current": "Typst {{version}} (atual)",
+    "candidate": "Typst {{version}}",
+    "built": "Compilado",
+    "failed": "Falhou",
+    "pages_one": "{{count}} página",
+    "pages_many": "{{count}} páginas",
+    "pages_other": "{{count}} páginas",
+    "pagesUnknown": "Número de páginas desconhecido",
+    "errors_one": "{{count}} erro",
+    "errors_many": "{{count}} erros",
+    "errors_other": "{{count}} erros",
+    "warnings_one": "{{count}} aviso",
+    "warnings_many": "{{count}} avisos",
+    "warnings_other": "{{count}} avisos",
+    "pageChange": "O número de páginas muda de {{from}} para {{to}}.",
+    "pageSame": "O número de páginas continua em {{pages}}.",
+    "added": "Novo no Typst {{version}}",
+    "removed": "Não é mais relatado pelo Typst {{version}}",
+    "noChanges": "As duas versões relatam os mesmos erros e avisos.",
+    "unchanged_one": "{{count}} mensagem é igual nas duas versões.",
+    "unchanged_many": "{{count}} mensagens são iguais nas duas versões.",
+    "unchanged_other": "{{count}} mensagens são iguais nas duas versões.",
+    "buildFailed": "O Typst {{version}} não conseguiu compilar o projeto.",
+    "switch": "Mudar para o Typst {{version}}",
+    "switched": "Este projeto agora usa o Typst {{version}}.",
+    "switchFailed": "Não foi possível mudar a versão do Typst.",
+    "runAgain": "Verificar de novo",
+    "close": "Fechar",
+    "checkFailed": "Não foi possível concluir a verificação.",
+    "noNewer": "Nenhuma versão mais nova do Typst está instalada. Você pode instalar uma em Configurações.",
+    "openSettings": "Abrir as configurações do Typst",
+    "location": "{{file}}, linha {{line}}",
+    "error": "Erro",
+    "warning": "Aviso"
+  },
+  "fileRenameDialog": {
+    "title": "Renomear arquivo",
+    "titleFolder": "Renomear pasta",
+    "newPath": "Novo caminho",
+    "hint": "As pastas que faltam são criadas.",
+    "invalid": "Use um caminho dentro deste projeto.",
+    "exists": "{{path}} já existe."
+  },
+  "zen": {
+    "compileFailed": "A compilação falhou",
+    "compiling": "Compilando",
+    "hideLog": "Ocultar o log de compilação",
+    "showLog": "Mostrar o log de compilação"
+  },
+  "collabSync": {
+    "paused_one": "{{count}} arquivo mudou fora do Oleafly. Enviar esta alteração para todos ou mantê-la local?",
+    "paused_many": "{{count}} arquivos mudaram fora do Oleafly. Enviar estas alterações para todos ou mantê-las locais?",
+    "paused_other": "{{count}} arquivos mudaram fora do Oleafly. Enviar estas alterações para todos ou mantê-las locais?",
+    "send": "Enviar",
+    "keepLocal": "Manter local",
+    "unavailable": "A pasta do projeto não está disponível, então a sincronização está pausada. Ela recomeça quando a pasta voltar."
+  },
+  "overleafSync": {
+    "button": "Sincronização com o Overleaf",
+    "title": "Sincronizar com o Overleaf",
+    "cancel": "Cancelar",
+    "more_one": "e mais {{count}} arquivo",
+    "more_many": "e mais {{count}} arquivos",
+    "more_other": "e mais {{count}} arquivos",
+    "status": {
+      "notLinked": "Ainda não sincronizado com o Overleaf.",
+      "linking": "Vinculando ao Overleaf",
+      "syncing": "Sincronizando com o Overleaf",
+      "needsToken": "Adicione seu token Git do Overleaf para sincronizar.",
+      "never": "Ainda não sincronizado.",
+      "justNow": "agora mesmo",
+      "synced": "Sincronizado {{time}}.",
+      "conflicts_one": "{{count}} arquivo mudou nos dois lados. Escolha qual versão manter.",
+      "conflicts_many": "{{count}} arquivos mudaram nos dois lados. Escolha quais versões manter.",
+      "conflicts_other": "{{count}} arquivos mudaram nos dois lados. Escolha quais versões manter."
+    },
+    "actions": {
+      "keepInSync": "Manter sincronizado com o Overleaf",
+      "syncNow": "Sincronizar agora",
+      "auto": "Sincronizar automaticamente",
+      "resolve": "Escolher versões",
+      "unlink": "Parar de sincronizar",
+      "addToken": "Adicionar token Git",
+      "changeToken": "Trocar token Git"
+    },
+    "token": {
+      "title": "Adicione seu token Git do Overleaf",
+      "description": "O Oleafly sincroniza pela integração com Git do Overleaf. Crie um token em Integração com Git nas configurações da sua conta do Overleaf e cole aqui. Ele fica criptografado neste computador.",
+      "openSettings": "Abrir configurações da conta do Overleaf",
+      "label": "Token Git",
+      "note": "A integração com Git exige um plano pago ou universitário do Overleaf para o dono do projeto.",
+      "save": "Salvar e sincronizar"
+    },
+    "choice": {
+      "title": "Qual versão deve prevalecer?",
+      "description": "Estes arquivos estão diferentes aqui e no Overleaf. Arquivos que existem em só um lado são mantidos nos dois, então nada é excluído.",
+      "mine": "Usar minhas versões",
+      "theirs": "Usar as versões do Overleaf"
+    },
+    "conflicts": {
+      "title": "Escolher versões",
+      "description": "Estes arquivos mudaram aqui e no Overleaf desde a última sincronização. Escolha a versão a manter para cada um. Nada muda até você aplicar a escolha.",
+      "mine": "A minha",
+      "theirs": "A do Overleaf",
+      "allMine": "Manter todas as minhas",
+      "allTheirs": "Usar todas as do Overleaf",
+      "apply": "Aplicar e sincronizar"
+    }
+  },
+  "stuckWindow": {
+    "reloaded": "O Oleafly recarregou esta janela porque ela parou de responder por 30 segundos. As alterações feitas logo antes podem não ter sido salvas.",
+    "reloadedAgain": "O Oleafly recarregou esta janela de novo porque ela parou de responder outra vez. Seu projeto não foi reaberto, caso algo nele tenha causado o problema."
+  }
+}

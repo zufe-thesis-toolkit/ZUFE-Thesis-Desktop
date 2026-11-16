@@ -1,0 +1,11 @@
+{
+  "generatedBy": "scripts/latex-corpus-build.mjs",
+  "source": "TeX Live package sources",
+  "texlive": "2025",
+  "generated": "2026-08-01",
+  "license": "Generated data. Oleafly asserts no copyright over LaTeX command names, which are facts about each package's public interface.",
+  "notices": [
+    "unimath.json derives from unimathsymbols.txt (c) Guenter Milde, LPPL 1.3+, and is a modified form of that file."
+  ],
+  "catalogs": 6275
+}

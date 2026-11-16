@@ -1,0 +1,34 @@
+[data-settings-path] {
+  filter: blur(4px);
+  transition: filter 120ms ease-out;
+}
+
+[data-settings-path]:hover,
+[data-settings-path]:focus-visible,
+:is(a, button, [role="button"], [role="menuitem"]):focus-visible [data-settings-path] {
+  filter: none;
+}
+
+/*
+ * These rules are not in a Tailwind layer, so they win over its utilities.
+ * The tint is therefore a background image drawn over the element's own
+ * background, never a background colour.
+ */
+[data-settings-path]:focus-visible {
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--primary) 14%, transparent),
+    color-mix(in srgb, var(--primary) 14%, transparent)
+  );
+  border-radius: 0.25rem;
+}
+
+[data-settings-path-field]:not(:hover, :focus) {
+  color: transparent;
+  text-shadow: 0 0 4px var(--foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-settings-path] {
+    transition: none;
+  }
+}

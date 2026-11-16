@@ -1,0 +1,80 @@
+packages:
+  - "packages/*"
+
+allowBuilds:
+  esbuild: true
+
+catalog:
+  katex: 0.18.7
+
+# Force the transitive nanoid (via hunspell-asm) to a patched version.
+# GHSA-mwcw-c2x4-8c55: predictable results in nanoid < 3.3.8.
+# GHSA-2v37-7h3g-55p8: custom generators loop forever on size zero, < 3.3.18.
+# Force transitive build and test dependencies to patched versions.
+overrides:
+  # GHSA-qr28-fpjm-wq7f: quadratic replacement of percent-encoded runs in
+  # decode-uri-component <= 0.5.0, reached through @lobehub/ui > query-string.
+  decode-uri-component@<0.5.1: "0.5.1"
+  # Exact, so the editor extension types resolve against one core. Held at the
+  # patched release for GHSA-j95f-988m-3j2f: quadratic ReDoS in block and
+  # inline Markdown attribute parsing, fixed in 3.30.5.
+  "@tiptap/core": "3.30.5"
+  "rehype-katex>katex": "catalog:"
+  # Mermaid's math labels call katex.renderToString only, which 0.18 keeps;
+  # one KaTeX instead of two takes 260 KB off the bundle.
+  "mermaid>katex": "catalog:"
+  # GHSA-238p-pmpm-9mq7: the chat Markdown renderer's KaTeX also moves to the
+  # patched catalog release; remark-math only calls renderToString.
+  "micromark-extension-math>katex": "catalog:"
+  "@lobehub/ui>katex": "catalog:"
+  nanoid@<3.3.18: "3.3.18"
+  # GHSA-6g55-p6wh-862q: source map disclosure in postcss < 8.5.23.
+  postcss@<8.5.23: "8.5.23"
+  # GHSA-g9mf-h72j-4rw9 and the later TLS, cache and WebSocket advisories,
+  # all fixed in undici 7.30.1 (jsdom, tests only).
+  undici@<7.30.1: "7.30.1"
+  # Event-loop DoS through indexed source maps, fixed in 1.2.2 (build only).
+  source-map-js@<1.2.2: "1.2.2"
+  # Code and script injection advisories fixed in seroval 1.6.12 (devtools only).
+  seroval@<1.6.12: "1.6.12"
+  # GHSA-c4c3-pg64-4m4v, GHSA-6x64-9x62-f2gx,
+  # GHSA-3rrr-jr9j-h3q3, GHSA-2v8p-3f2j-5mp7, GHSA-rhh3-jpg6-66xh.
+  mermaid@<11.16.1: "11.16.1"
+  # GHSA-55q2-fjhq-7xh7: detached DOM subtree XSS in DOMPurify <= 3.4.12.
+  # GHSA-cg2g-xh64-v4q7, GHSA-mrv2-3pqr-j5jr, GHSA-c6gr-qvv4-5v3f,
+  # GHSA-p98j-92pf-mc4p, GHSA-6688-9rhm-gjv2: SAFE_FOR_TEMPLATES and IN_PLACE
+  # bypasses fixed in 3.4.17.
+  dompurify@<3.4.17: "3.4.17"
+  # GHSA-r7fv-28h4-cvq7, GHSA-gfr2-rv44-r23c, GHSA-vfgh-jcmw-g37q,
+  # GHSA-253c-mchw-3w2r: quadratic-time parsing in markdown-it < 14.3.3,
+  # reached through tiptap-markdown and prosemirror-markdown.
+  markdown-it@<14.3.3: "14.3.3"
+  solid-js@<1.9.16: "1.9.16"
+  # GHSA-73wf-gq98-2v4g and GHSA-c83g-rgw3-j3cx: prototype write via untrusted
+  # browserslist-stats.json and unbounded cache growth in browserslist <= 4.28.6.
+  browserslist@<4.28.7: "4.28.7"
+  # Eleven advisories in @xmldom/xmldom <= 0.9.11 (GHSA-6mj3-qw4j-hgrw,
+  # GHSA-g53g-w8rj-fmg7, GHSA-w2rr-34g9-rvrj, GHSA-4w3w-2rp5-g8jm,
+  # GHSA-c7q8-3ch8-vqpv, GHSA-27p8-2357-5qqv, GHSA-3px3-54cx-rmw9,
+  # GHSA-vr34-hp96-76pp, GHSA-8344-3jmq-59r6, GHSA-965w-775f-mr7g,
+  # GHSA-93r5-fhx6-vmg9), all reached only through mathjax-full's
+  # speech-rule-engine. That extension is never imported by the equation
+  # export (TeX in, SVG out, lite adaptor) and does not appear in the
+  # bundle; the override still pins the patched release for the audit gate.
+  "@xmldom/xmldom@<0.9.12": "0.9.12"
+  # Held at 6.7.0: 6.7.1 correlated with large-editor scroll-probe failures
+  # in the e2e chaos test (CI twice, locally not fully reproducible). The
+  # override also guarantees a single copy — duplicate @codemirror/state
+  # instances break Facet identity across the editor.
+  "@codemirror/state": 6.7.0
+  "@codemirror/view": 6.43.6
+  # One @tiptap/pm instantiation only: split peer graphs produce
+  # incompatible editor extension types across the wysiwyg package.
+  "@tiptap/pm": 3.29.2
+
+patchedDependencies:
+  '@replit/codemirror-emacs@6.1.0': patches/@replit__codemirror-emacs@6.1.0.patch
+  '@terrastruct/d2@0.1.33': patches/@terrastruct__d2@0.1.33.patch
+  emscripten-wasm-loader@3.0.3: patches/emscripten-wasm-loader@3.0.3.patch
+  hunspell-asm@4.0.2: patches/hunspell-asm@4.0.2.patch
+  tiptap-markdown@0.9.0: patches/tiptap-markdown@0.9.0.patch

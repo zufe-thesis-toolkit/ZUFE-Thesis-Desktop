@@ -1,0 +1,1 @@
+{"args":["\\usepackage/textcomp#c"],"deps":[],"envs":[],"keys":{"\\usepackage/textcomp#c":["almostfull","error","euro","force","full","info","quiet","safe","warn"]},"macros":[{"name":"CheckEncodingSubset"},{"name":"CheckEncodingSubset","snippet":"CheckEncodingSubset{${1:arg1}}{${2:arg2}}{${3:arg3}}{${4:arg4}}{${5:arg5}}"}]}

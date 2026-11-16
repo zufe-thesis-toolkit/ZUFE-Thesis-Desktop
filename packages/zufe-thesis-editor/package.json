@@ -1,0 +1,27 @@
+{
+  "name": "@zufe/thesis-editor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./model": "./src/thesis/index.ts",
+    "./style.css": "./src/style.css"
+  },
+  "dependencies": {
+    "@tiptap/core": "3.30.5",
+    "@tiptap/extension-color": "3.30.5",
+    "@tiptap/extension-heading": "3.30.5",
+    "@tiptap/extension-highlight": "3.30.5",
+    "@tiptap/extension-image": "3.30.5",
+    "@tiptap/extension-link": "3.30.5",
+    "@tiptap/extension-placeholder": "3.30.5",
+    "@tiptap/extension-table": "3.30.5",
+    "@tiptap/extension-text-style": "3.30.5",
+    "@tiptap/pm": "3.29.2",
+    "@tiptap/starter-kit": "3.30.5"
+  },
+  "devDependencies": {
+    "happy-dom": "^21.0.4"
+  }
+}

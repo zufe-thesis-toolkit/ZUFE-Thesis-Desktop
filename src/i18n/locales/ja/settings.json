@@ -1,0 +1,2648 @@
+{
+  "ai": {
+    "agents": {
+      "bridgePathLabel": "実行ファイル",
+      "bridgeSourceLabel": "入手元",
+      "bridgeTitle": "ACP ブリッジ",
+      "bridgeUnresolved": "ブリッジの実行ファイルはまだ特定できていません。",
+      "checkAgain": "もう一度確認",
+      "checkFailedTitle": "インストール済みのエージェントを確認できませんでした",
+      "checkInstalled": "インストール済みのエージェントを確認",
+      "checkingAction": "確認中",
+      "checkingDescription": "Oleafly がこのコンピュータのコマンドラインツールを調べるため、少し時間がかかることがあります。",
+      "checkingInstalled": "インストール済みのエージェントを確認しています",
+      "checkingTitle": "CLI エージェントを探しています",
+      "cliPathLabel": "検出場所",
+      "cliTitle": "コマンドラインツール",
+      "copySignInCommand": "サインインのコマンドをコピー",
+      "emptyDescription": "対応している CLI エージェントをインストールしてから、もう一度確認してください。",
+      "emptyTitle": "CLI エージェントが見つかりません",
+      "custom": {
+        "description": "エージェントの定義を貼り付けると、Oleafly に同梱されていないエージェントを登録できます。",
+        "hint": "バージョンを固定した npm や uv のパッケージ、検証済みのバイナリ、インストール済みの実行ファイルを指すエージェント定義を貼り付けてください。この JSON にパスワードや API キーを書かないでください。",
+        "label": "カスタムエージェントを登録",
+        "submit": "定義を登録",
+        "title": "カスタムエージェントを追加",
+        "useExample": "例を使う"
+      },
+      "install": {
+        "confirm": "インストール",
+        "description": "Oleafly が、バージョンを固定したこのパッケージを専用のエージェントフォルダにダウンロードします。会話を始めると、そのエージェントはあなたの CLI のアカウントで動きます。",
+        "installing": "インストール中",
+        "location": "Oleafly のエージェントフォルダ、{{id}}/{{version}}",
+        "locationLabel": "インストール先",
+        "packageLabel": "パッケージ",
+        "title": "{{name}} のブリッジ {{version}} をインストール"
+      },
+      "installBridge": "ブリッジをインストール",
+      "installBridgeNextStep": "ACP ブリッジをインストールしてから、コマンドラインツールでサインインしてください。",
+      "intro": "Claude Code、Codex、Gemini CLI などの CLI エージェントは、Agent Client Protocol（ACP）で接続します。一部にはブリッジが必要で、これは Oleafly がエージェントと対話できるようにインストールする小さなアダプターです。各エージェントは自分でモデル、ツール、サインインを管理し、API プロバイダの設定とは切り離されています。サインインには公式の CLI のアカウントを使ってください。Oleafly はアカウントのトークンを取り込んだり、サブスクリプションの利用枠を推定したりはしません。",
+      "nextStepTitle": "次の手順",
+      "notReported": "報告なし",
+      "notice": {
+        "installed": "{{name}} をインストールしました。会話を始める前に、その CLI でサインインしてください。",
+        "registered": "{{name}} を登録しました。登録だけではインストールも起動もされません。",
+        "removed": "エージェントの定義を削除しました。インストール済みのファイルと保存された会話はそのまま使えます。",
+        "terminalOpen": "プロジェクトのターミナルが開いています。エージェントに表示されているサインインのコマンドを実行してから、会話に接続し直してください。"
+      },
+      "openSignInTerminal": "サインイン用のターミナルを開く",
+      "openTerminal": "ターミナルを開く",
+      "platformLabel": "プラットフォーム",
+      "refreshingStatus": "エージェントの状態を更新しています。現在の一覧はそのまま表示されます。",
+      "registry": {
+        "description": "ほかのチームが公開した CLI エージェントを ACP のレジストリから検索します。",
+        "hideDistribution": "配布情報を隠す",
+        "register": "エージェントを登録",
+        "registered": "登録済み",
+        "reviewHint": "レジストリの項目は、その公開者によるソフトウェアの説明です。登録やインストールの前に、配布情報を確認してください。",
+        "search": "検索",
+        "searchLabel": "CLI エージェントを探す",
+        "searchPlaceholder": "CLI エージェントを検索",
+        "searching": "検索中",
+        "showDistribution": "配布情報を表示",
+        "title": "ほかのエージェントを探す"
+      },
+      "sectionLabel": "CLI エージェント",
+      "signInCommandLabel": "サインインのコマンド",
+      "versionLabel": "バージョン",
+      "updateBridge": "ブリッジを更新",
+      "program": {
+        "label": "プログラム",
+        "bridgeLabel": "{{cli}} のプログラム",
+        "notFound": "このコンピュータに見つかりません",
+        "bridgeDefault": "ブリッジは独自のコピーを使用します。",
+        "source": {
+          "auto": "自動で検出",
+          "override": "手動で選択",
+          "managed": "Oleafly がインストール"
+        },
+        "choose": "選択…",
+        "test": "テスト",
+        "testing": "テスト中",
+        "saving": "保存中",
+        "useAutomatic": "自動検出を使用",
+        "useAnyway": "このまま使用",
+        "inputLabel": "{{name}} の場所",
+        "pathPlaceholder": "例: {{example}}",
+        "saved": "保存しました。Oleafly はこのプログラムを使用します。",
+        "skippedTitle": "Oleafly がスキップしたファイル",
+        "skippedReason": {
+          "notFound": "見つかりません",
+          "isDirectory": "フォルダ",
+          "notExecutable": "起動できません",
+          "unsupportedScript": "未対応のスクリプト形式",
+          "guiProgram": "デスクトップアプリ",
+          "interpreter": "shell またはランタイム",
+          "networkPath": "ネットワーク上の場所"
+        },
+        "check": {
+          "ready": "{{name}} {{version}} が起動し、応答しました。",
+          "readyNoVersion": "{{name}} が起動し、応答しました。",
+          "notFound": "{{path}} にファイルがありません。",
+          "isDirectory": "{{path}} はフォルダです。中にあるプログラムファイルを選んでください。",
+          "powershellScript": "PowerShell スクリプトは起動できません。{{command}}.cmd か {{command}}.exe を選んでください。",
+          "unsupportedScript": "Oleafly は {{file}} を直接起動できません。{{command}}.exe を選んでください。",
+          "notExecutable": "{{path}} は Oleafly が起動できるプログラムではありません。",
+          "guiProgram": "{{path}} はデスクトップアプリです。コマンドラインのプログラムを選んでください。",
+          "interpreter": "{{path}} は shell またはスクリプトのランタイムです。{{name}} のプログラム本体を選んでください。",
+          "networkPath": "{{path}} はネットワーク上の場所にあります。このコンピュータ上のプログラムを選んでください。",
+          "cliMissing": "Oleafly は {{cli}} を実行できませんでした。{{cli}} のプログラムを選んでください。",
+          "bridgeMissing": "{{name}} のブリッジはまだインストールされていません。",
+          "nodeMissing": "{{name}} には Node.js が必要ですが、Oleafly は見つけられませんでした。",
+          "nodeTooOld": "{{name}} には新しいバージョンの Node.js が必要です。",
+          "startFailed": "{{name}} を起動できませんでした。",
+          "timeout": "{{name}} は起動しましたが、時間内に応答しませんでした。",
+          "exited": "{{name}} は応答する前に停止しました。",
+          "notAcp": "{{name}} は起動しましたが、Oleafly はその応答を理解できませんでした。",
+          "needsSignIn": "{{name}} は動作しています。会話を始める前にサインインしてください。",
+          "sessionFailed": "{{name}} は起動しましたが、会話を開けませんでした。"
+        },
+        "getNode": "Node.js を入手",
+        "copyDetails": "詳細をコピー",
+        "signIn": "サインイン",
+        "afterSignIn": "ターミナルでサインインを終えてから、プログラムをもう一度テストしてください。"
+      },
+      "experimental": {
+        "title": "試験運用",
+        "description": "これらは Agent Client Protocol のドラフト部分を使います。変更されたり、動かなくなったりする可能性があります。",
+        "v2": "使える場合は ACP v2 を使う",
+        "v2Description": "ドラフトのバージョン 2 に対応したエージェントはそれを使います。ほかのエージェントはバージョン 1 のままです。",
+        "providers": "エージェントに Oleafly の API キーの使用を許可する",
+        "providersDescription": "モデルの呼び出し先を切り替えられるエージェントは、そのカードで選んだキーを使います。キーはそのエージェントのプロセスにだけ渡されます。"
+      },
+      "inactivity": {
+        "label": "応答のないエージェントを停止するまでの時間",
+        "description": "エージェントがこの時間何も送ってこない場合、Oleafly が停止します。接続し直すことができます。",
+        "minutes_other": "{{count}} 分"
+      },
+      "protocolLabel": "プロトコル",
+      "remembered": {
+        "title": "記憶している選択",
+        "effort": "推論レベル: {{name}}",
+        "mode": "モード: {{name}}",
+        "forget": "忘れる",
+        "none": "新しい会話ではエージェントの既定を使います。"
+      },
+      "providers": {
+        "label": "Oleafly の API キーを使う",
+        "off": "オフ（エージェントが自分でサインイン）",
+        "note": "会話の開始時に Oleafly がこのエージェントにキーを渡します。キーは会話の記録には残りません。",
+        "unavailable": "ここで使うには、「設定 → AI アシスタント → プロバイダとキー」で API キーを追加してください。"
+      },
+      "hermes": {
+        "title": "このプロジェクトの Hermes プロファイル",
+        "default": "既定のプロファイル（共有）",
+        "project": "プロジェクトのプロファイル",
+        "remote": "SSH 経由でリモート実行",
+        "profileName": "プロファイル {{name}}",
+        "memory": "プロジェクトの記憶",
+        "memoryDescription": "Hermes は、このプロジェクトの会話をまたいで内容を記憶します。",
+        "toolGateway": "Tool Gateway",
+        "toolGatewayDescription": "Nous のサブスクリプションで提供されるウェブ検索、画像、音声、ブラウザのツールを使います。",
+        "status": {
+          "ready": "ゲートウェイは実行中",
+          "starting": "ゲートウェイを起動中",
+          "stopped": "ゲートウェイは停止中",
+          "unknown": "ゲートウェイの状態は不明",
+          "outdated": "ゲートウェイを確認するには Hermes を更新してください"
+        },
+        "refresh": "もう一度確認",
+        "keepsRunning": "Oleafly との接続を切っても、ゲートウェイが止まることはありません。",
+        "host": "ホスト",
+        "port": "ポート",
+        "folder": "そのマシン上のプロジェクトフォルダ",
+        "command": "Hermes のコマンド",
+        "remoteProfile": "プロファイル（任意）",
+        "test": "接続をテスト",
+        "testOk": "接続しました: {{version}}",
+        "save": "保存",
+        "sshNote": "Oleafly のサインインには SSH キーだけを使います。",
+        "folderHint": "そのマシン上の完全なパス。例: /home/ada/paper",
+        "needsValid": "「接続をテスト」と「保存」には、{{fields}} を正しく入力する必要があります。",
+        "unsavedEdit": "まだ保存していません。変更を使うには保存してください。",
+        "unsavedMode": "まだ保存していません。保存するまで、このプロジェクトは {{mode}} を使い続けます。",
+        "errors": {
+          "hostRequired": "ホスト名または user@host を入力してください。",
+          "hostInvalid": "英字、数字、ドット、ハイフン、@ だけを使い、ハイフンで始めないでください。",
+          "port": "1 から 65535 までのポートを使ってください。",
+          "folderRequired": "そのマシン上のプロジェクトフォルダの完全なパスを入力してください。",
+          "folderInvalid": "/ で始まる完全なパスを指定してください。",
+          "command": "hermes、または / で始まる hermes への完全なパスを指定してください。",
+          "profile": "小文字、数字、ハイフン、アンダースコアを使ってください。"
+        }
+      }
+    },
+    "approvals": {
+      "file": {
+        "description": "ファイルは ~/.oleafly/approvals.toml にあり、この端末のすべてのプロジェクトに適用されます。deny のルールは、どの承認モードでもツールをブロックします。allow のルールが効くのは「カスタム」モードのときだけです。",
+        "discard": "変更を破棄",
+        "emptyFile": "ファイルはまだ空です。",
+        "help": {
+          "comments": "# で始まるコメントは、ここで保存しても残ります。ただし承認カードで「このプロジェクトでは常に許可」を選ぶと、コメントなしでファイルが書き直されます。",
+          "modes": "最初のテーブル <modesTable>[\"$approval_modes\"]</modesTable> は、プロジェクトごとの承認モードを設定します。<ask>\"ask-for-approval\"</ask>、<approve>\"approve-for-me\"</approve>、<full>\"full-access\"</full>、<custom>\"custom\"</custom> のいずれかです。記載のないプロジェクトは「自動で承認する」を使います。",
+          "openProject": "開いているプロジェクト {{name}} の ID は <projectId>{{id}}</projectId> です。",
+          "projectIds": "プロジェクトの ID は、~/.oleafly/projects 以下のフォルダ名です。",
+          "rules": "続いて、プロジェクトの ID ごとにテーブルを 1 つ置き、ツールごとにルールを書きます。<allow>\"allow\"</allow> は確認なしでツールを実行し、<deny>\"deny\"</deny> は拒否します。deny のルールは「フルアクセス」を含むすべてのモードで有効です。allow のルールが効くのはカスタムモードのときだけです。",
+          "toolNames": "使えるツール名: <names>{{names}}</names>。MCP のツールは、「ツール」の一覧にある正式名で指定できます。"
+        },
+        "helpToggle": "このファイルの仕組み",
+        "insertExample": "例を挿入",
+        "reload": "再読み込み",
+        "saved": "保存しました。ルールは次のツール呼び出しから適用されます。",
+        "saving": "保存中",
+        "title": "承認ルールのファイル"
+      },
+      "project": {
+        "allowed": "常に許可",
+        "denied": "常に拒否",
+        "description": "{{name}} に保存されたルールです。拒否したツールは、どの承認モードでもブロックされたままです。許可したツールが確認なしで実行されるのは「カスタム」モードのときだけです。ルールを削除すると、そのツールには標準のリスク判定が使われます。",
+        "empty": "保存されたルールはまだありません。承認の確認で「このプロジェクトでは常に許可」を選ぶと追加されます。",
+        "removeRule": "{{tool}} のルールを削除",
+        "thisProject": "このプロジェクト",
+        "title": "ツールの承認"
+      }
+    },
+    "budget": {
+      "clear": "予算を解除",
+      "inputLabel": "AI の予算（米ドル）",
+      "inputPlaceholder": "予算なし",
+      "limit": "予算に達すると実行が一時停止します。",
+      "save": "予算を保存",
+      "spent": "これまでの推定利用額: {{amount}}。予算に達すると実行が一時停止します。",
+      "title": "AI の予算"
+    },
+    "customProvider": {
+      "addDescription": "OpenAI 互換のエンドポイントを、そのベース URL で接続します。",
+      "addTitle": "カスタムプロバイダを追加",
+      "baseUrlLabel": "ベース URL",
+      "baseUrlNote": "保存済みの API キーは、新しいアドレスには送信されません。入力し直すか、新しいサーバーにキーが不要な場合は空欄のままにしてください。",
+      "baseUrlPlaceholder": "https://api.example.com/v1",
+      "discovery": {
+        "auth": "{{url}} が API キーを拒否しました。",
+        "rejected": "{{url}} からモデルの一覧が返されませんでした。ローカルのサーバーの多くは、http://localhost:13305/v1 のように、アドレスの末尾に /v1 が必要です。",
+        "timeout": "{{url}} からモデルの一覧を取得するのに時間がかかりすぎました。",
+        "unreachable": "{{url}} に接続できませんでした。サーバーが起動していること、アドレスが正しいことを確認してください。",
+        "unreadable": "{{url}} は応答しましたが、一覧にモデルがありませんでした。サーバーにモデルがダウンロードされているか確認してください。"
+      },
+      "editDescription": "名前またはベース URL を変更します。",
+      "editTitle": "カスタムプロバイダを編集",
+      "errors": {
+        "addFailed": "そのプロバイダを追加できませんでした。",
+        "baseUrlCredentials": "キーは URL ではなく、API キーの欄に入力してください。",
+        "baseUrlHost": "URL にホストが含まれていません。",
+        "baseUrlInvalid": "完全な URL を入力してください。例: https://api.example.com/v1 または http://localhost:1234/v1。",
+        "baseUrlProtocol": "https:// を使ってください。ローカルのサーバーであれば http:// でもかまいません。",
+        "baseUrlQuery": "? とそれ以降のすべてを削除してください。",
+        "baseUrlRequired": "ベース URL は必須です。",
+        "idFormat": "小文字の英字、数字、ハイフンのみを使ってください。例: acme。",
+        "idRequired": "ID は必須です。",
+        "idTooLong": "64 文字以内にしてください。",
+        "nameRequired": "名前は必須です。",
+        "saveFailed": "そのプロバイダを保存できませんでした。"
+      },
+      "idLabel": "ID",
+      "idPlaceholder": "acme",
+      "keyLabel": "API キー（任意）",
+      "keyLabelKeepSaved": "API キー（空欄にすると保存済みのキーを保持します）",
+      "keyPlaceholder": "不要な場合は空欄のままにしてください",
+      "keyPlaceholderStored": "新しく入力しない限り、保存済みのキーが使われます",
+      "namePlaceholder": "Acme",
+      "presetsLabel": "よく使われるプロバイダ",
+      "reasoningEffortDescription": "サーバーが reasoning_effort フィールドに対応している場合はオンにしてください。チャットの推論レベルメニューで 低・中・高 を選べるようになります。",
+      "reasoningEffortLabel": "推論レベルを送信",
+      "saveAnyway": "そのまま保存",
+      "submitAdd": "プロバイダを追加",
+      "submitAddAnyway": "モデルなしで追加"
+    },
+    "instructions": {
+      "capabilitiesTitle": "エージェントの機能",
+      "customDescription": "あなたの文体や好みとして、すべての AI のリクエストに追加されます。アシスタントは本来の動作に加えてこれに従います。ツールや安全上の規則を上書きすることはできません。",
+      "customPlaceholder": "例: 常にイギリス英語で書く。説明は短くする。リストには enumitem パッケージを使う。",
+      "customTitle": "カスタム指示",
+      "defaultModelDescription": "新しいチャットを始めるときに使われます。会話ごとにチャットパネルからモデルを切り替えることもできます。",
+      "defaultModelTitle": "既定のチャットモデル",
+      "pdfCaptureDescription": "コンパイルしたページを画像化（verify_pdf_pages）して、画像認識でレイアウトを確認できるようにします。ページの画像をプロバイダに送りたくない場合は無効にしてください。",
+      "pdfCaptureLabel": "AI による PDF ページの取り込みを許可",
+      "reasoningSummariesDescription": "回答の前に考えるモデルは、推論の短い要約を送ります。Anthropic と OpenAI のモデルに適用されます。",
+      "reasoningSummariesLabel": "推論の要約を表示",
+      "save": "指示を保存",
+      "saved": "保存しました",
+      "toolsHint": "「LaTeX のエラーを直して」「Publications のセクションを追加して」「再コンパイルして PDF を確認して」のように頼めます。",
+      "toolsTitle": "アシスタントが現在使えるツール"
+    },
+    "models": {
+      "addError": {
+        "duplicate": "そのモデルはすでに一覧にあります。",
+        "empty": "モデルの ID を入力してください。",
+        "spaces": "モデルの ID に空白は使えません。"
+      },
+      "addPlaceholder": "モデルの ID を追加",
+      "changeSummary": "追加 {{added}} 件、削除 {{removed}} 件",
+      "custom": "カスタム",
+      "deleteAriaLabel": "モデル {{model}} を削除",
+      "deleteDialog": {
+        "description": "このプロバイダのモデル一覧から「{{model}}」を削除しますか？組み込みのモデルは「既定に戻す」で元に戻せます。カスタムのモデルは ID を指定して再追加できます。",
+        "title": "モデルを削除"
+      },
+      "deleteTooltip": "モデルを削除",
+      "disableAll": "すべて無効にする",
+      "empty": "モデルがまだありません。下から追加してください。",
+      "enableAll": "すべて有効にする",
+      "enabledCount": "{{total}} 件中 {{enabled}} 件が有効",
+      "invalidKey": "API キーが正しくありません。",
+      "metadata": {
+        "refreshFailed": "モデルの情報を更新できませんでした。",
+        "unknownDate": "不明な日付",
+        "updated": "モデルの情報の更新日 {{date}}",
+        "updatedBundled": "モデルの情報の更新日 {{date}}、アプリに同梱",
+        "updatedFromCache": "モデルの情報の更新日 {{date}}、前回のダウンロードによるもの"
+      },
+      "noChanges": "変更なし",
+      "refresh": "更新",
+      "refreshThrottled": "少し前に更新しました。{{seconds}} 秒後にもう一度お試しください",
+      "restore": "既定に戻す",
+      "restoreTooltip": "このプロバイダの組み込みモデルを追加し直します",
+      "title": "モデル",
+      "unreachable": "プロバイダに接続できませんでした。",
+      "unreadableList": "プロバイダが、Oleafly では読めない形式のモデルを返しました。",
+      "updated": "更新 {{time}}"
+    },
+    "personas": {
+      "addStarter": "ペルソナを追加",
+      "addStarterFailed": "{{name}} を追加できませんでした。{{error}}",
+      "addStarterNamed": "{{name}} のペルソナを追加",
+      "colors": {
+        "forest": "フォレスト",
+        "grape": "グレープ",
+        "ocean": "オーシャン",
+        "slate": "スレート",
+        "sunset": "サンセット"
+      },
+      "create": "ペルソナを作成",
+      "delete": "ペルソナを削除",
+      "deleteDescription": "「{{name}}」を削除しますか？そのプロンプトは完全に削除され、使っていたチャットは既定の指示に戻ります。",
+      "deleteNamed": "ペルソナ {{name}} を削除",
+      "description": "アシスタントの働き方を決める、使い回せる指示です。作業に合わせてチャットで選びます。選んでいる間は、既定の指示の代わりに使われます。",
+      "edit": "ペルソナを編集",
+      "editNamed": "ペルソナ {{name}} を編集",
+      "empty": "ペルソナはまだ追加されていません。",
+      "form": {
+        "color": "色",
+        "create": "作成",
+        "createTitle": "ペルソナを作成",
+        "description": "アシスタントの働き方を決める、使い回せる指示を設定します。",
+        "editTitle": "ペルソナを編集",
+        "instructions": "指示",
+        "instructionsPlaceholder": "わかりやすさの観点で文章を確認し、重要な問題から順に挙げてください。",
+        "namePlaceholder": "簡潔な編集者",
+        "required": "名前とプロンプトは必須です。",
+        "saveFailed": "そのペルソナを保存できませんでした。"
+      },
+      "starters": {
+        "criticalReviewer": "主張、手法、根拠、見せ方の弱点を見つけます。",
+        "documentEditor": "文章、構成、引用、LaTeX や Typst のソースを、要点を絞った安全な変更で直します。",
+        "figure": "出版に耐える図やダイアグラムを、LaTeX の TikZ や Typst の CeTZ で作ります。",
+        "researchWriter": "根拠や引用を捏造せずに、学術的な文章を書いて構成します。"
+      },
+      "suggestedDescription": "まずはこの中から 1 つ選び、指示を自分の進め方に合わせて編集してください。",
+      "suggestedTitle": "おすすめのペルソナ",
+      "title": "ペルソナ"
+    },
+    "providers": {
+      "addCustom": "カスタムプロバイダを追加",
+      "badge": {
+        "connected": "接続済み",
+        "notRunning": "起動していません",
+        "running": "稼働中",
+        "suggested": "おすすめ"
+      },
+      "blurbs": {
+        "anthropic": "Claude のモデル。コードと文章に強みがあります。",
+        "custom": "カスタムプロバイダ。",
+        "deepseek": "DeepSeek V4 のモデル。",
+        "google": "Google AI Studio の Gemini のモデル。",
+        "groq": "オープンモデルを非常に高速に推論します。",
+        "mistral": "Mistral と Codestral のモデル。",
+        "ollama": "このマシンでモデルを動かします。キーは不要です。Ollama をインストールしてモデルを取得してください。",
+        "openai": "GPT のモデル。",
+        "openrouter": "1 つのキーで、多くの研究機関のモデルを使えます。",
+        "perplexity": "ウェブの最新情報に基づく Sonar のモデル。",
+        "xai": "xAI の Grok のモデル。",
+        "zai": "Z.AI GLM Coding Plan の契約で使える GLM のモデル。"
+      },
+      "deleteKeyAriaLabel": "{{provider}} のキーを削除",
+      "deleteKeyTooltip": "キーを削除",
+      "docs": "ドキュメント",
+      "editAriaLabel": "{{provider}} を編集",
+      "editTooltip": "名前またはエンドポイントを編集",
+      "getKey": "キーを取得",
+      "intro": "使っているプロバイダを下から接続してください。キーはこの端末にのみ保存されます。保存すると、そのプロバイダが既定になります。設定済みのプロバイダとモデルは、チャットパネルのドロップダウンから切り替えられます。",
+      "keyPlaceholder": "API キーをここに貼り付けてください",
+      "modelLabel": "モデル",
+      "ollama": {
+        "active": "使用中",
+        "changeHost": "ホストを変更（詳細設定）",
+        "check": "Ollama を確認",
+        "checking": "確認中…",
+        "disconnect": "接続を解除",
+        "hideHost": "ホストを隠す",
+        "installedHint": "Ollama はここにインストールされています。起動には少し時間がかかります。",
+        "modelPlaceholder": "使うモデルを選択",
+        "noModels": "Ollama は動いていますが、モデルがインストールされていません。<pull>ollama pull llama3.2</pull> を実行してから、再確認してください。",
+        "noneResponding": "<host>{{host}}</host> で応答する Ollama がありません。",
+        "notChecked": "未確認",
+        "notDetected": "検出されませんでした",
+        "recheck": "再確認",
+        "runningModels_other": "稼働中 · モデル {{count}} 件",
+        "setupSteps": "1. <download>ollama.com <icon></icon></download> からインストール · 2. 自動的に起動します（または <serve>ollama serve</serve> を実行） · 3. モデルを取得します。例: <pull>ollama pull llama3.2</pull> · 4. 再確認。",
+        "start": "Ollama を起動"
+      },
+      "removeAriaLabel": "{{provider}} を削除",
+      "removeDialog": {
+        "description": "「{{provider}}」を削除しますか？保存されたキーとモデルの一覧も一緒に削除されます。",
+        "title": "カスタムプロバイダを削除"
+      },
+      "removeTooltip": "カスタムプロバイダを削除",
+      "replaceKey": "キーを差し替え",
+      "status": {
+        "error": "エラー: {{message}}",
+        "errorFallback": "キーを検証できませんでした。",
+        "valid": "キーは有効です。下にモデルが表示されます。",
+        "validating": "キーを確認しています..."
+      }
+    },
+    "section": {
+      "agentsLoading": "エージェントを読み込み中…",
+      "errors": {
+        "invalidKey": "API キーが正しくありません。",
+        "keyNotKept": "ベース URL は保存されましたが、キーは保存されませんでした。キーをもう一度入力してください。",
+        "providerGone": "そのプロバイダはもう存在しません。",
+        "providerIdInUse": "そのプロバイダ ID はすでに使われています。"
+      },
+      "messages": {
+        "keyRemoved": "{{provider}} のキーを削除しました。",
+        "keyRemovedAccessDisabled": "{{provider}} のキーを削除しました。AI の利用は無効になっています。",
+        "keySavedCheckedOnUse": "{{provider}} のキーを保存しました。初回利用時に確認されます。",
+        "keySavedModelsNotListed": "{{provider}} のキーを保存しましたが、モデルは一覧に表示されませんでした。{{reason}}",
+        "ollamaConnected": "Ollama に接続しました · {{model}}",
+        "preferencesReset": "AI アシスタントの設定を既定に戻しました。",
+        "providerAdded": "{{provider}} を追加しました。",
+        "providerAddedAt": "{{provider}} を {{url}} に追加しました。",
+        "providerAddedWithoutModels": "{{provider}} をモデルなしで追加しました。モデルは下で名前を指定して追加してください。",
+        "providerConnected": "{{provider}} に接続しました。",
+        "providerUpdated": "{{provider}} を更新しました。",
+        "providerUpdatedWithoutModels": "{{provider}} を更新しました。モデルの一覧は更新できませんでした。"
+      },
+      "reset": {
+        "confirmWithProject": "AI アシスタントの設定を既定に戻します。モデルの利用可否、有効なスキル、このプロジェクトの予算も対象です。使用中のプロバイダとモデル、プロバイダのキー、ペルソナ、承認ルール、使用履歴、MCP サーバーは変わりません。",
+        "confirmWithoutProject": "AI アシスタントの設定を既定に戻します。モデルの利用可否と有効なスキルも対象です。使用中のプロバイダとモデル、プロバイダのキー、ペルソナ、承認ルール、使用履歴、MCP サーバーは変わりません。",
+        "sectionName": "AI アシスタント"
+      },
+      "tabs": {
+        "agents": "CLI エージェント",
+        "instructions": "指示",
+        "mcp": "MCP",
+        "personas": "ペルソナ",
+        "providers": "プロバイダとキー",
+        "skills": "スキル"
+      }
+    },
+    "skills": {
+      "addFolder": "フォルダを追加",
+      "addFolderDialogTitle": "スキルのフォルダを追加",
+      "catalog": {
+        "allDomains": "すべて",
+        "description": "特定の研究分野向けの追加スキルです。インストールすると上の一覧に加わります。",
+        "domainFilterLabel": "分野で棚を絞り込む",
+        "empty": "カタログにインストールできる追加スキルはありません。",
+        "install": "インストール",
+        "loading": "カタログを読み込んでいます...",
+        "messages": {
+          "installed": "{{name}} をインストールしました。",
+          "removed": "{{name}} を削除しました。"
+        },
+        "progress": {
+          "downloading": "ダウンロード中...",
+          "downloadingPercent": "ダウンロード中 {{percent}}%",
+          "extracting": "展開中...",
+          "extractingPercent": "展開中 {{percent}}%",
+          "failed": "インストールに失敗しました。",
+          "finishing": "インストールを仕上げています..."
+        },
+        "refresh": "更新",
+        "source": {
+          "bundled": "組み込みのカタログ",
+          "bundledOffline": "組み込みのカタログ、ネットワークに接続できませんでした",
+          "cached": "cdn.oleafly.com のキャッシュ済みカタログ、最終取得 {{when}}",
+          "cachedOffline": "cdn.oleafly.com のキャッシュ済みカタログ、最終取得 {{when}}、ネットワークに接続できませんでした",
+          "cachedUnknown": "cdn.oleafly.com のキャッシュ済みカタログ、最終取得の時刻は不明",
+          "cachedUnknownOffline": "cdn.oleafly.com のキャッシュ済みカタログ、最終取得の時刻は不明、ネットワークに接続できませんでした",
+          "remote": "cdn.oleafly.com のカタログ、取得 {{when}}",
+          "remoteUnknown": "cdn.oleafly.com のカタログ、取得の時刻は不明"
+        },
+        "title": "分野別の棚",
+        "uninstall": "アンインストール",
+        "update": "更新"
+      },
+      "changedForProject": "このプロジェクトで変更済み",
+      "createSkill": "スキルを作成",
+      "description": "アシスタントがスキルの完全な指示を読み込むのは、必要なときだけです。チャットで /skill-id と入力すれば、すぐに読み込ませることもできます。ここで有効にしたスキルは、すべてのプロジェクトで有効になります。開いているプロジェクトだけで変えるには、「このプロジェクト」に切り替えてください。",
+      "editAria": "{{name}} を編集",
+      "editor": {
+        "createDescription": "Oleafly のスキルフォルダに SKILL.md の下書きを作ります。",
+        "createTitle": "スキルを作成",
+        "descriptionPlaceholder": "各主張に裏付けがあるかを確認します。",
+        "editDescription": "SKILL.md に保存されているメタデータと指示を調整します。",
+        "editTitle": "スキルを編集",
+        "instructions": "指示",
+        "instructionsHint": "空欄のままにすると、最小限の指示の雛形を作ります。",
+        "instructionsPlaceholder": "このスキルを使う場面と、アシスタントがたどる手順を書いてください。",
+        "namePlaceholder": "主張チェッカー",
+        "requiredAll": "名前、説明、指示は必須です。",
+        "requiredBasics": "名前と説明は必須です。",
+        "submitCreate": "作成"
+      },
+      "empty": "スキルが見つかりません。フォルダを追加するか、新しく作成してください。",
+      "fileCount_other": "{{count}} 件のファイル",
+      "groups": {
+        "shelf": "分野別の棚",
+        "user": "自分のスキル"
+      },
+      "invalidBadge": "不正",
+      "loadFailed": "スキルを読み込めませんでした。{{message}}",
+      "loading": "スキルを読み込んでいます...",
+      "messages": {
+        "added": "{{name}} を追加しました。",
+        "created": "{{name}} を作成しました。",
+        "editorClosed": "スキルのエディタはすでに開いていません。",
+        "removed": "{{name}} を削除しました。",
+        "saved": "{{name}} を保存しました。",
+        "updated": "{{name}} を更新しました。"
+      },
+      "missingDescription": "このスキルには説明が必要です。",
+      "phases": {
+        "authoring": "執筆",
+        "communication": "発信",
+        "figures": "図の作成",
+        "research": "調査",
+        "review": "レビュー",
+        "submission": "投稿",
+        "tooling": "ツール"
+      },
+      "removeAria": "{{name}} を削除",
+      "removeDialog": {
+        "description": "「{{name}}」とそのフォルダを Oleafly から削除しますか？この操作は取り消せません。",
+        "title": "スキルを削除"
+      },
+      "resetProject": "リセット",
+      "resetProjectAria": "{{name}} をすべてのプロジェクトの設定に戻す",
+      "scope": {
+        "device": "すべてのプロジェクト",
+        "label": "設定の適用範囲",
+        "project": "このプロジェクト"
+      },
+      "search": {
+        "ariaLabel": "スキルと分野別の棚を検索",
+        "empty": "一致するスキルはありません",
+        "placeholder": "スキルを検索"
+      },
+      "share": {
+        "description": "このコンピュータのほかのコーディングエージェントがすでに読んでいるフォルダに、自分のスキルをリンクします。スキルを一度書けば、どのエージェントからも使えます。",
+        "emptyBody": "このコンピュータに、ほかのエージェントのフォルダは見つかりませんでした。",
+        "status": {
+          "linked": "{{total}} 件中 {{linked}} 件をリンク",
+          "undetected": "この端末には見つかりません",
+          "unsupported": "このシステムでは利用できません"
+        },
+        "summary": {
+          "checking": "エージェントのフォルダを確認しています",
+          "linked_other": "{{count}} 件中 {{linked}} 件のエージェントにリンク済み",
+          "none": "ほかのエージェントのフォルダは見つかりませんでした"
+        },
+        "title": "このコンピュータのほかのエージェントとスキルを共有"
+      },
+      "source": {
+        "added": "追加",
+        "bundled": "組み込み",
+        "catalog": "インストール済み"
+      },
+      "tier": {
+        "credits": "提供元: {{credits}}",
+        "native": "Oleafly のワークフロー",
+        "shelf": "分野別の棚のスキル",
+        "shelfWithLicense": "分野別の棚、{{license}}",
+        "user": "自分で作ったスキル",
+        "vendored": "同梱された外部スキル"
+      },
+      "title": "スキル",
+      "updateAction": "更新",
+      "updateDialog": {
+        "description": "「{{name}}」を同梱の最新版で置き換えますか？そのファイルへのローカルの編集は失われます。",
+        "title": "スキルを更新"
+      },
+      "useInAllProjectsAria": "すべてのプロジェクトで {{name}} を使う",
+      "useInProjectAria": "このプロジェクトで {{name}} を使う",
+      "validateAria": "{{name}} を検証",
+      "shadowNote": "このスキルには、より新しい Oleafly 版があります。",
+      "replaceAction": "Oleafly 版を使う",
+      "replaceTitle": "{{name}} のあなたのコピーを置き換えますか？",
+      "replaceBody": "あなたのコピーはバックアップ用のフォルダに移動します。削除されるものはありません。",
+      "replaced": "あなたのコピーは {{path}} にあります。"
+    },
+    "tools": {
+      "tabLabel": "ツール",
+      "loading": "ツールの設定を読み込んでいます…",
+      "modelTitle": "ツール用のモデル",
+      "modelDescription": "画像から LaTeX、数式の画像、スキャンした PDF にはこのモデルを使います。自動を選ぶと Ollama を使うため、画像はこのコンピュータから出ません。Ollama が動いていないか、画像を読めるモデルがない場合、エディタの「画像から LaTeX」と「画像から Typst」は代わりにアシスタントのモデルに画像を送ります。 Claude Code など、接続済みの CLI エージェントも選べます。ご自身のサインインを使うので、API キーは不要です。",
+      "ocrHint": "ローカルで最良の結果を得るには、Ollama で OCR モデルを取得してください:",
+      "mathpix": {
+        "title": "Mathpix",
+        "description": "任意。Mathpix は数式、表、スキャンした PDF を読み取り、画像やページごとにご自身の Mathpix アカウントに課金します。",
+        "docs": "Mathpix のキーを取得",
+        "appIdLabel": "アプリ ID",
+        "appKeyLabel": "アプリキー",
+        "save": "キーを保存",
+        "remove": "キーを削除",
+        "connected": "{{appId}} として接続済み",
+        "saved": "Mathpix のキーを保存しました。",
+        "removed": "Mathpix のキーを削除しました。",
+        "privacy": "Oleafly は Mathpix に画像を保持しないよう求め、結果を読み取ったあとは各 PDF を Mathpix から削除します。"
+      }
+    }
+  },
+  "appearance": {
+    "app": {
+      "accent": {
+        "description": "ボタン、選択範囲、エディタのカーソルに使われます。",
+        "label": "アクセントカラー",
+        "swatchAriaLabel": "{{name}} のアクセント"
+      },
+      "appIcon": {
+        "about": "アプリアイコンが表示される場所",
+        "aurora": "オーロラ",
+        "blue": "ブルー",
+        "classic": "クラシック",
+        "coral": "コーラル",
+        "description": "Oleafly を開いている間に Dock やタスクバーに表示するアイコンを選びます。",
+        "iridescent": "玉虫色",
+        "label": "アプリアイコン",
+        "light": "ライト",
+        "mint": "ミント",
+        "note": "Finder、スタート メニュー、アプリランチャーでは既定のアイコンのままです。",
+        "ocean": "オーシャン",
+        "pastel": "パステル",
+        "prism": "プリズム",
+        "sunset": "サンセット"
+      },
+      "bgPattern": {
+        "description": "プロジェクトの棚の背景の模様を選びます。",
+        "dots": "ドット",
+        "grid": "グリッド",
+        "label": "背景の模様"
+      },
+      "dock": {
+        "bottom": "下",
+        "description": "ホーム画面のドックを置く場所を選びます。",
+        "label": "ドックの位置",
+        "left": "左",
+        "right": "右"
+      },
+      "font": {
+        "description": "メニュー、パネル、ダイアログに使うフォントを、コンピュータにインストールされているものから選びます。",
+        "label": "アプリのフォント"
+      },
+      "fontSize": {
+        "description": "メニュー、パネル、ボタンの文字の大きさを調整します。",
+        "label": "アプリの文字サイズ"
+      },
+      "zoom": {
+        "description": "エディタや PDF も含め、Oleafly 全体を大きくまたは小さくします。",
+        "label": "ズーム",
+        "option": "{{value}}%"
+      },
+      "theme": {
+        "description": "「システム」はオペレーティングシステムに従い、その設定が変わると一緒に変わります。",
+        "label": "外観"
+      }
+    },
+    "customTheme": {
+      "cleared": "テーマのカスタマイズを解除しました。",
+      "customCss": {
+        "description": "任意の宣言はアプリ内にのみ適用されます。規則、インポート、URL はブロックされます。",
+        "label": "適用範囲を限定した CSS 宣言"
+      },
+      "darkRestored": "ダークのトークンを元に戻しました。",
+      "description": "モードごとにアプリの色トークンを変更します。変更はこの端末に保存され、すぐに反映されます。",
+      "exportTheme": "テーマを書き出す",
+      "fileTooLarge": "テーマファイルが 128 KiB を超えています。",
+      "importFileAriaLabel": "テーマファイルを読み込む",
+      "importTheme": "テーマを読み込む",
+      "imported": "テーマを読み込んで適用しました。",
+      "importedSkippedMore_other": "テーマを読み込んで適用しました。Oleafly が使わないトークンを {{count}} 件スキップしました: {{tokens}} ほか。",
+      "importedSkipped_other": "テーマを読み込んで適用しました。Oleafly が使わないトークンを {{count}} 件スキップしました: {{tokens}}。",
+      "lightRestored": "ライトのトークンを元に戻しました。",
+      "modeDark": "ダークモード",
+      "modeFieldsetAriaLabel": "編集するテーマのモード",
+      "modeLight": "ライトモード",
+      "pickColorDark": "ダークモードの {{token}} の色を選択",
+      "pickColorLight": "ライトモードの {{token}} の色を選択",
+      "radius": {
+        "description": "8px、0.5rem、1em のような値を使います。空欄のままにすると既定値になります。",
+        "label": "角の丸み"
+      },
+      "resetAll": "すべてリセット",
+      "resetMode": "リセット",
+      "title": "テーマのカスタマイズ",
+      "tokenInputDark": "ダークモードの {{token}} トークン",
+      "tokenInputLight": "ライトモードの {{token}} トークン",
+      "tokens": {
+        "accent": "アクセント",
+        "accentForeground": "アクセントの文字",
+        "background": "背景",
+        "border": "枠線",
+        "card": "パネル",
+        "cardForeground": "パネルの文字",
+        "destructive": "危険",
+        "destructiveForeground": "危険の文字",
+        "foreground": "文字",
+        "input": "入力欄の枠線",
+        "muted": "控えめ",
+        "mutedForeground": "控えめの文字",
+        "popover": "ポップオーバー",
+        "popoverForeground": "ポップオーバーの文字",
+        "primary": "プライマリ",
+        "primaryForeground": "プライマリの文字",
+        "ring": "フォーカスリング",
+        "secondary": "セカンダリ",
+        "secondaryForeground": "セカンダリの文字",
+        "sidebar": "サイドバー",
+        "sidebarAccent": "サイドバーのアクセント",
+        "sidebarAccentForeground": "サイドバーのアクセントの文字",
+        "sidebarBorder": "サイドバーの枠線",
+        "sidebarForeground": "サイドバーの文字"
+      }
+    },
+    "editor": {
+      "autoCloseBrackets": {
+        "description": "閉じ括弧を自動で挿入します。",
+        "label": "括弧の自動補完"
+      },
+      "autoCloseEnvironments": {
+        "description": "\\begin のあとで Enter を押すと \\end を挿入します。",
+        "label": "環境の自動補完"
+      },
+      "autoCloseMath": {
+        "description": "入力に合わせて $、\\(、\\[ を対にします。",
+        "label": "数式の自動補完"
+      },
+      "groupScripts": {
+        "description": "下付き・上付きが 2 文字以上になった時点で波括弧で囲みます。x^10 は x^{10} になります。Typst では x^-1 が x^(-1) になります。",
+        "label": "添字と上付きを波括弧で囲む"
+      },
+      "autocomplete": {
+        "description": "入力に合わせてコードの候補を表示します。オフでも Ctrl+Space で開けます。",
+        "label": "自動補完"
+      },
+      "font": {
+        "description": "ソースファイルに使うフォントを、コンピュータにインストールされているものから選びます。",
+        "label": "エディタのフォント",
+        "monospace": "等幅"
+      },
+      "cjkFont": {
+        "description": "エディタのフォントにない中国語・日本語・韓国語の文字に使います。",
+        "label": "CJK フォント"
+      },
+      "useAppFont": {
+        "description": "エディタはアプリのフォントと文字サイズに従います。",
+        "disabledHint": "変更するには、アプリのフォントを使うをオフにしてください。",
+        "label": "アプリのフォントを使う"
+      },
+      "fontSize": {
+        "description": "ソースエディタの文字の大きさを設定します。",
+        "label": "エディタの文字サイズ",
+        "custom": "カスタム",
+        "customLabel": "エディタの文字サイズ (カスタム、ピクセル)"
+      },
+      "ghostCompletion": {
+        "description": "カーソルの後ろに、候補となる補完を表示します。Tab で確定します。",
+        "label": "インラインの候補表示"
+      },
+      "stickyScroll": {
+        "description": "スクロール中も、現在のセクション、見出し、環境を上部に表示し続けます。",
+        "label": "スティッキースクロール"
+      },
+      "theme": {
+        "dark": {
+          "description": "アプリがダークモードのときのエディタのテーマです。",
+          "label": "ダークモードのテーマ"
+        },
+        "light": {
+          "description": "アプリがライトモードのときのエディタのテーマです。",
+          "label": "ライトモードのテーマ"
+        }
+      },
+      "colors": {
+        "description": "エディタのテーマの色を自由に変更できます。変更はテーマごとに保存されます。",
+        "editing": "{{theme}} を編集中",
+        "editorGroup": "エディタ",
+        "mode": {
+          "dark": "ダークモード",
+          "light": "ライトモード"
+        },
+        "modeAriaLabel": "カスタマイズするテーマ",
+        "names": {
+          "background": "背景",
+          "command": "コマンド",
+          "comment": "コメント",
+          "environment": "環境",
+          "formatting": "書式",
+          "heading": "見出し",
+          "lineNumbers": "行番号",
+          "link": "リンク",
+          "math": "数式",
+          "name": "名前とキー",
+          "reference": "引用と参照",
+          "selection": "選択範囲",
+          "structure": "プリアンブルとインポート",
+          "symbol": "括弧と記号",
+          "text": "テキスト",
+          "value": "値と文字列"
+        },
+        "pick": "{{color}} の色を選択",
+        "previewAriaLabel": "プレビューの言語",
+        "reset": "リセット",
+        "syntaxGroup": "構文",
+        "title": "エディタの色",
+        "useThemeColor": "{{color}} にテーマの色を使う"
+      },
+      "keymap": {
+        "description": "ソースエディタで使うキーバインドの体系を選びます。",
+        "label": "キーバインド",
+        "options": {
+          "default": "既定",
+          "emacs": "Emacs",
+          "vim": "Vim"
+        }
+      },
+      "lineHeight": {
+        "description": "ソースの行間を設定します。",
+        "label": "行の高さ",
+        "options": {
+          "compact": "狭い",
+          "normal": "標準",
+          "wide": "広い",
+          "custom": "カスタム"
+        },
+        "customLabel": "カスタムの行の高さ"
+      },
+      "letterSpacing": {
+        "customLabel": "文字間隔 (カスタム、ピクセル)",
+        "description": "ソースエディタの文字と文字の間を広げます。カーソルの周りにも余裕ができます。",
+        "label": "文字間隔",
+        "option": "+{{value}}px",
+        "options": {
+          "normal": "標準",
+          "custom": "カスタム"
+        }
+      },
+      "cursorWidth": {
+        "label": "カーソルの幅",
+        "description": "エディタのカーソルの太さを設定します。",
+        "option": "{{width}}px"
+      },
+      "cursorHeight": {
+        "label": "カーソルの高さ",
+        "description": "エディタのカーソルの高さを設定します。「行」にすると行の高さいっぱいになります。",
+        "options": {
+          "text": "文字",
+          "line": "行"
+        }
+      },
+      "cursorBlinking": {
+        "label": "カーソルの点滅",
+        "description": "エディタのカーソルの点滅方法を選びます。「オフ」にすると点滅しません。",
+        "options": {
+          "blink": "点滅",
+          "smooth": "なめらか",
+          "phase": "フェーズ",
+          "expand": "伸縮",
+          "off": "オフ"
+        }
+      },
+      "cursorColor": {
+        "label": "カーソルの色",
+        "description": "エディタのライトテーマとダークテーマで、それぞれ別のカーソルの色を使えます。色を選ぶまではテーマの色を使います。",
+        "light": "ライト",
+        "dark": "ダーク",
+        "pickLight": "ライトテーマのエディタのカーソルの色を選ぶ",
+        "pickDark": "ダークテーマのエディタのカーソルの色を選ぶ",
+        "useTheme": "テーマの色を使う"
+      },
+      "lineWrap": {
+        "description": "横スクロールの代わりに、長い行を折り返します。",
+        "label": "長い行を折り返す"
+      },
+      "highlightCurrentLine": {
+        "label": "現在の行を強調表示",
+        "description": "カーソルがある行の背景に色を付けます。"
+      },
+      "tabSize": {
+        "description": "インデント 1 段階あたりの空白の数と、タブを表示する幅です。",
+        "label": "タブ幅"
+      },
+      "mathPreview": {
+        "description": "カーソルのある数式の上に、描画した数式を表示します。",
+        "label": "数式のプレビュー"
+      },
+      "keepVisualMode": {
+        "description": "ビジュアルモードで作業中にアウトライン、参照、問題から移動すると、移動先のファイルもビジュアルモードで開きます。オフの場合は、移動するとコードに切り替わります。",
+        "label": "ビジュアルモードのままにする"
+      },
+      "typst": {
+        "title": "Typst",
+        "formatOnSave": {
+          "description": "⌘S または Ctrl+S を押したときに、typstyle で Typst ファイルを整形します。自動保存では整形しません。",
+          "label": "保存時に整形"
+        },
+        "lineWidth": {
+          "description": "typstyle はこれより長い行を折り返します。",
+          "label": "フォーマッターの行幅"
+        },
+        "indent": {
+          "description": "整形した Typst コードで、インデント 1 段階あたりの空白の数です。",
+          "label": "フォーマッターのインデント"
+        },
+        "inlayHints": {
+          "description": "Typst の関数呼び出しで、引数の前にパラメーター名を表示します。",
+          "label": "パラメーター名のヒント"
+        },
+        "lint": {
+          "description": "Typst ファイルを保存するたびに、ありがちな間違いをチェックします。オンとオフを切り替えると、Typst の言語サーバーが再起動します。",
+          "label": "Typst の lint チェック"
+        }
+      },
+      "fileMove": {
+        "label": "ファイルを移動したとき",
+        "description": "LaTeX、Typst、Markdown のソースで、名前を変更したファイルや移動したファイルを指すパスを更新します。",
+        "options": {
+          "ask": "確認する",
+          "always": "常に更新",
+          "never": "更新しない"
+        }
+      }
+    },
+    "files": {
+      "hidden": {
+        "addAriaLabel": "非表示にするファイルのパターンを追加",
+        "description": "生成されたファイルやフォルダのうち、プロジェクトツリーに出さないものを選びます。",
+        "inputAriaLabel": "非表示にするファイル名またはパターン",
+        "placeholder": "ファイル名またはパターンを追加",
+        "removeAriaLabel": "{{pattern}} を非表示の一覧から削除",
+        "title": "ファイルツリーから隠すファイル"
+      },
+      "homeView": {
+        "description": "ライブラリでのプロジェクトの並べ方を選びます。",
+        "grid": "グリッド",
+        "label": "既定のホーム表示",
+        "list": "リスト"
+      },
+      "openIn": {
+        "description": "プロジェクトを開いたときのレイアウトを選びます。",
+        "label": "プロジェクトを開くときの表示"
+      },
+      "showTree": {
+        "description": "プロジェクトに入るたびに、ソースのファイルツリーを開きます。",
+        "label": "開いたときにファイルツリーを表示"
+      }
+    },
+    "fontSizeOption": "{{size}}px",
+    "fontNotInstalled": "{{font}} はインストールされていないため、既定のフォントを使っています。",
+    "preview": {
+      "darkMode": {
+        "description": "既定で PDF の色を反転します。プレビューのツールバーからいつでも切り替えられます。",
+        "label": "PDF のダークモード"
+      },
+      "hoverPreview": {
+        "description": "ライブラリでプロジェクトにカーソルを合わせると、最後にコンパイルしたページを表示します。",
+        "label": "カーソルを合わせて PDF をプレビュー"
+      }
+    },
+    "sectionName": "外観",
+    "tabs": {
+      "app": "アプリ",
+      "editor": "エディタ",
+      "files": "プロジェクト",
+      "pdf": "PDF プレビュー",
+      "terminal": "ターミナル",
+      "notes": "ノート"
+    },
+    "terminal": {
+      "colorTheme": {
+        "ariaLabel": "ターミナルの配色テーマ",
+        "description": "ターミナルの ANSI の配色を選びます。",
+        "label": "配色テーマ",
+        "optionDark": "{{name}} · ダーク",
+        "optionLight": "{{name}} · ライト"
+      },
+      "colors": {
+        "background": "背景",
+        "backgroundAriaLabel": "ターミナルの背景色",
+        "cursor": "カーソル",
+        "cursorAriaLabel": "ターミナルのカーソルの色",
+        "description": "選んだ ANSI の配色はそのままに、基本の色を調整します。",
+        "followingAppTheme": "アプリのテーマに従っています。ダークモードではダークの配色、ライトモードではライトの配色になります。これらを調整するには、上で配色を 1 つ選んでください。",
+        "foreground": "文字",
+        "foregroundAriaLabel": "ターミナルの文字色",
+        "label": "ターミナルの色"
+      },
+      "confirmClose": {
+        "description": "プログラムが動いているターミナルを閉じるときに、先に確認します。プロジェクトを閉じるときや終了するときも含みます。",
+        "label": "使用中のターミナルを閉じる前に確認"
+      },
+      "copyOnSelect": {
+        "description": "ターミナルのテキストを選択したらすぐにコピーします。",
+        "label": "選択時にコピー"
+      },
+      "cursorBlink": {
+        "description": "ターミナルのカーソルを点滅させます。",
+        "label": "カーソルを点滅"
+      },
+      "cursorStyle": {
+        "ariaLabel": "ターミナルのカーソルの形",
+        "bar": "縦線",
+        "block": "ブロック",
+        "description": "ターミナルのカーソルの形を選びます。",
+        "label": "カーソルの形",
+        "underline": "下線"
+      },
+      "font": {
+        "ariaLabel": "ターミナルのフォント",
+        "description": "ターミナルで使う等幅フォントを選びます。",
+        "label": "ターミナルのフォント"
+      },
+      "fontSize": {
+        "description": "ターミナルの文字の大きさを設定します。",
+        "label": "ターミナルの文字サイズ"
+      },
+      "fontWeight": {
+        "description": "ターミナルの通常の文字の太さを設定します。",
+        "label": "通常の文字の太さ"
+      },
+      "fontWeightBold": {
+        "description": "ターミナルの太字の太さを設定します。",
+        "label": "太字の太さ"
+      },
+      "optionIsMeta": {
+        "description": "Option キーの組み合わせを Meta として shell に送ります。Option で特殊文字は入力できなくなります。",
+        "label": "Option を Meta として使う"
+      },
+      "scrollback": {
+        "ariaLabel": "ターミナルのスクロールバック",
+        "description": "各ターミナルが保持する行数です。行数が多いほどメモリを使います。",
+        "label": "スクロールバック",
+        "lines_other": "{{value}} 行"
+      },
+      "openWith": {
+        "ariaLabel": "フォルダやコマンドを開くターミナル",
+        "builtin": "組み込みターミナル",
+        "cmd": "コマンド プロンプト",
+        "description": "エクスプローラーの「ターミナルで開く」と、エージェントのサインインなど Oleafly が代わりに実行するコマンドで使います。ターミナルパネルは常に組み込みターミナルです。",
+        "gnome-terminal": "GNOME Terminal",
+        "iterm": "iTerm",
+        "konsole": "Konsole",
+        "label": "フォルダを開く場所",
+        "mac-terminal": "ターミナル",
+        "notFound": "{{name}}（見つかりません）",
+        "powershell": "PowerShell",
+        "systemDefault": "システムの既定（{{name}}）",
+        "windows-terminal": "Windows Terminal",
+        "x-terminal-emulator": "システムの既定のターミナル"
+      },
+      "shell": {
+        "ariaLabel": "ターミナルの shell",
+        "description": "新しいターミナルではこの shell を起動します。開いているターミナルはそのままです。",
+        "label": "Shell",
+        "notFound": "{{name}}（見つかりません）",
+        "notFoundNote": "{{name}} はこのコンピュータで使えないため、新しいターミナルを起動できません。別の shell を選んでください。",
+        "options": {
+          "auto": "既定（{{name}}）",
+          "cmd": "コマンド プロンプト",
+          "custom": "カスタムパス",
+          "defaultShell": "既定の shell",
+          "gitBash": "Git Bash",
+          "powershell": "Windows PowerShell",
+          "pwsh": "PowerShell 7",
+          "wsl": "WSL"
+        },
+        "path": {
+          "ariaLabel": "カスタムの shell のパス",
+          "description": "新しいターミナルで実行するプログラムです。",
+          "label": "Shell のパス",
+          "missing": "shell のフルパスを入力してください。入力するまで、新しいターミナルを起動できません。"
+        },
+        "windowsOnly": "{{name}}（Windows のみ）",
+        "windowsOnlyNote": "{{name}} は Windows でしか動きません。ここでは新しいターミナルは代わりに {{fallback}} を起動します。",
+        "windowsOnlyNoteDefault": "{{name}} は Windows でしか動きません。ここでは新しいターミナルは代わりに既定の shell を起動します。"
+      },
+      "shiftEnter": {
+        "ariaLabel": "ターミナルでの Shift+Enter",
+        "description": "Shift+Enter でターミナル内のプログラムに送る内容です。改行にすると、Claude Code のようなチャット形式のツールでプロンプトに 1 行追加できます。Enter にすると、Enter キーと同じように送信します。",
+        "enter": "Enter を送信",
+        "label": "Shift+Enter",
+        "newline": "改行を挿入"
+      },
+      "startWithProject": {
+        "description": "ターミナルを初めて表示したときではなく、プロジェクトを開いたときに shell を起動します。",
+        "label": "プロジェクトと一緒に shell を起動"
+      }
+    },
+    "zen": {
+      "fullScreen": {
+        "description": "Zen モード中は画面全体を使い、終了時にウィンドウを元に戻します。",
+        "label": "全画面にする"
+      },
+      "showPdf": {
+        "description": "Zen モードで PDF が隠れている場合、コンパイル時にエディタの横に開きます。",
+        "label": "コンパイル時に PDF を表示"
+      },
+      "title": "Zen モード"
+    }
+  },
+  "checkpoints": {
+    "afterCompile": {
+      "description": "Oleafly はバックグラウンドで、ソースが変わったときだけ保存します。",
+      "label": "コンパイルが成功するたびにチェックポイントを保存"
+    },
+    "config": {
+      "loadFailed": "チェックポイントの設定を読み込めませんでした。",
+      "saveFailed": "チェックポイントの設定を保存できませんでした。"
+    },
+    "description": "チェックポイントは、成功したコンパイルが使ったソースファイルを記録します。",
+    "notifyOnFailure": {
+      "description": "保存領域の問題や取り込めなかったファイルなど、チェックポイントを保存できない事情があれば Oleafly が知らせます。",
+      "label": "チェックポイントを保存できないときに通知する"
+    },
+    "title": "チェックポイント"
+  },
+  "citations": {
+    "actions": {
+      "removeApiKey": "API キーを削除",
+      "removeEmail": "メールアドレスを削除",
+      "removeKey": "キーを削除",
+      "saveApiKey": "API キーを保存",
+      "saveEmail": "メールアドレスを保存",
+      "saveKey": "キーを保存"
+    },
+    "braveSearch": {
+      "docsLink": "Brave Search API",
+      "hint": "任意。プロバイダーに検索機能がない場合に、アシスタントがウェブを検索できるようにします。",
+      "keyLabel": "Brave Search API キー",
+      "keyRemoveFailed": "Brave Search API キーを削除できませんでした。",
+      "keyRemoved": "Brave Search API キーを削除しました",
+      "keySaveFailed": "Brave Search API キーを保存できませんでした。",
+      "keySaved": "Brave Search API キーを保存しました"
+    },
+    "connected": "接続済み",
+    "description": "学術検索のソースが使う資格情報を管理します。",
+    "keyFree": {
+      "description": "これらのソースは API キーなしで利用できます。",
+      "title": "資格情報の不要なソース"
+    },
+    "openAlex": {
+      "docsLink": "OpenAlex のレート制限",
+      "emailLabel": "OpenAlex の連絡先メールアドレス",
+      "emailPlaceholder": "you@example.com",
+      "emailRemoveFailed": "OpenAlex の連絡先メールアドレスを削除できませんでした。",
+      "emailRemoved": "OpenAlex の連絡先メールアドレスを削除しました",
+      "emailSaveFailed": "OpenAlex の連絡先メールアドレスを保存できませんでした。",
+      "emailSaved": "OpenAlex の連絡先メールアドレスを保存しました",
+      "hint": "API キーの設定をおすすめします。OpenAlex は通常の利用にキーを求めており、キーなしの検索は小さな 1 日あたりの枠を共有します。連絡先メールアドレスを設定すると、優先的な利用枠も使えます。どちらもこの端末に保存されます。",
+      "keyLabel": "OpenAlex の API キー",
+      "keyRemoveFailed": "OpenAlex の API キーを削除できませんでした。",
+      "keyRemoved": "OpenAlex の API キーを削除しました",
+      "keySaveFailed": "OpenAlex の API キーを保存できませんでした。",
+      "keySaved": "OpenAlex の API キーを保存しました"
+    },
+    "semanticScholar": {
+      "docsLink": "Semantic Scholar の API についての情報",
+      "hint": "API キーは任意です。匿名での検索には Semantic Scholar の公開の制限が適用されます。",
+      "keyLabel": "Semantic Scholar の API キー",
+      "keyRemoveFailed": "Semantic Scholar の API キーを削除できませんでした。",
+      "keyRemoved": "Semantic Scholar の API キーを削除しました",
+      "keySaveFailed": "Semantic Scholar の API キーを保存できませんでした。",
+      "keySaved": "Semantic Scholar の API キーを保存しました"
+    },
+    "serper": {
+      "docsLink": "Serper API",
+      "hint": "任意です。引用検索で、Serper 経由の Google Scholar のソースを使えるようになります。キーがない場合、そのソースを選んでも読み飛ばされます。",
+      "keyLabel": "Serper の API キー",
+      "keyRemoveFailed": "Serper の API キーを削除できませんでした。",
+      "keyRemoved": "Serper の API キーを削除しました",
+      "keySaveFailed": "Serper の API キーを保存できませんでした。",
+      "keySaved": "Serper の API キーを保存しました"
+    },
+    "tavily": {
+      "docsLink": "Tavily API",
+      "hint": "任意。プロバイダーに検索機能がない場合に、アシスタントがウェブを検索できるようにします。",
+      "keyLabel": "Tavily API キー",
+      "keyRemoveFailed": "Tavily API キーを削除できませんでした。",
+      "keyRemoved": "Tavily API キーを削除しました",
+      "keySaveFailed": "Tavily API キーを保存できませんでした。",
+      "keySaved": "Tavily API キーを保存しました"
+    },
+    "title": "引用検索",
+    "webSearchOrder": "ウェブ検索では、アシスタントは Brave、Tavily、Serper の順に使います。"
+  },
+  "cite": {
+    "apa": "同じ文献の APA 形式は、GitHub の「Cite this repository」から確認できます",
+    "description": "Oleafly は無料でオープンソースです。それを続けられるのは、存在が知られているからです。論文づくりの役に立ったなら、参考文献の 1 項目が、次の研究者にこのツールの出どころを伝えてくれます。コピーして .bib ファイルに貼り付け、キー <citeKey>oleafly</citeKey> で引用してください。",
+    "title": "論文で Oleafly を引用する"
+  },
+  "downloads": {
+    "actions": {
+      "addToProject": "プロジェクトに追加",
+      "allDownloaded": "すべてダウンロード済み",
+      "download": "ダウンロード",
+      "downloadAll": "すべてダウンロード"
+    },
+    "fontAddedToProject": "{{family}} をこのプロジェクトに追加しました。{{example}} のように名前で指定して使えます。",
+    "fontAlreadyInProject": "{{family}} はすでにこのプロジェクトにあります。",
+    "yourTemplates": {
+      "toggle": "自分のテンプレートを管理",
+      "import": "テンプレートを読み込む",
+      "empty": "自分のテンプレートはまだありません。ここで読み込むか、プロジェクトのメニューからテンプレートとして保存するか、テンプレートギャラリーで生成してください。",
+      "aiDescription": "AI 生成のテンプレート",
+      "customDescription": "自分のテンプレート",
+      "deleteTitle": "テンプレートを削除",
+      "deleteDescription": "自分のテンプレートから「{{name}}」を削除しますか？このテンプレートから作成済みのプロジェクトは、それぞれのコピーを保持します。",
+      "deleted": "自分のテンプレートから「{{name}}」を削除しました",
+      "deleteFailed": "「{{name}}」を削除できませんでした。"
+    },
+    "fontPacks": {
+      "lato": {
+        "description": "多くの現代的な履歴書・職務経歴書テンプレートで使われる、温かみのあるヒューマニストサンセリフ体です。",
+        "label": "Lato"
+      },
+      "ptsans": {
+        "description": "画面でも印刷でも読みやすい、すっきりとした中立的なサンセリフ体です。",
+        "label": "PT Sans"
+      },
+      "ptserif": {
+        "description": "洗練されたトランジショナルセリフ体で、学術文書やビジネス文書によく合います。",
+        "label": "PT Serif"
+      },
+      "typst-cjk": {
+        "description": "Noto Sans/Serif CJK、Fandol、LXGW WenKai。SimSun、SimHei、KaiTi の代わりにもなります。",
+        "label": "中国語・日本語・韓国語"
+      },
+      "typst-icons": {
+        "description": "Font Awesome 6/7 Free、Noto Color Emoji。",
+        "label": "アイコンと絵文字"
+      },
+      "typst-mono": {
+        "description": "JetBrains Mono、IBM Plex Mono、Inconsolata、Fira Mono、Cascadia Code、Source Code Pro。",
+        "label": "コード"
+      },
+      "typst-sans": {
+        "description": "Source Sans、Source Serif、Noto、Fira、Roboto、Inter、Open Sans、IBM Plex。",
+        "label": "モダンなサンセリフとセリフ"
+      },
+      "typst-text": {
+        "description": "TeX Gyre、Latin Modern、CMU、Liberation、DejaVu、Libertine、Libertinus、New Computer Modern Sans/Mono。",
+        "label": "クラシックな本文用"
+      }
+    },
+    "fonts": {
+      "empty": "ダウンロードできるフォントはありません。",
+      "engineNote": "LuaLaTeX エンジン（タグ付きのアクセシブルな PDF 向け）は、「LaTeX エンジン」のセクションで管理します。",
+      "heading": "フォント",
+      "tooltip": "一部のテンプレートは、これらのオープンソースのフォントを使います。Oleafly を小さく保つため、フォントは必要になったときだけダウンロードします。そうしたテンプレートを作成するとフォントがプロジェクトにコピーされるため、オフラインでもコンパイルできます。Typst プロジェクトでは、システムフォントを無効にしていない限り、ダウンロードしたフォントを名前で指定して使えます。LaTeX の場合は、プロジェクトを開いて「プロジェクトに追加」を押すと、フォントがプロジェクトにコピーされます。"
+    },
+    "packProgress": "{{total}} 件中 {{index}} 件目",
+    "progress": "{{label}}（{{total}} 件中 {{index}} 件目）",
+    "size": {
+      "kilobytes": "{{value}} KB",
+      "megabytes": "{{value}} MB"
+    },
+    "tabs": {
+      "fonts": "フォント",
+      "templates": "テンプレート",
+      "dictionaries": "辞書",
+      "sources": "ダウンロード元"
+    },
+    "templates": {
+      "empty": "ダウンロードできるテンプレートパックはありません。",
+      "heading": "テンプレート",
+      "tooltip": "Oleafly を小さく保つため、追加のテンプレートパックは必要になったときにダウンロードします。ここでパックをダウンロードするとオフラインでもテンプレートを使え、あとから削除して容量を空けることもできます。"
+    },
+    "dictionaries": {
+      "empty": "追加の言語はまだダウンロードされていません。",
+      "heading": "スペル辞書",
+      "note": "ダウンロードするには、「一般」のセクションで言語を選んでください。同梱の 5 つのパックは常に使えるため、ここには表示されません。",
+      "tooltip": "Oleafly には 5 つの言語パックが同梱されています。それ以外の言語は、スペル辞書として選んだときにダウンロードされ、その後オフラインでも使えるようにここへ保存されます。削除すると容量が空き、アプリの設定に戻ります。"
+    },
+    "errors": {
+      "fontDownloadFailed": "フォントをダウンロードできませんでした。",
+      "fontsDownloadFailed": "フォントをダウンロードできませんでした。",
+      "fontRemoveFailed": "フォントを削除できませんでした。",
+      "fontAddFailed": "フォントをこのプロジェクトに追加できませんでした。",
+      "packDownloadFailed": "テンプレートパックをダウンロードできませんでした。",
+      "packsDownloadFailed": "テンプレートパックをダウンロードできませんでした。",
+      "packRemoveFailed": "テンプレートパックを削除できませんでした。",
+      "templateDownloadFailed": "テンプレートをダウンロードできませんでした。",
+      "packsRefreshFailed": "新しいパックを確認できませんでした。"
+    },
+    "typstFonts": {
+      "heading": "Typst 用フォント",
+      "tooltip": "多くの Typst テンプレートが使う無料フォントです。ダウンロードすると、システムフォントを無効にしたプロジェクトを除き、すべての Typst プロジェクトで使えます。"
+    },
+    "packs": {
+      "browse": "見る",
+      "back": "パック一覧に戻る",
+      "count_other": "{{count}} 件のテンプレート",
+      "installedCount": "{{total}} 件中 {{installed}} 件をインストール済み",
+      "downloadPack": "パックをダウンロード",
+      "refresh": "新しいパックを確認",
+      "searchPacks": "パックを検索",
+      "searchTemplates": "テンプレートを検索",
+      "noPacks": "一致するパックはありません",
+      "noTemplates": "一致するテンプレートはありません",
+      "loading": "テンプレートを読み込み中",
+      "loadFailed": "このパックを読み込めませんでした。",
+      "retry": "再試行",
+      "installed": "インストール済み",
+      "engineFilter": "エンジン",
+      "kindFilter": "種類",
+      "languageFilter": "言語",
+      "allEngines": "すべてのエンジン",
+      "allKinds": "すべての種類",
+      "allLanguages": "すべての言語",
+      "groups": {
+        "curated": "厳選",
+        "community": "コミュニティ",
+        "typst": "Typst",
+        "university": "大学"
+      },
+      "preview": {
+        "image": "{{name}} の 1 ページ目",
+        "previous": "前のテンプレート",
+        "next": "次のテンプレート",
+        "engine": "エンジン",
+        "license": "ライセンス",
+        "kind": "種類",
+        "languages": "言語",
+        "country": "国",
+        "institution": "機関",
+        "originalSource": "元のソース",
+        "getTemplate": "このテンプレートを入手",
+        "useTemplate": "このテンプレートを使う",
+        "getAndCreate": "入手してプロジェクトを作成"
+      }
+    },
+    "sources": {
+      "save": "保存",
+      "environment": "{{variable}} により、このコンピューターでは {{value}} に設定されています。ここで選ぶには、この変数を削除してください。",
+      "files": {
+        "heading": "ダウンロードの取得元",
+        "intro": "Oleafly は、同梱の SHA-256 チェックサムで各ダウンロードを検証するため、ミラーが別のファイルを渡すことはできません。",
+        "addressLabel": "ミラーのアドレス",
+        "addressPlaceholder": "https://mirror.example.edu/oleafly",
+        "choices": {
+          "automatic": {
+            "name": "Oleafly ミラーを優先",
+            "detail": "{{host}} からダウンロードします。接続できない場合、Oleafly は元のホストを使います。"
+          },
+          "original": {
+            "name": "元のホスト",
+            "detail": "GitHub やその他のプロジェクト自身のホストから直接ダウンロードします。Oleafly だけがホストしているファイルは、引き続き Oleafly のミラーから取得します。"
+          },
+          "custom": {
+            "name": "独自のミラー",
+            "detail": "大学や研究室のミラーなど、独自のサーバーに置いた {{host}} のコピーです。Oleafly はまずこれを試し、次に Oleafly のミラー、最後に元のホストを使います。"
+          }
+        }
+      },
+      "repository": {
+        "heading": "TeX パッケージリポジトリ",
+        "intro": "パッケージを追加すると、tlmgr はここから TeX Live のパッケージをダウンロードします。Oleafly がインストールした TinyTeX は常にここを使います。お使いの TeX Live では、アドレスを入力した場合にのみ使われます。",
+        "addressLabel": "リポジトリのアドレス",
+        "addressPlaceholder": "https://mirror.example.edu/CTAN/systems/texlive/tlnet",
+        "choices": {
+          "automatic": {
+            "name": "最寄りの CTAN ミラー",
+            "detail": "{{host}} が各リクエストを近くの CTAN ミラーに振り分けます。"
+          },
+          "custom": {
+            "name": "特定のリポジトリ",
+            "detail": "CTAN ミラー、または所属機関独自の TeX Live リポジトリです。アドレスの末尾は /systems/texlive/tlnet です。"
+          }
+        },
+        "miktex": "MiKTeX には独自のパッケージマネージャーがあるため、この設定は MiKTeX には影響しません。"
+      }
+    }
+  },
+  "engine": {
+    "choices": {
+      "latexmk": {
+        "detail": "信頼できるプロジェクト専用です。ローカルの TeX ディストリビューションを実行し、あなたのアカウントで読めるファイルにアクセスできます。完全なパッケージ群と複数回のパスに対応します。ホストでのコマンド実行は、プロジェクトごとの別の許可のままです。",
+        "name": "latexmk（システム TeX）"
+      },
+      "tectonic": {
+        "detail": "Oleafly に同梱されています。高速でオフラインでも動き、設定は不要です。素の LaTeX とよく使われるパッケージに対応します。",
+        "name": "Tectonic（組み込み）"
+      }
+    },
+    "defaultEngine": {
+      "heading": "既定のコンパイルエンジン",
+      "tooltip": "新しいプロジェクトに適用されます。各プロジェクトは project.json に自分のエンジンを固定するため、同じプロジェクトを開いた共同作業者は、この設定にかかわらず同じ方法でコンパイルします。"
+    },
+    "distributions": {
+      "automatic": "自動",
+      "automaticTooltip": "Oleafly に選ばせる設定に戻します。完全なシステムの TeX を優先し、次に TinyTeX を使います。",
+      "chooseFolder": "TeX のフォルダーを選ぶ",
+      "chooseFolderHint": "Oleafly が探さない場所に TeX をインストールしている場合は、ここでそのフォルダーを選んでください。latexmk があるフォルダーでも、その上にある TeX Live の年のフォルダー (texlive/2026 など) でもかまいません。",
+      "chooseFolderTitle": "TeX をインストールしたフォルダーを選んでください",
+      "empty": "このマシンに TeX ディストリビューションは検出されませんでした。",
+      "heading": "TeX ディストリビューションの管理",
+      "inUse": "使用中",
+      "inUseTooltip": "latexmk のコンパイルは、このディストリビューションから実行されます。",
+      "rowTooltip": "{{tools}} が同梱されています。Oleafly は {{binDir}} から TeX のツールを実行します。",
+      "rowTooltipNoTools": "このインストールには latexmk も tlmgr も見つかりませんでした。Oleafly は {{binDir}} から TeX のツールを実行します。",
+      "tinytexChooseHint": "コンパイルには、引き続き「使用中」と表示されたディストリビューションが使われます。インストール後に切り替えるには、TinyTeX の「コンパイルに使う」をクリックしてください。",
+      "tooltip": "このマシンで latexmk エンジンが使えるものの一覧です。TinyTeX は管理者権限なしでインストールできます。システムへのインストール（MacTeX、TeX Live、MiKTeX）は自動的に検出されます。",
+      "use": "コンパイルに使う"
+    },
+    "latexmkMissing": "latexmk が見つかりません",
+    "latexmkNeedsPerl": "latexmk には Perl が必要です",
+    "markdown": {
+      "downloading": "ダウンロード中…",
+      "heading": "Markdown のコンパイラ",
+      "install": "pandoc をインストール",
+      "repair": "Pandoc を修復",
+      "note": "Markdown 用に別の PDF バックエンドを選ぶことや、管理された pandoc の代わりにシステムの pandoc を使うことは、まだできません。",
+      "status": {
+        "checking": "pandoc を確認中…",
+        "installing": "バージョンを固定した pandoc を取得しています。初回は少し時間がかかります。",
+        "missing": "見つかりませんでした。Oleafly は互換性のある pandoc（2.19 以降）を専用のフォルダにダウンロードできます。システムのほかの部分は変わりません。",
+        "ready": "検出しました。Markdown のプロジェクトは pandoc で LaTeX に変換してから、同梱の Tectonic でコンパイルします。"
+      },
+      "tectonicDetail": "pandoc が生成した LaTeX を組版します。Oleafly に同梱されており、設定は不要です。",
+      "tooltip": "Markdown のプロジェクトは pandoc（Pandoc Markdown の表、脚注、引用、数式）で LaTeX に変換され、同梱の Tectonic が PDF に組版します。pandoc は Oleafly に同梱されています。"
+    },
+    "packages": {
+      "ariaLabel": "LaTeX のパッケージ",
+      "badge": {
+        "breaks": "タグ付けを壊します",
+        "caution": "タグ付け: 注意"
+      },
+      "emptySearch": "パッケージが見つかりません。別の名前やキーワードで試してください。",
+      "emptySuggested": "一致するおすすめのパッケージはありません。TeX Live を検索して全カタログを確認してください。",
+      "error": {
+        "install": "{{name}} をインストールできませんでした。",
+        "read": "インストール済みのパッケージを読み取れませんでした。",
+        "remove": "{{name}} を削除できませんでした。",
+        "withDetail": "{{message}} {{detail}}"
+      },
+      "filterAriaLabel": "LaTeX のパッケージを探す",
+      "filterPlaceholder": "パッケージを絞り込み…",
+      "heading": "パッケージ",
+      "includedIn": "{{package}} に含まれています。削除すると、そのパッケージのほかのファイルも削除されます。",
+      "intro": {
+        "available": "これらのパッケージは、latexmk（システム TeX）を使うプロジェクト向けです。Tectonic は独自のパッケージ群を使います。",
+        "systemManaged": "この TeX Live は Linux ディストリビューションに付属のものなので、パッケージは {{manager}} で追加してください。Oleafly からは変更できません。",
+        "systemManagedTinytex": "この TeX Live は Linux ディストリビューションに付属のものなので、パッケージは {{manager}} で追加してください。Oleafly にパッケージを管理させるには、上で TinyTeX をダウンロードしてください。",
+        "unavailable": "パッケージの管理には TeX Live か TinyTeX が必要です。MiKTeX の場合は MiKTeX Console を使ってください。"
+      },
+      "refreshInstalled": "インストール済みのパッケージを更新",
+      "resultsCapped": "TeX Live の結果が {{total}} 件あります。検索語を絞って一覧を短くしてください。",
+      "results_other": "TeX Live の結果が {{count}} 件あります。",
+      "search": "TeX Live を検索",
+      "searching": "検索中…",
+      "suggested": "おすすめのパッケージです。ほかは TeX Live を検索してください。",
+      "tree": {
+        "both": "両方のツリーにあります",
+        "system": "システムのツリーにあります",
+        "user": "個人のツリーにあります"
+      }
+    },
+    "sectionName": "エンジン",
+    "tagging": {
+      "heading": "タグ付き・アクセシブルな書き出し",
+      "hint": {
+        "none": "タグ付きの書き出しを使うには、上の「TeX ディストリビューションの管理」から TinyTeX をインストールしてください。",
+        "system": "システム上で検出されました。インストールは不要です。",
+        "tinytex": "TinyTeX（上で管理）が提供します。"
+      },
+      "status": {
+        "none": "タグ付けに使えるエンジンがありません",
+        "system": "システムの LuaLaTeX / TeX Live を使用中",
+        "tinytex": "TinyTeX がインストール済み"
+      },
+      "tooltip": "既定のエンジン（Tectonic）は高速でオフラインでも動きますが、Section 508 / PDF-UA に対応したタグ付き PDF は作れません。それにはシステムの LuaLaTeX が必要です。LuaLaTeX はあなたのアカウントで読めるローカルファイルにアクセスできるため、信頼できるプロジェクトでのみ使ってください。Oleafly は既存のディストリビューションでも、管理された TinyTeX でも利用できます。"
+    },
+    "tinytex": {
+      "detail": "管理者権限が不要なコンパクトな TeX Live です。最初のダウンロードは約 250 MB です。論文誌のテンプレートがあとからパッケージを追加し、合計でおよそ 1 GB になることがあります。先にインストールしておくと、明示的に選んだときにシステムの LaTeX を使えます。",
+      "download": "TinyTeX をダウンロード（約 250 MB）",
+      "resume": "ダウンロードを再開（{{size}} MB 完了）",
+      "update": "更新"
+    },
+    "typst": {
+      "detail": "Oleafly に同梱されているため、設定は不要です。ネットワーク接続が必要になるのは、文書が @preview パッケージを初めて読み込むときだけです。",
+      "heading": "Typst のコンパイラ",
+      "name": "Typst（組み込み）",
+      "note": "プロジェクトが使うバージョンは、コンパイルメニューから選びます。変更するまで、プロジェクトはそのバージョンを使い続けます。",
+      "tooltip": "Oleafly には Typst のバージョンが 1 つ同梱されており、ほかのバージョンもダウンロードできます。各プロジェクトは固定したバージョンでコンパイルし、固定していなければ既定のバージョンを使います。",
+      "system": {
+        "name": "このコンピュータの Typst",
+        "detail": "バージョン {{version}} を固定したプロジェクトは、これでコンパイルできます。"
+      },
+      "versions": {
+        "heading": "バージョン",
+        "tooltip": "新しいプロジェクトと、バージョンを固定していないプロジェクトは、既定のバージョンを使います。",
+        "loading": "Typst のバージョンを確認しています",
+        "default": "既定",
+        "setDefault": "Typst {{version}} を既定にする",
+        "released": "{{date}} にリリース",
+        "install": "インストール",
+        "installAria": "Typst {{version}} をインストール",
+        "removeAria": "Typst {{version}} を削除",
+        "removeDefault": "これは既定のバージョンです。削除する前に、別のバージョンを既定にしてください。",
+        "tinymist": "Tinymist {{version}}",
+        "source": {
+          "bundled": "組み込み",
+          "downloaded": "ダウンロード済み",
+          "system": "システム"
+        }
+      },
+      "progress": {
+        "starting": "開始しています",
+        "downloading": "ダウンロード中 {{percent}}%",
+        "verifying": "確認しています",
+        "extracting": "展開しています",
+        "done": "仕上げています"
+      },
+      "languageServer": {
+        "unused_other": "{{count}} 件の言語サーバーのダウンロードは、インストール済みのどの Typst バージョンでも使われていません。",
+        "remove": "使われていない言語サーバーのダウンロードを削除",
+        "removed_other": "{{count}} 件の言語サーバーのダウンロードを削除しました。"
+      },
+      "error": {
+        "load": "Typst のバージョンを読み込めませんでした。",
+        "install": "Typst {{version}} をインストールできませんでした。",
+        "remove": "Typst {{version}} を削除できませんでした。",
+        "default": "既定の Typst バージョンを変更できませんでした。",
+        "removeTinymist": "使われていない言語サーバーのダウンロードを削除できませんでした。"
+      },
+      "upgrade": {
+        "heading": "新しいバージョンを試す",
+        "detail": "切り替える前に、インストール済みの新しいバージョンで開いているプロジェクトをビルドし、結果を比べます。",
+        "check": "Typst {{version}} で確認"
+      }
+    },
+    "notebook": {
+      "loading": "このコンピュータで Quarto、Calepin、言語を確認しています",
+      "source": {
+        "system": "このコンピュータ",
+        "managed": "Oleafly がダウンロード"
+      },
+      "active": {
+        "version": "{{tool}} {{version}}",
+        "missing": "このコンピュータに見つかりません。",
+        "outdated": "このコンピュータの {{tool}} {{version}} は古すぎます。Oleafly には {{minimum}} 以降が必要なため、ダウンロードしたコピーを使います。"
+      },
+      "managedIdle": "使用していません。Oleafly は、このコンピュータで見つかったコピーを優先して使います。",
+      "superseded": "使用していません。Oleafly は現在 {{tool}} {{version}} を使っています。",
+      "download": {
+        "optional": "任意です。Oleafly はすでにこのコンピュータにあるコピーを使っています。",
+        "license": "{{license}} ライセンスです。",
+        "action": "{{tool}} {{version}} をダウンロード（{{size}}）",
+        "actionNoSize": "{{tool}} {{version}} をダウンロード",
+        "notOffered": "Oleafly はこのコンピュータ向けの {{tool}} をダウンロードできません。ご自身でインストールすれば、Oleafly が見つけます。"
+      },
+      "removeAria": "Oleafly がダウンロードした {{tool}} を削除",
+      "languages": {
+        "heading": "言語",
+        "tooltip": "Quarto と Calepin の文書のコードは、これらのプログラムで実行されます。",
+        "notFound": "見つかりません",
+        "note": "Oleafly は、このコンピュータにすでにある R、Python、Julia でコードを実行します。これらを Oleafly がインストールすることはありません。"
+      },
+      "codeNote": "文書内のコードは、コンパイルメニューでそのプロジェクトのコードを許可した後にのみ実行されます。",
+      "progress": {
+        "starting": "開始しています",
+        "downloading": "ダウンロード中 {{percent}}%",
+        "verifying": "確認しています",
+        "extracting": "展開しています",
+        "done": "仕上げています"
+      },
+      "error": {
+        "load": "Quarto、Calepin、言語を確認できませんでした。",
+        "install": "{{tool}} をインストールできませんでした。",
+        "remove": "{{tool}} を削除できませんでした。"
+      }
+    },
+    "quarto": {
+      "heading": "Quarto",
+      "tooltip": "Quarto は .qmd と .Rmd の文書を PDF、ウェブページ、スライドに変換します。Oleafly は、このコンピュータに Quarto があればそれを使い、なければダウンロードしたコピーを使います。",
+      "detail": "Oleafly は .qmd と .Rmd の文書をこのコピーでコンパイルします。",
+      "downloadDetail": "Oleafly は自身のコピーをアプリのフォルダに保存します。Quarto には Pandoc などのツールが含まれ、それぞれ独自のライセンスで提供されています。"
+    },
+    "calepin": {
+      "heading": "Calepin",
+      "tooltip": "Calepin は Typst の文書内のコードを実行し、その結果を PDF に入れます。Oleafly は、このコンピュータに Calepin があればそれを使い、なければダウンロードしたコピーを使います。",
+      "detail": "Oleafly は Calepin の文書をこのコピーでコンパイルします。",
+      "downloadDetail": "Oleafly は自身のコピーをアプリのフォルダに保存します。",
+      "typstNote": "Calepin は Oleafly に組み込まれた Typst で描画します。Typst 0.15 以降が必要です。"
+    }
+  },
+  "gitHosting": {
+    "account": {
+      "ariaLabel": "{{host}} の {{login}}",
+      "caAdd": "証明書ファイルを追加",
+      "caChange": "証明書ファイルを変更",
+      "caFile": "証明書ファイル: {{file}}",
+      "checking": "確認しています…",
+      "signInAgain": "サインインし直す",
+      "signOut": "サインアウト",
+      "signedInAs": "{{login}} としてサインイン中",
+      "signedOut": "サインアウト済み",
+      "unreachable": "サーバーに接続できません"
+    },
+    "add": {
+      "browserHint": "ブラウザで 1 回限りのコードを使ってサインインします。",
+      "caChoose": "ファイルを選択…",
+      "caFilter": "証明書ファイル",
+      "caHint": "サーバーの証明書が組織独自の認証局から発行されている場合にだけ必要です。",
+      "caLabel": "認証局のファイル",
+      "caPickerTitle": "証明書ファイルを選択",
+      "caRemove": "削除",
+      "chooseKind": "サーバーの種類",
+      "connect": "接続",
+      "continue": "続ける",
+      "createToken": "{{host}} でトークンを作成",
+      "detecting": "サーバーを確認しています…",
+      "found": "これは {{kind}} のサーバーです。",
+      "kindGitea": "Gitea または Forgejo",
+      "kindGithub": "GitHub Enterprise Server",
+      "otherServer": "別のサーバー",
+      "replaces": "サインインすると、{{host}} の {{login}} が置き換えられます。",
+      "scopesGitea": "repository と user の読み取りと書き込みの権限を付けてください。",
+      "scopesGithub": "repo と read:user のスコープを付けてください。",
+      "scopesGitlab": "api と write_repository のスコープを付けてください。",
+      "serverLabel": "サーバーのアドレス",
+      "serverPlaceholder": "https://git.example.org",
+      "signInBrowser": "{{host}} でサインイン",
+      "title": "Git ホスティングのアカウントを追加",
+      "tokenLabel": "アクセストークン",
+      "useToken": "代わりにアクセストークンを使う"
+    },
+    "addAccount": "アカウントを追加",
+    "description": "サインインすると、プッシュとプル、プロジェクトの公開、リポジトリの取り込みができます。GitHub、GitLab、Gitea、Forgejo、Codeberg のほか、ご自身で運用しているサーバーにも対応しています。",
+    "device": {
+      "open": "{{host}} を開く",
+      "opened": "Oleafly がブラウザで <verificationLink>{{url}}</verificationLink> を開きました。そこでコードを入力してサインインを完了してください。",
+      "timedOut": "サインインがタイムアウトしました。もう一度お試しください。",
+      "title": "{{host}} でこのコードを入力してください",
+      "waiting": "ブラウザでの操作が終わるのを待っています…"
+    },
+    "empty": "アカウントはまだありません。アドレスでリンクしたプロジェクトは、引き続きご自身の Git のサインイン情報か SSH キーでプッシュとプルを行います。",
+    "notice": {
+      "signedIn": "{{login}} として {{host}} にサインインしました。",
+      "signedOut": "{{host}} からサインアウトしました。"
+    },
+    "title": "Git ホスティング"
+  },
+  "github": {
+    "autoInit": {
+      "description": "新しく作ったプロジェクトや開いたプロジェクトに Git リポジトリを用意し、Git パネルで変更を追えるようにします。新しいプロジェクトは通常、ファイルをまとめた 1 件のコミットから始まります。その後は、指示したときだけ Oleafly がコミットします。",
+      "label": "すべてのプロジェクトで Git を初期化する"
+    },
+    "config": {
+      "loadFailed": "Git の設定を読み込めませんでした。",
+      "saveFailed": "Git の設定を保存できませんでした。"
+    }
+  },
+  "integrations": {
+    "actions": {
+      "connect": "接続",
+      "disconnect": "接続を解除"
+    },
+    "alphaxiv": {
+      "apiKeyHint": "キーの取得方法: <siteLink>alphaxiv.org</siteLink> でサインインし、Settings > API Keys を開いてキーを作成し、ここに貼り付けます。Oleafly はこのキーで alphaXiv の <docsLink>MCP サーバー</docsLink>に接続します。",
+      "apiKeyLabel": "alphaXiv の API キー",
+      "connected": "接続しました。アシスタントが alphaXiv を使えるようになりました。使う前に毎回確認します。",
+      "connectFailed": "alphaXiv がこのキーを受け付けなかったか、alphaXiv に接続できませんでした。キーを確認して、もう一度お試しください。",
+      "description": "アシスタント向けの文献検索と論文分析のツールです。",
+      "disconnectFailed": "alphaXiv の接続を解除できませんでした。もう一度お試しください。"
+    },
+    "cookies": {
+      "confirmTitle": "Cookie の読み込みの確認",
+      "detecting": "インストール済みのブラウザのプロファイルを探しています...",
+      "dialogDescription": "インストール済みのブラウザのプロファイルを 1 つ選んでください。Oleafly は、あなたが内容を確認して読み込みを承認したあとにだけ読み取ります。Chromium 系の cookie は macOS のキーチェーンを使ってローカルで復号します。Oleafly が cookie の値を Oleafly のサービスに送ることはありません。",
+      "dialogTitle": "ブラウザの cookie を読み込む",
+      "empty": "対応しているブラウザのプロファイルは見つかりませんでした。",
+      "errors": {
+        "chooseProfile": "利用できるブラウザのプロファイルを選んでください。"
+      },
+      "profileGroupLabel": "ブラウザのプロファイル",
+      "profileLegend": "ブラウザのプロファイル",
+      "review": "読み込む内容を確認",
+      "status": {
+        "available": "利用できます",
+        "comingSoon": "近日対応",
+        "noCookieStore": "cookie の保存領域がありません",
+        "notInstalled": "未インストール"
+      },
+      "tryAgain": "再試行",
+      "label": "ブラウザのサインイン",
+      "useBrowserSignIn": "ブラウザのサインイン情報を使う",
+      "signInDescription": "このコンピュータのブラウザから {{server}} のサインイン情報をコピーすれば、もう一度サインインする必要はありません。",
+      "site": "サイト: {{domain}}",
+      "confirmCopy": "Oleafly は {{browser}} の {{profile}} プロファイルから {{domain}} の Cookie を読み取ります。Cookie は Oleafly 内に保存され、{{domain}} にだけ送られます。このあとシステムのダイアログでもう一度確認します。",
+      "copyAction": "サインイン情報をコピー",
+      "copying": "コピーしています...",
+      "notSignedIn_other": "{{browser}} から {{count}} 個の Cookie をコピーしましたが、サインインできませんでした。直接サインインしてください。"
+    },
+    "zotero": {
+      "apiKeyHint": "キーの取得方法: <siteLink>zotero.org</siteLink> でサインインし、<keyLink>API キーのページ</keyLink>を開いてキーを作成し、同じページから数字のユーザー ID をコピーします。",
+      "apiKeyLabel": "Zotero の API キー",
+      "connected": "Zotero ライブラリに接続しました。",
+      "connectedAs": "{{username}} として接続しました。",
+      "disconnectFailed": "Oleafly は保存した Zotero のキーを削除できませんでした。もう一度お試しください。",
+      "userIdLabel": "Zotero のユーザー ID",
+      "userIdPlaceholder": "ユーザー ID",
+      "citeDescription": "執筆中に Zotero ライブラリ全体を検索し、引用したものだけを追加します。Oleafly はライブラリを読み取るだけで、変更することはありません。",
+      "local": {
+        "heading": "このコンピュータの Zotero",
+        "ready": "Zotero {{version}} に接続しました。",
+        "readyNoVersion": "Zotero に接続しました。",
+        "bbtFound": "Better BibTeX {{version}} がインストールされているため、引用キーは Better BibTeX から取得します。",
+        "bbtMissing": "Better BibTeX がインストールされていないため、引用キーは Zotero から取得します。",
+        "notRunning": "Zotero が起動していません。ライブラリを検索するには Zotero を開くか、下で zotero.org アカウントを接続してください。",
+        "apiDisabled": "Zotero で「設定 > 詳細」を開き、「Allow other applications on this computer to communicate with Zotero」をオンにしてください。",
+        "unsupported": "このバージョンの Zotero はライブラリを共有できません。Zotero 7 以降に更新してください。",
+        "unknown": "Oleafly はまだ Zotero を確認していません。"
+      },
+      "test": "接続をテスト",
+      "syncNow": "今すぐ同期",
+      "report": {
+        "zotero": "Zotero {{version}}",
+        "bbt": "Better BibTeX {{version}}",
+        "noBbt": "Better BibTeX が見つかりません",
+        "local": "このコンピュータの Zotero から読み取り",
+        "web": "zotero.org から読み取り",
+        "library_other": "{{name}}: {{formatted}} 件"
+      },
+      "library": {
+        "heading": "検索するライブラリ",
+        "myLibrary": "マイライブラリ",
+        "toggle": "{{name}} を検索",
+        "items_other": "{{formatted}} 件"
+      },
+      "sync": {
+        "never": "まだ同期していません。",
+        "syncing": "Zotero ライブラリを同期中…",
+        "progress": "{{total}} 件中 {{done}} 件を同期中…",
+        "status_other": "{{formatted}} 件の項目を引用できます。最終同期: {{time}}。",
+        "fromCache": "Zotero が閉じているため、@ 検索には前回の同期時のコピーを使います。",
+        "rateLimited": "zotero.org から Oleafly に待機が求められました。{{time}} 以降に再試行します。"
+      },
+      "account": {
+        "heading": "zotero.org アカウント",
+        "description": "このコンピュータで Zotero を開いていないときは、アカウントを使います。グループのライブラリも対象になります。"
+      }
+    },
+    "overleaf": {
+      "description": "Overleaf アカウントや大学の Overleaf サーバーからプロジェクトを取り込み、同期した状態に保ちます。Oleafly はサインイン情報と Git トークンをこのコンピュータに暗号化して保存します。",
+      "signedInAs": "{{server}} に {{email}} でサインイン中",
+      "signedIn": "{{server}} にサインイン中",
+      "signOut": "サインアウト",
+      "signOutFailed": "Oleafly は Overleaf からサインアウトできませんでした。",
+      "gitTitle": "同期用の Git トークン",
+      "gitSaved": "Git トークンが保存されています。リンクしたプロジェクトは Overleaf と同期されます。",
+      "gitMissing": "Git トークンはまだありません。プロジェクトを同期するには、Overleaf のアカウント設定の「Git 連携」でトークンを作成してください。",
+      "gitOpenSettings": "Overleaf のアカウント設定を開く",
+      "gitPlanNote": "Git 連携を使うには、プロジェクトのオーナーが Overleaf の有料プランか大学のプランに加入している必要があります。",
+      "gitLabel": "Overleaf の Git トークン",
+      "gitSave": "保存",
+      "gitRemove": "削除",
+      "gitFailed": "Oleafly は Git トークンを保存できませんでした。トークン全体を貼り付けたか確認してください。"
+    },
+    "desktopApps": {
+      "tab": "Computer Use",
+      "title": "Computer Use",
+      "description": "Cua Driver を通じて、このコンピュータのアプリとウェブサイトをエージェントが使えるようにします。エージェントがアクセスできるのは、ここに追加したアプリとウェブサイトだけです。",
+      "docsLink": "Cua Driver のドキュメント",
+      "status": {
+        "installed": "Cua Driver {{version}} がインストールされています。",
+        "installedNoVersion": "Cua Driver がインストールされています。",
+        "notInstalled": "Cua Driver がインストールされていません。",
+        "tooOld": "Cua Driver {{version}} は古すぎます。Oleafly には {{minimum}} 以降が必要です。",
+        "noAppBundle": "macOS の権限を保持できるよう、公式のインストーラで Cua Driver をインストールしてください。",
+        "unreadableVersion": "Oleafly は Cua Driver のバージョンを読み取れませんでした。動作しているか確認してから、もう一度確認してください。",
+        "path": "場所: {{path}}"
+      },
+      "install": {
+        "heading": "Cua Driver のインストール",
+        "hint": "このコマンドをターミナルで実行するか、「ターミナルで実行」を使ってください。このコマンドは Cua の公式インストーラーを起動します。Oleafly 自体が Cua Driver をダウンロードすることはありません。",
+        "run": "ターミナルで実行",
+        "needsProject": "Oleafly のターミナルで実行するにはプロジェクトを開いてください。コマンドをコピーすることもできます。",
+        "confirm": "cua.ai から Cua Driver のインストーラをダウンロードし、ターミナルで実行します。続けますか？",
+        "terminalTitle": "Cua Driver のインストール",
+        "checkAgain": "もう一度確認"
+      },
+      "permissions": {
+        "heading": "macOS の権限",
+        "granted": "Cua Driver はアクセシビリティと画面収録を使えます。",
+        "needed": "Cua Driver にはアクセシビリティと画面収録の権限が必要です。権限を付与する手順を実行し、表示される案内に従ってください。",
+        "unknown": "Oleafly は Cua Driver の権限を読み取れませんでした。",
+        "unchecked": "Cua Driver はまだ権限を確認していません。「権限を付与」を押してから、システム設定で CuaDriver の「アクセシビリティ」と「画面収録」をオンにしてください。",
+        "grant": "権限を付与",
+        "terminalTitle": "Cua Driver の権限"
+      },
+      "gnome": {
+        "heading": "GNOME ヘルパー",
+        "needed": "GNOME では Cua のウィンドウヘルパーを一度実行し、ログアウトしてからログインし直してください。",
+        "active": "GNOME のウィンドウヘルパーは有効です。"
+      },
+      "enable": {
+        "label": "エージェントにデスクトップアプリの使用を許可する",
+        "description": "エージェントは下のアプリとウェブサイトを見て使うことができます。"
+      },
+      "apps": {
+        "heading": "許可したアプリ",
+        "empty": "アプリはまだありません。エージェントが使えるのは、ここに追加したアプリだけです。",
+        "add": "アプリを追加",
+        "remove": "{{name}} を削除",
+        "missing": "このプログラムはこのコンピュータで見つかりませんでした。削除するか、アプリを再インストールしてください。",
+        "dialog": {
+          "title": "アプリを追加",
+          "description": "エージェントが使えるアプリを選びます。アプリを開き、ウィンドウを読み取り、その中で操作できます。",
+          "search": "アプリを検索",
+          "loading": "アプリを探しています...",
+          "none": "一致するアプリはありません。",
+          "choose": "ほかのアプリを選ぶ...",
+          "add": "追加",
+          "added": "追加済みです。",
+          "more": "全 {{total}} 件中 {{shown}} 件を表示しています。検索して絞り込んでください。",
+          "refresh": "更新"
+        },
+        "blocked": {
+          "oleafly": "Oleafly は自分自身を操作できません。",
+          "driver": "Cua Driver は自分自身を操作できません。",
+          "terminal": "ターミナルとコードエディタは、Oleafly のコマンド承認を通さずにコマンドを実行します。",
+          "system_settings": "システム設定では権限を変更できてしまいます。",
+          "passwords": "パスワード管理アプリは対象外です。",
+          "scripting": "スクリプトの実行環境は、このコンピュータで何でもできてしまいます。",
+          "wrapper": "この項目は別のプログラムを起動します。代わりにそのプログラムを選んでください。",
+          "sandboxed": "Flatpak と Snap のアプリにはまだ対応していません。",
+          "browser": "ブラウザのウェブサイトは、代わりに「許可したウェブサイト」に追加してください。"
+        }
+      },
+      "sites": {
+        "heading": "許可したウェブサイト",
+        "empty": "ウェブサイトはまだありません。",
+        "add": "ウェブサイトを追加",
+        "placeholder": "https://www.example.org",
+        "remove": "{{origin}} を削除",
+        "signedIn": {
+          "label": "サインイン済みのブラウザを使う",
+          "labelFor": "{{origin}} でサインイン済みのブラウザを使う",
+          "description": "サイトごとに「サインイン済みのブラウザを使う」をオンにすると、そのサイトではエージェントがあなたの Chrome または Edge で作業します。オフの場合は、別のブラウザのプロファイルを使います。"
+        }
+      },
+      "scripted": {
+        "label": "スクリプトによる操作",
+        "description": "複数の手順をまとめて行う Cua スクリプトを、エージェントが実行できるようにします。"
+      },
+      "ask": {
+        "label": "操作のたびに確認",
+        "description": "クリック、キー入力、ページの変更、スクリプトをひとつずつダイアログで承認します。ある種類の操作を、チャット、セッション、タスクの残りの間は許可することもできます。ただし、ログイン済みのブラウザとスクリプトは毎回確認します。アプリやウェブサイトを追加すると、その許可は解除されます。"
+      },
+      "test": {
+        "action": "接続をテスト",
+        "running": "テストしています...",
+        "ok": "Cua Driver はあなたの制限付きで動作しています。",
+        "problems": "Cua Driver 自身のチェックでも次の問題が報告されました：",
+        "failed": "テストに失敗しました: {{detail}}"
+      },
+      "tool": {
+        "description": "設定で許可したデスクトップアプリとウェブサイトを使います。",
+        "note": "許可したアプリとウェブサイトでのみ動作します。「操作のたびに確認」がオンのときは、操作の前に確認します。"
+      },
+      "task": {
+        "label": "Computer Use",
+        "description": "このタスクに、許可したデスクトップアプリの使用を認めます。「操作のたびに確認」がオンのときは、操作を承認するためにコンピュータの前にいる必要があります。",
+        "off": "先に設定で Computer Use をオンにしてください。",
+        "unattended": "スケジュールで実行するタスクや、Oleafly を閉じたあとに実行するタスクでは、デスクトップアプリを使えません。"
+      },
+      "spaces": {
+        "title": "Cua Spaces",
+        "description": "Cua Spaces の隔離されたデスクトップとコンテナを MCP サーバーとして接続します。",
+        "notInstalled": "cua コマンドがインストールされていません。",
+        "connect": {
+          "label": "Cua Spaces を接続",
+          "description": "エージェントは Space を一覧表示し、そこで動いているエージェントの様子を確認できます。"
+        },
+        "fullAccess": {
+          "label": "変更を許可",
+          "description": "エージェントは Space の作成と削除、Space 内でのコマンドの実行もできるようになります。"
+        },
+        "credentials": {
+          "label": "エージェントのサインイン情報を共有",
+          "description": "Space で起動したエージェントが、あなたの Claude Code または Codex のサインイン情報を使えるようにします。"
+        },
+        "failed": "Oleafly は Cua Spaces との接続を更新できませんでした。",
+        "install": {
+          "terminalTitle": "Cua のインストール",
+          "confirm": "cua.ai から Cua のインストーラをダウンロードし、ターミナルで実行します。続けますか？"
+        }
+      }
+    }
+  },
+  "language": {
+    "ariaLabel": "インターフェースの言語",
+    "description": "インターフェースの言語を選びます。「システムの既定」はオペレーティングシステムに従います。",
+    "label": "言語",
+    "note": "インターフェースの言語を変えても、文書の言語や校正の設定は変わりません。",
+    "system": "システムの既定"
+  },
+  "mcp": {
+    "import": {
+      "candidateLabel": "{{source}} から {{name}} を読み込む",
+      "description": "このコンピュータにインストールされているツールから、サーバーを選びます。",
+      "detecting": "MCP サーバーを探しています...",
+      "duplicateOverwritten": "すでに存在します。上書きされます。",
+      "duplicateSkipped": "すでに存在します。読み飛ばされます。",
+      "duplicates": {
+        "legend": "名前が重なったとき",
+        "overwrite": {
+          "description": "選んだサーバーで置き換えます。",
+          "label": "既存を上書き"
+        },
+        "skip": {
+          "description": "Oleafly にすでに保存されているサーバーを残します。",
+          "label": "既存を残す"
+        }
+      },
+      "emptyState": "MCP サーバーの設定は見つかりませんでした。",
+      "importing": "読み込んでいます...",
+      "keys": {
+        "environment": "環境変数: {{names}}",
+        "headers": "ヘッダー: {{names}}"
+      },
+      "sourceError": "{{source}}: {{message}}",
+      "submit": "選択したものを読み込む",
+      "summary": {
+        "commandFallback": "ローカルのコマンド",
+        "remote": "リモートのサーバー: {{origin}}。",
+        "remoteUnknown": "リモートのサーバー。",
+        "stdio_other": "ローカルのコマンド: {{command}}。引数 {{count}} 個。"
+      },
+      "title": "MCP サーバーを読み込む"
+    },
+    "registry": {
+      "argumentsLine": "引数: {{args}}",
+      "description": "公開されているサーバーの情報を検索します。ここでインストールや起動は行いません。追加する前にコマンドや URL を確認してください。",
+      "emptyQuery": "公式の MCP レジストリを検索するには、サーバー名を入力してください。",
+      "environmentLine": "環境変数: {{names}}",
+      "loadMore": "さらに読み込む",
+      "noResults": "一致するレジストリの項目はありませんでした。",
+      "review": "追加する前に確認",
+      "searchLabel": "公式の MCP レジストリを検索",
+      "searchPlaceholder": "サーバー名を検索",
+      "title": "公式の MCP レジストリ",
+      "unsupportedEntry": "この項目には、Oleafly が確認できるパッケージやリモートの通信方式が記載されていません。",
+      "version": "v{{version}}"
+    },
+    "section": {
+      "clients": {
+        "title": "アプリを接続する"
+      },
+      "description": "Claude Desktop、Claude Code、Cursor などの MCP クライアントは、開いているプロジェクトを読み、編集し、コンパイルできます。変更のたびにあなたの承認が必要です。",
+      "enable": {
+        "ariaLabel": "MCP サーバーを有効にする",
+        "description": "Oleafly が開いている間、このコンピュータ上でのみ待ち受けます。",
+        "label": "MCP サーバーを有効にする"
+      },
+      "footer": "サーバーはこのコンピュータ（127.0.0.1）でのみ待ち受け、上のトークンを必要とします。最初の 2 つのポリシーでは、ファイルの削除には必ず Oleafly での確認が必要です。ブラウザ版の claude.ai はローカルのサーバーに接続できません。代わりに Claude Desktop を使ってください。",
+      "policy": {
+        "ask": {
+          "description": "書き込み、名前の変更、削除は、適用される前に差分付きの承認カードを Oleafly に表示します。",
+          "label": "すべての変更を確認する"
+        },
+        "autoWrites": {
+          "description": "書き込みと名前の変更はすぐに適用されます。削除は引き続き承認カードを表示します。",
+          "label": "編集は自動承認、削除は確認"
+        },
+        "legend": "承認のポリシー",
+        "trust": {
+          "description": "ファイルの変更は確認なしで適用されます。シェルのコマンドと新しい調査タスクは、常に先に確認します。MCP のクライアント側でも、独自に確認が入ることがあります。",
+          "label": "この接続を信頼する"
+        }
+      },
+      "port": {
+        "ariaLabel": "自動的に選ばれた MCP サーバーのポート番号",
+        "label": "ポート番号",
+        "restartAriaLabel": "MCP サーバーを再起動して、空いているポートを選ぶ",
+        "restartTooltip": "MCP サーバーを再起動します。Oleafly は、空いていればこのポートを再利用し、なければ別の空きポートを選びます。"
+      },
+      "readOnly": {
+        "ariaLabel": "読み取り専用モード",
+        "description": "外部のアプリは読み取りとコンパイルはできますが、ファイルを変更することはできません。",
+        "label": "読み取り専用"
+      },
+      "status": {
+        "restartedAt": "{{url}} で再起動しました",
+        "runningAt": "{{url}} で稼働中"
+      },
+      "title": "Oleafly の MCP サーバー",
+      "token": {
+        "copyUrl": "URL をコピー",
+        "enableToView": "トークンを見るには、サーバーを有効にしてください。",
+        "help": "ベアラートークンを表示またはコピーしたり、サーバーの URL をコピーしたり、接続中の MCP クライアント向けにトークンを再発行したりできます。",
+        "hide": "隠す",
+        "label": "ベアラートークン",
+        "regenerate": "再発行",
+        "regenerateWarning": "既存のクライアントには新しいトークンが必要になります。",
+        "reveal": "表示"
+      }
+    },
+    "servers": {
+      "addServer": "サーバーを追加",
+      "browseRegistry": "レジストリを見る",
+      "card": {
+        "editLabel": "{{name}} を編集",
+        "enableLabel": "{{name}} を有効にする",
+        "noTools": "ツールの報告はありません。",
+        "removeLabel": "{{name}} を削除",
+        "toolCount_other": "{{count}} 件のツール",
+        "toolsLabel": "{{name}} のツール",
+        "validate": "検証",
+        "validateLabel": "{{name}} を検証"
+      },
+      "description": "AI アシスタントを、ローカルのコマンドやリモートの MCP エンドポイントに接続します。Oleafly は、このページを開いたとき、1 分ごと、そして必要に応じて、有効な各サーバーを確認します。各サーバーが提供するツールも表示します。",
+      "editor": {
+        "addAndValidate": "追加して検証",
+        "argsHint": "引数は 1 行に 1 つ入力してください。",
+        "argsLabel": "引数",
+        "commandLabel": "コマンド",
+        "description": "有効なサーバーは、設定を保存する前に確認されます。",
+        "formView": "フォーム",
+        "jsonHint": "名前をキーにしたサーバーを 1 つ、または mcpServers で囲んだブロックを貼り付けてください。",
+        "jsonLabel": "設定全体",
+        "jsonView": "JSON",
+        "nameLabel": "サーバー名",
+        "pairs": {
+          "addHeader": "ヘッダーを追加",
+          "addVariable": "変数を追加",
+          "environmentKeyLabel": "環境変数のキー {{index}}",
+          "environmentTitle": "環境変数",
+          "environmentValueLabel": "環境変数の値 {{index}}",
+          "headerKeyLabel": "ヘッダーのキー {{index}}",
+          "headerValueLabel": "ヘッダーの値 {{index}}",
+          "headersTitle": "リクエストのヘッダー",
+          "removeHeaderLabel": "ヘッダー {{index}} を削除",
+          "removeVariableLabel": "変数 {{index}} を削除",
+          "storedValuePlaceholder": "保存済みの値",
+          "valuePlaceholder": "値"
+        },
+        "saveAndValidate": "保存して検証",
+        "saveChanges": "変更を保存",
+        "titleAdd": "MCP サーバーを追加",
+        "titleEdit": "MCP サーバーを編集",
+        "transportLegend": "通信方式",
+        "transportRemote": "リモートの URL",
+        "transportStdio": "ローカルのコマンド",
+        "urlLabel": "リモートの URL",
+        "viewSwitchLabel": "設定のエディタ"
+      },
+      "empty": {
+        "description": "サーバーを追加するとアシスタントが新しいツールを使えるようになります。ほかのエディタで使っているものを読み込むこともできます。",
+        "title": "サーバーが追加されていません"
+      },
+      "hideRegistry": "レジストリを隠す",
+      "importButton": "ほかのツールから読み込む",
+      "importFailure": "{{name}}: {{reason}}",
+      "importSummary": "読み込み {{imported}} 件、スキップ {{skipped}} 件、失敗 {{failed}} 件。",
+      "live": {
+        "checking": "{{name}} を確認しています。",
+        "connected_other": "{{name}} に接続しました。{{count}} 件のツールが使えます。",
+        "disabled": "{{name}} は無効です。",
+        "disabledLastCheckFailed": "{{name}} は無効です。前回の確認は失敗しました。",
+        "disabledLastCheckFound_other": "{{name}} は無効です。前回の確認では {{count}} 件のツールが見つかりました。",
+        "failed": "{{name}} の検証に失敗しました。"
+      },
+      "loading": "サーバーを読み込んでいます...",
+      "remove": {
+        "confirm": "サーバーを削除",
+        "description": "{{name}} を Oleafly から削除します。あとから追加し直せます。",
+        "descriptionFallback": "このサーバーを Oleafly から削除します。あとから追加し直せます。",
+        "title": "サーバーを削除しますか？"
+      },
+      "status": {
+        "checking": "確認中...",
+        "connected": "接続済み",
+        "disabled": "無効",
+        "error": "エラー"
+      },
+      "title": "アシスタントの MCP サーバー"
+    }
+  },
+  "proofreading": {
+    "addWord": {
+      "globalAriaLabel": "全体で無視する単語を追加",
+      "placeholder": "単語や用語を追加",
+      "projectAriaLabel": "{{project}} で無視する単語を追加",
+      "submitAriaLabel": "無視する単語を追加"
+    },
+    "clear": {
+      "confirm": "単語を消去",
+      "descriptionFallback": "この辞書からすべての用語を削除します。それらはすぐにまたチェックの対象になります。",
+      "descriptionGlobal": "全体の辞書からすべての用語を削除します。それらはすぐにまたチェックの対象になります。",
+      "descriptionProject": "{{project}} からすべての用語を削除します。それらはすぐにまたチェックの対象になります。",
+      "descriptionSuppressed": "{{project}} で非表示にした指摘をすべて解除します。それらはすぐにまたチェックの対象になります。",
+      "suppressedConfirm": "また表示する",
+      "suppressedTitle": "非表示にした指摘をまた表示しますか？",
+      "title": "無視する単語を消去しますか？"
+    },
+    "dismissed": {
+      "countTitle": "このプロジェクトが記憶できる {{limit}} 件のうち、{{dismissed}} 件が非表示です",
+      "hidden_other": "「このプロジェクトでは無視」を選んだため、このプロジェクトでは {{count}} 件の文法の指摘が非表示になっています。また表示すると、再び下線が引かれます。",
+      "none": "非表示にしたものはありません。文法の指摘で「このプロジェクトでは無視」を選ぶと、ここに一覧表示されます。",
+      "showAgain": "また表示する",
+      "title": "非表示にした指摘",
+      "titleInProject": "{{project}} で非表示にした指摘"
+    },
+    "global": {
+      "emptyDescription": "ここに追加した単語は、すべてのプロジェクトで校正の対象から外れます。",
+      "scope": "すべてのプロジェクトに適用されます"
+    },
+    "intro": "自分用のスペルチェック辞書に単語を追加します。これらの単語はローカルの設定に保存され、プロジェクトをまたいで無視されます。照合は Unicode 正規化のうえ、大文字と小文字を区別せずに行われます。",
+    "profileRules": {
+      "description": "論文の執筆では邪魔になるため、既定ではオフです。必要なものを有効にしてください。",
+      "example": "例: {{example}}",
+      "help": "Harper はチャットやメール向けに調整されています。これらのルールは、kB や min を書き下すなど論文では使わない文体を求めるか、LaTeX の記法を置き換えたプレースホルダにつまずくため、Oleafly ではオフにしています。それぞれ、どんな指摘をするかを示しています。その指摘が欲しい場合は有効にしてください。",
+      "reasons": {
+        "AvoidContractions": "短縮形をすべて書き下すよう求めます。",
+        "CompoundNouns": "2 語で書かれた複合名詞をつなげます。",
+        "Dashes": "入力された -- や --- を、正式なダッシュ文字に置き換えます。",
+        "DiscourseMarkers": "however などの接続表現で始まる文で、その後のカンマが抜けているものを指摘します。",
+        "EllipsisLength": "3 点になっていない省略記号を修正します。",
+        "ExpandAlgorithm": "algo を書き下すよう求めます。",
+        "ExpandArgument": "arg を書き下すよう求めます。",
+        "ExpandCoordinate": "coord を書き下すよう求めます。",
+        "ExpandMemoryShorthands": "KB や MB を書き下すよう求めます。",
+        "ExpandParameter": "param を書き下すよう求めます。",
+        "ExpandStandardInputAndOutput": "stdin と stdout を書き下すよう求めます。",
+        "ExpandTimeShorthands": "min と sec を書き下すよう求めます。",
+        "ExplainLikeImFive": "頭字語を元の語に展開します。",
+        "FillerWords": "余分だとみなした語を指摘します。",
+        "Hedging": "I would argue that や to a certain degree のような、断定を避ける表現を指摘します。",
+        "LongSentences": "決められた長さを超える文をすべて指摘します。",
+        "MergeWords": "to gether のように、余計な空白で分かれてしまった語をつなげます。",
+        "MoreAdjective": "more と形容詞の組み合わせより、比較級を優先します。",
+        "NoFrenchSpaces": "フランス語の組版で使う、句読点の前の空白を取り除きます。",
+        "NoOxfordComma": "列挙の最後のカンマを取り除きます。",
+        "NumericRangeEnDash": "数値の範囲の間に、ダッシュを入れるよう求めます。",
+        "OxfordComma": "列挙の最後のカンマを求めます。",
+        "SentenceCapitalization": "文の最初の語を大文字にします。記法を隠した直後から始まる文も対象です。",
+        "Spaces": "連続した空白をまとめます。記法を隠した部分には、この空白がよく残ります。",
+        "SplitWords": "alot のように、2 語に分けるべき語を分割します。",
+        "TransposedSpace": "句読点の反対側に付いてしまった空白を移動します。記法を隠したときによく起きます。"
+      },
+      "title": "学術プロファイルでオフにしているルール",
+      "toggleAriaLabel": "{{rule}} を有効にする"
+    },
+    "projects": {
+      "empty": "プロジェクト固有の用語を追加するには、プロジェクトを開いてください。",
+      "emptyDescription": "このプロジェクト向けに追加した単語は、ここでのみ校正の対象から外れます。",
+      "terms_other": "{{used}} / {{limit}} 語"
+    },
+    "reset": {
+      "confirmationDescription": "全体とプロジェクトごとの両方で、無視する単語をすべて完全に削除し、オフにした文法ルールをすべて元に戻します。学術プロファイルのルールは引き続きオフのままです。校正はそれらの単語を再び指摘します。",
+      "sectionName": "辞書"
+    },
+    "search": {
+      "ariaLabel": "無視する単語を検索",
+      "placeholder": "辞書を検索"
+    },
+    "tabs": {
+      "global": "全体",
+      "projects": "プロジェクト"
+    },
+    "turnedOff": {
+      "description": "このプロジェクトでオフにしたルールと、無視した指摘です。",
+      "help": "エディタで下線の引かれた語や文にカーソルを合わせると、Harper が見つけた内容と、修正や無視の操作が小さなカードに表示されます。そのカードからオフにしたルールと、このプロジェクトで無視した指摘がここに一覧表示され、いつでも元に戻せます。",
+      "listAriaLabel": "オフにした文法ルール",
+      "none": "オフにしたルールはありません。",
+      "restoreAriaLabel": "{{rule}} のルールを元に戻す",
+      "restoreTitle": "「{{rule}}」のルールを元に戻す",
+      "title": "文法ルールと非表示にした指摘"
+    },
+    "words": {
+      "emptyCompact": "まだ何も無視していません。",
+      "emptyTitle": "まだ何も無視していません",
+      "listAriaLabel": "無視する単語",
+      "noMatches": "この検索に一致する単語はありません。",
+      "removeAriaLabel": "{{word}} を無視するのをやめる",
+      "removeTitle": "「{{word}}」を無視するのをやめる"
+    }
+  },
+  "reset": {
+    "button": "既定に戻す",
+    "changed": "このセクションには既定と異なる設定があります。",
+    "confirmDescription": "{{sectionName}} の設定を既定に戻します。ほかの設定は変わりません。",
+    "confirmTitle": "{{sectionName}} の設定をリセットしますか？",
+    "description": "{{sectionName}} の設定を既定に戻します。",
+    "label": "設定をリセット"
+  },
+  "shellCommand": {
+    "afterSignIn": "ログアウトして再度ログインすると、{{directory}} が PATH に含まれます。その後、新しいターミナルを開いてください。",
+    "checking": "確認中…",
+    "description": "ターミナルで <code>oleafly .</code> と入力すると、そのフォルダを Oleafly で開けます。",
+    "install": "インストール",
+    "installing": "インストール中…",
+    "loadFailed": "ターミナルコマンドの状態を確認できませんでした。",
+    "notOnPath": {
+      "file": "{{directory}} はまだ PATH に含まれていません。この行を {{file}} に追加してから、新しいターミナルを開いてください:",
+      "run": "{{directory}} はまだ PATH に含まれていません。これを一度実行してから、新しいターミナルを開いてください:"
+    },
+    "removing": "削除中…",
+    "result": {
+      "copied": "コマンドを {{path}} にコピーしました。",
+      "linked": "{{path}} がこの Oleafly を指すようにしました。",
+      "removed": "{{path}} を削除しました。"
+    },
+    "state": {
+      "installed": "{{path}} にインストール済みです。",
+      "moveApp": "先に Oleafly を「アプリケーション」フォルダに移動してから、ここでコマンドをインストールしてください。",
+      "notInstalled": "oleafly を {{directory}} に追加します。",
+      "occupied": "{{path}} はすでに存在し、Oleafly が作成したものではありません。",
+      "outdated": "{{path}} はまだ古い Oleafly を指しています。このコピーを使うよう更新してください。",
+      "packaged": "Oleafly のパッケージにより {{path}} にインストール済みです。",
+      "unavailable": "この Oleafly にはコマンドが含まれていません。"
+    },
+    "title": "ターミナルコマンド",
+    "update": "更新",
+    "newTerminal": "oleafly を使うには、新しいターミナルを開いてください。すでに開いているターミナルには変更が反映されません。",
+    "replace": "置き換える",
+    "replaceTitle": "oleafly コマンドを置き換えますか？",
+    "replaceDescription": "置き換えると、ターミナルの oleafly コマンドでこの Oleafly が起動します。今あるファイルは置き換えられます。",
+    "replaceConfirm": "置き換える"
+  },
+  "shortcuts": {
+    "actions": {
+      "commandPalette": {
+        "description": "Oleafly のコマンドを検索して実行します。",
+        "label": "コマンドパレット"
+      },
+      "forwardSync": {
+        "description": "エディタのカーソル位置から、コンパイル済みの PDF へ移動します。",
+        "label": "PDF へ移動"
+      },
+      "recompile": {
+        "description": "現在のプロジェクトをコンパイルして PDF を表示します。",
+        "label": "再コンパイル"
+      },
+      "searchDocuments": {
+        "description": "プロジェクトと文書全体を検索します。",
+        "label": "すべての文書を検索"
+      },
+      "shortcutReference": {
+        "description": "プロジェクトのショートカット一覧を開きます。",
+        "label": "ショートカット一覧"
+      },
+      "toggleSidebar": {
+        "description": "プロジェクトのサイドバーを表示または非表示にします。",
+        "label": "サイドバーの表示を切り替え"
+      },
+      "togglePreview": {
+        "label": "PDF プレビューの表示を切り替え",
+        "description": "エディタの横の PDF を表示または非表示にします。Zen モードでも使えます。"
+      },
+      "toggleTerminal": {
+        "description": "プロジェクトのターミナルを表示または非表示にします。",
+        "label": "ターミナルの表示を切り替え"
+      },
+      "newTerminal": {
+        "description": "ターミナルのタブをもう 1 つ開きます。",
+        "label": "新しいターミナル"
+      },
+      "closeTerminal": {
+        "description": "入力中のターミナルのタブを閉じます。",
+        "label": "ターミナルを閉じる"
+      },
+      "nextTerminal": {
+        "description": "次のターミナルのタブに切り替えます。",
+        "label": "次のターミナル"
+      },
+      "previousTerminal": {
+        "description": "前のターミナルのタブに切り替えます。",
+        "label": "前のターミナル"
+      },
+      "openFolder": {
+        "label": "フォルダを開く",
+        "description": "コンピュータ上のフォルダをプロジェクトとして開きます。"
+      },
+      "toggleZenMode": {
+        "description": "文章以外をすべて隠す、または元に戻します。",
+        "label": "Zen モードを切り替え"
+      },
+      "openSettings": {
+        "label": "設定を開く",
+        "description": "Oleafly の設定を開きます。"
+      },
+      "zoomIn": {
+        "description": "アプリ全体を大きくします。",
+        "label": "拡大"
+      },
+      "zoomOut": {
+        "description": "アプリ全体を小さくします。",
+        "label": "縮小"
+      },
+      "resetZoom": {
+        "description": "アプリを 100% に戻します。",
+        "label": "ズームをリセット"
+      },
+      "notesQuickSwitcher": {
+        "description": "名前でノートを探して開きます。",
+        "label": "ノート: ノートへ移動"
+      },
+      "notesTodayNote": {
+        "description": "今日のノートを開くか、新しく作成します。",
+        "label": "ノート: 今日のノート"
+      },
+      "notesGraph": {
+        "description": "すべてのノートのグラフを開きます。",
+        "label": "ノート: グラフ"
+      },
+      "notesLocalGraph": {
+        "description": "開いているノートの周りのリンクを表示または非表示にします。",
+        "label": "ノート: ローカルグラフ"
+      },
+      "notesOutline": {
+        "description": "開いているノートのアウトラインを表示または非表示にします。",
+        "label": "ノート: アウトライン"
+      },
+      "notesAskAgent": {
+        "description": "選択したテキストについてエージェントに尋ねるか、ノートのエージェントを開いたり閉じたりします。",
+        "label": "ノート: エージェントに依頼"
+      },
+      "notesNewNote": {
+        "label": "ノート: 新規ノート",
+        "description": "現在のパネルで新しいノートを作成します。"
+      },
+      "notesSearch": {
+        "label": "ノート: ノートを検索",
+        "description": "ノートのサイドバー上部にある検索ボックスに移動します。"
+      },
+      "notesBookmark": {
+        "label": "ノート: ノートをブックマーク",
+        "description": "開いているノートをお気に入りに追加するか、お気に入りから外します。"
+      },
+      "notesCopyLink": {
+        "label": "ノート: ノートへのリンクをコピー",
+        "description": "開いているノートへのリンクをコピーします。別のノートやチャットに貼り付けられます。"
+      },
+      "notesProperties": {
+        "label": "ノート: プロパティの表示を切り替え",
+        "description": "ノートのタイトルの下にあるプロパティを開閉します。"
+      },
+      "notesQuickCapture": {
+        "description": "どのアプリからでもメモを書ける小さなウィンドウを開きます。Oleafly がバックグラウンドにあっても使えます。",
+        "label": "ノート: クイックメモ"
+      },
+      "notesCopyBlockLink": {
+        "description": "カーソルがある段落、リスト項目、表へのリンクをコピーします。",
+        "label": "ノート: ブロックへのリンクをコピー"
+      },
+      "notesBack": {
+        "description": "このタブで前にいた場所に戻ります。",
+        "label": "ノート: 戻る"
+      },
+      "notesForward": {
+        "description": "戻った後に、もう一度進みます。",
+        "label": "ノート: 進む"
+      }
+    },
+    "application": {
+      "editAriaLabel": "{{action}} を編集、現在は {{shortcut}}",
+      "heading": "アプリケーションのショートカット",
+      "prompt": "新しいキーの組み合わせを押してください",
+      "recordAriaLabel": "{{action}} を記録中です。ショートカットを押してください。",
+      "recording": "記録中",
+      "resetAriaLabel": "{{action}} をリセット"
+    },
+    "builtIn": {
+      "labels": {
+        "askAiEditSelection": "選択範囲の編集を AI に依頼",
+        "bold": "太字",
+        "findAndReplace": "検索と置換",
+        "findReferences": "参照を検索",
+        "goToDefinition": "定義へ移動",
+        "goToDefinitionWithPointer": "ポインタで定義へ移動",
+        "indentOrAcceptAutocomplete": "インデント、または補完を確定",
+        "italic": "斜体",
+        "jumpToSourceFromPdf": "PDF からソースへ移動",
+        "redo": "やり直す",
+        "renameSymbol": "プロジェクト全体でシンボルまたはファイルの名前を変更",
+        "slashCommandMenu": "スラッシュコマンドの挿入メニュー",
+        "triggerAutocomplete": "補完を呼び出す",
+        "undo": "元に戻す",
+        "noteBold": "太字",
+        "noteItalic": "斜体",
+        "noteUnderline": "下線",
+        "noteStrike": "取り消し線",
+        "noteCode": "インラインコード",
+        "noteHighlight": "最後に使った色でハイライト",
+        "noteSuperscript": "上付き",
+        "noteSubscript": "下付き",
+        "noteHeadings": "見出し 1〜6",
+        "noteText": "テキストに変換",
+        "noteQuote": "引用",
+        "noteCodeBlock": "コードブロック",
+        "noteBulletList": "箇条書き",
+        "noteNumberedList": "番号付きリスト",
+        "noteTaskList": "タスクリスト",
+        "noteToggleTask": "タスクのチェックを付ける、または外す",
+        "noteIndent": "リスト項目をインデント",
+        "noteOutdent": "リスト項目のインデントを戻す",
+        "noteLineBreak": "同じ段落内で改行",
+        "noteFind": "検索と置換",
+        "noteSelectAll": "ノート全体を選択",
+        "noteUndo": "元に戻す",
+        "noteRedo": "やり直す",
+        "noteInsertMenu": "行頭で挿入メニューを開く",
+        "noteLinkMenu": "ノートにリンク",
+        "noteTag": "タグを追加"
+      },
+      "managed": "エディタが管理します"
+    },
+    "categories": {
+      "codeIntelligence": "コードインテリジェンス",
+      "editor": "エディタ",
+      "pdf": "PDF",
+      "notes": "ノート"
+    },
+    "error": {
+      "conflict": "すでに {{action}} に割り当てられています。",
+      "nativeKey": "メニューのショートカットではこのキーを使えません。英字、数字、ファンクションキーを使えます。",
+      "reserved": "{{shortcut}} はオペレーティングシステムが使用しています。"
+    },
+    "intro": "アプリケーションのショートカットをカスタマイズし、エディタ本来のキーの組み合わせを確認できます。",
+    "reserved": {
+      "closeWindow": "ウィンドウを閉じる",
+      "copy": "コピー",
+      "cut": "カット",
+      "hide": "アプリを非表示",
+      "minimize": "ウィンドウをしまう",
+      "paste": "ペースト",
+      "quit": "終了",
+      "save": "保存",
+      "selectAll": "すべてを選択",
+      "systemSearch": "システムの検索",
+      "windowSwitching": "ウィンドウの切り替え"
+    },
+    "reset": {
+      "sectionName": "キーボードショートカット"
+    },
+    "tabs": {
+      "application": "アプリケーション"
+    },
+    "editorKeys": {
+      "clearHint": "Backspace を押すと、この操作の割り当てを外せます。",
+      "heading": "エディタのキー",
+      "intro": "これらのキーはソースエディタの中で有効です。Vim と Emacs のモードは独自のキーバインドを使います。",
+      "labels": {
+        "addCursorAbove": "上にカーソルを追加",
+        "addCursorBelow": "下にカーソルを追加",
+        "deleteLine": "行を削除",
+        "duplicate": "選択範囲または行を複製",
+        "gotoLine": "行へ移動",
+        "indentLess": "インデントを減らす",
+        "indentMore": "インデントを増やす",
+        "lowercase": "小文字にする",
+        "selectNextOccurrence": "次の一致を選択",
+        "titleCase": "各単語の先頭を大文字にする",
+        "toggleComment": "コメントを切り替え",
+        "uppercase": "大文字にする"
+      },
+      "unbound": "未設定"
+    },
+    "quickCapture": {
+      "label": "どこからでもクイックメモ",
+      "description": "クイックメモのショートカットは、このコンピュータのすべてのアプリで使えます。",
+      "ready": "どのアプリでも {{shortcut}} を押すとクイックメモが開きます。",
+      "taken": "{{shortcut}} はすでに別のアプリで使われています。「ノート: クイックメモ」には別のショートカットを選んでください。",
+      "invalid": "{{shortcut}} は Oleafly の外では使えません。英字、数字、ファンクションキーで終わるショートカットを選んでください。",
+      "failed": "Oleafly はショートカットを設定できませんでした。再試行するには、クイックメモをオフにしてから再びオンにしてください。",
+      "wayland": "Wayland では、アプリが自分のウィンドウの外でキー入力を受け取れません。キーでクイックメモを開くには、システムのキーボード設定で、次のコマンドを実行するカスタムショートカットを追加してください:"
+    }
+  },
+  "systemIntegration": {
+    "title": "システム連携",
+    "description": "ファイルマネージャーから Oleafly でフォルダを開けます。",
+    "checking": "確認中…",
+    "loadFailed": "ファイルマネージャーの設定を確認できませんでした。",
+    "state": {
+      "installed": "インストール済み",
+      "notInstalled": "未インストール",
+      "needsAttention": "要確認"
+    },
+    "actions": {
+      "install": "インストール",
+      "repair": "修復"
+    },
+    "failed": {
+      "install": "インストールできませんでした。もう一度お試しください。",
+      "remove": "削除できませんでした。もう一度お試しください。"
+    },
+    "packaged": "Oleafly のパッケージと一緒にインストールされています。",
+    "quickAction": {
+      "label": "Finder のクイックアクション",
+      "description": "Finder でフォルダを右クリックしたときの「サービス」メニューに「Oleafly で開く」を追加します。",
+      "menuHint": "まだ「クイックアクション」には表示されていません。フォルダを右クリックして「クイックアクション」›「カスタマイズ」を選び、「{{title}}」をオンにしてください。"
+    },
+    "explorerMenu": {
+      "label": "エクスプローラーの右クリックメニュー",
+      "description": "フォルダ、またはフォルダ内の空いている場所を右クリックし、「Oleafly で開く」を選びます。Windows 11 では「その他のオプションを確認」の中にあります。",
+      "toggle": "エクスプローラーに「Oleafly で開く」を表示"
+    },
+    "dolphin": {
+      "label": "Dolphin",
+      "description": "Dolphin でフォルダを右クリックしたときに「Oleafly で開く」を表示します。"
+    },
+    "nemo": {
+      "label": "Nemo",
+      "description": "Nemo でフォルダを右クリックしたときに「Oleafly で開く」を表示します。"
+    },
+    "nautilus": {
+      "label": "ファイル",
+      "description": "GNOME ファイルでフォルダを右クリックしたときに、「スクリプト」メニューに「Oleafly で開く」を追加します。"
+    },
+    "folderOpenWith": {
+      "label": "フォルダの「アプリケーションで開く」メニュー",
+      "description": "フォルダの「アプリケーションで開く」に Oleafly を表示します。既定のファイルマネージャーは変わりません。"
+    },
+    "attention": {
+      "outdated": "古くなっているか、macOS によってブロックされています。修復すると元に戻ります。",
+      "elsewhere": "メニューが別の Oleafly を開きます。修復するとこのコピーを使います。",
+      "moved": "移動した Oleafly を指しています。修復するとこのコピーを使います。",
+      "noDefaultFileManager": "フォルダ用の既定のファイルマネージャーが設定されていないため、この項目によってすべてのフォルダが Oleafly で開かれる可能性があります。削除してください。"
+    }
+  },
+  "research": {
+    "background": {
+      "title": "バックグラウンドタスク",
+      "enabled": {
+        "label": "Oleafly を閉じてもタスクの実行を続ける",
+        "description": "実行を続けるよう指定したタスクは、終了時に小さなバックグラウンドヘルパーに移ります。Oleafly を開くと、タスクは Oleafly に戻ります。"
+      },
+      "atLogin": {
+        "label": "サインイン時にヘルパーを起動",
+        "description": "再起動後にバックグラウンドタスクを再開します。ヘルパーはすることがなくなると終了します。",
+        "moveApp": "先に Oleafly を「アプリケーション」フォルダに移動してください。",
+        "needsBackground": "先にバックグラウンドタスクをオンにしてください。"
+      },
+      "status": {
+        "label": "バックグラウンドヘルパー",
+        "running": "実行中",
+        "stopped": "停止中",
+        "notResponding": "応答なし",
+        "tasks_other": "{{count}} 件のタスクを処理中"
+      },
+      "stop": "ヘルパーを停止",
+      "stopHint": "ヘルパーのタスクは Oleafly に戻り、ここで実行を続けます。",
+      "stopConfirm": {
+        "title": "バックグラウンドヘルパーを停止しますか？",
+        "description_other": "ヘルパーの {{count}} 件のタスクは Oleafly に戻り、ここで実行を続けます。"
+      },
+      "stopFailed": "ヘルパーを停止できませんでした。もう一度お試しください。",
+      "openLog": "ログを表示",
+      "statusFailed": "バックグラウンドヘルパーの状態を読み取れませんでした。",
+      "toggleFailed": "この設定を変更できませんでした。もう一度お試しください。"
+    },
+    "mcpServers": {
+      "loadFailed": "MCP サーバーの一覧を読み取れませんでした。",
+      "missing": "{{name}}（見つかりません）"
+    }
+  },
+  "logs": {
+    "searchLabel": "Search logs",
+    "searchPlaceholder": "Search logs",
+    "levels": {
+      "label": "Level",
+      "all": "All",
+      "warning": "Warnings",
+      "error": "Errors"
+    },
+    "level": {
+      "info": "Info",
+      "warning": "Warning",
+      "error": "Error"
+    },
+    "actions": {
+      "export": "Export",
+      "openFolder": "Open log folder",
+      "clear": "Clear"
+    },
+    "groups": {
+      "today": "Today",
+      "yesterday": "Yesterday"
+    },
+    "newestFirst": "Newest first",
+    "privateDetails": "Private, left out when you export",
+    "copyEntry": "Copy entry",
+    "copied": "Copied",
+    "loading": "Reading the logs",
+    "loadFailed": "Couldn't read the logs.",
+    "retry": "Try again",
+    "empty": {
+      "title": "No log entries",
+      "description": "Builds and errors show up here as they happen."
+    },
+    "noMatch": {
+      "title": "No entries match \"{{query}}\"",
+      "levelTitle": "No entries at this level",
+      "description": "Try another search or level.",
+      "clearSearch": "Clear search",
+      "showAll": "Show all levels"
+    },
+    "clear": {
+      "title": "Clear all logs?",
+      "confirm": "Clear logs",
+      "description_other": "This deletes all {{count}} entries and the log file on this computer. Logs you already exported stay where you saved them."
+    },
+    "toast": {
+      "exported": "Saved the logs to {{name}}.",
+      "exportFailed": "Couldn't export the logs.",
+      "clearFailed": "Couldn't clear the logs.",
+      "revealFailed": "Couldn't open the log folder."
+    },
+    "dialog": {
+      "filterName": "Zip archive"
+    },
+    "count_other": "{{count}} entries",
+    "filteredCount_other": "{{shown}} of {{count}} entries"
+  }
+}

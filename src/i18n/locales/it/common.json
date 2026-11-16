@@ -1,0 +1,113 @@
+{
+  "actions": {
+    "cancel": "Annulla",
+    "close": "Chiudi",
+    "save": "Salva",
+    "delete": "Elimina",
+    "remove": "Rimuovi",
+    "rename": "Rinomina",
+    "open": "Apri",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "retry": "Riprova",
+    "back": "Indietro",
+    "next": "Avanti",
+    "done": "Fatto",
+    "edit": "Modifica",
+    "add": "Aggiungi",
+    "search": "Cerca",
+    "clear": "Cancella",
+    "apply": "Applica",
+    "confirm": "Conferma",
+    "ok": "OK",
+    "yes": "Sì",
+    "no": "No",
+    "learnMore": "Scopri di più",
+    "showMore": "Mostra altro",
+    "showLess": "Mostra meno"
+  },
+  "state": {
+    "loading": "Caricamento…",
+    "saving": "Salvataggio…",
+    "none": "Nessuno",
+    "unknown": "Sconosciuto",
+    "enabled": "Abilitato",
+    "disabled": "Disabilitato",
+    "on": "Attivo",
+    "off": "Inattivo",
+    "beta": "Beta",
+    "new": "Nuovo",
+    "default": "Predefinito"
+  },
+  "labels": {
+    "name": "Nome",
+    "type": "Tipo",
+    "size": "Dimensione",
+    "date": "Data",
+    "status": "Stato",
+    "description": "Descrizione",
+    "optional": "Facoltativo",
+    "required": "Obbligatorio"
+  },
+  "toast": {
+    "repeatCount": "×{{count}}"
+  },
+  "byteSize": {
+    "bytes": "{{value}} B",
+    "kilobytes": "{{value}} KB",
+    "megabytes": "{{value}} MB",
+    "gigabytes": "{{value}} GB",
+    "terabytes": "{{value}} TB"
+  },
+  "searchModes": {
+    "label": "Modalità di ricerca: {{mode}}",
+    "heading": "Modalità di ricerca",
+    "ranked": {
+      "label": "Migliore corrispondenza",
+      "description": "Ordina i risultati in base a quanto corrispondono. Le parole possono trovarsi ovunque."
+    },
+    "exact": {
+      "label": "Testo esatto",
+      "description": "Trova esattamente questi caratteri. Una lettera maiuscola fa distinguere tra maiuscole e minuscole."
+    },
+    "regex": {
+      "label": "Espressione regolare",
+      "description": "Usa la sintassi dei pattern di ripgrep. Metti un pattern tra virgolette se contiene spazi o parentesi."
+    },
+    "fuzzy": {
+      "label": "Approssimativa",
+      "description": "Trova i nomi che contengono le tue lettere in ordine, come fa fzf. Accetta anche 'esatto, ^inizio, fine$ e !escludi."
+    },
+    "invalid": "Questo pattern non è valido: {{error}}"
+  },
+  "querySearch": {
+    "suggestions": "Suggerimenti di ricerca",
+    "exclude": "Escludi",
+    "excludeField": "Escludi {{field}}",
+    "dateHint": "Le date si scrivono come 2026-10-02 o @today-7d. Aggiungi >, >=, < o <= per confrontare, oppure scrivi un intervallo come 2026-01-01..2026-03-31.",
+    "issues": {
+      "unclosedGroup": "Questa parentesi ( non viene mai chiusa",
+      "unexpectedClose": "Questa parentesi ) non ha una ( corrispondente",
+      "danglingOperator": "Manca un termine di ricerca per {{operator}}",
+      "tooDeep": "I gruppi possono essere annidati al massimo su 5 livelli",
+      "emptyGroup": "Queste parentesi sono vuote",
+      "unterminatedQuote": "Queste virgolette non vengono mai chiuse",
+      "unknownQualifier": "Filtro sconosciuto: {{key}}",
+      "missingValue": "Aggiungi un valore dopo {{key}}:",
+      "invalidValue": "{{value}} non è un valore valido per {{key}}",
+      "invalidDate": "{{value}} non è una data. Prova 2026-10-02 o @today-7d",
+      "invalidNumber": "{{value}} non è un numero",
+      "sortNegated": "{{key}} non può essere escluso",
+      "tooManyBranches": "Questa ricerca ha troppe combinazioni OR, quindi alcuni risultati potrebbero mancare"
+    }
+  },
+  "avatar": {
+    "more_one": "{{count}} altra persona",
+    "more_many": "{{count}} altre persone",
+    "more_other": "{{count}} altre persone"
+  },
+  "remoteImage": {
+    "blocked": "Immagine ospitata su {{host}}",
+    "load": "Carica l'immagine"
+  }
+}

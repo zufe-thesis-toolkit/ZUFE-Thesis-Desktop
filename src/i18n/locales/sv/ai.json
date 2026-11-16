@@ -1,0 +1,1131 @@
+{
+  "runtime": {
+    "ariaLabel": "Assistentens körmiljö",
+    "builtIn": "Oleafly-agent",
+    "cli": "CLI-agent"
+  },
+  "shell": {
+    "float": "Låt assistenten sväva",
+    "floatAriaLabel": "Låt assistenten sväva över appen",
+    "overlayTitle": "AI-assistent",
+    "dockAriaLabel": "Docka tillbaka chatten till sidofältet",
+    "floatingNotice": "Assistenten svävar över appen.",
+    "dockBack": "Docka tillbaka den",
+    "loadingAgents": "Läser in agenter…",
+    "openProjectForCli": "Öppna ett projekt för att arbeta med en CLI-agent."
+  },
+  "minimap": {
+    "ariaLabel": "Turer i konversationen",
+    "jumpTo": "Hoppa till: {{text}}"
+  },
+  "approval": {
+    "modes": {
+      "askForApproval": {
+        "label": "Fråga om godkännande",
+        "description": "Fråga före filändringar, internetåtkomst och kommandon."
+      },
+      "approveForMe": {
+        "label": "Godkänn åt mig",
+        "description": "Fråga bara före åtgärder som klassas som riskfyllda."
+      },
+      "fullAccess": {
+        "label": "Fullständig åtkomst",
+        "description": "Kör verktygsåtgärder utan att fråga, utom verktyg som en deny-regel blockerar."
+      },
+      "custom": {
+        "label": "Anpassad (approvals.toml)",
+        "description": "Använd reglerna i approvals.toml. Redigera dem under Inställningar, AI-assistent."
+      }
+    },
+    "selectorAriaLabel": "Godkännandeläge. {{mode}}",
+    "editProjectRules": "Redigera projektets regler",
+    "confirm": {
+      "command": "Bekräfta kommandot",
+      "externalTool": "Bekräfta åtgärden i det externa verktyget",
+      "internet": "Bekräfta internetåtkomst",
+      "edit": "Bekräfta AI-ändringen",
+      "researchTask": "Bekräfta forskningsuppgiften",
+      "note": "Bekräfta ny anteckning"
+    },
+    "headline": {
+      "command": "Assistenten vill köra det här kommandot",
+      "externalTool": "Assistenten vill använda ett externt verktyg",
+      "internet": "Assistenten vill komma åt internet",
+      "edit": "Assistenten vill ändra dina filer",
+      "researchTask": "Assistenten vill skapa en forskningsuppgift",
+      "note": "Assistenten vill skapa en anteckning"
+    },
+    "mcpNote": "Det här skickar argumenten nedan till den konfigurerade MCP-servern.",
+    "line": "rad {{line}}",
+    "sessionAutoApprove": "Automatiskt godkännande för sessionen är på för skrivningar (raderingar kräver fortfarande ett klick).",
+    "commandLabel": "Kommando",
+    "workingDirectory": "Arbetskatalog",
+    "mcpServer": "MCP-server",
+    "toolLabel": "Verktyg",
+    "arguments": "Argument",
+    "figureAlt": "Förhandsvisning av figur",
+    "firstChange": "första ändringen · R{{line}}",
+    "reject": "Avvisa",
+    "alwaysInProject": "Alltid i det här projektet",
+    "alwaysInProjectAriaLabel": "Tillåt alltid i det här projektet",
+    "alwaysAllow": "Tillåt alltid",
+    "approve": "Godkänn",
+    "external": {
+      "title": "Begäran från extern agent (MCP)",
+      "moreWaiting_one": "{{count}} till väntar",
+      "moreWaiting_other": "{{count}} till väntar"
+    },
+    "researchTask": {
+      "note": "Uppgiften arbetar på egen hand i en kopia av projektet. Du granskar dess ändringar efteråt.",
+      "title": "Titel",
+      "goal": "Mål",
+      "skills": "Färdigheter",
+      "prompt": "Prompt",
+      "commands": "Kommandon",
+      "commandsAsk": "Fråga före varje",
+      "network": "Nätverk",
+      "timeBudget": "Tidsbudget",
+      "timeBudgetDefault": "Standard",
+      "minutes_one": "{{count}} minut",
+      "minutes_other": "{{count}} minuter",
+      "planFirst": "Planera först",
+      "startNow": "Starta nu"
+    },
+    "noteDraft": {
+      "title": "Titel",
+      "project": "Länkat projekt",
+      "tags": "Taggar",
+      "text": "Text",
+      "empty": "Ingen text",
+      "more": "Anteckningen fortsätter efter den här punkten."
+    }
+  },
+  "attachments": {
+    "remove": "Ta bort {{name}}",
+    "processing": "Förbereder {{name}}…",
+    "failed": "{{name}} kunde inte bifogas.",
+    "pages_one": "{{count}} sida",
+    "pages_other": "{{count}} sidor",
+    "pagesLimited": "Bara de första {{limit}} av {{count}} sidor används.",
+    "tooMany": "Du kan bifoga upp till {{max}} filer i ett meddelande.",
+    "tooLarge": "{{name}} är större än {{limit}}.",
+    "unsupported": "{{name}} kan inte bifogas. Bifoga bilder, PDF-filer eller textfiler.",
+    "unreadableImage": "Oleafly kan inte läsa bildformatet i {{name}}. Spara bilden som PNG eller JPEG och bifoga den igen.",
+    "unreadablePdf": "{{name}} kunde inte öppnas som PDF.",
+    "storeFailed": "{{name}} kunde inte sparas för den här chatten.",
+    "visionUnsupported": "{{model}} kan inte läsa bilder, så bilderna i det här meddelandet skickas inte.",
+    "scannedPdf": "{{name}} har inget textlager, och {{model}} kan inte läsa bilder.",
+    "dropFiles": "Släpp filer för att bifoga dem",
+    "dropProjectFile": "Släpp för att nämna den här filen",
+    "open": "Öppna {{name}}",
+    "saveCopy": "Spara en kopia av {{name}}",
+    "saved": "Sparade en kopia av {{name}}.",
+    "saveFailed": "Det gick inte att spara {{name}}.",
+    "missing": "{{name}} är inte längre tillgänglig.",
+    "sentAsText": "{{name}} skickades som text eftersom den här modellen inte kan läsa den som fil.",
+    "skipped": "{{name}} skickades inte.",
+    "dropUnreadable": "{{names}} kunde inte läsas.",
+    "notReplayed": "Filer från en äldre version kan inte skickas igen: {{names}}."
+  },
+  "chat": {
+    "pill": {
+      "plan": "PLAN",
+      "step": "STEG {{current}}/{{total}}",
+      "review": "GRANSKA"
+    },
+    "plan": {
+      "detailsAriaLabel": "Planens detaljer",
+      "headingPlan": "Plan",
+      "headingChanges": "Ändringar",
+      "approve": "Godkänn planen",
+      "revise": "Revidera",
+      "statusAwaiting": "Väntar på godkännande",
+      "statusApproved": "Godkänd"
+    },
+    "todos": {
+      "ariaLabel": "{{status}}: {{content}}",
+      "status": {
+        "completed": "klar",
+        "inProgress": "pågår",
+        "pending": "väntar",
+        "cancelled": "avbruten"
+      }
+    },
+    "fileChanges": {
+      "changed": "Ändrade",
+      "committed": "Incheckad {{commit}}"
+    },
+    "runSummary": {
+      "plan": "Plan",
+      "stepsDone": "{{done}}/{{total}} klara",
+      "filesChanged_one": "{{count}} fil ändrad",
+      "filesChanged_other": "{{count}} filer ändrade"
+    },
+    "copyMessage": "Kopiera meddelandet",
+    "exploration": {
+      "explored": "Utforskade",
+      "exploredItems": "Utforskade {{items}}",
+      "files_one": "en fil",
+      "files_other": "{{count}} filer",
+      "searches_one": "en sökning",
+      "searches_other": "{{count}} sökningar",
+      "lists_one": "en listning",
+      "lists_other": "{{count}} listningar"
+    },
+    "reasoning": {
+      "thinking": "Tänker…",
+      "thoughtFor": "Tänkte i {{seconds}} s",
+      "label": "Resonemang"
+    },
+    "subagent": {
+      "finished": "Klar",
+      "failed": "Misslyckades",
+      "stopped": "Stoppad",
+      "usingTool": "Använder {{tool}}",
+      "working": "Arbetar på det",
+      "errorBody": "Agenten kunde inte slutföra uppgiften.",
+      "stoppedBody": "Uppgiften stoppades innan den besvarades.",
+      "openTask": "Öppna uppgiften"
+    },
+    "workedSteps": {
+      "duration": "Arbetade i {{seconds}} s",
+      "steps_one": "Arbetade igenom {{count}} steg",
+      "steps_other": "Arbetade igenom {{count}} steg"
+    },
+    "steered": "Styrd",
+    "toolOutputError": "Fel: {{message}}",
+    "errorHints": {
+      "emptyReply": "Modellen skickade ett tomt svar. Försök igen, eller byt modell {{where}}.",
+      "invalidKey": "Din API-nyckel ser ogiltig eller utgången ut. Uppdatera den under Inställningar → AI-assistent, eller byt leverantör {{where}}.",
+      "invalidRequest": "Leverantören avvisade förfrågans parametrar. Prova en annan modell {{where}}.",
+      "outOfCredits": "Din AI-leverantör har slut på krediter eller kvot. Fyll på kontot, eller byt till en annan leverantör (eller lokal Ollama) {{where}}.",
+      "overloaded": "Leverantörens servrar är överbelastade just nu (försöket har redan gjorts om). Vänta en minut och försök igen, eller byt till en systermodell {{where}}.",
+      "rateLimited": "Leverantören begränsar antalet förfrågningar. Vänta en stund och försök igen, eller byt leverantör {{where}}.",
+      "retiredModel": "Leverantören har pensionerat eller begränsat den här modellen. Välj en nyare modell {{where}} (Inställningar → AI-assistent visar vad din nyckel får använda).",
+      "serverError": "Leverantören fick ett serverfel. Vänta en minut och försök igen, eller byt modell {{where}}.",
+      "timedOut": "Leverantören tog för lång tid på sig att svara. Försök igen, eller byt modell {{where}}.",
+      "unreachable": "Det gick inte att nå AI-leverantören. Kontrollera din anslutning, och om du använder Ollama, se till att det körs (Inställningar → AI-assistent → Sök efter Ollama).",
+      "where": {
+        "inSettings": "under Inställningar, AI-assistent",
+        "modelMenu": "i modellmenyn ovan"
+      }
+    }
+  },
+  "composer": {
+    "addContext": "Lägg till sammanhang",
+    "mentionMenuAgentsAndFiles": "Agenter och projektfiler",
+    "mentionMenuFiles": "Projektfiler",
+    "mentionHeadingAgents": "Delegera till en agent",
+    "mentionHeadingFiles": "Projektfiler",
+    "slashMenuAriaLabel": "Snedstreckskommandon",
+    "placeholderEngineUnavailable": "Dokumentmotorn är inte tillgänglig. AI-redigering är avstängd",
+    "placeholderDefault": "Be AI hjälpa till med ditt dokument…",
+    "planRevisionPlaceholder": "Beskriv vad som ska ändras i planen",
+    "prompts": "Prompter",
+    "promptShortcutsAriaLabel": "Snabbprompter",
+    "persona": "Persona",
+    "personaActiveTooltip": "{{name}} är aktiv och ersätter dina standardinstruktioner.",
+    "personaChoose": "Välj persona",
+    "personaActiveAriaLabel": "Persona. {{name}} är aktiv och ersätter standardinstruktionerna.",
+    "personaCreate": "Skapa en persona i Inställningar",
+    "personaNone": "Ingen",
+    "planModeOn": "Planläget är på",
+    "planModeOff": "Planläget är av",
+    "planModeAriaLabel": "Planläge",
+    "plan": "Plan",
+    "planModeInfo": "Om planläget",
+    "planModeHint": "Planläge: assistenten föreslår en plan innan den redigerar. Stäng av Plan för att ge assistenten direkt tillgång till alla verktyg.",
+    "stop": "Stoppa",
+    "stopTitle": "Sluta generera",
+    "send": "Skicka",
+    "checkAgain": "Kontrollera igen",
+    "resizeHandle": "Ändra storlek på meddelanderutan",
+    "resizeHint": "Dra för att ändra storlek. Dubbelklicka för att återställa."
+  },
+  "commands": {
+    "groups": {
+      "skills": "Färdigheter"
+    },
+    "archive": {
+      "label": "Arkivera",
+      "description": "Arkivera den här chatten"
+    },
+    "forkChat": {
+      "label": "Förgrena chatten",
+      "description": "Skapa en ny chatt utifrån den här konversationen"
+    },
+    "goal": {
+      "label": "Mål",
+      "description": "Ange vad assistenten ska fortsätta arbeta mot"
+    },
+    "mcp": {
+      "label": "MCP",
+      "description": "Visa anslutna MCP-servrar och deras status"
+    },
+    "model": {
+      "label": "Modell",
+      "description": "Välj modell för den här chatten"
+    },
+    "planMode": {
+      "enableLabel": "Aktivera planläget",
+      "disableLabel": "Stäng av planläget",
+      "description": "Slå på eller av strukturerad planering"
+    },
+    "recordSkill": {
+      "label": "Spela in en färdighet",
+      "description": "Spara chattens arbetssätt som ett redigerbart utkast"
+    },
+    "files": {
+      "label": "Filer",
+      "description": "Bifoga filer till ditt nästa meddelande"
+    }
+  },
+  "models": {
+    "ariaLabel": "AI-modell",
+    "placeholder": "Välj en modell",
+    "triggerTooltip": "{{model}}. Byt leverantör eller modell",
+    "searchLabel": "Sök modeller",
+    "searchPlaceholder": "Sök modeller…",
+    "emptyTitle": "Inga modeller hittades",
+    "emptyHint": "Prova en annan sökning.",
+    "trust": {
+      "verified": "Verifierad",
+      "untested": "Otestad",
+      "blocked": "Blockerad"
+    },
+    "trustTitle": {
+      "verified": "Oleafly har kört assistenten på den här modellen",
+      "untested": "Inte prövad med assistenten än. Den kontrolleras vid första användningen",
+      "blocked": "Assistenten kan inte köras på den här modellen"
+    },
+    "chatOnlyHint": "Bara chatt, den här modellen kan inte använda verktyg",
+    "checkingHint": "Kontrollerar den här modellen",
+    "blockedWithReason": "Den här modellen är blockerad för assistenten: {{reason}}",
+    "blocked": "Den här modellen är blockerad för assistenten.",
+    "probeFailedWithDetail": "Det gick inte att kontrollera den här modellen. {{detail}}",
+    "probeFailed": "Det gick inte att kontrollera den här modellen."
+  },
+  "history": {
+    "title": "Chatthistorik",
+    "closeBackdrop": "Stäng chatthistoriken",
+    "searchLabel": "Sök chattar",
+    "searchPlaceholder": "Sök titlar och meddelanden",
+    "emptyProject": "Inga sparade chattar för det här projektet än.",
+    "emptySearch": "Inga chattar matchar sökningen.",
+    "untitled": "Ny chatt",
+    "staleTitle": "Den här chatten startades från en äldre version av projektet",
+    "staleBadge": "äldre version",
+    "messages_one": "{{count}} medd.",
+    "messages_other": "{{count}} medd.",
+    "tokens": "~{{amount}} tok",
+    "deleteAriaLabel": "Radera {{title}}",
+    "deleteFallbackTitle": "chatt",
+    "deleteTitle": "Radera chatten",
+    "relative": {
+      "justNow": "just nu",
+      "minutes": "för {{count}} min sedan",
+      "hours": "för {{count}} tim sedan",
+      "days": "för {{count}} dgr sedan"
+    },
+    "skipped_one": "{{count}} chatt kunde inte läsas in. Den finns kvar på disken.",
+    "skipped_other": "{{count}} chattar kunde inte läsas in. De finns kvar på disken.",
+    "openFailed": "Det gick inte att öppna den här chatten."
+  },
+  "tools": {
+    "approval": {
+      "never": "Aldrig",
+      "everyTime": "Varje gång, i chatten",
+      "askModeOnly": "Bara i läget Fråga om godkännande",
+      "unlessAllowed": "Ja, om det inte är tillåtet för projektet"
+    },
+    "catalog": {
+      "readFile": "Läser en projektfil, en bit i taget för långa filer.",
+      "writeFile": "Skriver en hel fil och ersätter det som fanns där.",
+      "replaceInFile": "Hittar ett exakt avsnitt i en fil och ersätter det.",
+      "createFile": "Skapar en ny fil eller mapp i projektet.",
+      "renameFile": "Byter namn på eller flyttar en fil eller mapp.",
+      "deleteFile": "Raderar en fil eller mapp.",
+      "listFiles": "Listar alla filer och mappar i projektet.",
+      "searchProject": "Söker i projektets text och ger träffar med fil och rad.",
+      "projectMap": "Läser dokumentets disposition: avsnitt, etiketter, citeringsnycklar, makron, inkluderingar och allt som är olöst.",
+      "showLocation": "Öppnar en fil vid en rad i redigeraren och flyttar PDF-förhandsvisningen till samma ställe.",
+      "compile": "Kompilerar projektet med dess motor och rapporterar fel.",
+      "getLog": "Läser den senaste kompileringsloggen.",
+      "getPdfText": "Läser texten i den kompilerade PDF:en sida för sida.",
+      "verifyPdfPages": "Renderar kompilerade sidor som bilder så att en bildmodell kan kontrollera layouten.",
+      "setMainDoc": "Ändrar vilken fil projektet kompileras från.",
+      "literatureSearch": "Söker artiklar i OpenAlex på nyckelord, ingen nyckel behövs.",
+      "verifyCitation": "Gör om en DOI eller en titel till verifierad BibTeX via doi.org eller Crossref.",
+      "projectLibrarySearch": "Söker i projektets egen text och egna anteckningar på nyckelord.",
+      "previewFigure": "Renderar en TikZ- eller CeTZ-figur för sig och visar resultatet i chatten.",
+      "insertFigure": "Infogar den färdiga figuren vid markören med bildtext och etikett, och sparar en PNG under figures/.",
+      "loadImage": "Tittar på en bild som redan finns i projektet.",
+      "updateTodos": "Skriver eller uppdaterar den stegvisa planen som visas i chatten.",
+      "getTodos": "Läser den aktuella planen.",
+      "rememberNote": "Sparar en projektanteckning som senare chattar ser.",
+      "forgetNote": "Tar bort en sparad projektanteckning.",
+      "listNotes": "Listar de sparade projektanteckningarna.",
+      "loadSkill": "Läser in hela instruktionen för en färdighet innan den följs.",
+      "readSkillFile": "Läser en referensfil eller ett skript som följer med en färdighet.",
+      "spawnAgent": "Startar en hjälpagent med en egen uppgift och egna verktyg.",
+      "sendMessage": "Skickar ett meddelande till en hjälpagent som körs.",
+      "followupTask": "Ger en hjälpagent en ny uppgift när den är klar.",
+      "waitAgent": "Väntar på att en hjälpagent blir klar och läser dess resultat.",
+      "interruptAgent": "Stoppar det en hjälpagent håller på med.",
+      "listAgents": "Listar hjälpagenterna och deras tillstånd.",
+      "closeAgent": "Stänger en hjälpagent.",
+      "runCommand": "Kör ett shell-kommando i projektmappen, med en gräns på två minuter.",
+      "toggleTheme": "Växlar mellan ljust och mörkt läge.",
+      "listOverleafProjects": "Listar dina Overleaf-projekt och loggar in först vid behov.",
+      "importOverleafProjects": "Importerar Overleaf-projekt till ditt bibliotek, med kompilator och huvudfil."
+    },
+    "disableAll": "Stäng av alla",
+    "emptyContext": "Inga verktyg är tillgängliga i det här sammanhanget.",
+    "enableAll": "Aktivera alla",
+    "enableTool": "Aktivera {{name}}",
+    "enabledCount": "{{enabled}} av {{total}} aktiverade",
+    "groupHeading": "{{label}} {{server}}",
+    "groups": {
+      "agents": "Agenter",
+      "buildAndPdf": "Bygge och PDF",
+      "figures": "Figurer",
+      "files": "Filer",
+      "planAndMemory": "Plan och minne",
+      "research": "Forskning",
+      "skills": "Färdigheter",
+      "system": "System"
+    },
+    "managerAriaLabel": "Hantera agentens verktyg",
+    "managerHeading": "Verktyg",
+    "managerTooltip": "Verktyg",
+    "noDescription": "Ingen beskrivning angiven.",
+    "notes": {
+      "latexOnly": "Bara LaTeX-projekt",
+      "latexAndTypstOnly": "Bara LaTeX- och Typst-projekt",
+      "pdfCaptureSetting": "Kräver inställningen för att fånga PDF-sidor",
+      "chatApproval": "Godkänns i chatten, ett kommando i taget"
+    },
+    "sourceGroups": {
+      "figure": "Figur",
+      "mcp": "MCP",
+      "project": "Projektverktyg",
+      "skills": "Färdigheter"
+    },
+    "table": {
+      "tool": "Verktyg",
+      "whatItDoes": "Vad det gör",
+      "asksFirst": "Frågar först"
+    }
+  },
+  "toolCard": {
+    "approved": "Godkänt",
+    "rejected": "Avvisat",
+    "binaryPreview": "Den här länkade filen är binär och kan inte förhandsvisas här.",
+    "previewTruncated": "Förhandsvisningen stannade vid 256 KiB.",
+    "previewFailed": "Den här länkade källan kunde inte förhandsvisas.",
+    "showAll": "Visa alla {{characters}} tecken",
+    "loadingSource": "Läser in källan",
+    "inspectSource": "Granska källan",
+    "openFile": "Öppna filen",
+    "openSource": "Öppna källan",
+    "openSourceTitled": "Öppna källan: {{title}}",
+    "openTask": "Öppna uppgiften",
+    "doi": "DOI {{doi}}"
+  },
+  "toolPicture": {
+    "figurePreviewAlt": "Renderad förhandsvisning av figuren",
+    "toolImageAlt": "Bild från verktyget",
+    "showFigure": "Visa den renderade figuren",
+    "showTikz": "Visa TikZ-källan",
+    "figureTab": "Figur",
+    "tikzTab": "TikZ",
+    "saving": "Sparar",
+    "saveToProject": "Spara i projektet",
+    "copyCode": "Kopiera koden",
+    "saved": "Sparade {{path}}",
+    "saveNeedsProject": "Öppna ett projekt för att spara den här figuren.",
+    "saveFailed": "Figuren kunde inte sparas."
+  },
+  "transcript": {
+    "dialogTitle": "Utskrift från den delegerade uppgiften",
+    "dialogDescription": "Allt den delegerade agenten läste, körde och svarade medan den arbetade med uppgiften.",
+    "loading": "Läser in utskriften",
+    "failed": "Utskriften kunde inte läsas in.",
+    "empty": "Den här uppgiften registrerade ingen utskrift."
+  },
+  "subagents": {
+    "working": "Underagenter arbetar",
+    "count": "Underagenter ({{count}})",
+    "stopAll": "Stoppa alla",
+    "stopFailed": "Underagenterna kunde inte stoppas.",
+    "updates": "{{count}} uppdateringar",
+    "openTask": "Öppna uppgiften",
+    "awaitingPermission": "En delegerad agent väntar på behörighet.",
+    "taskFailed": "En delegerad uppgift misslyckades. Öppna den för att läsa felet.",
+    "transcriptTruncated": "Den här utskriften är längre än den del som visas här.",
+    "noTranscriptYet": "Den här uppgiften har inte rapporterat någon aktivitet i utskriften än.",
+    "noSessionInfo": "Den här uppgiften registrerade inte tillräckligt med sessionsinformation för att öppna sin utskrift.",
+    "loadingTranscript": "Läser in utskriften…",
+    "transcriptFailed": "Utskriften kunde inte läsas in.",
+    "stillWorking": "Den här underagenten arbetar fortfarande. Hela utskriften öppnas när den är klar.",
+    "noFinalAnswer": "Den här agenten registrerade inget slutligt svar.",
+    "latest": "Senast: {{text}}",
+    "workingDetail": "arbetar",
+    "status": {
+      "active": "arbetar",
+      "awaiting": "behöver behörighet",
+      "updated": "uppdaterad",
+      "interrupted": "stoppad",
+      "completed": "klar",
+      "failed": "misslyckades"
+    }
+  },
+  "acp": {
+    "newConversation": "Ny konversation",
+    "savedConversations": "Sparade konversationer",
+    "untitledConversation": "Namnlös konversation",
+    "agentSetup": "Agentkonfiguration",
+    "usageReport": "Användningsrapport",
+    "permission": {
+      "ariaLabel": "Agentens behörighet",
+      "namedHeadline": "{{agent}} behöver behörighet",
+      "headline": "Agenten behöver behörighet",
+      "expired": "Den här begäran har gått ut. Be agenten försöka igen.",
+      "dismiss": "Stäng",
+      "diff": {
+        "showChange": "Visa ändringen",
+        "hideChange": "Dölj ändringen",
+        "large": "Stor ändring i {{path}}. Granska den efter turen.",
+        "label": "Föreslagen ändring i {{path}}",
+        "loading": "Läser in ändringen…"
+      }
+    },
+    "readiness": {
+      "managedBridge": "Brygga {{version}} installerad av Oleafly.",
+      "bridgeMissingWithCli": "{{cli}} hittades i {{path}}. Installera ACP-bryggan {{version}} för att ansluta.",
+      "bridgeMissing": "Installera ACP-bryggan {{version}} för att ansluta den här agenten.",
+      "cliNotFound": "Den här agentens kommandoradsverktyg hittades inte.",
+      "unavailable": "Den här agenten kan inte köras på den här datorn."
+    },
+    "bridgeSource": {
+      "notInstalled": "Inte installerad",
+      "managed": "Hanteras av Oleafly"
+    },
+    "installing": "Installerar",
+    "installBridge": "Installera bryggan",
+    "assistantAriaLabel": "Assistent med CLI-agent",
+    "loadEarlier": "Läs in tidigare aktivitet",
+    "starting": "Startar {{agent}}",
+    "startingFallback": "agenten",
+    "startingHint": "Agentens kommandoradsverktyg startar. Det tar några sekunder första gången.",
+    "readySubtitle": "{{agent}} är klar i det här projektet",
+    "projectSubtitle": "Arbetar med \"{{project}}\"",
+    "signInFallback": "Logga in via den här agentens CLI och anslut sedan igen.",
+    "reconnectAfterSignIn": "Anslut igen efter inloggningen",
+    "reconnect": "Anslut till konversationen igen",
+    "resumeTask": "Öppna forskningsuppgiften för att återuppta arbetet.",
+    "delegatedConversation": "Den här konversationen hör till en delegerad agentkörning.",
+    "noResume": "Den här agenten kan inte återuppta sparade konversationer. Starta en ny konversation när du är redo.",
+    "imageReadFailed": "Bilden kunde inte läsas.",
+    "composerAriaLabel": "Meddelande till CLI-agenten",
+    "composerPlaceholderReady": "Be agenten arbeta med det här projektet",
+    "composerPlaceholderIdle": "Starta eller återanslut en konversation för att skicka ett meddelande",
+    "startConversation": "Starta en konversation med {{agent}}",
+    "startConversationFallback": "en agent",
+    "agentModel": "Agentens modell",
+    "modelManaged": "Modellen hanteras av agenten",
+    "stop": "Stoppa",
+    "stopReason": {
+      "refusal": "Agenten avböjde att fortsätta med den här begäran.",
+      "maxTokens": "Agenten nådde sin gräns för utdata och stoppade.",
+      "maxTurnRequests": "Agenten nådde sin gräns för förfrågningar under den här turen och stoppade."
+    },
+    "stopTitle": "Stoppa agenten",
+    "send": "Skicka",
+    "connecting": "Ansluter",
+    "sessionStatusPill": "{{agent}} · {{status}}",
+    "sessionStatus": {
+      "connecting": "ansluter",
+      "authRequired": "inloggning krävs",
+      "ready": "klar",
+      "running": "körs",
+      "cancelling": "avbryter",
+      "cancelled": "avbruten",
+      "disconnected": "frånkopplad",
+      "failed": "misslyckades"
+    },
+    "roster": {
+      "bridgeMissing": "installera bryggan under Agentkonfiguration",
+      "cliMissing": "CLI hittades inte på den här datorn",
+      "unavailable": "inte tillgänglig på den här datorn"
+    },
+    "messageTooLarge": "Det här meddelandet och dess bilder är för stora. Korta ner meddelandet eller ta bort en bild.",
+    "terminalCommand": "Agenten kör ett terminalkommando.",
+    "agentToolFallback": "Agentverktyg",
+    "agentReported": "Agenten rapporterade: {{detail}}",
+    "updateTooLarge": "En del av agentens utdata var för stor för att visas ({{size}}).",
+    "imageAttachmentName": "Bild {{index}}",
+    "agentImage": "[Agenten returnerade en bild.]",
+    "setup": {
+      "cliNotFound": "Oleafly hittade inte {{cli}} på den här datorn.",
+      "rejected": {
+        "powershellScript": "Hittade {{file}}, men PowerShell-skript kan inte startas. Välj {{name}}.cmd eller {{name}}.exe.",
+        "script": "Hittade {{file}}, men Oleafly kan inte starta den direkt. Välj {{name}}.exe.",
+        "isDirectory": "Hittade en mapp som heter {{file}}. Välj programfilen för {{name}}.",
+        "notExecutable": "Hittade {{file}}, men det är inte ett program som Oleafly kan starta.",
+        "guiProgram": "Hittade {{file}}, men det är en skrivbordsapp. Välj kommandoradsverktyget för {{name}}.",
+        "networkPath": "Hittade {{file}} på en nätverksplats. Välj en kopia på den här datorn."
+      },
+      "foundOnComputer": "Hittades på den här datorn.",
+      "usingChosen": "Använder programmet du valde.",
+      "bridgeSourceFound": "Hittades på den här datorn",
+      "setUp": "Konfigurera {{name}}",
+      "backgroundTasks": "Bakgrundsuppgifter: {{reason}}",
+      "cliMissingNextStep": "Installera {{cli}} eller välj var det är installerat.",
+      "installUnavailable": "Oleafly kan inte installera den här bryggan på den här datorn.",
+      "builtIn": "Inbyggd",
+      "showAgent": "Visa"
+    },
+    "export": {
+      "menuItem": "Exportera konversationen…",
+      "saved": "Konversationen har exporterats",
+      "markdown": "Markdown",
+      "json": "JSON",
+      "untitled": "Konversation",
+      "project": "Projekt",
+      "agent": "Agent",
+      "model": "Modell",
+      "modelManaged": "Vald av agenten",
+      "startRevision": "Startade vid incheckning",
+      "uncommitted": "{{revision}} med ändringar som inte har checkats in",
+      "started": "Startad",
+      "updated": "Senast uppdaterad",
+      "you": "Du",
+      "skill": "Färdighet: {{name}}",
+      "tool": "Verktyg: {{name}}",
+      "changedFiles": "Ändrade filer",
+      "moreFiles_one": "och {{count}} fil till",
+      "moreFiles_other": "och {{count}} filer till",
+      "mode": "Läge",
+      "effort": "Ansträngning",
+      "permissionProfile": "Godkännandeläge",
+      "commits": "Incheckningar"
+    },
+    "composerPlaceholderStart": "Skriv till {{agent}} för att starta en konversation",
+    "composerPlaceholderConnecting": "Skriv nu. Meddelandet skickas när agenten är redo.",
+    "composerPlaceholderRunning": "Skriv ditt nästa meddelande. Det skickas när agenten är klar.",
+    "attachFile": "Bifoga filer",
+    "composer": {
+      "tooManyAttachments": "Bifoga upp till 10 filer i ett meddelande.",
+      "imagesUnsupported": "Den här agenten tar inte emot bilder. Ta bort dem och försök igen.",
+      "attachmentsNotReady": "Vänta tills bilagorna är förberedda.",
+      "removeSelection": "Ta bort citatet {{label}}"
+    },
+    "queue": {
+      "queued": "I kö: skickas när agenten är klar",
+      "remove": "Ta bort meddelandet i kön",
+      "sendNow": "Skicka nu",
+      "sendFailed": "Meddelandet skickades inte. Skicka det igen eller ta bort det.",
+      "queuedConnecting": "I kö: skickas när agenten är redo",
+      "queuedSignIn": "I kö: skickas när du har loggat in",
+      "retry": "Skicka igen",
+      "edit": "Redigera"
+    },
+    "slash": {
+      "commands": "Agentkommandon",
+      "skills": "Färdigheter"
+    },
+    "controls": {
+      "effort": "Ansträngning",
+      "mode": "Läge",
+      "more": "Fler agentalternativ",
+      "blockedMode": "Av i Oleafly",
+      "blockedModeHint": "Oleafly håller behörighetskontrollerna på, så det här läget är inte tillgängligt."
+    },
+    "usage": {
+      "ariaLabel": "Visa agentens användning",
+      "tooltip": "Användning för den här konversationen",
+      "contextShare": "{{percent}} % av kontextfönstret används",
+      "window": {
+        "fiveHour": "5-timmarssession",
+        "weekly": "Veckovis, alla modeller",
+        "weeklyOpus": "Veckovis, Opus",
+        "weeklySonnet": "Veckovis, Sonnet",
+        "overage": "Extra användning",
+        "other": "Användningsgräns {{id}}"
+      },
+      "costIn": "Agenten rapporterade en kostnad på {{amount}} {{currency}}.",
+      "modelTokens": "{{model}}: {{tokens}} tokens"
+    },
+    "compaction": {
+      "running": "Sammanfattar tidigare kontext",
+      "done": "Sammanfattade tidigare kontext",
+      "failed": "Det gick inte att sammanfatta tidigare kontext"
+    },
+    "signIn": {
+      "inTerminal": "{{name}} i terminalen",
+      "afterTerminal": "Slutför inloggningen i terminalen och anslut sedan igen.",
+      "apiKeyLabel": "API-nyckel för {{provider}}",
+      "apiKeyPlaceholder": "Klistra in din API-nyckel",
+      "geminiGoogle": "Inloggning med Google fungerar inte längre för individuella abonnemang. Använd en Gemini-API-nyckel eller Vertex AI.",
+      "noProject": "Öppna ett projekt för att logga in från terminalen.",
+      "signOut": "Logga ut",
+      "confirmTerminal": "{{agent}} loggar in via kommandot nedan, som körs i en terminalflik. Kontrollera det innan du godkänner.",
+      "remote": "Den här konversationen körs på en annan dator. Logga in på agenten där."
+    },
+    "elicitation": {
+      "ariaLabel": "Begäran från agenten",
+      "from": "{{agent}} frågar:",
+      "submit": "Skicka",
+      "decline": "Avböj",
+      "cancel": "Avbryt",
+      "required": "Obligatoriskt",
+      "invalid": "Kontrollera det här fältet.",
+      "openUrl": "Öppna i webbläsaren",
+      "confirmTitle": "Vill du öppna {{host}}?",
+      "confirmDescription": "Agenten bad dig slutföra ett steg på den här webbplatsen. Den öppnas i din webbläsare.",
+      "waiting": "Väntar på att webbplatsen ska bli klar.",
+      "openFailed": "Länken kunde inte öppnas i din webbläsare."
+    },
+    "remote": {
+      "banner": "Hermes körs på {{host}} via SSH. Dess ändringar stannar på den datorn."
+    },
+    "history": {
+      "all": "Alla konversationer",
+      "title": "Konversationer",
+      "search": "Sök i konversationer",
+      "empty": "Inga konversationer matchar.",
+      "loadMore": "Läs in fler",
+      "rename": "Byt namn",
+      "renameLabel": "Konversationens namn",
+      "delete": "Radera",
+      "deleteTitle": "Vill du radera den här konversationen?",
+      "deleteDescription": "Oleafly tar bort dess transkript och bilagor från det här projektet.",
+      "deleteFromAgent": "Radera den även från {{agent}}",
+      "deleteAgentFailed": "Raderad i Oleafly. {{agent}} kunde inte radera sin kopia: {{error}}",
+      "deleteRunning": "Stoppa agenten innan du raderar den här konversationen.",
+      "importFind": "Hitta konversationer från {{agent}} för det här projektet",
+      "imported": "Redan i Oleafly",
+      "importSelected": "Importera markerade",
+      "importEmpty": "{{agent}} har inga andra konversationer för det här projektet."
+    },
+    "header": {
+      "startedAt": "Startade vid {{revision}}",
+      "startedDirty": "Startade vid {{revision}} med ändringar som inte har checkats in",
+      "menu": "Åtgärder för konversationen",
+      "fork": "Förgrena konversationen",
+      "forkUnsupported": "Den här agenten kan inte förgrena konversationer.",
+      "forkBusy": "Vänta tills agenten är klar innan du förgrenar.",
+      "v2": "Förhandsvisning av protokollet",
+      "remote": "Fjärr",
+      "signOutTitle": "Logga ut från {{agent}}?",
+      "signOutDescription": "Det här avslutar själva inloggningen för {{agent}}. En terminal som använder samma inloggning loggas också ut, och den här konversationen stannar tills du loggar in igen.",
+      "signOutAccount": "Inloggad med {{account}}"
+    },
+    "commit": {
+      "button": "Checka in",
+      "title": "Checka in den här turen",
+      "message": "Incheckningsmeddelande",
+      "files": "Filer att checka in",
+      "defaultMessage": "Ändringar från {{agent}}",
+      "submit": "Checka in filerna",
+      "cancel": "Avbryt"
+    }
+  },
+  "agents": {
+    "pickerAriaLabel": "CLI-agent",
+    "unavailableTooltip": "{{name}}: {{hint}}",
+    "notInstalled": "inte installerad",
+    "cliDetail": "CLI-agent · använder sitt eget konto",
+    "builtInDetail": "{{provider}} · Oleafly-agent"
+  },
+  "home": {
+    "heading": "Vad vill du göra i dag?",
+    "headingAccent": "göra i dag?",
+    "skillCategories": "Färdighetskategorier",
+    "skillLockedTitle": "{{name}} är avstängd för det här projektet",
+    "recentChats": "Senaste chattar",
+    "recentStaleTitle": "Startad från en äldre version av projektet",
+    "recentUntitled": "Ny chatt",
+    "recentStaleBadge": "Äldre version",
+    "recentMessages_one": "{{count}} medd.",
+    "recentMessages_other": "{{count}} medd.",
+    "showAllHistory": "Visa hela historiken ({{count}})"
+  },
+  "research": {
+    "sourceOpenFailed": "Källan kunde inte öppnas.",
+    "noProjectPath": "Det här resultatet innehåller ingen sökväg till en projektfil.",
+    "resultOpenFailed": "Resultatfilen kunde inte öppnas."
+  },
+  "shortcuts": {
+    "categories": {
+      "writeAndEdit": "Skriva och redigera",
+      "citationsAndLiterature": "Citeringar och litteratur",
+      "review": "Granskning",
+      "figuresAndTables": "Figurer och tabeller"
+    },
+    "improveWriting": {
+      "label": "Förbättra texten",
+      "description": "Putsa tydlighet, ton och flyt"
+    },
+    "fixGrammar": {
+      "label": "Rätta grammatiken",
+      "description": "Korrigera grammatik och skiljetecken"
+    },
+    "fixLatexErrors": {
+      "label": "Rätta LaTeX-fel",
+      "description": "Reparera trasig kod och kompileringsfel"
+    },
+    "writeEquation": {
+      "label": "Skriv ekvation",
+      "description": "Från naturligt språk till LaTeX-matematik"
+    },
+    "draftSection": {
+      "label": "Skissa ett avsnitt",
+      "description": "Skriv ett nytt avsnitt i din stil"
+    },
+    "paraphrase": {
+      "label": "Omformulera",
+      "description": "Skriv om men behåll innebörden"
+    },
+    "shorten": {
+      "label": "Korta ner",
+      "description": "Gör texten mer koncis"
+    },
+    "expand": {
+      "label": "Utveckla",
+      "description": "Fördjupa med detaljer"
+    },
+    "journalFormat": {
+      "label": "Tidskriftsformat",
+      "description": "Formatera om för ett visst publiceringsforum"
+    },
+    "writeAbstract": {
+      "label": "Skriv sammanfattning",
+      "description": "Skissa en sammanfattning utifrån artikeln"
+    },
+    "generateTitle": {
+      "label": "Generera titel",
+      "description": "Slagkraftiga artikeltitlar"
+    },
+    "keywords": {
+      "label": "Nyckelord",
+      "description": "Plocka ut sökbara nyckelord"
+    },
+    "continueWriting": {
+      "label": "Fortsätt skriva",
+      "description": "Ta vid där du slutade"
+    },
+    "citationSearch": {
+      "label": "Citeringssökning",
+      "description": "Sök artiklar i alphaXiv och OpenAlex"
+    },
+    "literatureReview": {
+      "label": "Litteraturöversikt",
+      "description": "Gå igenom relaterat arbete med riktiga källor"
+    },
+    "citeClaim": {
+      "label": "Citera det här påståendet",
+      "description": "Hitta och lägg till en verifierad referens"
+    },
+    "myLibrary": {
+      "label": "Mitt bibliotek",
+      "description": "Sök bland dina importerade referenser"
+    },
+    "labSearch": {
+      "label": "Sök forskargrupper",
+      "description": "Hitta forskargrupper och lärosäten"
+    },
+    "friendlyReview": {
+      "label": "Vänlig granskning",
+      "description": "Konstruktiv återkoppling i mentorstil på den här artikeln"
+    },
+    "fireReview": {
+      "label": "Hård granskning",
+      "description": "Sträng stresstestning av påståenden och metoder i rollen som Granskare 2"
+    },
+    "academicPresentation": {
+      "label": "Akademisk presentation",
+      "description": "En Beamer-presentation utifrån din artikel"
+    },
+    "academicPoster": {
+      "label": "Akademisk poster",
+      "description": "En konferensposter utifrån din artikel"
+    },
+    "generateTable": {
+      "label": "Generera tabell",
+      "description": "Skissa en LaTeX-tabell i chatten"
+    },
+    "tikzFigure": {
+      "label": "TikZ-figur",
+      "description": "Skissa TikZ-kod i chatten"
+    },
+    "typstVariants": {
+      "fixErrors": {
+        "label": "Åtgärda Typst-fel"
+      },
+      "writeEquation": {
+        "description": "Från naturligt språk till Typst-matematik"
+      },
+      "academicPresentation": {
+        "description": "En Typst-presentation utifrån din artikel"
+      },
+      "generateTable": {
+        "description": "Skissa en Typst-tabell i chatten"
+      },
+      "figure": {
+        "label": "CeTZ-figur",
+        "description": "Skissa CeTZ-kod i chatten"
+      }
+    }
+  },
+  "turn": {
+    "thinking": "Tänker…",
+    "continuing": "Fortsätter…",
+    "reasoning": "Resonerar…",
+    "runningTool": "Kör {{name}}…",
+    "processingResult": "Bearbetar resultatet…",
+    "summarizing": "Sammanfattar tidigare konversation…"
+  },
+  "toasts": {
+    "approvalModeSaveFailed": "Det gick inte att spara godkännandeläget.",
+    "skillDraftSaved": "Utkastet till färdighet är sparat. Granska det innan du aktiverar det.",
+    "skillDraftFailed": "Det gick inte att spara utkastet till färdighet. {{error}}",
+    "chatArchived": "Chatten är arkiverad.",
+    "chatArchiveFailed": "Det gick inte att arkivera den här chatten.",
+    "chatForked": "Chatten är förgrenad.",
+    "chatForkFailed": "Det gick inte att förgrena den här chatten.",
+    "skillsLoadFailed": "Det gick inte att läsa in aktiverade färdigheter. Försök igen.",
+    "approvalModeLoadFailed": "Det gick inte att läsa in godkännandeläget.",
+    "approvalRulesLoadFailed": "Det gick inte att läsa in projektets godkännanderegler.",
+    "restoreFailed": "Det gick inte att återställa: {{error}}",
+    "steerFailed": "Den pågående turen kunde inte styras.",
+    "approvalRuleSaveFailed": "Det gick inte att spara projektets godkännanderegel.",
+    "tooManyTools": "{{enabled}} verktyg är aktiverade, men en körning stöder högst {{max}}. Stäng av minst {{excess}} under Verktyg och försök igen."
+  },
+  "header": {
+    "mcpTooltip": "Konfigurera assistentens MCP-servrar",
+    "mcpAriaLabel": "Inställningar för assistentens MCP",
+    "settings": "Assistentens inställningar",
+    "usageAriaLabel": "Visa AI-användning",
+    "usageReport": "Användningsrapport",
+    "newChat": "Ny chatt",
+    "chatHistory": "Chatthistorik",
+    "staleChatHint": "Den här chatten startade från en äldre version av projektet. Filinnehållet kan skilja sig från det AI:n såg."
+  },
+  "usage": {
+    "lastRun": "Senaste körningen",
+    "steps": "Steg",
+    "input": "In",
+    "output": "Ut",
+    "thisChat": "Den här chatten",
+    "runs": "Körningar",
+    "tokens": "Tokens",
+    "cacheNote": "Cacheanvändning och kostnadsuppskattningar finns i användningsrapporten.",
+    "summaryRunWithTokens_one": "Senaste körningen: {{count}} steg, {{tokens}} rapporterade tokens",
+    "summaryRunWithTokens_other": "Senaste körningen: {{count}} steg, {{tokens}} rapporterade tokens",
+    "summaryRunNoTokens_one": "Senaste körningen: {{count}} steg, totalt antal tokens saknas",
+    "summaryRunNoTokens_other": "Senaste körningen: {{count}} steg, totalt antal tokens saknas",
+    "summaryChat": "Den här chatten: {{steps}} steg, {{tokens}} tokens",
+    "summaryFallback": "AI-användning",
+    "context": "Kontext",
+    "contextUsed": "{{used}} av {{size}} tokens",
+    "contextShare": "{{percent}} av kontextfönstret används",
+    "contextUnknown": "Den här modellens kontextfönster är okänt.",
+    "reasoning": "Resonemang",
+    "cacheRead": "Cacheläsningar",
+    "cacheWrite": "Cacheskrivningar",
+    "cost": "Uppskattad kostnad",
+    "budget": "Projektbudget",
+    "budgetUsed": "{{spent}} av {{limit}}",
+    "credit": "Återstående kredit",
+    "creditOf": "{{remaining}} av {{limit}}",
+    "planLimits": "Abonnemangsgränser",
+    "resetsAt": "Återställs {{time}}",
+    "windowWarning": "Nära gränsen",
+    "windowBlocked": "Gränsen är nådd",
+    "refreshPlan": "Uppdatera abonnemangsanvändningen",
+    "refreshing": "Uppdaterar…",
+    "historyTrimmed_one": "Bara den senaste {{count}} turen i den här chatten skickades till modellen.",
+    "historyTrimmed_other": "Bara de senaste {{count}} turerna i den här chatten skickades till modellen.",
+    "empty": "Ingen användning i den här chatten än.",
+    "loading": "Läser in användning…"
+  },
+  "provider": {
+    "connectTitle": "Anslut en AI-leverantör för att fortsätta",
+    "connectBody": "Använd din egen API-nyckel (OpenAI, Anthropic, Groq med flera) eller kör en modell lokalt med Ollama. Assistenten kan läsa och redigera filer, kompilera ditt projekt och verifiera PDF:en.",
+    "connectButton": "Anslut en leverantör",
+    "runLocal": "Kör en lokal modell med Ollama",
+    "quotaWarning": "Lagringen för chatthistoriken är full. Äldre chattar rensades bort och nya meddelanden kanske inte sparas. Radera gamla chattar ur historiken för att frigöra utrymme."
+  },
+  "conversation": {
+    "renderFailed": "Den här konversationen kunde inte renderas. Starta en ny chatt eller öppna den igen från historiken.",
+    "checkpointRestored": "Projektet är återställt till den här kontrollpunkten",
+    "restoring": "Återställer…",
+    "restoreCheckpoint": "Återställ koden till läget före det här svaret",
+    "restoreConfirm": "Vill du återställa projektfilerna till läget före det här svaret? Det slänger också kodändringar från senare AI-svar. Konversationen ligger kvar.",
+    "noResponse": "Inget svar kom på det här meddelandet. Strömmen avbröts. Skicka det igen, eller starta en ny chatt.",
+    "scrollToBottom": "Rulla längst ner",
+    "projectSubtitle": "Arbetar med \"{{project}}\"",
+    "noOutput": "Modellen gav ingen utdata. Kontrollera Inställningar → AI-assistent.",
+    "planMissing": "Det finns ingen plan att godkänna än. Be assistenten om en, eller stäng av Plan.",
+    "planUnchanged": "Planen är oförändrad.",
+    "stillWorking": "Arbetar fortfarande ({{seconds}} s). Modeller som resonerar och lokala modeller kan vara långsamma. Klicka på Stoppa för att avbryta.",
+    "retrying": "Anslutningsproblem. Försöker igen ({{attempt}} av {{max}})…",
+    "stopped": "Stoppad.",
+    "stepLimit": "Stegränsen nåddes. Skicka ett nytt meddelande för att fortsätta.",
+    "outputLimit": "Svaret nådde modellens gräns för utdata. Skicka ett nytt meddelande för att fortsätta.",
+    "tooLargeToSave": "Den här chatten är för lång för att sparas. Nya meddelanden finns kvar tills du stänger Oleafly. Exportera chatten för att behålla en kopia.",
+    "exportChat": "Exportera chatten",
+    "exported": "Chatten har exporterats.",
+    "exportFailed": "Det gick inte att exportera chatten.",
+    "saveFailed": "Nya meddelanden i den här chatten kunde inte sparas. Kontrollera att det finns ledigt utrymme på disken.",
+    "exportYou": "Du",
+    "exportAssistant": "Assistent",
+    "exportAttachments": "Bilagor",
+    "exportTools": "Använda verktyg"
+  },
+  "followUps": {
+    "steered": "Styrd in i den pågående turen: {{summary}}",
+    "sending": "Skickat som nästa tur: {{summary}}",
+    "waiting": "Väntar på ett säkert läge i körningen: {{summary}}",
+    "queued": "I kö till nästa tur: {{summary}}",
+    "steerNow": "Styr nu",
+    "startingRun": "Startar körningen",
+    "discard": "Släng meddelandet i kön"
+  },
+  "goal": {
+    "editAriaLabel": "Redigera målet: {{goal}}",
+    "clear": "Rensa målet",
+    "formAriaLabel": "Ange ett bestående mål",
+    "label": "Mål",
+    "placeholder": "Vad ska assistenten fortsätta arbeta mot?",
+    "save": "Spara målet"
+  },
+  "suggestions": {
+    "literatureSweep": "Gå igenom litteraturen för det här projektet",
+    "relatedWork": "Skissa avsnittet om relaterat arbete",
+    "verifyClaims": "Kontrollera varje påstående mot sin källa",
+    "reviewManuscript": "Granska det som en referee",
+    "latexBuild": "Rätta eventuella källkodsfel i mitt dokument",
+    "preSubmission": "Gör det klart för inlämning",
+    "slides": "Gör den här artikeln till en presentation",
+    "recompile": "Kompilera om och leta efter fel"
+  },
+  "turnChanges": {
+    "ariaLabel": "Filer som ändrades under den här turen",
+    "changed_one": "{{count}} fil ändrad",
+    "changed_other": "{{count}} filer ändrade",
+    "buildOnly": "Byggfiler uppdaterade",
+    "review": "Granska",
+    "undoAll": "Ångra alla",
+    "redoAll": "Gör om alla",
+    "undo": "Ångra",
+    "redo": "Gör om",
+    "undoFile": "Ångra {{path}}",
+    "redoFile": "Gör om {{path}}",
+    "kind": {
+      "added": "Tillagd",
+      "modified": "Ändrad",
+      "deleted": "Borttagen"
+    },
+    "undone": "Ångrad",
+    "editedAfter": "Ändrad efter den här turen",
+    "alsoEdited": "Du redigerade också den här filen under turen",
+    "committed": "Incheckad i {{commit}}",
+    "buildFiles": "Byggfiler uppdaterade",
+    "moreFiles_one": "{{count}} fil till visas inte",
+    "moreFiles_other": "{{count}} filer till visas inte",
+    "skipped_one": "{{count}} fil kunde inte kopieras före turen, så den går inte att ångra.",
+    "skipped_other": "{{count}} filer kunde inte kopieras före turen, så de går inte att ångra.",
+    "overlapped": "En annan agent ändrade filer samtidigt. Ångra filerna en i taget.",
+    "expired": "Den här turen går inte längre att ångra.",
+    "waitForRun": "Du kan ångra när agenten är klar.",
+    "unavailable": {
+      "tooLarge": "Den här turen går inte att ångra: projektet är för stort för att kopieras.",
+      "tooManyFiles": "Den här turen går inte att ångra: projektet har för många filer.",
+      "timeout": "Den här turen går inte att ångra: det tog för lång tid att kopiera projektet.",
+      "error": "Den här turen går inte att ångra: projektet kunde inte kopieras."
+    },
+    "previewLoading": "Läser in ändringen…",
+    "previewFailed": "Det gick inte att läsa in ändringen.",
+    "binary": "Filen är inte text, så ändringen kan inte visas.",
+    "tooLarge": "Ändringen är för stor för att visas här.",
+    "diffLabel": "Ändring i {{path}}",
+    "undid_one": "Ångrade ändringen i {{count}} fil.",
+    "undid_other": "Ångrade ändringarna i {{count}} filer.",
+    "redid_one": "Gjorde om ändringen i {{count}} fil.",
+    "redid_other": "Gjorde om ändringarna i {{count}} filer.",
+    "skippedEdited": "Vissa filer ändrades efter den här turen, så Oleafly lät dem vara.",
+    "skippedFailed": "Vissa filer kunde inte skrivas.",
+    "undoFailed": "Det gick inte att ångra ändringarna. Spara ditt arbete och försök igen.",
+    "redoFailed": "Det gick inte att göra om ändringarna. Spara ditt arbete och försök igen."
+  },
+  "presets": {
+    "literatureSweep": "Litteratursökning",
+    "relatedWork": "Relaterat arbete",
+    "citationAudit": "Citeringsgranskning",
+    "manuscriptReview": "Manusgranskning",
+    "reproducibilityAudit": "Reproducerbarhetsgranskning",
+    "figureAudit": "Figurgranskning",
+    "gitReview": "Git-granskning",
+    "referenceCleanup": "Rensning av referenser",
+    "removeSkill": "Ta bort färdigheten {{name}}",
+    "compilationRepair": "Reparera kompileringen",
+    "submissionPrep": "Förbered inlämningen",
+    "reviewerResponse": "Svar till granskarna"
+  },
+  "effort": {
+    "label": "Ansträngning",
+    "tooltip": "Hur mycket modellen resonerar innan den svarar",
+    "ariaLabel": "Ansträngning för resonemang: {{level}}",
+    "auto": "Auto",
+    "autoDescription": "Använd modellens standard",
+    "levels": {
+      "none": "Ingen",
+      "minimal": "Minimal",
+      "low": "Låg",
+      "medium": "Medel",
+      "high": "Hög",
+      "xhigh": "Extra hög",
+      "max": "Max"
+    }
+  },
+  "web": {
+    "label": "Webb",
+    "on": "Webbsökning och sidläsning är på för den här chatten",
+    "off": "Slå på webbsökning och sidläsning för den här chatten",
+    "ariaLabel": "Webbåtkomst",
+    "searchUnavailable": "Den här modellen kan inte söka på webben utan en söknyckel.",
+    "addSearchKey": "Lägg till en söknyckel",
+    "needsKey": "Den här modellen behöver en söknyckel för att söka på webben. Den kan fortfarande läsa sidor du länkar till."
+  },
+  "messageActions": {
+    "edit": "Redigera meddelandet",
+    "regenerate": "Generera om svaret",
+    "retry": "Försök igen",
+    "editingLatest": "Du redigerar ditt senaste meddelande. När du skickar det ersätts svaret.",
+    "editingEarlier": "Du redigerar ett tidigare meddelande. När du skickar det startar en ny chatt därifrån, och den här chatten finns kvar i Historik.",
+    "cancelEdit": "Avbryt redigeringen",
+    "replaceTitle": "Vill du ersätta det här svaret?",
+    "replaceDescription_one": "Svaret ändrade {{count}} fil. Ändringen finns kvar i ditt projekt, men dess ångra-kort försvinner med svaret.",
+    "replaceDescription_other": "Svaret ändrade {{count}} filer. Ändringarna finns kvar i ditt projekt, men deras ångra-kort försvinner med svaret.",
+    "replaceConfirm": "Ersätt svaret",
+    "forked": "Startade en ny chatt från det redigerade meddelandet.",
+    "failed": "Det gick inte att skicka meddelandet igen."
+  },
+  "noteScope": {
+    "notesOnly": "Bara i en anteckningsassistent.",
+    "tools": {
+      "readNote": "Läser den öppna anteckningen, inklusive förslag som väntar på granskning.",
+      "proposeNoteEdits": "Föreslår ändringar i den öppna anteckningen som du kan godkänna eller avvisa.",
+      "searchNotes": "Söker i alla dina anteckningar.",
+      "listKnowledgeNotes": "Listar dina anteckningar efter tagg eller projekt.",
+      "readNoteById": "Läser en annan anteckning.",
+      "createNote": "Skapar en ny anteckning.",
+      "relatedProjectFiles": "Listar filerna i projektet som anteckningen är länkad till.",
+      "readRelatedProjectFile": "Läser en fil från projektet som anteckningen är länkad till.",
+      "searchRelatedProject": "Söker i projektet som anteckningen är länkad till."
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"args":[],"deps":["catchfile","ifluatex","pdftexcmds","shellesc"],"envs":[],"keys":{},"macros":[{"name":"cygwinname"},{"name":"linuxname"},{"name":"macosxname"},{"name":"notwindowsname"},{"name":"platformname"},{"name":"unknownplatform"},{"name":"windowsname"}]}

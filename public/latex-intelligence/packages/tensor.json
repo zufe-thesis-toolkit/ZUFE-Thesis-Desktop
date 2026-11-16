@@ -1,0 +1,1 @@
+{"args":["\\usepackage/tensor#c"],"deps":[],"envs":[],"keys":{"\\usepackage/tensor#c":["align","nosmash","nostrut","text"]},"macros":[{"name":"indexmarker"},{"name":"indices"},{"name":"massnumFont"},{"name":"nuclide"},{"name":"nuclide","snippet":"nuclide[${1:opt}]"},{"name":"nuclideFont"},{"name":"tensor"},{"name":"tensorSmash"},{"name":"tensorStrut"}]}

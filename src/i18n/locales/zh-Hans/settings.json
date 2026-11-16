@@ -1,0 +1,2648 @@
+{
+  "ai": {
+    "agents": {
+      "bridgePathLabel": "可执行文件",
+      "bridgeSourceLabel": "来源",
+      "bridgeTitle": "ACP 桥接",
+      "bridgeUnresolved": "尚未解析到桥接可执行文件。",
+      "checkAgain": "再次检查",
+      "checkFailedTitle": "无法检查已安装的代理",
+      "checkInstalled": "检查已安装的代理",
+      "checkingAction": "检查中",
+      "checkingDescription": "Oleafly 正在检查此电脑上的命令行工具，这可能需要一点时间。",
+      "checkingInstalled": "正在检查已安装的代理",
+      "checkingTitle": "正在查找命令行代理",
+      "cliPathLabel": "检测位置",
+      "cliTitle": "命令行工具",
+      "copySignInCommand": "复制登录命令",
+      "emptyDescription": "安装受支持的命令行代理后，再次检查。",
+      "emptyTitle": "未找到命令行代理",
+      "custom": {
+        "description": "粘贴代理定义，注册 Oleafly 未内置的代理。",
+        "hint": "粘贴包含固定版本 npm 或 uv 包、已验证二进制文件或已安装可执行文件的代理定义。请勿将密码和 API 密钥写入此 JSON。",
+        "label": "注册自定义代理",
+        "submit": "注册定义",
+        "title": "添加自定义代理",
+        "useExample": "使用示例"
+      },
+      "install": {
+        "confirm": "安装",
+        "description": "Oleafly 会将此固定版本的包下载到自己的代理文件夹。当你开始对话时，代理将使用你的 CLI 账户运行。",
+        "installing": "正在安装",
+        "location": "Oleafly 代理文件夹，{{id}}/{{version}}",
+        "locationLabel": "安装位置",
+        "packageLabel": "软件包",
+        "title": "安装 {{name}} 桥接 {{version}}"
+      },
+      "installBridge": "安装桥接程序",
+      "installBridgeNextStep": "先安装 ACP 桥接程序，然后通过命令行工具登录。",
+      "intro": "Claude Code、Codex 和 Gemini CLI 等命令行代理通过 Agent Client Protocol (ACP) 连接。部分代理需要桥接程序，它是 Oleafly 安装的一个小型适配器，让 Oleafly 能与它们通信。每个代理自行管理其模型、工具和登录，API 提供商设置保持独立。请使用官方 CLI 账户登录：Oleafly 不会导入账户令牌，也不会估算订阅配额。",
+      "nextStepTitle": "下一步",
+      "notReported": "未报告",
+      "notice": {
+        "installed": "{{name}} 已安装。开始对话前，请先通过其 CLI 登录。",
+        "registered": "{{name}} 已注册。注册不会安装或启动它。",
+        "removed": "代理定义已移除。已安装的文件和已保存的对话仍可使用。",
+        "terminalOpen": "项目终端已打开。请运行为该代理显示的登录命令，然后重新连接对话。"
+      },
+      "openSignInTerminal": "打开登录终端",
+      "openTerminal": "打开终端",
+      "platformLabel": "平台",
+      "refreshingStatus": "正在刷新代理状态。当前列表会保持不变。",
+      "registry": {
+        "description": "在 ACP 注册表中搜索其他团队发布的 CLI 代理。",
+        "hideDistribution": "隐藏分发",
+        "register": "注册代理",
+        "registered": "已注册",
+        "reviewHint": "注册表条目由发布者提供，用于描述相应软件。在注册或安装前，请先审查其分发内容。",
+        "search": "搜索",
+        "searchLabel": "查找 CLI 代理",
+        "searchPlaceholder": "搜索 CLI 代理",
+        "searching": "正在搜索",
+        "showDistribution": "显示分发信息",
+        "title": "查找更多代理"
+      },
+      "sectionLabel": "CLI 代理",
+      "signInCommandLabel": "登录命令",
+      "versionLabel": "版本",
+      "updateBridge": "更新桥接",
+      "program": {
+        "label": "程序",
+        "bridgeLabel": "{{cli}} 程序",
+        "notFound": "未在这台电脑上找到",
+        "bridgeDefault": "桥接程序使用自带的副本。",
+        "source": {
+          "auto": "自动检测到",
+          "override": "由你选择",
+          "managed": "由 Oleafly 安装"
+        },
+        "choose": "选择…",
+        "test": "测试",
+        "testing": "正在测试",
+        "saving": "正在保存",
+        "useAutomatic": "使用自动检测",
+        "useAnyway": "仍然使用",
+        "inputLabel": "{{name}} 的位置",
+        "pathPlaceholder": "例如：{{example}}",
+        "saved": "已保存。Oleafly 将使用此程序。",
+        "skippedTitle": "Oleafly 跳过的文件",
+        "skippedReason": {
+          "notFound": "不存在",
+          "isDirectory": "文件夹",
+          "notExecutable": "无法启动",
+          "unsupportedScript": "不支持的脚本类型",
+          "guiProgram": "桌面应用",
+          "interpreter": "shell 或运行时",
+          "networkPath": "网络位置"
+        },
+        "check": {
+          "ready": "{{name}} {{version}} 已启动并作出响应。",
+          "readyNoVersion": "{{name}} 已启动并作出响应。",
+          "notFound": "在 {{path}} 找不到文件。",
+          "isDirectory": "{{path}} 是文件夹。请选择其中的程序文件。",
+          "powershellScript": "无法启动 PowerShell 脚本。请选择 {{command}}.cmd 或 {{command}}.exe。",
+          "unsupportedScript": "Oleafly 无法直接启动 {{file}}。请选择 {{command}}.exe。",
+          "notExecutable": "{{path}} 不是 Oleafly 能启动的程序。",
+          "guiProgram": "{{path}} 是桌面应用。请选择命令行程序。",
+          "interpreter": "{{path}} 是 shell 或脚本运行时。请选择 {{name}} 程序本身。",
+          "networkPath": "{{path}} 位于网络位置。请选择这台电脑上的程序。",
+          "cliMissing": "Oleafly 无法运行 {{cli}}。请选择 {{cli}} 程序。",
+          "bridgeMissing": "{{name}} 的桥接程序尚未安装。",
+          "nodeMissing": "{{name}} 需要 Node.js，但 Oleafly 找不到它。",
+          "nodeTooOld": "{{name}} 需要较新版本的 Node.js。",
+          "startFailed": "无法启动 {{name}}。",
+          "timeout": "{{name}} 已启动，但未能及时响应。",
+          "exited": "{{name}} 在响应前就已停止。",
+          "notAcp": "{{name}} 已启动，但 Oleafly 无法理解它的回复。",
+          "needsSignIn": "{{name}} 可以正常工作。开始对话前请先登录。",
+          "sessionFailed": "{{name}} 已启动，但无法打开对话。"
+        },
+        "getNode": "获取 Node.js",
+        "copyDetails": "复制详细信息",
+        "signIn": "登录",
+        "afterSignIn": "请在终端中完成登录，然后重新测试程序。"
+      },
+      "experimental": {
+        "title": "实验性",
+        "description": "这些功能使用 Agent Client Protocol 的草案部分，可能会更改或停止工作。",
+        "v2": "可用时使用 ACP v2",
+        "v2Description": "支持第 2 版草案的代理会使用它。其他代理继续使用第 1 版。",
+        "providers": "允许代理使用我的 Oleafly API 密钥",
+        "providersDescription": "能够转发模型调用的代理会使用你在其卡片上选择的密钥。该密钥只会发送给该代理的进程。"
+      },
+      "inactivity": {
+        "label": "代理无响应多久后停止",
+        "description": "代理在这段时间内没有发送任何内容时，Oleafly 会停止它。你可以重新连接。",
+        "minutes_other": "{{count}} 分钟"
+      },
+      "protocolLabel": "协议",
+      "remembered": {
+        "title": "记住的选择",
+        "effort": "推理强度：{{name}}",
+        "mode": "模式：{{name}}",
+        "forget": "忘记",
+        "none": "新对话会使用代理的默认设置。"
+      },
+      "providers": {
+        "label": "使用我的 Oleafly API 密钥",
+        "off": "关闭（代理自行登录）",
+        "note": "对话开始时，Oleafly 会把密钥发送给此代理，并且不会将其写入记录。",
+        "unavailable": "请在“设置 → AI 助手 → 提供商与密钥”中添加 API 密钥，才能在这里使用。"
+      },
+      "hermes": {
+        "title": "此项目的 Hermes 配置文件",
+        "default": "默认配置文件（共享）",
+        "project": "项目配置文件",
+        "remote": "通过 SSH 远程运行",
+        "profileName": "配置文件 {{name}}",
+        "memory": "项目记忆",
+        "memoryDescription": "Hermes 会在此项目的不同对话之间记住信息。",
+        "toolGateway": "Tool Gateway",
+        "toolGatewayDescription": "使用你的 Nous 订阅中托管的网页搜索、图像、语音和浏览器工具。",
+        "status": {
+          "ready": "网关正在运行",
+          "starting": "网关正在启动",
+          "stopped": "网关已停止",
+          "unknown": "网关状态未知",
+          "outdated": "请更新 Hermes 以检查网关"
+        },
+        "refresh": "重新检查",
+        "keepsRunning": "断开 Oleafly 的连接永远不会停止网关。",
+        "host": "主机",
+        "port": "端口",
+        "folder": "那台机器上的项目文件夹",
+        "command": "Hermes 命令",
+        "remoteProfile": "配置文件（可选）",
+        "test": "测试连接",
+        "testOk": "已连接：{{version}}",
+        "save": "保存",
+        "sshNote": "Oleafly 只使用你的 SSH 密钥登录。",
+        "folderHint": "那台机器上的完整路径，例如 /home/ada/paper。",
+        "needsValid": "“测试连接”和“保存”需要这些字段的有效值：{{fields}}。",
+        "unsavedEdit": "尚未保存。请保存以使用这些更改。",
+        "unsavedMode": "尚未保存。保存之前，此项目会继续使用：{{mode}}。",
+        "errors": {
+          "hostRequired": "请输入主机名或 user@host。",
+          "hostInvalid": "只能使用字母、数字、点、短横线和 @，且不能以短横线开头。",
+          "port": "请使用 1 到 65535 之间的端口。",
+          "folderRequired": "请输入那台机器上项目文件夹的完整路径。",
+          "folderInvalid": "请使用以 / 开头的完整路径。",
+          "command": "请使用 hermes，或以 / 开头的完整路径。",
+          "profile": "只能使用小写字母、数字、短横线和下划线。"
+        }
+      }
+    },
+    "approvals": {
+      "file": {
+        "description": "此文件位于 ~/.oleafly/approvals.toml，作用于本设备上的所有项目。拒绝规则在所有审批模式下都会阻止相应工具。允许规则仅在自定义模式下生效。",
+        "discard": "丢弃更改",
+        "emptyFile": "文件目前为空。",
+        "help": {
+          "comments": "在此处保存时，以 # 开头的注释会被保留，但在审批卡片上选择“在此项目中始终允许”会重写文件，注释不会保留。",
+          "modes": "第一个表 <modesTable>\"$approval_modes\"]</modesTable> 为每个项目设置审批模式：<ask>\"ask-for-approval\"</ask>、<approve>\"approve-for-me\"</approve>、<full>\"full-access\"</full> 或 <custom>\"custom\"</custom>。未列出的项目使用“为我审批”。",
+          "openProject": "当前打开的项目是 {{name}}，其 id 为 <projectId>{{id}}</projectId>。",
+          "projectIds": "项目 id 即 ~/.oleafly/projects 下的文件夹名称。",
+          "rules": "接下来，每个项目 id 各有一个表，为每个工具定义一条规则：<allow>\"allow\"</allow> 表示不经询问直接运行工具，<deny>\"deny\"</deny> 表示拒绝运行。拒绝规则在所有模式下都生效，包括“完全访问权限”。允许规则仅在自定义模式下生效。",
+          "toolNames": "可使用的工具名称：<names>{{names}}</names>，以及“工具”列表中任意 MCP 工具的完整名称。"
+        },
+        "helpToggle": "文件的工作原理",
+        "insertExample": "插入示例",
+        "reload": "重新加载",
+        "saved": "已保存。规则将在下一次工具调用时生效。",
+        "saving": "正在保存",
+        "title": "审批规则文件"
+      },
+      "project": {
+        "allowed": "始终允许",
+        "denied": "始终拒绝",
+        "description": "{{name}} 的已保存规则。被拒绝的工具在所有审批模式下都会保持阻止状态。被允许的工具仅在“自定义”模式下跳过提示。移除规则后，该工具将使用标准风险策略。",
+        "empty": "还没有已保存的规则。在审批提示上使用“在此项目中始终允许”即可添加。",
+        "removeRule": "移除 {{tool}} 的规则",
+        "thisProject": "此项目",
+        "title": "工具审批"
+      }
+    },
+    "budget": {
+      "clear": "清除预算",
+      "inputLabel": "AI 预算（美元）",
+      "inputPlaceholder": "无预算",
+      "limit": "达到预算后将暂停运行。",
+      "save": "保存预算",
+      "spent": "目前预估花费：{{amount}}。达到预算后将暂停运行。",
+      "title": "AI 预算"
+    },
+    "customProvider": {
+      "addDescription": "通过基础 URL 连接任何兼容 OpenAI 的端点。",
+      "addTitle": "添加自定义提供商",
+      "baseUrlLabel": "基础 URL",
+      "baseUrlNote": "已保存的 API 密钥不会发送到新地址。请重新输入，如果新服务器不需要密钥，也可以留空。",
+      "baseUrlPlaceholder": "https://api.example.com/v1",
+      "discovery": {
+        "auth": "{{url}} 拒绝了该 API 密钥。",
+        "rejected": "{{url}} 没有返回模型列表。大多数本地服务器需要在地址末尾加上 /v1，例如 http://localhost:13305/v1。",
+        "timeout": "{{url}} 列出模型耗时过长。",
+        "unreachable": "无法连接到 {{url}}。请检查服务器是否正在运行，地址是否正确。",
+        "unreadable": "{{url}} 已响应，但没有列出任何模型。请检查服务器是否已下载模型。"
+      },
+      "editDescription": "更改名称或基础 URL。",
+      "editTitle": "编辑自定义提供商",
+      "errors": {
+        "addFailed": "无法添加该提供商。",
+        "baseUrlCredentials": "请把密钥填在 API 密钥字段中，不要放进 URL。",
+        "baseUrlHost": "URL 缺少主机名。",
+        "baseUrlInvalid": "请输入完整的 URL，例如 https://api.example.com/v1 或 http://localhost:1234/v1。",
+        "baseUrlProtocol": "请使用 https://，本地服务器可使用 http://。",
+        "baseUrlQuery": "请删除 ? 及其后的所有内容。",
+        "baseUrlRequired": "必须填写基础 URL。",
+        "idFormat": "只能使用小写字母、数字和连字符，例如 acme。",
+        "idRequired": "必须填写 ID。",
+        "idTooLong": "请使用不超过 64 个字符。",
+        "nameRequired": "必须填写名称。",
+        "saveFailed": "无法保存该提供商。"
+      },
+      "idLabel": "ID",
+      "idPlaceholder": "acme",
+      "keyLabel": "API 密钥（可选）",
+      "keyLabelKeepSaved": "API 密钥（留空则保留已保存的密钥）",
+      "keyPlaceholder": "如无需密钥请留空",
+      "keyPlaceholderStored": "除非输入新密钥，否则已保存的密钥保持不变。",
+      "namePlaceholder": "Acme",
+      "presetsLabel": "常用提供商",
+      "reasoningEffortDescription": "如果服务器接受 reasoning_effort 字段，请开启此项。之后聊天中的推理强度菜单会提供低、中、高三档。",
+      "reasoningEffortLabel": "发送推理强度",
+      "saveAnyway": "仍然保存",
+      "submitAdd": "添加提供商",
+      "submitAddAnyway": "添加但不含模型"
+    },
+    "instructions": {
+      "capabilitiesTitle": "代理能力",
+      "customDescription": "会作为你的个人风格和偏好添加到每个 AI 请求中。助手会在内置行为的基础上遵循这些内容，它们无法覆盖助手的工具或安全规则。",
+      "customPlaceholder": "例如：始终用英式英语写作。解释保持简短。列表优先使用 enumitem 宏包。",
+      "customTitle": "自定义指令",
+      "defaultModelDescription": "每当你开始新聊天时都会使用该模型。你仍可在聊天面板中为单个对话切换模型。",
+      "defaultModelTitle": "默认聊天模型",
+      "pdfCaptureDescription": "允许代理栅格化编译后的页面（verify_pdf_pages）以进行视觉版式检查。如果你不希望向提供商发送页面图像，请关闭此选项。",
+      "pdfCaptureLabel": "允许 AI 捕获 PDF 页面",
+      "reasoningSummariesDescription": "先思考再回答的模型会发送其推理过程的简短摘要。适用于 Anthropic 和 OpenAI 模型。",
+      "reasoningSummariesLabel": "显示推理摘要",
+      "save": "保存指令",
+      "saved": "已保存",
+      "toolsHint": "例如，你可以让它“修复 LaTeX 错误”、“添加 Publications 章节”或“重新编译并检查 PDF”。",
+      "toolsTitle": "助手目前支持以下工具"
+    },
+    "models": {
+      "addError": {
+        "duplicate": "该模型已在列表中。",
+        "empty": "请输入模型 ID。",
+        "spaces": "模型 ID 不能包含空格。"
+      },
+      "addPlaceholder": "添加模型 ID",
+      "changeSummary": "已添加 {{added}} 个，已移除 {{removed}} 个",
+      "custom": "自定义",
+      "deleteAriaLabel": "删除模型 {{model}}",
+      "deleteDialog": {
+        "description": "要从该提供商的模型列表中移除“{{model}}”吗？内置模型可通过“恢复默认”找回。自定义模型可按 ID 再次添加。",
+        "title": "删除模型"
+      },
+      "deleteTooltip": "删除模型",
+      "disableAll": "全部禁用",
+      "empty": "还没有模型。请在下方添加一个。",
+      "enableAll": "全部启用",
+      "enabledCount": "已启用 {{enabled}}/{{total}} 个",
+      "invalidKey": "API 密钥无效。",
+      "metadata": {
+        "refreshFailed": "无法刷新模型数据。",
+        "unknownDate": "未知日期",
+        "updated": "模型数据更新于 {{date}}",
+        "updatedBundled": "模型数据更新于 {{date}}，随应用附带",
+        "updatedFromCache": "模型数据更新于 {{date}}，来自上次下载"
+      },
+      "noChanges": "无更改",
+      "refresh": "刷新",
+      "refreshThrottled": "刚刚已刷新。请在 {{seconds}} 秒后重试",
+      "restore": "恢复默认",
+      "restoreTooltip": "重新添加该提供商的内置模型",
+      "title": "模型",
+      "unreachable": "无法连接到提供商。",
+      "unreadableList": "提供商返回了 Oleafly 无法读取的模型。",
+      "updated": "更新于 {{time}}"
+    },
+    "personas": {
+      "addStarter": "添加人设",
+      "addStarterFailed": "无法添加 {{name}}。{{error}}",
+      "addStarterNamed": "添加人设 {{name}}",
+      "colors": {
+        "forest": "森林绿",
+        "grape": "葡萄紫",
+        "ocean": "海洋蓝",
+        "slate": "石板灰",
+        "sunset": "日落橙"
+      },
+      "create": "创建人设",
+      "delete": "删除人设",
+      "deleteDescription": "要删除“{{name}}”吗？其指令将被永久移除，使用它的聊天将回退到你的默认指令。",
+      "deleteNamed": "删除人设 {{name}}",
+      "description": "可复用的指令，用于定义助手的工作方式。在聊天中可为任务选择一个。选中期间，它会替换你的默认指令。",
+      "edit": "编辑人设",
+      "editNamed": "编辑人设 {{name}}",
+      "empty": "尚未添加人设。",
+      "form": {
+        "color": "颜色",
+        "create": "创建",
+        "createTitle": "创建人设",
+        "description": "设置可复用的指令，定义助手的工作方式。",
+        "editTitle": "编辑人设",
+        "instructions": "指令",
+        "instructionsPlaceholder": "审查我的写作是否清晰，并优先列出最重要的问题",
+        "namePlaceholder": "简洁编辑",
+        "required": "名称和指令为必填项。",
+        "saveFailed": "无法保存该人设。"
+      },
+      "starters": {
+        "criticalReviewer": "找出论证、方法、证据和表述中的弱点。",
+        "documentEditor": "对行文、结构、引用以及 LaTeX 或 Typst 源码进行有针对性的稳妥修改。",
+        "figure": "用 LaTeX 中的 TikZ 或 Typst 中的 CeTZ 生成出版级质量的图片和图表。",
+        "researchWriter": "起草并组织学术文本，不虚构证据或引用。"
+      },
+      "suggestedDescription": "从其中一个开始，然后编辑其指令以适应你的工作流。",
+      "suggestedTitle": "推荐人设",
+      "title": "人设"
+    },
+    "providers": {
+      "addCustom": "添加自定义提供商",
+      "badge": {
+        "connected": "已连接",
+        "notRunning": "未运行",
+        "running": "运行中",
+        "suggested": "推荐"
+      },
+      "blurbs": {
+        "anthropic": "Claude 模型，擅长代码与写作。",
+        "custom": "自定义提供商",
+        "deepseek": "DeepSeek V4 模型",
+        "google": "来自 Google AI Studio 的 Gemini 模型。",
+        "groq": "开源模型推理，速度极快。",
+        "mistral": "Mistral 与 Codestral 模型。",
+        "ollama": "在你的电脑上运行模型。无需密钥，只需安装 Ollama 并拉取一个模型。",
+        "openai": "GPT 模型。",
+        "openrouter": "一个密钥即可访问多家实验室的模型。",
+        "perplexity": "Sonar 模型，支持实时联网检索。",
+        "xai": "来自 xAI 的 Grok 模型。",
+        "zai": "通过 Z.AI GLM Coding Plan 订阅使用 GLM 模型。"
+      },
+      "deleteKeyAriaLabel": "删除 {{provider}} 密钥",
+      "deleteKeyTooltip": "删除密钥",
+      "docs": "文档",
+      "editAriaLabel": "编辑 {{provider}}",
+      "editTooltip": "编辑名称或端点",
+      "getKey": "获取密钥",
+      "intro": "在下方连接你使用的提供商。密钥仅存储在本地。保存后即设为默认。你可以通过聊天面板的下拉菜单切换已配置的提供商和模型。",
+      "keyPlaceholder": "在此粘贴你的 API 密钥",
+      "modelLabel": "模型",
+      "ollama": {
+        "active": "使用中",
+        "changeHost": "更改主机（高级）",
+        "check": "检测 Ollama",
+        "checking": "正在检查…",
+        "disconnect": "断开连接",
+        "hideHost": "隐藏主机",
+        "installedHint": "Ollama 已安装在本机。启动需要一点时间。",
+        "modelPlaceholder": "选择要使用的模型",
+        "noModels": "Ollama 正在运行，但尚未安装任何模型。请运行 <pull>ollama pull llama3.2</pull>，然后重新检测。",
+        "noneResponding": "在 <host>{{host}}</host> 上没有 Ollama 响应。",
+        "notChecked": "尚未检测",
+        "notDetected": "未检测到",
+        "recheck": "重新检测",
+        "runningModels_other": "运行中 · {{count}} 个模型",
+        "setupSteps": "1. 从 <download>ollama.com <icon></icon></download> 安装 · 2. 它会自动启动（或运行 <serve>ollama serve</serve>）· 3. 拉取一个模型，例如 <pull>ollama pull llama3.2</pull> · 4. 重新检测。",
+        "start": "启动 Ollama"
+      },
+      "removeAriaLabel": "移除 {{provider}}",
+      "removeDialog": {
+        "description": "要移除“{{provider}}”吗？其保存的密钥和模型列表也会一并删除。",
+        "title": "移除自定义提供商"
+      },
+      "removeTooltip": "移除自定义提供商",
+      "replaceKey": "更换密钥",
+      "status": {
+        "error": "错误：{{message}}",
+        "errorFallback": "无法验证密钥。",
+        "valid": "密钥有效。下方模型已就绪。",
+        "validating": "正在检查密钥…"
+      }
+    },
+    "section": {
+      "agentsLoading": "正在加载代理…",
+      "errors": {
+        "invalidKey": "API 密钥无效。",
+        "keyNotKept": "基础 URL 已保存，但密钥未保存。请重新输入密钥。",
+        "providerGone": "该提供商已不存在。",
+        "providerIdInUse": "该提供商 ID 已被使用。"
+      },
+      "messages": {
+        "keyRemoved": "{{provider}} 密钥已移除。",
+        "keyRemovedAccessDisabled": "{{provider}} 密钥已移除。AI 访问已禁用。",
+        "keySavedCheckedOnUse": "{{provider}} 密钥已保存。将在首次使用时验证。",
+        "keySavedModelsNotListed": "{{provider}} 密钥已保存，但没有列出任何模型。{{reason}}",
+        "ollamaConnected": "Ollama 已连接 · {{model}}",
+        "preferencesReset": "AI 助手偏好设置已恢复为默认值。",
+        "providerAdded": "{{provider}} 已添加。",
+        "providerAddedAt": "{{provider}} 已添加到 {{url}}。",
+        "providerAddedWithoutModels": "{{provider}} 已添加，但没有模型。请在下方按名称添加模型。",
+        "providerConnected": "{{provider}} 已连接。",
+        "providerUpdated": "{{provider}} 已更新。",
+        "providerUpdatedWithoutModels": "{{provider}} 已更新。其模型列表无法刷新。"
+      },
+      "reset": {
+        "confirmWithProject": "将 AI 助手偏好设置恢复为默认值，包括模型可用性、已启用的技能和本项目的预算。当前提供商和模型、提供商密钥、人设、审批规则、使用历史以及 MCP 服务器将保持不变。",
+        "confirmWithoutProject": "将 AI 助手偏好设置恢复为默认值，包括模型可用性和已启用的技能。当前提供商和模型、提供商密钥、人设、审批规则、使用历史以及 MCP 服务器将保持不变。",
+        "sectionName": "AI 助手"
+      },
+      "tabs": {
+        "agents": "CLI 代理",
+        "instructions": "指令",
+        "mcp": "MCP",
+        "personas": "人设",
+        "providers": "提供商与密钥",
+        "skills": "技能"
+      }
+    },
+    "skills": {
+      "addFolder": "添加文件夹",
+      "addFolderDialogTitle": "添加技能文件夹",
+      "catalog": {
+        "allDomains": "全部",
+        "description": "面向特定研究领域的额外技能。安装后即可将其添加到上方列表。",
+        "domainFilterLabel": "按领域筛选技能库",
+        "empty": "目录中没有可安装的额外技能。",
+        "install": "安装",
+        "loading": "正在加载目录…",
+        "messages": {
+          "installed": "已安装 {{name}}。",
+          "removed": "已移除 {{name}}。"
+        },
+        "progress": {
+          "downloading": "正在下载…",
+          "downloadingPercent": "正在下载 {{percent}}%",
+          "extracting": "正在解压…",
+          "extractingPercent": "正在解压 {{percent}}%",
+          "failed": "安装失败。",
+          "finishing": "正在完成安装…"
+        },
+        "refresh": "刷新",
+        "source": {
+          "bundled": "内置目录",
+          "bundledOffline": "内置目录，无法连接网络。",
+          "cached": "来自 cdn.oleafly.com 的缓存目录，上次获取于 {{when}}。",
+          "cachedOffline": "来自 cdn.oleafly.com 的缓存目录，上次获取于 {{when}}，无法连接网络。",
+          "cachedUnknown": "来自 cdn.oleafly.com 的缓存目录，上次获取时间未知。",
+          "cachedUnknownOffline": "来自 cdn.oleafly.com 的缓存目录，上次获取时间未知，无法连接网络。",
+          "remote": "来自 cdn.oleafly.com 的目录，获取于 {{when}}。",
+          "remoteUnknown": "来自 cdn.oleafly.com 的目录，获取时间未知。"
+        },
+        "title": "领域技能库",
+        "uninstall": "卸载",
+        "update": "更新"
+      },
+      "changedForProject": "已为此项目更改",
+      "createSkill": "创建技能",
+      "description": "助手只会在需要时才加载技能的完整指令，若你在聊天中输入 /skill-id 则会立即加载。在这里开启的技能会在所有项目中生效。如果只想在当前打开的项目中更改，请切换到“此项目”。",
+      "editAria": "编辑 {{name}}",
+      "editor": {
+        "createDescription": "在你的 Oleafly 技能文件夹中创建 SKILL.md 草稿。",
+        "createTitle": "创建技能",
+        "descriptionPlaceholder": "检查每个论断是否有依据",
+        "editDescription": "完善存储在 SKILL.md 中的元数据和指令。",
+        "editTitle": "编辑技能",
+        "instructions": "指令",
+        "instructionsHint": "留空可创建最简指令框架。",
+        "instructionsPlaceholder": "列出使用此技能的时机，以及助手应遵循的步骤",
+        "namePlaceholder": "论断检查器",
+        "requiredAll": "名称、描述和指令为必填项。",
+        "requiredBasics": "名称和描述为必填项。",
+        "submitCreate": "创建"
+      },
+      "empty": "未找到技能。可添加文件夹，或新建技能。",
+      "fileCount_other": "{{count}} 个文件",
+      "groups": {
+        "shelf": "领域技能库",
+        "user": "你的技能"
+      },
+      "invalidBadge": "无效",
+      "loadFailed": "无法加载技能。{{message}}",
+      "loading": "正在加载技能…",
+      "messages": {
+        "added": "已添加 {{name}}。",
+        "created": "已创建 {{name}}。",
+        "editorClosed": "技能编辑器已关闭。",
+        "removed": "已移除 {{name}}。",
+        "saved": "已保存 {{name}}。",
+        "updated": "已更新 {{name}}。"
+      },
+      "missingDescription": "此技能需要填写描述。",
+      "phases": {
+        "authoring": "撰写",
+        "communication": "沟通",
+        "figures": "图片",
+        "research": "研究",
+        "review": "审阅",
+        "submission": "投稿",
+        "tooling": "工具"
+      },
+      "removeAria": "移除 {{name}}",
+      "removeDialog": {
+        "description": "要从 Oleafly 中移除“{{name}}”及其文件夹吗？此操作无法撤销。",
+        "title": "移除技能"
+      },
+      "resetProject": "重置",
+      "resetProjectAria": "将 {{name}} 恢复为所有项目的设置",
+      "scope": {
+        "device": "所有项目",
+        "label": "设置的适用范围",
+        "project": "此项目"
+      },
+      "search": {
+        "ariaLabel": "搜索技能和领域技能库",
+        "empty": "没有匹配的技能",
+        "placeholder": "搜索技能"
+      },
+      "share": {
+        "description": "将你的技能链接到此计算机上其他编码代理已在读取的文件夹，这样你只需编写一次技能，每个代理都能使用。",
+        "emptyBody": "未在此计算机上找到其他代理文件夹。",
+        "status": {
+          "linked": "已链接 {{linked}}/{{total}} 个",
+          "undetected": "未在此设备上找到",
+          "unsupported": "此系统不支持"
+        },
+        "summary": {
+          "checking": "正在检查代理文件夹",
+          "linked_other": "已链接 {{linked}}/{{count}} 个代理",
+          "none": "未找到其他代理文件夹"
+        },
+        "title": "与此计算机上的其他代理共享技能"
+      },
+      "source": {
+        "added": "已添加",
+        "bundled": "内置",
+        "catalog": "已安装"
+      },
+      "tier": {
+        "credits": "{{credits}} 起",
+        "native": "Oleafly 工作流",
+        "shelf": "领域货架技能",
+        "shelfWithLicense": "领域货架，{{license}}",
+        "user": "你的自定义技能",
+        "vendored": "第三方技能"
+      },
+      "title": "技能",
+      "updateAction": "更新",
+      "updateDialog": {
+        "description": "要将“{{name}}”替换为最新内置版本吗？其文件的所有本地修改都将丢失。",
+        "title": "更新技能"
+      },
+      "useInAllProjectsAria": "在所有项目中使用 {{name}}",
+      "useInProjectAria": "在此项目中使用 {{name}}",
+      "validateAria": "验证 {{name}}",
+      "shadowNote": "此技能有更新的 Oleafly 版本可用。",
+      "replaceAction": "使用 Oleafly 版本",
+      "replaceTitle": "替换你的 {{name}} 副本？",
+      "replaceBody": "你的副本会移到备份文件夹，不会删除任何内容。",
+      "replaced": "你的副本位于 {{path}}。"
+    },
+    "tools": {
+      "tabLabel": "工具",
+      "loading": "正在加载工具设置…",
+      "modelTitle": "工具所用模型",
+      "modelDescription": "图片转 LaTeX、公式图片和扫描 PDF 会使用此模型。自动选择会使用 Ollama，因此图片会留在这台计算机上。如果 Ollama 未运行，或没有能读取图片的模型，编辑器中的图片转 LaTeX 和图片转 Typst 会改为把图片发送给助手的模型。还可以选择已连接的命令行代理，例如 Claude Code。它使用现有的登录信息，无需 API 密钥。",
+      "ocrHint": "要获得最佳本地效果，请在 Ollama 中拉取 OCR 模型：",
+      "mathpix": {
+        "title": "Mathpix",
+        "description": "可选。Mathpix 可读取公式、表格和扫描 PDF，并按图片和页数向你自己的 Mathpix 账户计费。",
+        "docs": "获取 Mathpix 密钥",
+        "appIdLabel": "应用 ID",
+        "appKeyLabel": "应用密钥",
+        "save": "保存密钥",
+        "remove": "移除密钥",
+        "connected": "已连接为 {{appId}}",
+        "saved": "Mathpix 密钥已保存。",
+        "removed": "Mathpix 密钥已移除。",
+        "privacy": "Oleafly 会要求 Mathpix 不保留你的图片，并在读取结果后从 Mathpix 删除每个 PDF。"
+      }
+    }
+  },
+  "appearance": {
+    "app": {
+      "accent": {
+        "description": "用于按钮、选中内容和编辑器光标。",
+        "label": "强调色",
+        "swatchAriaLabel": "{{name}} 强调色"
+      },
+      "appIcon": {
+        "about": "应用图标显示的位置",
+        "aurora": "极光",
+        "blue": "蓝色",
+        "classic": "经典",
+        "coral": "珊瑚",
+        "description": "选择 Oleafly 打开时在程序坞或任务栏中显示的图标。",
+        "iridescent": "幻彩",
+        "label": "应用图标",
+        "light": "浅色",
+        "mint": "薄荷",
+        "note": "Finder、“开始”菜单和应用启动器仍显示默认图标。",
+        "ocean": "海洋",
+        "pastel": "粉彩",
+        "prism": "棱镜",
+        "sunset": "日落"
+      },
+      "bgPattern": {
+        "description": "选择项目架背后的图案。",
+        "dots": "圆点",
+        "grid": "网格",
+        "label": "背景图案"
+      },
+      "dock": {
+        "bottom": "底部",
+        "description": "选择程序坞在主屏幕上的位置。",
+        "label": "程序坞位置",
+        "left": "左侧",
+        "right": "右侧"
+      },
+      "font": {
+        "description": "为菜单、面板和对话框选择电脑上已安装的任意字体。",
+        "label": "应用字体"
+      },
+      "fontSize": {
+        "description": "调整菜单、面板和按钮中的文字大小。",
+        "label": "应用字体大小"
+      },
+      "zoom": {
+        "description": "放大或缩小整个 Oleafly，包括编辑器和 PDF。",
+        "label": "缩放",
+        "option": "{{value}}%"
+      },
+      "theme": {
+        "description": "“跟随系统”会随操作系统外观的变化自动切换。",
+        "label": "外观"
+      }
+    },
+    "customTheme": {
+      "cleared": "主题自定义已清除。",
+      "customCss": {
+        "description": "可选的声明仅在应用内生效。规则、导入和 URL 会被阻止。",
+        "label": "限定作用域的 CSS 声明"
+      },
+      "darkRestored": "深色令牌已恢复。",
+      "description": "分别为各模式调整应用的颜色令牌。更改会保存在本地，并立即生效。",
+      "exportTheme": "导出主题",
+      "fileTooLarge": "主题文件超过 128 KiB。",
+      "importFileAriaLabel": "导入主题文件",
+      "importTheme": "导入主题",
+      "imported": "主题已导入并应用。",
+      "importedSkippedMore_other": "主题已导入并应用。已跳过 {{count}} 个 Oleafly 未使用的令牌：{{tokens}} 等。",
+      "importedSkipped_other": "主题已导入并应用。已跳过 {{count}} 个 Oleafly 未使用的令牌：{{tokens}}。",
+      "lightRestored": "浅色令牌已恢复",
+      "modeDark": "深色模式",
+      "modeFieldsetAriaLabel": "要编辑的主题模式",
+      "modeLight": "浅色模式",
+      "pickColorDark": "选择深色模式的 {{token}} 颜色。",
+      "pickColorLight": "选择浅色模式的 {{token}} 颜色。",
+      "radius": {
+        "description": "可输入 8px、0.5rem 或 1em 之类的值。留空则使用默认值。",
+        "label": "圆角半径"
+      },
+      "resetAll": "全部重置",
+      "resetMode": "重置",
+      "title": "主题自定义",
+      "tokenInputDark": "深色模式的 {{token}} 令牌。",
+      "tokenInputLight": "浅色模式的 {{token}} 令牌。",
+      "tokens": {
+        "accent": "强调色",
+        "accentForeground": "强调色文字",
+        "background": "背景色",
+        "border": "边框色",
+        "card": "面板色",
+        "cardForeground": "面板色文字",
+        "destructive": "危险色",
+        "destructiveForeground": "危险色文字",
+        "foreground": "文字色",
+        "input": "输入框边框",
+        "muted": "柔和色",
+        "mutedForeground": "弱化文本",
+        "popover": "弹出层",
+        "popoverForeground": "弹出层文本",
+        "primary": "主色",
+        "primaryForeground": "主色文本",
+        "ring": "焦点环",
+        "secondary": "次要色",
+        "secondaryForeground": "次要色文本",
+        "sidebar": "侧边栏",
+        "sidebarAccent": "侧边栏强调色",
+        "sidebarAccentForeground": "侧边栏强调色文本",
+        "sidebarBorder": "侧边栏边框",
+        "sidebarForeground": "侧边栏文本"
+      }
+    },
+    "editor": {
+      "autoCloseBrackets": {
+        "description": "自动插入闭合的方括号和圆括号。",
+        "label": "自动闭合括号"
+      },
+      "autoCloseEnvironments": {
+        "description": "在 \\begin 后按 Enter 时自动插入 \\end。",
+        "label": "自动闭合环境"
+      },
+      "autoCloseMath": {
+        "description": "输入时自动配对 $、\\( 和 \\[。",
+        "label": "自动闭合公式"
+      },
+      "groupScripts": {
+        "description": "上标或下标超过一个字符时自动加上花括号，例如 x^10 变成 x^{10}。在 Typst 中，x^-1 变成 x^(-1)。",
+        "label": "上下标自动加花括号"
+      },
+      "autocomplete": {
+        "description": "输入时显示代码补全。关闭后仍可用 Ctrl+Space 打开。",
+        "label": "自动补全"
+      },
+      "font": {
+        "description": "为源码文件选择电脑上已安装的任意字体。",
+        "label": "编辑器字体",
+        "monospace": "等宽"
+      },
+      "cjkFont": {
+        "description": "用于“编辑器字体”中没有的中文、日文和韩文字符。",
+        "label": "中日韩字体"
+      },
+      "useAppFont": {
+        "description": "编辑器使用应用的字体和字号。",
+        "disabledHint": "关闭“使用应用字体”后才能更改此项。",
+        "label": "使用应用字体"
+      },
+      "fontSize": {
+        "description": "设置源码编辑器的文字大小。",
+        "label": "编辑器字号",
+        "custom": "自定义",
+        "customLabel": "自定义编辑器字号（像素）"
+      },
+      "ghostCompletion": {
+        "description": "在光标后显示可能的补全建议，按 Tab 即可接受。",
+        "label": "行内建议"
+      },
+      "stickyScroll": {
+        "description": "滚动时将当前章节、标题和环境固定在顶部。",
+        "label": "粘性滚动"
+      },
+      "theme": {
+        "dark": {
+          "description": "应用为深色时使用的编辑器主题。",
+          "label": "深色模式主题"
+        },
+        "light": {
+          "description": "应用为浅色时使用的编辑器主题。",
+          "label": "浅色模式主题"
+        }
+      },
+      "colors": {
+        "description": "可以更改编辑器主题中的任意颜色。更改会按主题分别保存。",
+        "editing": "正在编辑 {{theme}}",
+        "editorGroup": "编辑器",
+        "mode": {
+          "dark": "深色模式",
+          "light": "浅色模式"
+        },
+        "modeAriaLabel": "要自定义的主题",
+        "names": {
+          "background": "背景色",
+          "command": "命令",
+          "comment": "注释",
+          "environment": "环境",
+          "formatting": "格式",
+          "heading": "标题",
+          "lineNumbers": "行号",
+          "link": "链接",
+          "math": "公式",
+          "name": "名称和键名",
+          "reference": "引用和交叉引用",
+          "selection": "选区",
+          "structure": "导言区和导入",
+          "symbol": "括号和符号",
+          "text": "文本",
+          "value": "值和字符串"
+        },
+        "pick": "为 {{color}} 选择颜色",
+        "previewAriaLabel": "预览语言",
+        "reset": "重置",
+        "syntaxGroup": "语法",
+        "title": "编辑器颜色",
+        "useThemeColor": "为 {{color}} 使用主题颜色"
+      },
+      "keymap": {
+        "description": "选择源码编辑器使用的键位方案。",
+        "label": "键位绑定",
+        "options": {
+          "default": "默认",
+          "emacs": "Emacs",
+          "vim": "Vim"
+        }
+      },
+      "lineHeight": {
+        "description": "设置源码行之间的垂直间距。",
+        "label": "行高",
+        "options": {
+          "compact": "紧凑",
+          "normal": "标准",
+          "wide": "宽松",
+          "custom": "自定义"
+        },
+        "customLabel": "自定义行高"
+      },
+      "letterSpacing": {
+        "customLabel": "自定义字间距（像素）",
+        "description": "在源代码编辑器的字符之间增加间距，光标周围也会更宽松。",
+        "label": "字间距",
+        "option": "+{{value}}px",
+        "options": {
+          "normal": "标准",
+          "custom": "自定义"
+        }
+      },
+      "cursorWidth": {
+        "label": "光标宽度",
+        "description": "设置编辑器光标的粗细。",
+        "option": "{{width}}px"
+      },
+      "cursorHeight": {
+        "label": "光标高度",
+        "description": "设置编辑器光标的高度。选择“整行”时，光标与整行同高。",
+        "options": {
+          "text": "文字",
+          "line": "整行"
+        }
+      },
+      "cursorBlinking": {
+        "label": "光标闪烁",
+        "description": "选择编辑器光标的闪烁方式。选择“关闭”时光标不闪烁。",
+        "options": {
+          "blink": "闪烁",
+          "smooth": "平滑",
+          "phase": "相位",
+          "expand": "伸缩",
+          "off": "关闭"
+        }
+      },
+      "cursorColor": {
+        "label": "光标颜色",
+        "description": "浅色和深色编辑器主题各有自己的光标颜色。选择之前使用主题的颜色。",
+        "light": "浅色",
+        "dark": "深色",
+        "pickLight": "选择浅色编辑器主题的光标颜色",
+        "pickDark": "选择深色编辑器主题的光标颜色",
+        "useTheme": "使用主题颜色"
+      },
+      "lineWrap": {
+        "description": "自动换行显示长行，而不是左右滚动。",
+        "label": "长行自动换行"
+      },
+      "highlightCurrentLine": {
+        "label": "高亮当前行",
+        "description": "为光标所在行添加背景色。"
+      },
+      "tabSize": {
+        "description": "每级缩进插入的空格数，也是制表符的显示宽度。",
+        "label": "制表符宽度"
+      },
+      "mathPreview": {
+        "description": "在光标所在的公式上方显示渲染后的公式。",
+        "label": "公式预览"
+      },
+      "keepVisualMode": {
+        "description": "在可视化模式下，从大纲、引用或问题跳转时，目标文件也会以可视化模式打开。关闭后，跳转会切换到代码模式。",
+        "label": "保持可视化模式"
+      },
+      "typst": {
+        "title": "Typst",
+        "formatOnSave": {
+          "description": "按 ⌘S 或 Ctrl+S 时，用 typstyle 整理 Typst 文件。自动保存不会改动它们。",
+          "label": "保存时格式化"
+        },
+        "lineWidth": {
+          "description": "typstyle 会对超过此长度的行进行换行。",
+          "label": "格式化行宽"
+        },
+        "indent": {
+          "description": "格式化后的 Typst 代码中每级缩进的空格数。",
+          "label": "格式化缩进"
+        },
+        "inlayHints": {
+          "description": "在 Typst 函数调用的实参前显示参数名称。",
+          "label": "参数名称提示"
+        },
+        "lint": {
+          "description": "每次保存 Typst 文件时检查可能的错误。开启或关闭此项会重启 Typst 语言服务器。",
+          "label": "Typst lint 检查"
+        }
+      },
+      "fileMove": {
+        "label": "移动文件时",
+        "description": "在 LaTeX、Typst 和 Markdown 源文件中，更新指向已重命名或已移动文件的路径。",
+        "options": {
+          "ask": "询问",
+          "always": "始终更新",
+          "never": "从不更新"
+        }
+      }
+    },
+    "files": {
+      "hidden": {
+        "addAriaLabel": "添加隐藏文件模式",
+        "description": "选择哪些生成的文件和文件夹不显示在项目树中。",
+        "inputAriaLabel": "要隐藏的文件名或模式",
+        "placeholder": "添加文件名或模式",
+        "removeAriaLabel": "从隐藏文件中移除 {{pattern}}",
+        "title": "从文件树中隐藏文件"
+      },
+      "homeView": {
+        "description": "选择项目在库中的排列方式。",
+        "grid": "网格",
+        "label": "默认主页视图",
+        "list": "列表"
+      },
+      "openIn": {
+        "description": "选择项目打开时使用的布局。",
+        "label": "项目打开方式"
+      },
+      "showTree": {
+        "description": "每次进入项目时打开源码文件树。",
+        "label": "打开时显示文件树"
+      }
+    },
+    "fontSizeOption": "{{size}}px",
+    "fontNotInstalled": "未安装 {{font}}，因此使用默认字体。",
+    "preview": {
+      "darkMode": {
+        "description": "默认反转 PDF 颜色。你仍可在预览工具栏中切换颜色。",
+        "label": "PDF 深色模式"
+      },
+      "hoverPreview": {
+        "description": "在库中将鼠标悬停在项目上时，显示最后编译的页面。",
+        "label": "悬停时预览 PDF"
+      }
+    },
+    "sectionName": "外观",
+    "tabs": {
+      "app": "应用",
+      "editor": "编辑器",
+      "files": "项目",
+      "pdf": "PDF 预览",
+      "terminal": "终端",
+      "notes": "笔记"
+    },
+    "terminal": {
+      "colorTheme": {
+        "ariaLabel": "终端颜色主题",
+        "description": "选择终端的 ANSI 调色板。",
+        "label": "配色主题",
+        "optionDark": "{{name}} · 深色",
+        "optionLight": "{{name}} · 浅色"
+      },
+      "colors": {
+        "background": "背景色",
+        "backgroundAriaLabel": "终端背景色",
+        "cursor": "光标色",
+        "cursorAriaLabel": "终端光标色",
+        "description": "在保留所选 ANSI 调色板的同时调整基础颜色。",
+        "followingAppTheme": "跟随应用主题：深色模式使用深色调色板，浅色模式使用浅色调色板。可在上方选择具体调色板来自定义这些颜色。",
+        "foreground": "文字色",
+        "foregroundAriaLabel": "终端前景色",
+        "label": "终端颜色"
+      },
+      "confirmClose": {
+        "description": "关闭仍在运行程序的终端时先询问，包括关闭项目或退出时。",
+        "label": "关闭忙碌的终端前询问"
+      },
+      "copyOnSelect": {
+        "description": "选中终端文本后立即复制。",
+        "label": "选中即复制"
+      },
+      "cursorBlink": {
+        "description": "让终端光标闪烁。",
+        "label": "光标闪烁"
+      },
+      "cursorStyle": {
+        "ariaLabel": "终端光标样式",
+        "bar": "竖线",
+        "block": "方块",
+        "description": "选择终端光标的形状。",
+        "label": "光标样式",
+        "underline": "下划线"
+      },
+      "font": {
+        "ariaLabel": "终端字体",
+        "description": "选择终端使用的等宽字体。",
+        "label": "终端字体"
+      },
+      "fontSize": {
+        "description": "设置终端中的文字大小。",
+        "label": "终端字体大小"
+      },
+      "fontWeight": {
+        "description": "设置常规终端文字的字重。",
+        "label": "常规字重"
+      },
+      "fontWeightBold": {
+        "description": "设置粗体终端文字的字重。",
+        "label": "粗体字重"
+      },
+      "optionIsMeta": {
+        "description": "将 Option 组合键作为 Meta 发送到 shell。Option 将不再输入特殊字符。",
+        "label": "将 Option 用作 Meta"
+      },
+      "scrollback": {
+        "ariaLabel": "终端回滚行数",
+        "description": "每个终端保留的行数。行数越多，占用的内存越多。",
+        "label": "回滚行数",
+        "lines_other": "{{value}} 行"
+      },
+      "openWith": {
+        "ariaLabel": "用于打开文件夹和命令的终端",
+        "builtin": "内置终端",
+        "cmd": "命令提示符",
+        "description": "用于资源管理器中的“在终端中打开”，以及 Oleafly 代你运行的命令，例如代理登录。终端面板始终使用内置终端。",
+        "gnome-terminal": "GNOME Terminal",
+        "iterm": "iTerm",
+        "konsole": "Konsole",
+        "label": "文件夹打开方式",
+        "mac-terminal": "终端",
+        "notFound": "{{name}}（未找到）",
+        "powershell": "PowerShell",
+        "systemDefault": "系统默认（{{name}}）",
+        "windows-terminal": "Windows 终端",
+        "x-terminal-emulator": "系统默认终端"
+      },
+      "shell": {
+        "ariaLabel": "终端 shell",
+        "description": "新终端会启动此 shell。已打开的终端保留各自的 shell。",
+        "label": "Shell",
+        "notFound": "{{name}}（未找到）",
+        "notFoundNote": "{{name}} 在这台电脑上不可用，因此无法启动新的终端。请选择其他 shell。",
+        "options": {
+          "auto": "默认（{{name}}）",
+          "cmd": "命令提示符",
+          "custom": "自定义路径",
+          "defaultShell": "默认 shell",
+          "gitBash": "Git Bash",
+          "powershell": "Windows PowerShell",
+          "pwsh": "PowerShell 7",
+          "wsl": "WSL"
+        },
+        "path": {
+          "ariaLabel": "自定义 shell 路径",
+          "description": "新终端运行的程序。",
+          "label": "Shell 路径",
+          "missing": "请输入 shell 的完整路径。在此之前无法启动新的终端。"
+        },
+        "windowsOnly": "{{name}}（仅限 Windows）",
+        "windowsOnlyNote": "{{name}} 只能在 Windows 上运行。这里的新终端会改为启动 {{fallback}}。",
+        "windowsOnlyNoteDefault": "{{name}} 只能在 Windows 上运行。这里的新终端会改为启动默认 shell。"
+      },
+      "shiftEnter": {
+        "ariaLabel": "终端中的 Shift+Enter",
+        "description": "Shift+Enter 向终端中的程序发送的内容。插入换行可让 Claude Code 等聊天式工具在提示词中另起一行。发送 Enter 的效果与按 Enter 键相同，都会提交。",
+        "enter": "发送 Enter",
+        "label": "Shift+Enter",
+        "newline": "插入换行"
+      },
+      "startWithProject": {
+        "description": "在项目打开时启动 shell，而不是在首次显示终端时才启动。",
+        "label": "随项目启动 shell"
+      }
+    },
+    "zen": {
+      "fullScreen": {
+        "description": "进入禅模式时填满屏幕，退出时恢复窗口。",
+        "label": "进入全屏"
+      },
+      "showPdf": {
+        "description": "如果禅模式中 PDF 是隐藏的，则在编译时把它打开在编辑器旁边。",
+        "label": "编译时显示 PDF"
+      },
+      "title": "禅模式"
+    }
+  },
+  "checkpoints": {
+    "afterCompile": {
+      "description": "Oleafly 会在后台保存检查点，且仅在源码发生变化时保存。",
+      "label": "每次编译成功后保存检查点"
+    },
+    "config": {
+      "loadFailed": "无法加载检查点设置。",
+      "saveFailed": "无法保存检查点设置。"
+    },
+    "description": "检查点会记录成功编译所使用的源文件。",
+    "notifyOnFailure": {
+      "description": "当检查点无法保存时，Oleafly 会通知你，包括存储问题或未能捕获的文件。",
+      "label": "检查点无法保存时显示通知"
+    },
+    "title": "检查点"
+  },
+  "citations": {
+    "actions": {
+      "removeApiKey": "移除 API 密钥",
+      "removeEmail": "移除邮箱",
+      "removeKey": "移除密钥",
+      "saveApiKey": "保存 API 密钥",
+      "saveEmail": "保存邮箱",
+      "saveKey": "保存密钥"
+    },
+    "braveSearch": {
+      "docsLink": "Brave Search API",
+      "hint": "可选。当助手的提供商没有自己的搜索功能时，让助手搜索网页。",
+      "keyLabel": "Brave Search API 密钥",
+      "keyRemoveFailed": "无法移除 Brave Search API 密钥。",
+      "keyRemoved": "Brave Search API 密钥已移除",
+      "keySaveFailed": "无法保存 Brave Search API 密钥。",
+      "keySaved": "Brave Search API 密钥已保存"
+    },
+    "connected": "已连接",
+    "description": "管理学术搜索源使用的凭据。",
+    "keyFree": {
+      "description": "这些源无需 API 密钥即可使用。",
+      "title": "无需凭据的源"
+    },
+    "openAlex": {
+      "docsLink": "OpenAlex 速率限制",
+      "emailLabel": "OpenAlex 联系邮箱",
+      "emailPlaceholder": "you@example.com",
+      "emailRemoveFailed": "无法移除 OpenAlex 联系邮箱。",
+      "emailRemoved": "OpenAlex 联系邮箱已移除。",
+      "emailSaveFailed": "无法保存 OpenAlex 联系邮箱。",
+      "emailSaved": "OpenAlex 联系邮箱已保存。",
+      "hint": "建议配置 API 密钥。OpenAlex 的常规访问需要密钥，而无密钥搜索会共用较小的每日配额。联系邮箱还可启用礼貌池。两者都只保存在此设备上。",
+      "keyLabel": "OpenAlex API 密钥",
+      "keyRemoveFailed": "无法移除 OpenAlex API 密钥。",
+      "keyRemoved": "OpenAlex API 密钥已移除。",
+      "keySaveFailed": "无法保存 OpenAlex API 密钥。",
+      "keySaved": "OpenAlex API 密钥已保存。"
+    },
+    "semanticScholar": {
+      "docsLink": "Semantic Scholar API 信息",
+      "hint": "API 密钥为可选项。匿名搜索将使用 Semantic Scholar 的公共限额。",
+      "keyLabel": "Semantic Scholar API 密钥",
+      "keyRemoveFailed": "无法移除 Semantic Scholar API 密钥。",
+      "keyRemoved": "Semantic Scholar API 密钥已移除。",
+      "keySaveFailed": "无法保存 Semantic Scholar API 密钥。",
+      "keySaved": "Semantic Scholar API 密钥已保存。"
+    },
+    "serper": {
+      "docsLink": "Serper API",
+      "hint": "可选。通过 Serper 在引用搜索中启用 Google Scholar 来源。如果没有密钥，选中该来源时将被跳过。",
+      "keyLabel": "Serper API 密钥",
+      "keyRemoveFailed": "无法移除 Serper API 密钥。",
+      "keyRemoved": "已移除 Serper API 密钥。",
+      "keySaveFailed": "无法保存 Serper API 密钥。",
+      "keySaved": "已保存 Serper API 密钥。"
+    },
+    "tavily": {
+      "docsLink": "Tavily API",
+      "hint": "可选。当助手的提供商没有自己的搜索功能时，让助手搜索网页。",
+      "keyLabel": "Tavily API 密钥",
+      "keyRemoveFailed": "无法移除 Tavily API 密钥。",
+      "keyRemoved": "Tavily API 密钥已移除",
+      "keySaveFailed": "无法保存 Tavily API 密钥。",
+      "keySaved": "Tavily API 密钥已保存"
+    },
+    "title": "引用搜索",
+    "webSearchOrder": "进行网页搜索时，助手会依次使用 Brave、Tavily 和 Serper。"
+  },
+  "cite": {
+    "apa": "同一文献的 APA 格式可在 GitHub 的“Cite this repository”中找到。",
+    "description": "Oleafly 免费开源，而让更多人知道它的存在，它才能一直这样。如果它曾为你的论文出过力，在参考文献中加上一条记录，就能告诉下一位研究者这个工具来自哪里。复制它，粘贴到你的 .bib 文件中，并以 <citeKey>oleafly</citeKey> 为引用键进行引用。",
+    "title": "在论文中引用 Oleafly"
+  },
+  "downloads": {
+    "actions": {
+      "addToProject": "添加到项目",
+      "allDownloaded": "已全部下载",
+      "download": "下载",
+      "downloadAll": "全部下载"
+    },
+    "fontAddedToProject": "已将 {{family}} 添加到此项目。可以按名称使用，例如 {{example}}。",
+    "fontAlreadyInProject": "{{family}} 已在此项目中。",
+    "yourTemplates": {
+      "toggle": "管理你的模板",
+      "import": "导入模板",
+      "empty": "你还没有自己的模板。可以在此导入，从项目菜单将项目保存为模板，或在模板库中生成一个。",
+      "aiDescription": "AI 生成的模板",
+      "customDescription": "你的模板",
+      "deleteTitle": "删除模板",
+      "deleteDescription": "要从你的模板中删除“{{name}}”吗？已基于它创建的项目会保留各自的副本。",
+      "deleted": "已从你的模板中删除“{{name}}”",
+      "deleteFailed": "无法删除“{{name}}”。"
+    },
+    "fontPacks": {
+      "lato": {
+        "description": "一款温暖的人文无衬线字体，被众多现代简历与履历模板采用。",
+        "label": "Lato"
+      },
+      "ptsans": {
+        "description": "一款简洁、中性的无衬线字体，屏幕显示与印刷均清晰易读。",
+        "label": "PT Sans"
+      },
+      "ptserif": {
+        "description": "一款精致的过渡型衬线字体，非常适合学术与正式文书。",
+        "label": "PT Serif"
+      },
+      "typst-cjk": {
+        "description": "Noto Sans 和 Serif CJK、Fandol 以及霞鹜文楷。它们也可以代替宋体、黑体和楷体。",
+        "label": "中文、日文和韩文"
+      },
+      "typst-icons": {
+        "description": "Font Awesome 6 和 7 Free，以及 Noto Color Emoji。",
+        "label": "图标和表情符号"
+      },
+      "typst-mono": {
+        "description": "JetBrains Mono、IBM Plex Mono、Inconsolata、Fira Mono、Cascadia Code 和 Source Code Pro。",
+        "label": "代码"
+      },
+      "typst-sans": {
+        "description": "Source Sans、Source Serif、Noto、Fira、Roboto、Inter、Open Sans 和 IBM Plex。",
+        "label": "现代无衬线和衬线"
+      },
+      "typst-text": {
+        "description": "TeX Gyre、Latin Modern、CMU、Liberation、DejaVu、Libertine、Libertinus 以及 New Computer Modern Sans 和 Mono。",
+        "label": "经典正文"
+      }
+    },
+    "fonts": {
+      "empty": "暂无可下载的字体",
+      "engineNote": "LuaLaTeX 引擎（用于生成带标签的无障碍 PDF）在“LaTeX 引擎”部分中管理。",
+      "heading": "字体",
+      "tooltip": "部分模板使用这些开源字体。为了让 Oleafly 保持小巧，这些字体仅在需要时下载。基于此类模板创建项目时，字体会复制到项目中，因此可以离线编译。Typst 项目可以按名称使用已下载的字体，除非项目关闭了系统字体。如需在 LaTeX 中使用，请打开项目并点击“添加到项目”，将字体复制到项目中。"
+    },
+    "packProgress": "{{index}} / {{total}}",
+    "progress": "{{label}}（{{index}} / {{total}}）",
+    "size": {
+      "kilobytes": "{{value}} KB",
+      "megabytes": "{{value}} MB"
+    },
+    "tabs": {
+      "fonts": "字体",
+      "templates": "模板",
+      "dictionaries": "词典",
+      "sources": "下载源"
+    },
+    "templates": {
+      "empty": "暂无可下载的模板包。",
+      "heading": "模板",
+      "tooltip": "额外的模板包按需下载，让 Oleafly 保持小巧。在此下载模板包即可离线使用其中的模板，之后也可将其删除以释放空间。"
+    },
+    "dictionaries": {
+      "empty": "尚未下载其他语言。",
+      "heading": "拼写词典",
+      "note": "在“常规”部分选择语言即可下载。内置的五种语言包始终可用，不在此列出。",
+      "tooltip": "Oleafly 内置五种语言包。选择其他语言作为拼写词典时会按需下载，并保存在此处，之后即可离线使用。移除后可释放空间，并回退到应用设置。"
+    },
+    "errors": {
+      "fontDownloadFailed": "无法下载字体。",
+      "fontsDownloadFailed": "无法下载这些字体。",
+      "fontRemoveFailed": "无法移除字体。",
+      "fontAddFailed": "无法将字体添加到此项目。",
+      "packDownloadFailed": "无法下载模板包。",
+      "packsDownloadFailed": "无法下载这些模板包。",
+      "packRemoveFailed": "无法移除模板包。",
+      "templateDownloadFailed": "无法下载模板。",
+      "packsRefreshFailed": "无法检查新的模板包。"
+    },
+    "typstFonts": {
+      "heading": "Typst 字体",
+      "tooltip": "许多 Typst 模板需要的免费字体。下载后，除关闭了系统字体的项目外，所有 Typst 项目都能使用。"
+    },
+    "packs": {
+      "browse": "浏览",
+      "back": "返回模板包",
+      "count_other": "{{count}} 个模板",
+      "installedCount": "已安装 {{installed}}/{{total}}",
+      "downloadPack": "下载模板包",
+      "refresh": "检查新的模板包",
+      "searchPacks": "搜索模板包",
+      "searchTemplates": "搜索模板",
+      "noPacks": "没有匹配的模板包",
+      "noTemplates": "没有匹配的模板",
+      "loading": "正在加载模板",
+      "loadFailed": "无法加载此模板包。",
+      "retry": "重试",
+      "installed": "已安装",
+      "engineFilter": "引擎",
+      "kindFilter": "类型",
+      "languageFilter": "语言",
+      "allEngines": "所有引擎",
+      "allKinds": "所有类型",
+      "allLanguages": "所有语言",
+      "groups": {
+        "curated": "精选",
+        "community": "社区",
+        "typst": "Typst",
+        "university": "高校"
+      },
+      "preview": {
+        "image": "{{name}} 的第一页",
+        "previous": "上一个模板",
+        "next": "下一个模板",
+        "engine": "引擎",
+        "license": "许可证",
+        "kind": "类型",
+        "languages": "语言",
+        "country": "国家或地区",
+        "institution": "机构",
+        "originalSource": "原始来源",
+        "getTemplate": "获取此模板",
+        "useTemplate": "使用此模板",
+        "getAndCreate": "获取并创建项目"
+      }
+    },
+    "sources": {
+      "save": "保存",
+      "environment": "这台电脑上的 {{variable}} 将此项设为 {{value}}。移除该变量后即可在这里选择。",
+      "files": {
+        "heading": "下载来源",
+        "intro": "Oleafly 会用内置的 SHA-256 校验和核对每个下载，因此镜像无法给你换成别的文件。",
+        "addressLabel": "镜像地址",
+        "addressPlaceholder": "https://mirror.example.edu/oleafly",
+        "choices": {
+          "automatic": {
+            "name": "优先使用 Oleafly 镜像",
+            "detail": "从 {{host}} 下载。如果无法连接，Oleafly 会改用原始站点。"
+          },
+          "original": {
+            "name": "原始站点",
+            "detail": "直接从 GitHub 及其他项目自己的站点下载。只有 Oleafly 提供的文件仍从其镜像下载。"
+          },
+          "custom": {
+            "name": "自定义镜像",
+            "detail": "你自己服务器上的 {{host}} 副本，例如高校或实验室镜像。Oleafly 会先尝试它，然后是 Oleafly 镜像，最后是原始站点。"
+          }
+        }
+      },
+      "repository": {
+        "heading": "TeX 宏包仓库",
+        "intro": "添加宏包时，tlmgr 会从这里下载 TeX Live 宏包。Oleafly 安装的 TinyTeX 始终使用它。你自己的 TeX Live 只有在你填写地址后才会使用它。",
+        "addressLabel": "仓库地址",
+        "addressPlaceholder": "https://mirror.example.edu/CTAN/systems/texlive/tlnet",
+        "choices": {
+          "automatic": {
+            "name": "最近的 CTAN 镜像",
+            "detail": "{{host}} 会把每个请求转到离你较近的 CTAN 镜像。"
+          },
+          "custom": {
+            "name": "指定仓库",
+            "detail": "CTAN 镜像，或你所在机构自己的 TeX Live 仓库。地址以 /systems/texlive/tlnet 结尾。"
+          }
+        },
+        "miktex": "MiKTeX 有自己的包管理器，因此此设置不会影响它。"
+      }
+    }
+  },
+  "engine": {
+    "choices": {
+      "latexmk": {
+        "detail": "仅适用于受信任的项目。运行本地 TeX 发行版，可读取你的账户有权访问的文件。支持完整宏包集和多轮编译工作流。宿主机命令执行仍是一项单独的按项目权限。",
+        "name": "latexmk（系统 TeX）"
+      },
+      "tectonic": {
+        "detail": "内置于 Oleafly。快速、离线、零配置。支持纯 LaTeX 和大多数常用宏包。",
+        "name": "Tectonic（内置）"
+      }
+    },
+    "defaultEngine": {
+      "heading": "默认编译引擎",
+      "tooltip": "适用于新项目。每个项目都会在 project. 中固定自己的引擎，因此协作者打开同一项目时会以相同方式编译，不受此设置影响。"
+    },
+    "distributions": {
+      "automatic": "自动",
+      "automaticTooltip": "恢复由 Oleafly 自动选择：优先使用完整的系统 TeX，其次是 TinyTeX。",
+      "chooseFolder": "选择 TeX 文件夹",
+      "chooseFolderHint": "如果 TeX 装在 Oleafly 不会查找的位置，请在这里选择它的文件夹。可以选包含 latexmk 的文件夹，也可以选它上方的 TeX Live 年份文件夹，例如 texlive/2026。",
+      "chooseFolderTitle": "选择 TeX 的安装文件夹",
+      "empty": "未在这台电脑上检测到 TeX 发行版。",
+      "heading": "管理 TeX 发行版",
+      "inUse": "使用中",
+      "inUseTooltip": "latexmk 编译会使用此发行版。",
+      "rowTooltip": "捆绑了 {{tools}}。Oleafly 从 {{binDir}} 运行其 TeX 工具。",
+      "rowTooltipNoTools": "此安装中未找到 latexmk 或 tlmgr。Oleafly 从 {{binDir}} 运行其 TeX 工具。",
+      "tinytexChooseHint": "编译会继续使用标为“使用中”的发行版。安装完成后如需切换，请在 TinyTeX 上点击“用于编译”。",
+      "tooltip": "latexmk 引擎在这台电脑上可使用的所有 TeX 发行版。TinyTeX 无需管理员权限即可安装。系统级安装（MacTeX、TeX Live、MiKTeX）会被自动检测。",
+      "use": "用于编译"
+    },
+    "latexmkMissing": "未找到 latexmk",
+    "latexmkNeedsPerl": "latexmk 需要 Perl",
+    "markdown": {
+      "downloading": "正在下载…",
+      "heading": "Markdown 编译器",
+      "install": "安装 pandoc",
+      "repair": "修复 Pandoc",
+      "note": "为 Markdown 选择其他 PDF 后端，或以系统 pandoc 取代托管的 pandoc，目前尚不可用。",
+      "status": {
+        "checking": "正在检查 pandoc…",
+        "installing": "正在获取固定版本的 pandoc。首次使用需要一点时间。",
+        "missing": "未找到。Oleafly 可以将兼容的 pandoc（2.19 或更高版本）下载到自己的文件夹中。系统中的其他内容不会有任何变化。",
+        "ready": "已检测到。Markdown 项目先用 pandoc 转换为 LaTeX，再用内置的 Tectonic 编译。"
+      },
+      "tectonicDetail": "对 pandoc 生成的 LaTeX 进行排版。内置于 Oleafly，无需配置。",
+      "tooltip": "Markdown 项目先由 pandoc（Pandoc Markdown：表格、脚注、引用、数学公式）转换为 LaTeX，再由内置的 Tectonic 排版为 PDF。Pandoc 已内置于 Oleafly。"
+    },
+    "packages": {
+      "ariaLabel": "LaTeX 宏包",
+      "badge": {
+        "breaks": "破坏标记",
+        "caution": "标记：注意"
+      },
+      "emptySearch": "未找到宏包。请尝试其他名称或关键词。",
+      "emptySuggested": "没有匹配的推荐宏包。请搜索 TeX Live 查看完整目录。",
+      "error": {
+        "install": "无法安装 {{name}}。",
+        "read": "无法读取已安装的宏包。",
+        "remove": "无法移除 {{name}}。",
+        "withDetail": "{{message}} {{detail}}"
+      },
+      "filterAriaLabel": "查找 LaTeX 宏包",
+      "filterPlaceholder": "筛选宏包…",
+      "heading": "宏包",
+      "includedIn": "已包含在 {{package}} 中。移除它也会移除该宏包中的其他文件。",
+      "intro": {
+        "available": "这些宏包适用于使用 latexmk（系统 TeX）的项目。Tectonic 使用自带的宏包集合。",
+        "systemManaged": "此 TeX Live 随你的 Linux 发行版一起安装，因此请用 {{manager}} 添加宏包。Oleafly 无法更改它。",
+        "systemManagedTinytex": "此 TeX Live 随你的 Linux 发行版一起安装，因此请用 {{manager}} 添加宏包。若要让 Oleafly 管理宏包，请在上方下载 TinyTeX。",
+        "unavailable": "宏包管理需要 TeX Live 或 TinyTeX。如使用 MiKTeX，请改用 MiKTeX Console。"
+      },
+      "refreshInstalled": "刷新已安装的宏包",
+      "resultsCapped": "共 {{total}} 条 TeX Live 结果。请使用更精确的搜索以缩小列表。",
+      "results_other": "{{count}} 条 TeX Live 结果。",
+      "search": "搜索 TeX Live",
+      "searching": "正在搜索…",
+      "suggested": "推荐宏包。可搜索 TeX Live 获取更多。",
+      "tree": {
+        "both": "位于两个目录树",
+        "system": "位于系统目录树",
+        "user": "位于你的个人目录树"
+      }
+    },
+    "sectionName": "引擎",
+    "tagging": {
+      "heading": "标记化 / 无障碍导出",
+      "hint": {
+        "none": "请在上方的“管理 TeX 发行版”中安装 TinyTeX，以启用标记化导出。",
+        "system": "已在你的系统上检测到，无需安装。",
+        "tinytex": "由 TinyTeX 提供（在上方管理）。"
+      },
+      "status": {
+        "none": "未安装标记引擎。",
+        "system": "正在使用系统 LuaLaTeX / TeX Live。",
+        "tinytex": "已安装 TinyTeX"
+      },
+      "tooltip": "默认引擎（Tectonic）快速且支持离线使用，但无法生成带标记的 Section 508 / PDF-UA PDF。这需要系统 LuaLaTeX，它能读取你账户可访问的本地文件，因此仅应在受信任的项目中使用。Oleafly 可以使用现有发行版或由应用托管的 TinyTeX。"
+    },
+    "tinytex": {
+      "detail": "无需管理员权限的精简版 TeX Live。核心下载量约为 250 MB。期刊模板之后可能会添加宏包，总计最高约 1 GB。提前安装后，系统 LaTeX 便可在你明确选择时使用。",
+      "download": "下载 TinyTeX（约 250 MB）",
+      "resume": "继续下载（已完成 {{size}} MB）",
+      "update": "更新"
+    },
+    "typst": {
+      "detail": "Oleafly 内置，无需任何配置。只有当文档首次导入 @preview 包时才需要联网。",
+      "heading": "Typst 编译器",
+      "name": "Typst（内置）",
+      "note": "在编译菜单中选择项目使用的版本。项目会一直使用该版本，直到你更改它。",
+      "tooltip": "Oleafly 自带一个 Typst 版本，也可以下载其他版本。每个项目使用其固定的版本编译，未固定版本时使用默认版本。",
+      "system": {
+        "name": "这台电脑上的 Typst",
+        "detail": "固定为 {{version}} 版本的项目可以用它编译。"
+      },
+      "versions": {
+        "heading": "版本",
+        "tooltip": "新项目和未固定版本的项目都使用默认版本。",
+        "loading": "正在检查 Typst 版本",
+        "default": "默认",
+        "setDefault": "默认使用 Typst {{version}}",
+        "released": "发布于 {{date}}",
+        "install": "安装",
+        "installAria": "安装 Typst {{version}}",
+        "removeAria": "移除 Typst {{version}}",
+        "removeDefault": "这是默认版本。请先选择其他默认版本，再将其移除。",
+        "tinymist": "Tinymist {{version}}",
+        "source": {
+          "bundled": "内置",
+          "downloaded": "已下载",
+          "system": "系统"
+        }
+      },
+      "progress": {
+        "starting": "正在启动",
+        "downloading": "正在下载 {{percent}}%",
+        "verifying": "正在校验",
+        "extracting": "正在解压",
+        "done": "即将完成"
+      },
+      "languageServer": {
+        "unused_other": "有 {{count}} 个语言服务器下载未被任何已安装的 Typst 版本使用。",
+        "remove": "移除未使用的语言服务器下载",
+        "removed_other": "已移除 {{count}} 个语言服务器下载。"
+      },
+      "error": {
+        "load": "无法读取 Typst 版本。",
+        "install": "无法安装 Typst {{version}}。",
+        "remove": "无法移除 Typst {{version}}。",
+        "default": "无法更改默认 Typst 版本。",
+        "removeTinymist": "无法移除未使用的语言服务器下载。"
+      },
+      "upgrade": {
+        "heading": "试用较新版本",
+        "detail": "在切换前，用已安装的较新版本构建当前打开的项目并比较结果。",
+        "check": "用 Typst {{version}} 检查"
+      }
+    },
+    "notebook": {
+      "loading": "正在这台电脑上检查 Quarto、Calepin 和语言",
+      "source": {
+        "system": "本机",
+        "managed": "由 Oleafly 下载"
+      },
+      "active": {
+        "version": "{{tool}} {{version}}",
+        "missing": "未在这台电脑上找到。",
+        "outdated": "这台电脑上的 {{tool}} {{version}} 版本太旧。Oleafly 需要 {{minimum}} 或更高版本，因此会使用它自己下载的副本。"
+      },
+      "managedIdle": "未使用。Oleafly 会优先使用在这台电脑上找到的副本。",
+      "superseded": "未使用。Oleafly 现在使用的是 {{tool}} {{version}}。",
+      "download": {
+        "optional": "可选。Oleafly 已在使用这台电脑上的副本。",
+        "license": "{{license}} 许可证。",
+        "action": "下载 {{tool}} {{version}}（{{size}}）",
+        "actionNoSize": "下载 {{tool}} {{version}}",
+        "notOffered": "Oleafly 无法为这台电脑下载 {{tool}}。请自行安装，Oleafly 会找到它。"
+      },
+      "removeAria": "移除 Oleafly 下载的 {{tool}}",
+      "languages": {
+        "heading": "语言",
+        "tooltip": "Quarto 和 Calepin 文档中的代码由这些程序运行。",
+        "notFound": "未找到",
+        "note": "Oleafly 使用这台电脑上已有的 R、Python 和 Julia 运行代码，从不自行安装它们。"
+      },
+      "codeNote": "只有在编译菜单中为该项目允许代码后，文档中的代码才会运行。",
+      "progress": {
+        "starting": "正在启动",
+        "downloading": "正在下载 {{percent}}%",
+        "verifying": "正在校验",
+        "extracting": "正在解压",
+        "done": "即将完成"
+      },
+      "error": {
+        "load": "无法检查 Quarto、Calepin 和语言。",
+        "install": "无法安装 {{tool}}。",
+        "remove": "无法移除 {{tool}}。"
+      }
+    },
+    "quarto": {
+      "heading": "Quarto",
+      "tooltip": "Quarto 可将 .qmd 和 .Rmd 文档转换为 PDF、网页或幻灯片。Oleafly 会优先使用这台电脑上的 Quarto，找不到时使用它下载的副本。",
+      "detail": "Oleafly 使用此副本编译 .qmd 和 .Rmd 文档。",
+      "downloadDetail": "Oleafly 将自己的副本保存在其应用文件夹中。Quarto 包含 Pandoc 和其他工具，它们各自采用自己的许可证。"
+    },
+    "calepin": {
+      "heading": "Calepin",
+      "tooltip": "Calepin 会运行 Typst 文档中的代码，并将结果放入 PDF。Oleafly 会优先使用这台电脑上的 Calepin，找不到时使用它下载的副本。",
+      "detail": "Oleafly 使用此副本编译 Calepin 文档。",
+      "downloadDetail": "Oleafly 将自己的副本保存在其应用文件夹中。",
+      "typstNote": "Calepin 使用 Oleafly 内置的 Typst 进行渲染，需要 Typst 0.15 或更高版本。"
+    }
+  },
+  "gitHosting": {
+    "account": {
+      "ariaLabel": "{{host}} 上的 {{login}}",
+      "caAdd": "添加证书文件",
+      "caChange": "更改证书文件",
+      "caFile": "证书文件：{{file}}",
+      "checking": "正在检查…",
+      "signInAgain": "重新登录",
+      "signOut": "退出登录",
+      "signedInAs": "已登录为 {{login}}",
+      "signedOut": "已退出登录",
+      "unreachable": "无法连接到服务器"
+    },
+    "add": {
+      "browserHint": "在浏览器中使用一次性代码登录。",
+      "caChoose": "选择文件…",
+      "caFilter": "证书文件",
+      "caHint": "仅当服务器的证书来自你所在组织自己的证书颁发机构时才需要。",
+      "caLabel": "证书颁发机构文件",
+      "caPickerTitle": "选择证书文件",
+      "caRemove": "移除",
+      "chooseKind": "服务器类型",
+      "connect": "连接",
+      "continue": "继续",
+      "createToken": "在 {{host}} 上创建令牌",
+      "detecting": "正在检查服务器…",
+      "found": "这是一台 {{kind}} 服务器。",
+      "kindGitea": "Gitea 或 Forgejo",
+      "kindGithub": "GitHub Enterprise Server",
+      "otherServer": "其他服务器",
+      "replaces": "在此登录将替换 {{host}} 上的 {{login}}。",
+      "scopesGitea": "为它授予 repository 和 user 的读写权限。",
+      "scopesGithub": "为它授予 repo 和 read:user 权限范围。",
+      "scopesGitlab": "为它授予 api 和 write_repository 权限范围。",
+      "serverLabel": "服务器地址",
+      "serverPlaceholder": "https://git.example.org",
+      "signInBrowser": "使用 {{host}} 登录",
+      "title": "添加 Git 托管账户",
+      "tokenLabel": "访问令牌",
+      "useToken": "改用访问令牌"
+    },
+    "addAccount": "添加账户",
+    "description": "登录后即可推送和拉取、发布项目以及导入仓库。支持 GitHub、GitLab、Gitea、Forgejo 和 Codeberg，以及你自己运行的服务器。",
+    "device": {
+      "open": "打开 {{host}}",
+      "opened": "Oleafly 已在你的浏览器中打开 <verificationLink>{{url}}</verificationLink>。在那里输入代码即可完成登录。",
+      "timedOut": "登录超时。请重试。",
+      "title": "在 {{host}} 上输入此代码",
+      "waiting": "正在等待你在浏览器中完成…"
+    },
+    "empty": "还没有账户。通过地址关联的项目仍会使用你自己的 Git 登录信息或 SSH 密钥推送和拉取。",
+    "notice": {
+      "signedIn": "已以 {{login}} 身份登录 {{host}}。",
+      "signedOut": "已退出 {{host}}。"
+    },
+    "title": "Git 托管"
+  },
+  "github": {
+    "autoInit": {
+      "description": "新建和打开的项目都会创建 Git 仓库，以便 Git 面板跟踪更改。新项目通常会先有一次包含其文件的提交。此后，Oleafly 只会在你要求时提交。",
+      "label": "为每个项目初始化 Git"
+    },
+    "config": {
+      "loadFailed": "无法加载 Git 设置。",
+      "saveFailed": "无法保存 Git 设置。"
+    }
+  },
+  "integrations": {
+    "actions": {
+      "connect": "连接",
+      "disconnect": "断开连接"
+    },
+    "alphaxiv": {
+      "apiKeyHint": "获取密钥：登录 <siteLink>alphaxiv.org</siteLink>，打开 Settings > API Keys，创建一个密钥，然后粘贴到这里。Oleafly 会用它连接 alphaXiv 的 <docsLink>MCP 服务器</docsLink>。",
+      "apiKeyLabel": "alphaXiv API 密钥",
+      "connected": "已连接。助手现在可以使用 alphaXiv，每次使用前都会先征求你的同意。",
+      "connectFailed": "alphaXiv 未接受此密钥，或无法连接到 alphaXiv。请检查密钥后重试。",
+      "description": "为助手提供文献检索与论文分析工具。",
+      "disconnectFailed": "无法断开 alphaXiv。请重试。"
+    },
+    "cookies": {
+      "confirmTitle": "确认导入 Cookie",
+      "detecting": "正在查找已安装的浏览器配置文件…",
+      "dialogDescription": "选择一个已安装的浏览器配置文件。Oleafly 只会在你查看并确认导入后才读取该文件。Chromium 的 Cookie 在本地通过 macOS 钥匙串解锁。Oleafly 不会将 Cookie 值发送到任何 Oleafly 服务。",
+      "dialogTitle": "导入浏览器 Cookie",
+      "empty": "未找到支持的浏览器配置文件。",
+      "errors": {
+        "chooseProfile": "请选择一个可用的浏览器配置文件。"
+      },
+      "profileGroupLabel": "浏览器配置文件",
+      "profileLegend": "浏览器配置文件",
+      "review": "查看导入内容",
+      "status": {
+        "available": "可用",
+        "comingSoon": "即将推出",
+        "noCookieStore": "无 Cookie 存储",
+        "notInstalled": "未安装"
+      },
+      "tryAgain": "重试",
+      "label": "浏览器登录",
+      "useBrowserSignIn": "使用我浏览器中的登录信息",
+      "signInDescription": "从这台计算机上的浏览器复制你在 {{server}} 的登录信息，这样就不必重新登录。",
+      "site": "网站：{{domain}}",
+      "confirmCopy": "Oleafly 会从 {{browser}} 的 {{profile}} 配置文件中读取 {{domain}} 的 Cookie。它们会留在 Oleafly 中，并且只会发送到 {{domain}}。你还需要在系统对话框中再确认一次。",
+      "copyAction": "复制登录信息",
+      "copying": "正在复制…",
+      "notSignedIn_other": "已从 {{browser}} 复制 {{count}} 个 Cookie，但它们没有让你登录。请直接登录。"
+    },
+    "zotero": {
+      "apiKeyHint": "获取密钥的方法：登录 <siteLink>zotero.org</siteLink>，打开 <keyLink>API 密钥页面</keyLink> 创建密钥，并在同一页面复制你的数字用户 ID。",
+      "apiKeyLabel": "Zotero API 密钥",
+      "connected": "已连接到你的 Zotero 库。",
+      "connectedAs": "已以 {{username}} 的身份连接。",
+      "disconnectFailed": "Oleafly 无法移除已保存的 Zotero 密钥。请重试。",
+      "userIdLabel": "Zotero 用户 ID",
+      "userIdPlaceholder": "用户 ID",
+      "citeDescription": "写作时搜索你的整个 Zotero 库，只添加你引用的内容。Oleafly 只读取你的库，从不更改它。",
+      "local": {
+        "heading": "本机上的 Zotero",
+        "ready": "已连接到 Zotero {{version}}。",
+        "readyNoVersion": "已连接到 Zotero。",
+        "bbtFound": "已安装 Better BibTeX {{version}}，因此引用键来自 Better BibTeX。",
+        "bbtMissing": "未安装 Better BibTeX，因此引用键来自 Zotero。",
+        "notRunning": "Zotero 未在运行。打开 Zotero 即可搜索你的库，也可以在下方连接你的 zotero.org 账户。",
+        "apiDisabled": "在 Zotero 中，打开“设置 > 高级”，然后勾选“允许此计算机上的其他应用程序与 Zotero 通讯”。",
+        "unsupported": "此版本的 Zotero 无法共享其库。请更新到 Zotero 7 或更高版本。",
+        "unknown": "Oleafly 尚未查找 Zotero。"
+      },
+      "test": "测试连接",
+      "syncNow": "立即同步",
+      "report": {
+        "zotero": "Zotero {{version}}",
+        "bbt": "Better BibTeX {{version}}",
+        "noBbt": "未找到 Better BibTeX",
+        "local": "从本机上的 Zotero 读取",
+        "web": "从 zotero.org 读取",
+        "library_other": "{{name}}：{{formatted}} 个条目"
+      },
+      "library": {
+        "heading": "要搜索的库",
+        "myLibrary": "我的文库",
+        "toggle": "搜索 {{name}}",
+        "items_other": "{{formatted}} 个条目"
+      },
+      "sync": {
+        "never": "尚未同步。",
+        "syncing": "正在同步你的 Zotero 库…",
+        "progress": "正在同步 {{done}}/{{total}} 个条目…",
+        "status_other": "{{formatted}} 个条目可供引用，上次同步：{{time}}。",
+        "fromCache": "Zotero 已关闭，因此 @ 搜索使用上次同步的副本。",
+        "rateLimited": "zotero.org 要求 Oleafly 稍候。将于 {{time}} 后重试。"
+      },
+      "account": {
+        "heading": "zotero.org 账户",
+        "description": "本机上没有打开 Zotero 时，使用你的账户。群组文库也会一并包含。"
+      }
+    },
+    "overleaf": {
+      "description": "从你的 Overleaf 账户或你所在大学的 Overleaf 服务器导入项目，并保持同步。Oleafly 会在这台电脑上加密保存登录信息和 Git 令牌。",
+      "signedInAs": "已在 {{server}} 上以 {{email}} 的身份登录",
+      "signedIn": "已在 {{server}} 上登录",
+      "signOut": "退出登录",
+      "signOutFailed": "Oleafly 无法退出 Overleaf 登录。",
+      "gitTitle": "用于同步的 Git 令牌",
+      "gitSaved": "已保存 Git 令牌。你关联的项目会与 Overleaf 保持同步。",
+      "gitMissing": "尚无 Git 令牌。请在 Overleaf 账户设置的“Git 集成”中创建一个，以便同步项目。",
+      "gitOpenSettings": "打开 Overleaf 账户设置",
+      "gitPlanNote": "使用 Git 集成需要项目所有者订阅 Overleaf 付费方案或大学方案。",
+      "gitLabel": "Overleaf Git 令牌",
+      "gitSave": "保存",
+      "gitRemove": "移除",
+      "gitFailed": "Oleafly 无法保存 Git 令牌。请检查是否粘贴了完整的令牌。"
+    },
+    "desktopApps": {
+      "tab": "Computer Use",
+      "title": "Computer Use",
+      "description": "让代理通过 Cua Driver 使用这台电脑上的应用和网站。代理只能访问你在这里列出的应用和网站。",
+      "docsLink": "Cua Driver 文档",
+      "status": {
+        "installed": "已安装 Cua Driver {{version}}。",
+        "installedNoVersion": "已安装 Cua Driver。",
+        "notInstalled": "尚未安装 Cua Driver。",
+        "tooOld": "Cua Driver {{version}} 版本过旧。Oleafly 需要 {{minimum}} 或更高版本。",
+        "noAppBundle": "请使用官方安装程序安装 Cua Driver，以便它能获得 macOS 权限。",
+        "unreadableVersion": "Oleafly 无法读取 Cua Driver 的版本。请确认它可以运行，然后重新检查。",
+        "path": "位于 {{path}}"
+      },
+      "install": {
+        "heading": "安装 Cua Driver",
+        "hint": "在终端中运行此命令，或使用“在终端中运行”。该命令会启动 Cua 的官方安装程序，Oleafly 自己不会下载 Cua Driver。",
+        "run": "在终端中运行",
+        "needsProject": "打开一个项目以在 Oleafly 的终端中运行，或者复制该命令。",
+        "confirm": "这会从 cua.ai 下载 Cua Driver 安装程序并在你的终端中运行。要继续吗？",
+        "terminalTitle": "安装 Cua Driver",
+        "checkAgain": "重新检查"
+      },
+      "permissions": {
+        "heading": "macOS 权限",
+        "granted": "Cua Driver 可以使用辅助功能和屏幕录制。",
+        "needed": "Cua Driver 需要辅助功能和屏幕录制权限。请运行授权步骤并按提示操作。",
+        "unknown": "Oleafly 无法读取 Cua Driver 的权限。",
+        "unchecked": "Cua Driver 尚未检查其权限。请先点击“授予权限”，然后在“系统设置”中为 CuaDriver 开启“辅助功能”和“屏幕录制”。",
+        "grant": "授予权限",
+        "terminalTitle": "Cua Driver 权限"
+      },
+      "gnome": {
+        "heading": "GNOME 助手",
+        "needed": "在 GNOME 上，请运行一次 Cua 窗口助手，然后注销并重新登录。",
+        "active": "GNOME 窗口助手已开启。"
+      },
+      "enable": {
+        "label": "允许代理使用桌面应用",
+        "description": "代理可以查看和使用下方的应用和网站。"
+      },
+      "apps": {
+        "heading": "允许的应用",
+        "empty": "还没有应用。代理只能使用你在这里添加的应用。",
+        "add": "添加应用",
+        "remove": "移除 {{name}}",
+        "missing": "在这台电脑上找不到此程序。请移除它，或重新安装该应用。",
+        "dialog": {
+          "title": "添加应用",
+          "description": "选择代理可以使用的应用。代理可以打开它、读取它的窗口并在其中操作。",
+          "search": "搜索应用",
+          "loading": "正在查找应用...",
+          "none": "没有匹配的应用。",
+          "choose": "选择其他应用...",
+          "add": "添加",
+          "added": "已添加。",
+          "more": "共 {{total}} 个应用，正在显示 {{shown}} 个。搜索可缩小范围。",
+          "refresh": "刷新"
+        },
+        "blocked": {
+          "oleafly": "Oleafly 无法控制自身。",
+          "driver": "Cua Driver 无法控制自身。",
+          "terminal": "终端和代码编辑器会绕过 Oleafly 的命令审批运行命令。",
+          "system_settings": "系统设置可以更改权限。",
+          "passwords": "密码类应用不允许使用。",
+          "scripting": "脚本运行器可以在这台计算机上执行任何操作。",
+          "wrapper": "此条目会启动另一个程序。请改为选择那个程序。",
+          "sandboxed": "暂不支持 Flatpak 和 Snap 应用。",
+          "browser": "请改为在“允许的网站”中添加该浏览器的网站。"
+        }
+      },
+      "sites": {
+        "heading": "允许的网站",
+        "empty": "还没有网站。",
+        "add": "添加网站",
+        "placeholder": "https://www.example.org",
+        "remove": "移除 {{origin}}",
+        "signedIn": {
+          "label": "使用我已登录的浏览器",
+          "labelFor": "在 {{origin}} 上使用我已登录的浏览器",
+          "description": "为某个网站开启“使用我已登录的浏览器”后，代理会在你自己的 Chrome 或 Edge 中操作该网站。关闭时，则使用单独的浏览器配置文件。"
+        }
+      },
+      "scripted": {
+        "label": "脚本控制",
+        "description": "允许代理运行一次执行多个步骤的 Cua 脚本。"
+      },
+      "ask": {
+        "label": "每次操作前询问",
+        "description": "在对话框中逐一批准每次点击、按键、页面变更和脚本。你可以在聊天、会话或任务的剩余时间内允许某类操作，但已登录的浏览器和脚本除外。添加应用或网站会清除这些选择。"
+      },
+      "test": {
+        "action": "测试连接",
+        "running": "正在测试…",
+        "ok": "Cua Driver 正在按你的限制运行。",
+        "problems": "Cua Driver 自己的检查还报告了：",
+        "failed": "测试失败：{{detail}}"
+      },
+      "tool": {
+        "description": "使用你在设置中允许的桌面应用和网站。",
+        "note": "只在你允许的应用和网站中工作。开启“每次操作前询问”时，操作前会先询问。"
+      },
+      "task": {
+        "label": "Computer Use",
+        "description": "允许此任务使用你允许的桌面应用。开启“每次操作前询问”时，你需要在计算机前批准操作。",
+        "off": "请先在设置中开启 Computer Use。",
+        "unattended": "按计划运行或在 Oleafly 关闭后运行的任务无法使用桌面应用。"
+      },
+      "spaces": {
+        "title": "Cua Spaces",
+        "description": "将 Cua Spaces 中隔离的桌面和容器作为 MCP 服务器连接。",
+        "notInstalled": "尚未安装 cua 命令。",
+        "connect": {
+          "label": "连接 Cua Spaces",
+          "description": "代理可以列出你的 Space，并查看在其中运行的代理。"
+        },
+        "fullAccess": {
+          "label": "允许更改",
+          "description": "代理还可以创建和删除 Space，并在其中运行命令。"
+        },
+        "credentials": {
+          "label": "共享我的代理登录信息",
+          "description": "让在 Space 中启动的代理使用你的 Claude Code 或 Codex 登录信息。"
+        },
+        "failed": "Oleafly 无法更新 Cua Spaces 连接。",
+        "install": {
+          "terminalTitle": "安装 Cua",
+          "confirm": "这会从 cua.ai 下载 Cua 安装程序并在你的终端中运行。要继续吗？"
+        }
+      }
+    }
+  },
+  "language": {
+    "ariaLabel": "界面语言",
+    "description": "选择界面语言。系统默认会跟随你的操作系统。",
+    "label": "语言",
+    "note": "更改界面语言不会更改文档语言或校对设置。",
+    "system": "系统默认"
+  },
+  "mcp": {
+    "import": {
+      "candidateLabel": "从 {{source}} 导入 {{name}}",
+      "description": "从本机已安装的工具中选择服务器。",
+      "detecting": "正在查找 MCP 服务器…",
+      "duplicateOverwritten": "已存在，将被覆盖。",
+      "duplicateSkipped": "已存在，将被跳过。",
+      "duplicates": {
+        "legend": "名称重复时",
+        "overwrite": {
+          "description": "用所选服务器替换。",
+          "label": "覆盖已有项"
+        },
+        "skip": {
+          "description": "保留 Oleafly 中已保存的服务器。",
+          "label": "跳过已有项"
+        }
+      },
+      "emptyState": "未找到 MCP 服务器配置。",
+      "importing": "正在导入…",
+      "keys": {
+        "environment": "环境变量：{{names}}",
+        "headers": "请求头：{{names}}"
+      },
+      "sourceError": "{{source}}：{{message}}",
+      "submit": "导入所选",
+      "summary": {
+        "commandFallback": "本地命令",
+        "remote": "远程服务器：{{origin}}",
+        "remoteUnknown": "远程服务器",
+        "stdio_other": "本地命令：{{command}}，共 {{count}} 个参数。"
+      },
+      "title": "导入 MCP 服务器"
+    },
+    "registry": {
+      "argumentsLine": "参数：{{args}}",
+      "description": "搜索公开的服务器元数据。此处不会安装或启动任何服务器。添加前请先检查命令或 URL。",
+      "emptyQuery": "输入服务器名称以搜索官方 MCP 注册表。",
+      "environmentLine": "环境变量：{{names}}",
+      "loadMore": "加载更多",
+      "noResults": "未找到匹配的注册表条目。",
+      "review": "添加前检查",
+      "searchLabel": "搜索官方 MCP 注册表",
+      "searchPlaceholder": "搜索服务器名称",
+      "title": "MCP 官方注册表",
+      "unsupportedEntry": "该条目未列出 Oleafly 可审核的软件包或远程传输方式。",
+      "version": "v{{version}}"
+    },
+    "section": {
+      "clients": {
+        "title": "连接你的应用"
+      },
+      "description": "Claude Desktop、Claude Code、Cursor 及其他 MCP 客户端可以读取、编辑和编译当前打开的项目，每次更改都需经你批准。",
+      "enable": {
+        "ariaLabel": "启用 MCP 服务器",
+        "description": "仅在 Oleafly 打开时监听本机。",
+        "label": "启用 MCP 服务器"
+      },
+      "footer": "服务器仅监听本机（127.0.0.1），并且需要上方的令牌。在前两种策略下，删除文件时 Oleafly 始终会请求你确认。浏览器中的 claude.ai 无法访问本地服务器，请改用 Claude Desktop。",
+      "policy": {
+        "ask": {
+          "description": "写入、重命名和删除操作在应用前会在 Oleafly 中显示带有差异对比的批准卡片。",
+          "label": "确认每次更改"
+        },
+        "autoWrites": {
+          "description": "写入和重命名会立即生效。删除仍会显示批准卡片。",
+          "label": "自动批准编辑，删除需确认"
+        },
+        "legend": "批准策略",
+        "trust": {
+          "description": "文件更改会直接应用，不会询问。Shell 命令和新建研究任务始终会先询问。你的 MCP 客户端仍可自行询问。",
+          "label": "信任此连接"
+        }
+      },
+      "port": {
+        "ariaLabel": "自动选择的 MCP 服务器端口",
+        "label": "端口",
+        "restartAriaLabel": "重启 MCP 服务器并选择可用端口",
+        "restartTooltip": "重启 MCP 服务器。Oleafly 会在此端口可用时复用它，否则选择另一个空闲端口。"
+      },
+      "readOnly": {
+        "ariaLabel": "只读模式",
+        "description": "外部应用可以读取和编译，但不能修改文件。",
+        "label": "只读"
+      },
+      "status": {
+        "restartedAt": "已在 {{url}} 重启",
+        "runningAt": "正在 {{url}} 运行"
+      },
+      "title": "Oleafly MCP 服务器",
+      "token": {
+        "copyUrl": "复制 URL",
+        "enableToView": "启用服务器后即可查看令牌。",
+        "help": "显示或复制 Bearer 令牌，复制服务器 URL，或为已连接的 MCP 客户端重新生成令牌。",
+        "hide": "隐藏",
+        "label": "Bearer 令牌",
+        "regenerate": "重新生成",
+        "regenerateWarning": "现有客户端将需要新令牌。",
+        "reveal": "显示"
+      }
+    },
+    "servers": {
+      "addServer": "添加服务器",
+      "browseRegistry": "浏览注册表",
+      "card": {
+        "editLabel": "编辑 {{name}}",
+        "enableLabel": "启用 {{name}}",
+        "noTools": "未报告任何工具",
+        "removeLabel": "移除 {{name}}",
+        "toolCount_other": "{{count}} 个工具",
+        "toolsLabel": "来自 {{name}} 的工具",
+        "validate": "验证",
+        "validateLabel": "验证 {{name}}"
+      },
+      "description": "将 AI 助手连接到本地命令或远程 MCP 端点。Oleafly 会在打开此页面时、每分钟以及按需检查每个已启用的服务器，并显示各服务器提供的工具。",
+      "editor": {
+        "addAndValidate": "添加并验证",
+        "argsHint": "每行输入一个参数。",
+        "argsLabel": "参数",
+        "commandLabel": "命令",
+        "description": "保存设置前会先检查已启用的服务器。",
+        "formView": "表单",
+        "jsonHint": "粘贴一个以名称为键的服务器配置，或粘贴包含 mcpServers 的整段配置。",
+        "jsonLabel": "完整配置",
+        "jsonView": "JSON",
+        "nameLabel": "服务器名称",
+        "pairs": {
+          "addHeader": "添加标头",
+          "addVariable": "添加变量",
+          "environmentKeyLabel": "环境变量名 {{index}}",
+          "environmentTitle": "环境变量",
+          "environmentValueLabel": "环境变量值 {{index}}",
+          "headerKeyLabel": "标头名 {{index}}",
+          "headerValueLabel": "标头值 {{index}}",
+          "headersTitle": "请求标头",
+          "removeHeaderLabel": "移除标头 {{index}}",
+          "removeVariableLabel": "移除变量 {{index}}",
+          "storedValuePlaceholder": "已保存的值",
+          "valuePlaceholder": "值"
+        },
+        "saveAndValidate": "保存并验证",
+        "saveChanges": "保存更改",
+        "titleAdd": "添加 MCP 服务器",
+        "titleEdit": "编辑 MCP 服务器",
+        "transportLegend": "传输方式",
+        "transportRemote": "远程 URL",
+        "transportStdio": "本地命令",
+        "urlLabel": "远程 URL",
+        "viewSwitchLabel": "配置编辑器"
+      },
+      "empty": {
+        "description": "添加服务器可为助手提供新工具，也可以导入你在其他编辑器中已使用的服务器。",
+        "title": "尚未添加服务器"
+      },
+      "hideRegistry": "隐藏注册表",
+      "importButton": "从其他工具导入",
+      "importFailure": "{{name}}：{{reason}}",
+      "importSummary": "已导入 {{imported}} 个，跳过 {{skipped}} 个，失败 {{failed}} 个。",
+      "live": {
+        "checking": "正在检查 {{name}}…",
+        "connected_other": "{{name}} 已连接。{{count}} 个工具可用。",
+        "disabled": "{{name}} 已禁用",
+        "disabledLastCheckFailed": "{{name}} 已禁用。上次检查失败。",
+        "disabledLastCheckFound_other": "{{name}} 已禁用。上次检查发现 {{count}} 个工具。",
+        "failed": "{{name}} 验证失败"
+      },
+      "loading": "正在加载服务器…",
+      "remove": {
+        "confirm": "移除服务器",
+        "description": "这会从 Oleafly 中移除 {{name}}。你稍后可以重新添加。",
+        "descriptionFallback": "这会从 Oleafly 中移除该服务器。你稍后可以重新添加。",
+        "title": "移除服务器？"
+      },
+      "status": {
+        "checking": "正在检查…",
+        "connected": "已连接",
+        "disabled": "已禁用",
+        "error": "错误"
+      },
+      "title": "助手 MCP 服务器"
+    }
+  },
+  "proofreading": {
+    "addWord": {
+      "globalAriaLabel": "添加全局忽略的词语",
+      "placeholder": "添加词语或术语",
+      "projectAriaLabel": "添加在 {{project}} 中忽略的词语",
+      "submitAriaLabel": "添加忽略词"
+    },
+    "clear": {
+      "confirm": "清除词语",
+      "descriptionFallback": "这会从该词典中移除所有词语，它们将立即重新接受检查。",
+      "descriptionGlobal": "这会从全局词典中移除所有词语，它们将立即重新接受检查。",
+      "descriptionProject": "这会从 {{project}} 中移除所有词语，它们将立即重新接受检查。",
+      "descriptionSuppressed": "这会从 {{project}} 中已忽略的检查结果里移除所有词语，它们将立即重新接受检查。",
+      "suppressedConfirm": "重新显示",
+      "suppressedTitle": "重新显示已忽略的检查结果？",
+      "title": "清除忽略的词语？"
+    },
+    "dismissed": {
+      "countTitle": "已忽略 {{dismissed}} 项，项目最多可记住 {{limit}} 项",
+      "hidden_other": "本项目中隐藏了 {{count}} 条语法检查结果，因为你选择了“在本项目中忽略”。重新显示后会再次为它们添加下划线。",
+      "none": "当前没有已忽略的内容。当你在某条语法检查结果上选择“在本项目中忽略”时，它会显示在这里。",
+      "showAgain": "重新显示它们",
+      "title": "已忽略的检查结果",
+      "titleInProject": "{{project}} 中已忽略的检查结果"
+    },
+    "global": {
+      "emptyDescription": "你在这里添加的词语会在所有项目中被校对工具跳过。",
+      "scope": "适用于所有项目"
+    },
+    "intro": "向你的个人拼写检查词典添加词语。这些词语存储在本地设置中，并在所有项目中被忽略。匹配基于 Unicode 规范化，且不区分大小写。",
+    "profileRules": {
+      "description": "这些规则默认关闭，因为它们会妨碍论文写作。你可以在需要时开启。",
+      "example": "示例：{{example}}",
+      "help": "Harper 原本面向聊天和邮件调优。这些规则要么推行论文并不采用的风格（例如要求将 kB 和 min 写成完整单词），要么会被代表 LaTeX 标记的占位符干扰，因此 Oleafly 将它们保持关闭。每条规则都会显示它将标出的内容。如果你想要这些检查结果，可以将其开启。",
+      "reasons": {
+        "AvoidContractions": "要求你把每个缩写形式都写成完整形式。",
+        "CompoundNouns": "将分写成两个单词的复合名词合并为一个单词。",
+        "Dashes": "将输入的 -- 或 --- 替换为正确的破折号字符。",
+        "DiscourseMarkers": "标记以 however 等话语标记开头、且其后缺少逗号的句子。",
+        "EllipsisLength": "修正不是由三个点组成的省略号。",
+        "ExpandAlgorithm": "要求写出 algo 的完整形式。",
+        "ExpandArgument": "要求写出 arg 的完整形式。",
+        "ExpandCoordinate": "要求写出 coord 的完整形式。",
+        "ExpandMemoryShorthands": "要求写出 KB 和 MB 的完整形式。",
+        "ExpandParameter": "要求写出 param 的完整形式。",
+        "ExpandStandardInputAndOutput": "要求写出 stdin 和 stdout 的完整形式。",
+        "ExpandTimeShorthands": "要求写出 min 和 sec 的完整形式。",
+        "ExplainLikeImFive": "将首字母缩写展开为完整词组。",
+        "FillerWords": "标记被视为填充词的词语。",
+        "Hedging": "标记 I would argue that、to a certain degree 之类的模糊限制语短语。",
+        "LongSentences": "标记超出长度限制的句子。",
+        "MergeWords": "合并被多余空格拆成两部分的单词，例如 to gether。",
+        "MoreAdjective": "偏好使用比较级形式，而不是 more 加形容词。",
+        "NoFrenchSpaces": "删除法语排版置于标点前的空格。",
+        "NoOxfordComma": "删除牛津逗号。",
+        "NumericRangeEnDash": "要求数字范围两端之间使用 en dash。",
+        "OxfordComma": "要求使用牛津逗号。",
+        "SentenceCapitalization": "将句子首词首字母大写，包括位于被遮蔽标记之后的句子。",
+        "Spaces": "合并连续空格，它们是正文掩码在标记被清空处留下的。",
+        "SplitWords": "将本应写成两个的单词拆开，例如 alot。",
+        "TransposedSpace": "移动位于标点错误一侧的空格，这类空格常由掩蔽产生。"
+      },
+      "title": "学术配置中保持关闭的规则",
+      "toggleAriaLabel": "开启 {{rule}}"
+    },
+    "projects": {
+      "empty": "打开一个项目以添加项目专属词语。",
+      "emptyDescription": "为此项目添加的词语只会在该项目中被校对工具跳过。",
+      "terms_other": "{{used}} / {{limit}} 个词语"
+    },
+    "reset": {
+      "confirmationDescription": "这将永久移除所有已忽略的词语（包括全局和项目级别），并重新开启你关闭的所有语法规则。学术配置自身的规则仍保持关闭。校对会再次标出这些词语。",
+      "sectionName": "词典"
+    },
+    "search": {
+      "ariaLabel": "搜索已忽略的词",
+      "placeholder": "搜索词典"
+    },
+    "tabs": {
+      "global": "全局",
+      "projects": "项目"
+    },
+    "turnedOff": {
+      "description": "你在此项目中关闭的规则和忽略的问题。",
+      "help": "在编辑器中将鼠标悬停于带下划线的词语或句子上，会弹出一张小卡片，显示 Harper 发现的问题，并提供修复或忽略操作。你通过该卡片关闭的规则以及在此项目中忽略的问题都会列在这里，方便你随时恢复。",
+      "listAriaLabel": "已关闭的语法规则",
+      "none": "你尚未关闭任何规则。",
+      "restoreAriaLabel": "重新开启 {{rule}} 规则",
+      "restoreTitle": "重新开启“{{rule}}”规则",
+      "title": "语法规则与已忽略的问题"
+    },
+    "words": {
+      "emptyCompact": "还没有忽略任何词。",
+      "emptyTitle": "还没有忽略任何词",
+      "listAriaLabel": "已忽略的词",
+      "noMatches": "没有已忽略的词与此次搜索匹配。",
+      "removeAriaLabel": "取消忽略 {{word}}",
+      "removeTitle": "取消忽略“{{word}}”"
+    }
+  },
+  "reset": {
+    "button": "恢复默认设置",
+    "changed": "此处有些设置与默认值不同。",
+    "confirmDescription": "将{{sectionName}}偏好设置恢复为默认值。其他设置将保持不变。",
+    "confirmTitle": "要重置{{sectionName}}设置吗？",
+    "description": "将{{sectionName}}偏好设置恢复为默认值。",
+    "label": "重置设置"
+  },
+  "shellCommand": {
+    "afterSignIn": "注销并重新登录后，{{directory}} 就会在你的 PATH 中。然后打开新的终端。",
+    "checking": "正在检查…",
+    "description": "在终端中输入 <code>oleafly .</code>，即可在 Oleafly 中打开该文件夹。",
+    "install": "安装",
+    "installing": "正在安装…",
+    "loadFailed": "无法检查终端命令。",
+    "notOnPath": {
+      "file": "{{directory}} 还不在你的 PATH 中。请将这一行添加到 {{file}}，然后打开新的终端：",
+      "run": "{{directory}} 还不在你的 PATH 中。请运行一次这条命令，然后打开新的终端："
+    },
+    "removing": "正在移除…",
+    "result": {
+      "copied": "已将命令复制到 {{path}}。",
+      "linked": "{{path}} 现在指向这个 Oleafly 副本。",
+      "removed": "已移除 {{path}}。"
+    },
+    "state": {
+      "installed": "已安装在 {{path}}。",
+      "moveApp": "请先将 Oleafly 移到“应用程序”文件夹，然后在这里安装命令。",
+      "notInstalled": "会将 oleafly 添加到 {{directory}}。",
+      "occupied": "{{path}} 已存在，且不是 Oleafly 创建的。",
+      "outdated": "{{path}} 仍指向较旧的 Oleafly 副本。请更新，让它使用当前副本。",
+      "packaged": "已由你的 Oleafly 软件包安装在 {{path}}。",
+      "unavailable": "此 Oleafly 副本不包含该命令。"
+    },
+    "title": "终端命令",
+    "update": "更新",
+    "newTerminal": "请打开一个新终端来使用 oleafly。已经打开的终端看不到这项更改。",
+    "replace": "替换",
+    "replaceTitle": "替换 oleafly 命令？",
+    "replaceDescription": "替换后，在终端中运行 oleafly 命令会启动此 Oleafly。现有的文件将被替换。",
+    "replaceConfirm": "替换"
+  },
+  "shortcuts": {
+    "actions": {
+      "commandPalette": {
+        "description": "搜索并运行 Oleafly 命令。",
+        "label": "命令面板"
+      },
+      "forwardSync": {
+        "description": "从编辑器光标跳转到编译后的 PDF。",
+        "label": "跳转到 PDF"
+      },
+      "recompile": {
+        "description": "编译当前项目并显示其 PDF。",
+        "label": "重新编译"
+      },
+      "searchDocuments": {
+        "description": "在所有项目和文档中搜索。",
+        "label": "搜索所有文档"
+      },
+      "shortcutReference": {
+        "description": "打开项目快捷键参考。",
+        "label": "快捷键参考"
+      },
+      "toggleSidebar": {
+        "description": "显示或隐藏项目侧边栏。",
+        "label": "切换侧边栏"
+      },
+      "togglePreview": {
+        "label": "切换 PDF 预览",
+        "description": "在编辑器旁显示或隐藏 PDF，禅模式下也可用。"
+      },
+      "toggleTerminal": {
+        "description": "显示或隐藏项目终端。",
+        "label": "切换终端"
+      },
+      "newTerminal": {
+        "description": "打开另一个终端标签页。",
+        "label": "新建终端"
+      },
+      "closeTerminal": {
+        "description": "关闭你正在输入的终端标签页。",
+        "label": "关闭终端"
+      },
+      "nextTerminal": {
+        "description": "切换到下一个终端标签页。",
+        "label": "下一个终端"
+      },
+      "previousTerminal": {
+        "description": "切换到上一个终端标签页。",
+        "label": "上一个终端"
+      },
+      "openFolder": {
+        "label": "打开文件夹",
+        "description": "将电脑上的文件夹作为项目打开。"
+      },
+      "toggleZenMode": {
+        "description": "隐藏写作内容以外的一切，或将其恢复。",
+        "label": "切换禅模式"
+      },
+      "openSettings": {
+        "label": "打开设置",
+        "description": "打开 Oleafly 设置。"
+      },
+      "zoomIn": {
+        "description": "放大整个应用。",
+        "label": "放大"
+      },
+      "zoomOut": {
+        "description": "缩小整个应用。",
+        "label": "缩小"
+      },
+      "resetZoom": {
+        "description": "将应用恢复为 100%。",
+        "label": "重置缩放"
+      },
+      "notesQuickSwitcher": {
+        "description": "按名称查找笔记并打开。",
+        "label": "笔记：转到笔记"
+      },
+      "notesTodayNote": {
+        "description": "打开今天的笔记，如果还没有则新建。",
+        "label": "笔记：今日笔记"
+      },
+      "notesGraph": {
+        "description": "打开所有笔记的关系图谱。",
+        "label": "笔记：关系图谱"
+      },
+      "notesLocalGraph": {
+        "description": "显示或隐藏打开的笔记周围的链接。",
+        "label": "笔记：局部关系图谱"
+      },
+      "notesOutline": {
+        "description": "显示或隐藏打开的笔记的大纲。",
+        "label": "笔记：大纲"
+      },
+      "notesAskAgent": {
+        "description": "就所选文本询问代理，或打开和关闭笔记的代理。",
+        "label": "笔记：询问代理"
+      },
+      "notesNewNote": {
+        "label": "笔记：新建笔记",
+        "description": "在当前面板中新建一篇笔记。"
+      },
+      "notesSearch": {
+        "label": "笔记：搜索笔记",
+        "description": "跳转到笔记侧边栏顶部的搜索框。"
+      },
+      "notesBookmark": {
+        "label": "笔记：收藏笔记",
+        "description": "将打开的笔记加入收藏，或从收藏中移除。"
+      },
+      "notesCopyLink": {
+        "label": "笔记：复制笔记链接",
+        "description": "复制打开的笔记的链接，可以粘贴到另一篇笔记或聊天中。"
+      },
+      "notesProperties": {
+        "label": "笔记：显示或隐藏属性",
+        "description": "打开或关闭笔记标题下方的属性。"
+      },
+      "notesQuickCapture": {
+        "description": "打开一个小窗口，在任何应用中随手记录，即使 Oleafly 在后台也可以。",
+        "label": "笔记：快速记录"
+      },
+      "notesCopyBlockLink": {
+        "description": "复制光标所在段落、列表项或表格的链接。",
+        "label": "笔记：复制块链接"
+      },
+      "notesBack": {
+        "description": "回到你在此标签页中之前的位置。",
+        "label": "笔记：后退"
+      },
+      "notesForward": {
+        "description": "后退之后再次前进。",
+        "label": "笔记：前进"
+      }
+    },
+    "application": {
+      "editAriaLabel": "编辑{{action}}，当前为 {{shortcut}}",
+      "heading": "应用快捷键",
+      "prompt": "请按下新的组合键",
+      "recordAriaLabel": "正在录制{{action}}，请按下快捷键",
+      "recording": "录制中",
+      "resetAriaLabel": "重置{{action}}"
+    },
+    "builtIn": {
+      "labels": {
+        "askAiEditSelection": "让 AI 编辑所选内容",
+        "bold": "加粗",
+        "findAndReplace": "查找和替换",
+        "findReferences": "查找引用",
+        "goToDefinition": "转到定义",
+        "goToDefinitionWithPointer": "转到指针处的定义",
+        "indentOrAcceptAutocomplete": "缩进或接受自动补全",
+        "italic": "斜体",
+        "jumpToSourceFromPdf": "从 PDF 跳转到源码",
+        "redo": "重做",
+        "renameSymbol": "全项目重命名符号或文件",
+        "slashCommandMenu": "斜杠命令插入菜单",
+        "triggerAutocomplete": "触发自动补全",
+        "undo": "撤销",
+        "noteBold": "加粗",
+        "noteItalic": "斜体",
+        "noteUnderline": "下划线",
+        "noteStrike": "删除线",
+        "noteCode": "行内代码",
+        "noteHighlight": "用上次使用的颜色高亮",
+        "noteSuperscript": "上标",
+        "noteSubscript": "下标",
+        "noteHeadings": "标题 1 至 6",
+        "noteText": "转为正文",
+        "noteQuote": "引文",
+        "noteCodeBlock": "代码块",
+        "noteBulletList": "无序列表",
+        "noteNumberedList": "有序列表",
+        "noteTaskList": "任务列表",
+        "noteToggleTask": "勾选或取消勾选任务",
+        "noteIndent": "增加列表项缩进",
+        "noteOutdent": "减少列表项缩进",
+        "noteLineBreak": "在同一段落中换行",
+        "noteFind": "查找和替换",
+        "noteSelectAll": "选择整篇笔记",
+        "noteUndo": "撤销",
+        "noteRedo": "重做",
+        "noteInsertMenu": "在行首打开插入菜单",
+        "noteLinkMenu": "链接到笔记",
+        "noteTag": "添加标签"
+      },
+      "managed": "由编辑器管理"
+    },
+    "categories": {
+      "codeIntelligence": "代码智能",
+      "editor": "编辑器",
+      "pdf": "PDF",
+      "notes": "笔记"
+    },
+    "error": {
+      "conflict": "已分配给{{action}}。",
+      "nativeKey": "菜单快捷键不能使用此键。可以使用字母、数字和功能键。",
+      "reserved": "{{shortcut}} 已被操作系统保留。"
+    },
+    "intro": "自定义应用快捷键，并查看编辑器内置的组合键。",
+    "reserved": {
+      "closeWindow": "关闭窗口",
+      "copy": "复制",
+      "cut": "剪切",
+      "hide": "隐藏应用",
+      "minimize": "最小化窗口",
+      "paste": "粘贴",
+      "quit": "退出",
+      "save": "保存",
+      "selectAll": "全选",
+      "systemSearch": "系统搜索",
+      "windowSwitching": "窗口切换"
+    },
+    "reset": {
+      "sectionName": "键盘快捷键"
+    },
+    "tabs": {
+      "application": "应用"
+    },
+    "editorKeys": {
+      "clearHint": "按 Backspace 可将该操作设为未绑定。",
+      "heading": "编辑器按键",
+      "intro": "这些按键在源码编辑器中生效。Vim 和 Emacs 模式保留各自的键位。",
+      "labels": {
+        "addCursorAbove": "在上方添加光标",
+        "addCursorBelow": "在下方添加光标",
+        "deleteLine": "删除整行",
+        "duplicate": "复制所选内容或整行",
+        "gotoLine": "跳转到行",
+        "indentLess": "减少缩进",
+        "indentMore": "增加缩进",
+        "lowercase": "转为小写",
+        "selectNextOccurrence": "选择下一处匹配",
+        "titleCase": "转为标题大小写",
+        "toggleComment": "切换注释",
+        "uppercase": "转为大写"
+      },
+      "unbound": "未设置"
+    },
+    "quickCapture": {
+      "label": "随处快速记录",
+      "description": "快速记录快捷键在这台电脑上的所有应用中都有效。",
+      "ready": "在任意应用中按 {{shortcut}} 即可打开快速记录。",
+      "taken": "另一个应用已在使用 {{shortcut}}。请为“笔记：快速记录”选择其他快捷键。",
+      "invalid": "{{shortcut}} 无法在 Oleafly 之外使用。请选择以字母、数字或功能键结尾的快捷键。",
+      "failed": "Oleafly 无法设置该快捷键。请关闭快速记录后再重新开启以重试。",
+      "wayland": "Wayland 不允许应用监听其窗口之外的按键。要用按键打开快速记录，请在系统键盘设置中添加一个运行以下命令的自定义快捷键："
+    }
+  },
+  "systemIntegration": {
+    "title": "系统集成",
+    "description": "直接从文件管理器用 Oleafly 打开文件夹。",
+    "checking": "正在检查…",
+    "loadFailed": "无法检查文件管理器的设置。",
+    "state": {
+      "installed": "已安装",
+      "notInstalled": "未安装",
+      "needsAttention": "需要处理"
+    },
+    "actions": {
+      "install": "安装",
+      "repair": "修复"
+    },
+    "failed": {
+      "install": "无法安装，请重试。",
+      "remove": "无法移除，请重试。"
+    },
+    "packaged": "已随 Oleafly 软件包安装。",
+    "quickAction": {
+      "label": "Finder 快速操作",
+      "description": "在 Finder 中右键点按文件夹时，可从“服务”菜单使用“在 Oleafly 中打开”。",
+      "menuHint": "尚未出现在“快速操作”中。请右键点按文件夹，选择“快速操作” › “自定义”，然后打开“{{title}}”。"
+    },
+    "explorerMenu": {
+      "label": "文件资源管理器右键菜单",
+      "description": "右键点击文件夹或其中的空白处，然后选择“用 Oleafly 打开”。在 Windows 11 中，它位于“显示更多选项”里。",
+      "toggle": "在文件资源管理器中显示“用 Oleafly 打开”"
+    },
+    "dolphin": {
+      "label": "Dolphin",
+      "description": "在 Dolphin 中右键点击文件夹时显示“用 Oleafly 打开”。"
+    },
+    "nemo": {
+      "label": "Nemo",
+      "description": "在 Nemo 中右键点击文件夹时显示“用 Oleafly 打开”。"
+    },
+    "nautilus": {
+      "label": "文件",
+      "description": "在 GNOME 文件中右键点击文件夹时，将“用 Oleafly 打开”添加到“脚本”菜单。"
+    },
+    "folderOpenWith": {
+      "label": "文件夹的“打开方式”菜单",
+      "description": "在文件夹的“打开方式”中列出 Oleafly。默认文件管理器保持不变。"
+    },
+    "attention": {
+      "outdated": "它已过期或被 macOS 阻止。修复后即可恢复。",
+      "elsewhere": "菜单会打开另一份 Oleafly。修复后将使用当前这份。",
+      "moved": "它指向一份已移动的 Oleafly。修复后将使用当前这份。",
+      "noDefaultFileManager": "系统没有为文件夹设置默认文件管理器，此条目可能会让所有文件夹都用 Oleafly 打开。请移除它。"
+    }
+  },
+  "research": {
+    "background": {
+      "title": "后台任务",
+      "enabled": {
+        "label": "Oleafly 关闭后继续运行任务",
+        "description": "你退出时，标记为继续运行的任务会交给一个小型后台辅助程序。打开 Oleafly 时，它会收回这些任务。"
+      },
+      "atLogin": {
+        "label": "登录时启动辅助程序",
+        "description": "重启后继续运行后台任务。辅助程序无事可做时会自动退出。",
+        "moveApp": "请先将 Oleafly 移到“应用程序”文件夹。",
+        "needsBackground": "请先开启后台任务。"
+      },
+      "status": {
+        "label": "后台辅助程序",
+        "running": "正在运行",
+        "stopped": "未运行",
+        "notResponding": "无响应",
+        "tasks_other": "正在处理 {{count}} 个任务"
+      },
+      "stop": "停止辅助程序",
+      "stopHint": "它的任务会回到 Oleafly，并在这里继续运行。",
+      "stopConfirm": {
+        "title": "停止后台辅助程序？",
+        "description_other": "它的 {{count}} 个任务会回到 Oleafly，并在这里继续运行。"
+      },
+      "stopFailed": "辅助程序未能停止。请重试。",
+      "openLog": "显示日志",
+      "statusFailed": "无法读取后台辅助程序的状态。",
+      "toggleFailed": "无法更改此设置。请重试。"
+    },
+    "mcpServers": {
+      "loadFailed": "无法读取 MCP 服务器列表。",
+      "missing": "{{name}}（未找到）"
+    }
+  },
+  "logs": {
+    "searchLabel": "Search logs",
+    "searchPlaceholder": "Search logs",
+    "levels": {
+      "label": "Level",
+      "all": "All",
+      "warning": "Warnings",
+      "error": "Errors"
+    },
+    "level": {
+      "info": "Info",
+      "warning": "Warning",
+      "error": "Error"
+    },
+    "actions": {
+      "export": "Export",
+      "openFolder": "Open log folder",
+      "clear": "Clear"
+    },
+    "groups": {
+      "today": "Today",
+      "yesterday": "Yesterday"
+    },
+    "newestFirst": "Newest first",
+    "privateDetails": "Private, left out when you export",
+    "copyEntry": "Copy entry",
+    "copied": "Copied",
+    "loading": "Reading the logs",
+    "loadFailed": "Couldn't read the logs.",
+    "retry": "Try again",
+    "empty": {
+      "title": "No log entries",
+      "description": "Builds and errors show up here as they happen."
+    },
+    "noMatch": {
+      "title": "No entries match \"{{query}}\"",
+      "levelTitle": "No entries at this level",
+      "description": "Try another search or level.",
+      "clearSearch": "Clear search",
+      "showAll": "Show all levels"
+    },
+    "clear": {
+      "title": "Clear all logs?",
+      "confirm": "Clear logs",
+      "description_other": "This deletes all {{count}} entries and the log file on this computer. Logs you already exported stay where you saved them."
+    },
+    "toast": {
+      "exported": "Saved the logs to {{name}}.",
+      "exportFailed": "Couldn't export the logs.",
+      "clearFailed": "Couldn't clear the logs.",
+      "revealFailed": "Couldn't open the log folder."
+    },
+    "dialog": {
+      "filterName": "Zip archive"
+    },
+    "count_other": "{{count}} entries",
+    "filteredCount_other": "{{shown}} of {{count}} entries"
+  }
+}

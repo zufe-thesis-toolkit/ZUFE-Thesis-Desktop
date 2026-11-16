@@ -1,0 +1,2674 @@
+{
+  "ai": {
+    "agents": {
+      "bridgePathLabel": "Körbar fil",
+      "bridgeSourceLabel": "Källa",
+      "bridgeTitle": "ACP-brygga",
+      "bridgeUnresolved": "Ingen körbar brygga har hittats än.",
+      "checkAgain": "Kontrollera igen",
+      "checkFailedTitle": "Det gick inte att kontrollera installerade agenter",
+      "checkInstalled": "Kontrollera installerade agenter",
+      "checkingAction": "Kontrollerar",
+      "checkingDescription": "Det kan ta en stund medan Oleafly kontrollerar kommandoradsverktygen på den här datorn.",
+      "checkingInstalled": "Kontrollerar installerade agenter",
+      "checkingTitle": "Letar efter CLI-agenter",
+      "cliPathLabel": "Hittades i",
+      "cliTitle": "Kommandoradsverktyg",
+      "copySignInCommand": "Kopiera inloggningskommandot",
+      "emptyDescription": "Installera en CLI-agent som stöds och kontrollera sedan igen.",
+      "emptyTitle": "Inga CLI-agenter hittades",
+      "custom": {
+        "description": "Klistra in en agentdefinition för att registrera en agent som inte följer med Oleafly.",
+        "hint": "Klistra in en agentdefinition med ett fastnålat npm- eller uv-paket, en verifierad binär eller en installerad körbar fil. Håll lösenord och API-nycklar utanför den här JSON-koden.",
+        "label": "Registrera en egen agent",
+        "submit": "Registrera definitionen",
+        "title": "Lägg till en egen agent",
+        "useExample": "Använd exemplet"
+      },
+      "install": {
+        "confirm": "Installera",
+        "description": "Oleafly laddar ner det här fastnålade paketet till sin egen agentmapp. Agenten körs sedan med ditt CLI-konto när du startar en konversation.",
+        "installing": "Installerar",
+        "location": "Oleaflys agentmapp, {{id}}/{{version}}",
+        "locationLabel": "Installeras i",
+        "packageLabel": "Paket",
+        "title": "Installera bryggan {{name}} {{version}}"
+      },
+      "installBridge": "Installera bryggan",
+      "installBridgeNextStep": "Installera ACP-bryggan och logga sedan in via kommandoradsverktyget.",
+      "intro": "CLI-agenter som Claude Code, Codex och Gemini CLI ansluter via Agent Client Protocol (ACP). Vissa behöver en brygga, en liten adapter som Oleafly installerar för att kunna prata med dem. Varje agent hanterar sina egna modeller, verktyg och inloggning, och inställningarna för API-leverantörer hålls separata. Använd det officiella CLI-kontot för inloggning: Oleafly importerar inga kontotokens och uppskattar inga abonnemangskvoter.",
+      "nextStepTitle": "Nästa steg",
+      "notReported": "Inte rapporterad",
+      "notice": {
+        "installed": "{{name}} är installerad. Logga in via dess CLI innan du startar en konversation.",
+        "registered": "{{name}} är registrerad. Registreringen varken installerar eller startar den.",
+        "removed": "Agentdefinitionen är borttagen. Installerade filer och sparade konversationer finns kvar.",
+        "terminalOpen": "Projektets terminal är öppen. Kör inloggningskommandot som visas för din agent och återanslut sedan konversationen."
+      },
+      "openSignInTerminal": "Öppna terminal för inloggning",
+      "openTerminal": "Öppna terminal",
+      "platformLabel": "Plattform",
+      "refreshingStatus": "Uppdaterar agenternas status. Den aktuella listan ligger kvar.",
+      "registry": {
+        "description": "Sök i ACP-registret efter CLI-agenter som publicerats av andra team.",
+        "hideDistribution": "Dölj distributionen",
+        "register": "Registrera agenten",
+        "registered": "Registrerad",
+        "reviewHint": "Poster i registret beskriver programvara utifrån dess utgivare. Granska distributionen innan du registrerar eller installerar den.",
+        "search": "Sök",
+        "searchLabel": "Hitta en CLI-agent",
+        "searchPlaceholder": "Sök efter CLI-agenter",
+        "searching": "Söker",
+        "showDistribution": "Visa distributionen",
+        "title": "Hitta fler agenter"
+      },
+      "sectionLabel": "CLI-agenter",
+      "signInCommandLabel": "Inloggningskommando",
+      "versionLabel": "Version",
+      "updateBridge": "Uppdatera bryggan",
+      "program": {
+        "label": "Program",
+        "bridgeLabel": "{{cli}}-program",
+        "notFound": "Hittades inte på den här datorn",
+        "bridgeDefault": "Bryggan använder sin egen kopia.",
+        "source": {
+          "auto": "Hittades automatiskt",
+          "override": "Vald av dig",
+          "managed": "Installerad av Oleafly"
+        },
+        "choose": "Välj…",
+        "test": "Testa",
+        "testing": "Testar",
+        "saving": "Sparar",
+        "useAutomatic": "Använd automatisk identifiering",
+        "useAnyway": "Använd ändå",
+        "inputLabel": "Plats för {{name}}",
+        "pathPlaceholder": "Till exempel {{example}}",
+        "saved": "Sparat. Oleafly använder det här programmet.",
+        "skippedTitle": "Filer som Oleafly hoppade över",
+        "skippedReason": {
+          "notFound": "Saknas",
+          "isDirectory": "Mapp",
+          "notExecutable": "Kan inte startas",
+          "unsupportedScript": "Skripttypen stöds inte",
+          "guiProgram": "Skrivbordsapp",
+          "interpreter": "Shell eller körmiljö",
+          "networkPath": "Nätverksplats"
+        },
+        "check": {
+          "ready": "{{name}} {{version}} startade och svarade.",
+          "readyNoVersion": "{{name}} startade och svarade.",
+          "notFound": "Det finns ingen fil i {{path}}.",
+          "isDirectory": "{{path}} är en mapp. Välj programfilen i den.",
+          "powershellScript": "PowerShell-skript kan inte startas. Välj {{command}}.cmd eller {{command}}.exe.",
+          "unsupportedScript": "Oleafly kan inte starta {{file}} direkt. Välj {{command}}.exe.",
+          "notExecutable": "{{path}} är inte ett program som Oleafly kan starta.",
+          "guiProgram": "{{path}} är en skrivbordsapp. Välj kommandoradsprogrammet.",
+          "interpreter": "{{path}} är ett shell eller en körmiljö för skript. Välj själva programmet för {{name}}.",
+          "networkPath": "{{path}} ligger på en nätverksplats. Välj ett program på den här datorn.",
+          "cliMissing": "Oleafly kunde inte köra {{cli}}. Välj {{cli}}-programmet.",
+          "bridgeMissing": "Bryggan för {{name}} är inte installerad än.",
+          "nodeMissing": "{{name}} behöver Node.js, och Oleafly hittade det inte.",
+          "nodeTooOld": "{{name}} behöver en nyare version av Node.js.",
+          "startFailed": "{{name}} kunde inte startas.",
+          "timeout": "{{name}} startade men svarade inte i tid.",
+          "exited": "{{name}} avslutades innan det svarade.",
+          "notAcp": "{{name}} startade, men Oleafly förstod inte svaret.",
+          "needsSignIn": "{{name}} fungerar. Logga in innan du startar en konversation.",
+          "sessionFailed": "{{name}} startade men kunde inte öppna en konversation."
+        },
+        "getNode": "Hämta Node.js",
+        "copyDetails": "Kopiera detaljerna",
+        "signIn": "Logga in",
+        "afterSignIn": "Slutför inloggningen i terminalen och testa sedan programmet igen."
+      },
+      "experimental": {
+        "title": "Experimentellt",
+        "description": "De här funktionerna använder utkast till delar av Agent Client Protocol. De kan ändras eller sluta fungera.",
+        "v2": "Använd ACP v2 när det är tillgängligt",
+        "v2Description": "Agenter som stöder utkastet till version 2 använder det. Andra agenter behåller version 1.",
+        "providers": "Låt agenter använda mina API-nycklar i Oleafly",
+        "providersDescription": "En agent som kan dirigera sina modellanrop använder nyckeln du väljer på dess kort. Nyckeln går bara till den agentens process."
+      },
+      "inactivity": {
+        "label": "Stoppa en tyst agent efter",
+        "description": "När en agent inte skickar något på så lång tid stoppar Oleafly den. Du kan ansluta igen.",
+        "minutes_one": "{{count}} minut",
+        "minutes_other": "{{count}} minuter"
+      },
+      "protocolLabel": "Protokoll",
+      "remembered": {
+        "title": "Sparade val",
+        "effort": "Ansträngning: {{name}}",
+        "mode": "Läge: {{name}}",
+        "forget": "Glöm",
+        "none": "Nya konversationer använder agentens standardval."
+      },
+      "providers": {
+        "label": "Använd min API-nyckel i Oleafly",
+        "off": "Av (agenten loggar in själv)",
+        "note": "Oleafly skickar nyckeln till den här agenten när en konversation startar och håller den utanför transkripten.",
+        "unavailable": "Lägg till en API-nyckel under Inställningar, AI-assistent, Leverantörer och nycklar för att använda den här."
+      },
+      "hermes": {
+        "title": "Hermes-profil för det här projektet",
+        "default": "Standardprofil (delad)",
+        "project": "Projektprofil",
+        "remote": "Fjärr via SSH",
+        "profileName": "Profil {{name}}",
+        "memory": "Projektminne",
+        "memoryDescription": "Hermes minns saker mellan konversationer i det här projektet.",
+        "toolGateway": "Tool Gateway",
+        "toolGatewayDescription": "Använd de molnbaserade verktygen för webbsökning, bild, tal och webbläsare från ditt Nous-abonnemang.",
+        "status": {
+          "ready": "Gatewayen körs",
+          "starting": "Gatewayen startar",
+          "stopped": "Gatewayen har stoppats",
+          "unknown": "Gatewayens status är okänd",
+          "outdated": "Uppdatera Hermes för att kontrollera gatewayen"
+        },
+        "refresh": "Kontrollera igen",
+        "keepsRunning": "Gatewayen stoppas aldrig när Oleafly kopplar från.",
+        "host": "Värd",
+        "port": "Port",
+        "folder": "Projektmapp på den datorn",
+        "command": "Hermes-kommando",
+        "remoteProfile": "Profil (valfritt)",
+        "test": "Testa anslutningen",
+        "testOk": "Ansluten: {{version}}",
+        "save": "Spara",
+        "sshNote": "Oleafly loggar bara in med dina SSH-nycklar.",
+        "folderHint": "Den fullständiga sökvägen på den datorn, till exempel /home/ada/paper.",
+        "needsValid": "Testa anslutningen och Spara kräver giltiga värden för: {{fields}}.",
+        "unsavedEdit": "Inte sparat än. Spara för att använda de här ändringarna.",
+        "unsavedMode": "Inte sparat än. Tills du sparar använder det här projektet: {{mode}}.",
+        "errors": {
+          "hostRequired": "Ange värdnamnet eller user@host.",
+          "hostInvalid": "Använd bara bokstäver, siffror, punkter, bindestreck och @, och börja inte med ett bindestreck.",
+          "port": "Använd en port från 1 till 65535.",
+          "folderRequired": "Ange den fullständiga sökvägen till projektmappen på den datorn.",
+          "folderInvalid": "Använd den fullständiga sökvägen, som börjar med /.",
+          "command": "Använd hermes, eller den fullständiga sökvägen till det som börjar med /.",
+          "profile": "Använd små bokstäver, siffror, bindestreck och understreck."
+        }
+      }
+    },
+    "approvals": {
+      "file": {
+        "description": "Filen ligger i ~/.oleafly/approvals.toml och gäller alla projekt på den här enheten. Deny-regler blockerar ett verktyg i alla godkännandelägen. Allow-regler gäller bara i läget Anpassad.",
+        "discard": "Släng ändringarna",
+        "emptyFile": "Filen är tom än så länge.",
+        "help": {
+          "comments": "Kommentarer som börjar med # behålls när du sparar här, men valet \"Alltid i det här projektet\" på ett godkännandekort skriver om filen utan dem.",
+          "modes": "Den första tabellen, <modesTable>[\"$approval_modes\"]</modesTable>, anger godkännandeläget per projekt: <ask>\"ask-for-approval\"</ask>, <approve>\"approve-for-me\"</approve>, <full>\"full-access\"</full> eller <custom>\"custom\"</custom>. Ett projekt som inte listas använder Godkänn åt mig.",
+          "openProject": "Det öppna projektet, {{name}}, har id <projectId>{{id}}</projectId>.",
+          "projectIds": "Projekt-id är mappnamnen under ~/.oleafly/projects.",
+          "rules": "Sedan en tabell per projekt-id, med en regel per verktyg: <allow>\"allow\"</allow> kör verktyget utan att fråga, och <deny>\"deny\"</deny> vägrar det. Deny-regler följs i alla lägen, även Fullständig åtkomst. Allow-regler gäller bara i läget Anpassad.",
+          "toolNames": "Verktygsnamn du kan använda: <names>{{names}}</names> och alla MCP-verktyg med sitt fullständiga namn ur listan Verktyg."
+        },
+        "helpToggle": "Så fungerar filen",
+        "insertExample": "Infoga ett exempel",
+        "reload": "Läs in på nytt",
+        "saved": "Sparat. Reglerna gäller från nästa verktygsanrop.",
+        "saving": "Sparar",
+        "title": "Fil med godkännanderegler"
+      },
+      "project": {
+        "allowed": "Alltid tillåtet",
+        "denied": "Alltid nekat",
+        "description": "Sparade regler för {{name}}. Nekade verktyg förblir blockerade i alla godkännandelägen. Tillåtna verktyg hoppar över frågan bara i läget Anpassad. Ta bort en regel för att använda standardpolicyn för risk för det verktyget.",
+        "empty": "Inga sparade regler än. Använd \"Alltid i det här projektet\" i en godkännandefråga för att lägga till en.",
+        "removeRule": "Ta bort regeln för {{tool}}",
+        "thisProject": "det här projektet",
+        "title": "Godkännanden för verktyg"
+      }
+    },
+    "budget": {
+      "clear": "Ta bort budgeten",
+      "inputLabel": "AI-budget i amerikanska dollar",
+      "inputPlaceholder": "Ingen budget",
+      "limit": "Körningar pausas när budgeten är nådd.",
+      "save": "Spara budgeten",
+      "spent": "Uppskattad förbrukning hittills: {{amount}}. Körningar pausas när budgeten är nådd.",
+      "title": "AI-budget"
+    },
+    "customProvider": {
+      "addDescription": "Anslut valfri slutpunkt som är kompatibel med OpenAI via dess bas-URL.",
+      "addTitle": "Lägg till egen leverantör",
+      "baseUrlLabel": "Bas-URL",
+      "baseUrlNote": "Den sparade API-nyckeln skickas inte till en ny adress. Ange den igen eller lämna fältet tomt om den nya servern inte behöver någon nyckel.",
+      "baseUrlPlaceholder": "https://api.example.com/v1",
+      "discovery": {
+        "auth": "{{url}} avvisade API-nyckeln.",
+        "rejected": "{{url}} returnerade ingen modellista. De flesta lokala servrar behöver /v1 i slutet av adressen, t.ex. http://localhost:13305/v1.",
+        "timeout": "{{url}} tog för lång tid på sig att lista sina modeller.",
+        "unreachable": "Det gick inte att nå {{url}}. Kontrollera att servern körs och att adressen stämmer.",
+        "unreadable": "{{url}} svarade men listade inga modeller. Kontrollera att servern har en modell nedladdad."
+      },
+      "editDescription": "Ändra namnet eller bas-URL:en.",
+      "editTitle": "Redigera egen leverantör",
+      "errors": {
+        "addFailed": "Det gick inte att lägga till den leverantören.",
+        "baseUrlCredentials": "Skriv nyckeln i fältet API-nyckel, inte i URL:en.",
+        "baseUrlHost": "URL:en saknar en värd.",
+        "baseUrlInvalid": "Ange en fullständig URL, t.ex. https://api.example.com/v1 eller http://localhost:1234/v1.",
+        "baseUrlProtocol": "Använd https://, eller http:// för en lokal server.",
+        "baseUrlQuery": "Ta bort ? och allt som kommer efter.",
+        "baseUrlRequired": "Bas-URL krävs.",
+        "idFormat": "Använd bara små bokstäver, siffror och bindestreck, t.ex. acme.",
+        "idRequired": "ID krävs.",
+        "idTooLong": "Använd högst 64 tecken.",
+        "nameRequired": "Namn krävs.",
+        "saveFailed": "Det gick inte att spara den leverantören."
+      },
+      "idLabel": "ID",
+      "idPlaceholder": "acme",
+      "keyLabel": "API-nyckel (valfritt)",
+      "keyLabelKeepSaved": "API-nyckel (lämna tomt för att behålla den sparade nyckeln)",
+      "keyPlaceholder": "Lämna tomt om ingen krävs",
+      "keyPlaceholderStored": "Den sparade nyckeln blir kvar om du inte anger en ny",
+      "namePlaceholder": "Acme",
+      "presetsLabel": "Vanliga leverantörer",
+      "reasoningEffortDescription": "Slå på detta om servern godtar fältet reasoning_effort. Menyn Ansträngning i chatten erbjuder då Låg, Medel och Hög.",
+      "reasoningEffortLabel": "Skicka resonemangsansträngning",
+      "saveAnyway": "Spara ändå",
+      "submitAdd": "Lägg till leverantör",
+      "submitAddAnyway": "Lägg till utan modeller"
+    },
+    "instructions": {
+      "capabilitiesTitle": "Agentens förmågor",
+      "customDescription": "Läggs till i varje AI-förfrågan som din personliga stil och dina preferenser. Assistenten följer dem utöver sitt inbyggda beteende. De kan inte åsidosätta dess verktyg eller säkerhetsregler.",
+      "customPlaceholder": "t.ex. Skriv alltid på brittisk engelska. Håll förklaringarna korta. Använd helst paketet enumitem för listor.",
+      "customTitle": "Egna instruktioner",
+      "defaultModelDescription": "Används varje gång du startar en ny chatt. Du kan fortfarande byta modell för en enskild konversation i chattpanelen.",
+      "defaultModelTitle": "Standardmodell för chatt",
+      "pdfCaptureDescription": "Låter agenten rastrera kompilerade sidor (verify_pdf_pages) för layoutkontroller med bildmodeller. Stäng av om du hellre slipper skicka sidbilder till din leverantör.",
+      "pdfCaptureLabel": "Tillåt att AI:n fångar PDF-sidor",
+      "reasoningSummariesDescription": "Modeller som tänker innan de svarar skickar en kort sammanfattning av sitt resonemang. Gäller Anthropic- och OpenAI-modeller.",
+      "reasoningSummariesLabel": "Visa sammanfattningar av resonemanget",
+      "save": "Spara instruktionerna",
+      "saved": "Sparat",
+      "toolsHint": "Be den om saker som \"rätta LaTeX-felen\", \"lägg till ett avsnitt om publikationer\" eller \"kompilera om och kontrollera PDF:en\".",
+      "toolsTitle": "Assistenten stöder just nu de här verktygen"
+    },
+    "models": {
+      "addError": {
+        "duplicate": "Modellen finns redan i listan.",
+        "empty": "Ange ett modell-id.",
+        "spaces": "Modell-id får inte innehålla mellanslag."
+      },
+      "addPlaceholder": "Lägg till ett modell-id",
+      "changeSummary": "{{added}} tillagda, {{removed}} borttagna",
+      "custom": "Egen",
+      "deleteAriaLabel": "Radera modellen {{model}}",
+      "deleteDialog": {
+        "description": "Vill du ta bort \"{{model}}\" från leverantörens modellista? Inbyggda modeller kan komma tillbaka via Återställ standard. Egna modeller kan läggas till igen med sitt ID.",
+        "title": "Radera modell"
+      },
+      "deleteTooltip": "Radera modellen",
+      "disableAll": "Stäng av alla",
+      "empty": "Inga modeller än. Lägg till en nedan.",
+      "enableAll": "Aktivera alla",
+      "enabledCount": "{{enabled}} av {{total}} aktiverade",
+      "invalidKey": "Ogiltig API-nyckel.",
+      "metadata": {
+        "refreshFailed": "Det gick inte att uppdatera modelldata.",
+        "unknownDate": "okänt datum",
+        "updated": "Modelldata uppdaterade {{date}}",
+        "updatedBundled": "Modelldata uppdaterade {{date}}, medföljer appen",
+        "updatedFromCache": "Modelldata uppdaterade {{date}}, från den senaste nedladdningen"
+      },
+      "noChanges": "Inga ändringar",
+      "refresh": "Uppdatera",
+      "refreshThrottled": "Uppdaterades nyss. Försök igen om {{seconds}} s",
+      "restore": "Återställ standard",
+      "restoreTooltip": "Lägg tillbaka leverantörens inbyggda modeller",
+      "title": "Modeller",
+      "unreachable": "Det gick inte att nå leverantören.",
+      "unreadableList": "Leverantören lämnade modeller som Oleafly inte kunde läsa.",
+      "updated": "Uppdaterad {{time}}"
+    },
+    "personas": {
+      "addStarter": "Lägg till persona",
+      "addStarterFailed": "Det gick inte att lägga till {{name}}. {{error}}",
+      "addStarterNamed": "Lägg till personan {{name}}",
+      "colors": {
+        "forest": "Skog",
+        "grape": "Druva",
+        "ocean": "Hav",
+        "slate": "Skiffer",
+        "sunset": "Solnedgång"
+      },
+      "create": "Skapa persona",
+      "delete": "Radera persona",
+      "deleteDescription": "Vill du radera \"{{name}}\"? Dess prompt tas bort permanent, och chattar som använder den faller tillbaka på dina standardinstruktioner.",
+      "deleteNamed": "Radera personan {{name}}",
+      "description": "Återanvändbara instruktioner för hur assistenten ska arbeta. Välj en i chatten för en uppgift. Medan den är vald ersätter den dina standardinstruktioner.",
+      "edit": "Redigera persona",
+      "editNamed": "Redigera personan {{name}}",
+      "empty": "Inga personas tillagda än.",
+      "form": {
+        "color": "Färg",
+        "create": "Skapa",
+        "createTitle": "Skapa persona",
+        "description": "Ange återanvändbara instruktioner för hur assistenten ska arbeta.",
+        "editTitle": "Redigera persona",
+        "instructions": "Instruktioner",
+        "instructionsPlaceholder": "Granska min text för tydlighet och lista de viktigaste problemen först.",
+        "namePlaceholder": "Kortfattad redaktör",
+        "required": "Namn och prompt krävs.",
+        "saveFailed": "Det gick inte att spara den personan."
+      },
+      "starters": {
+        "criticalReviewer": "Hitta svagheter i argument, metoder, underlag och framställning.",
+        "documentEditor": "Rätta prosa, struktur, citeringar och LaTeX- eller Typst-källkod med fokuserade, säkra ändringar.",
+        "figure": "Skapa figurer och diagram av publiceringskvalitet med TikZ i LaTeX eller CeTZ i Typst.",
+        "researchWriter": "Skriv och strukturera vetenskaplig text utan att hitta på underlag eller citeringar."
+      },
+      "suggestedDescription": "Börja med en av dessa och redigera sedan dess instruktioner så att de passar ditt arbetssätt.",
+      "suggestedTitle": "Föreslagna personas",
+      "title": "Personas"
+    },
+    "providers": {
+      "addCustom": "Lägg till egen leverantör",
+      "badge": {
+        "connected": "Ansluten",
+        "notRunning": "Körs inte",
+        "running": "Körs",
+        "suggested": "Rekommenderas"
+      },
+      "blurbs": {
+        "anthropic": "Claude-modeller, starka på kod och skrivande.",
+        "custom": "Egen leverantör.",
+        "deepseek": "DeepSeek V4-modeller.",
+        "google": "Gemini-modeller från Google AI Studio.",
+        "groq": "Mycket snabb körning av öppna modeller.",
+        "mistral": "Mistral- och Codestral-modeller.",
+        "ollama": "Kör modeller på din dator. Ingen nyckel behövs, installera bara Ollama och hämta en modell.",
+        "openai": "GPT-modeller.",
+        "openrouter": "En nyckel, tillgång till modeller från många labb.",
+        "perplexity": "Sonar-modeller med aktuell webbförankring.",
+        "xai": "Grok-modeller från xAI.",
+        "zai": "GLM-modeller via ett abonnemang på Z.AI GLM Coding Plan."
+      },
+      "deleteKeyAriaLabel": "Radera nyckeln för {{provider}}",
+      "deleteKeyTooltip": "Radera nyckeln",
+      "docs": "Dokumentation",
+      "editAriaLabel": "Redigera {{provider}}",
+      "editTooltip": "Redigera namn eller slutpunkt",
+      "getKey": "Hämta nyckel",
+      "intro": "Anslut de leverantörer du använder nedan. Nycklarna lagras bara lokalt. När du sparar en blir den standard. Du kan växla mellan konfigurerade leverantörer och modeller i rullgardinsmenyn i chattpanelen.",
+      "keyPlaceholder": "Klistra in din API-nyckel här",
+      "modelLabel": "Modell",
+      "ollama": {
+        "active": "Aktiv",
+        "changeHost": "Byt värd (avancerat)",
+        "check": "Sök efter Ollama",
+        "checking": "Kontrollerar…",
+        "disconnect": "Koppla från",
+        "hideHost": "Dölj värden",
+        "installedHint": "Ollama är installerat här. Det tar en stund att starta.",
+        "modelPlaceholder": "Välj en modell att använda",
+        "noModels": "Ollama körs men inga modeller är installerade. Kör <pull>ollama pull llama3.2</pull> och kontrollera sedan igen.",
+        "noneResponding": "Ingen Ollama svarar på <host>{{host}}</host>.",
+        "notChecked": "Inte kontrollerad än",
+        "notDetected": "Hittades inte",
+        "recheck": "Kontrollera igen",
+        "runningModels_one": "Körs · {{count}} modell",
+        "runningModels_other": "Körs · {{count}} modeller",
+        "setupSteps": "1. Installera från <download>ollama.com <icon></icon></download> · 2. Det startar automatiskt (eller kör <serve>ollama serve</serve>) · 3. Hämta en modell, t.ex. <pull>ollama pull llama3.2</pull> · 4. Kontrollera igen.",
+        "start": "Starta Ollama"
+      },
+      "removeAriaLabel": "Ta bort {{provider}}",
+      "removeDialog": {
+        "description": "Vill du ta bort \"{{provider}}\"? Dess sparade nyckel och modellista raderas tillsammans med den.",
+        "title": "Ta bort egen leverantör"
+      },
+      "removeTooltip": "Ta bort egen leverantör",
+      "replaceKey": "Byt ut nyckeln",
+      "status": {
+        "error": "Fel: {{message}}",
+        "errorFallback": "Det gick inte att validera nyckeln.",
+        "valid": "Nyckeln är giltig. Modellerna är klara nedan.",
+        "validating": "Kontrollerar nyckeln..."
+      }
+    },
+    "section": {
+      "agentsLoading": "Läser in agenter…",
+      "errors": {
+        "invalidKey": "Ogiltig API-nyckel.",
+        "keyNotKept": "Bas-URL:en sparades men inte nyckeln. Ange nyckeln igen.",
+        "providerGone": "Den leverantören finns inte längre.",
+        "providerIdInUse": "Det leverantörs-ID:t används redan."
+      },
+      "messages": {
+        "keyRemoved": "Nyckeln för {{provider}} är borttagen.",
+        "keyRemovedAccessDisabled": "Nyckeln för {{provider}} är borttagen. AI-åtkomsten är avstängd.",
+        "keySavedCheckedOnUse": "Nyckeln för {{provider}} är sparad. Den kontrolleras vid första användningen.",
+        "keySavedModelsNotListed": "Nyckeln för {{provider}} är sparad, men inga modeller listades. {{reason}}",
+        "ollamaConnected": "Ollama anslutet · {{model}}",
+        "preferencesReset": "Inställningarna för AI-assistenten är återställda till standard.",
+        "providerAdded": "{{provider}} är tillagd.",
+        "providerAddedAt": "{{provider}} är tillagd på {{url}}.",
+        "providerAddedWithoutModels": "{{provider}} är tillagd utan modeller. Lägg till en modell med namn nedan.",
+        "providerConnected": "{{provider}} är ansluten.",
+        "providerUpdated": "{{provider}} är uppdaterad.",
+        "providerUpdatedWithoutModels": "{{provider}} är uppdaterad. Dess modellista kunde inte uppdateras."
+      },
+      "reset": {
+        "confirmWithProject": "Återställ inställningarna för AI-assistenten till standard, inklusive vilka modeller som är tillgängliga, aktiverade färdigheter och det här projektets budget. Den aktiva leverantören och modellen, leverantörsnycklar, personas, godkännanderegler, användningshistorik och MCP-servrar lämnas oförändrade.",
+        "confirmWithoutProject": "Återställ inställningarna för AI-assistenten till standard, inklusive vilka modeller som är tillgängliga och aktiverade färdigheter. Den aktiva leverantören och modellen, leverantörsnycklar, personas, godkännanderegler, användningshistorik och MCP-servrar lämnas oförändrade.",
+        "sectionName": "AI-assistent"
+      },
+      "tabs": {
+        "agents": "CLI-agenter",
+        "instructions": "Instruktioner",
+        "mcp": "MCP",
+        "personas": "Personas",
+        "providers": "Leverantörer och nycklar",
+        "skills": "Färdigheter"
+      }
+    },
+    "skills": {
+      "addFolder": "Lägg till mapp",
+      "addFolderDialogTitle": "Lägg till färdighetsmapp",
+      "catalog": {
+        "allDomains": "Alla",
+        "description": "Extra färdigheter för särskilda forskningsområden. Installera en för att lägga till den i listan ovan.",
+        "domainFilterLabel": "Filtrera hyllan efter domän",
+        "empty": "Katalogen har inga extra färdigheter att installera.",
+        "install": "Installera",
+        "loading": "Läser in katalogen...",
+        "messages": {
+          "installed": "Installerade {{name}}.",
+          "removed": "Tog bort {{name}}."
+        },
+        "progress": {
+          "downloading": "Laddar ner...",
+          "downloadingPercent": "Laddar ner {{percent}} %",
+          "extracting": "Packar upp...",
+          "extractingPercent": "Packar upp {{percent}} %",
+          "failed": "Installationen misslyckades.",
+          "finishing": "Slutför installationen..."
+        },
+        "refresh": "Uppdatera",
+        "source": {
+          "bundled": "Inbyggd katalog",
+          "bundledOffline": "Inbyggd katalog, nätverket kunde inte nås",
+          "cached": "Cachad katalog från cdn.oleafly.com, senast hämtad {{when}}",
+          "cachedOffline": "Cachad katalog från cdn.oleafly.com, senast hämtad {{when}}, nätverket kunde inte nås",
+          "cachedUnknown": "Cachad katalog från cdn.oleafly.com, senast hämtad vid en okänd tidpunkt",
+          "cachedUnknownOffline": "Cachad katalog från cdn.oleafly.com, senast hämtad vid en okänd tidpunkt, nätverket kunde inte nås",
+          "remote": "Katalog från cdn.oleafly.com, hämtad {{when}}",
+          "remoteUnknown": "Katalog från cdn.oleafly.com, hämtad vid en okänd tidpunkt"
+        },
+        "title": "Domänhylla",
+        "uninstall": "Avinstallera",
+        "update": "Uppdatera"
+      },
+      "changedForProject": "Ändrad för det här projektet",
+      "createSkill": "Skapa färdighet",
+      "description": "Assistenten läser in en färdighets fullständiga instruktioner bara när den behöver dem, eller direkt om du skriver /färdighets-id i chatten. En färdighet du slår på här är på i alla projekt. Byt till Det här projektet för att bara ändra den i det öppna projektet.",
+      "editAria": "Redigera {{name}}",
+      "editor": {
+        "createDescription": "Skapa ett utkast till SKILL.md i din Oleafly-mapp för färdigheter.",
+        "createTitle": "Skapa färdighet",
+        "descriptionPlaceholder": "Kontrollera om varje påstående har stöd.",
+        "editDescription": "Finslipa metadata och instruktionerna som lagras i SKILL.md.",
+        "editTitle": "Redigera färdighet",
+        "instructions": "Instruktioner",
+        "instructionsHint": "Lämna tomt för att skapa ett minimalt instruktionsskelett.",
+        "instructionsPlaceholder": "Beskriv när färdigheten ska användas och vilka steg assistenten ska följa.",
+        "namePlaceholder": "Påståendekontroll",
+        "requiredAll": "Namn, beskrivning och instruktioner krävs.",
+        "requiredBasics": "Namn och beskrivning krävs.",
+        "submitCreate": "Skapa"
+      },
+      "empty": "Inga färdigheter hittades. Lägg till en mapp, eller skapa en.",
+      "fileCount_one": "{{count}} fil",
+      "fileCount_other": "{{count}} filer",
+      "groups": {
+        "shelf": "Domänhylla",
+        "user": "Dina färdigheter"
+      },
+      "invalidBadge": "Ogiltig",
+      "loadFailed": "Det gick inte att läsa in färdigheterna. {{message}}",
+      "loading": "Läser in färdigheter...",
+      "messages": {
+        "added": "Lade till {{name}}.",
+        "created": "Skapade {{name}}.",
+        "editorClosed": "Färdighetsredigeraren är inte öppen längre.",
+        "removed": "Tog bort {{name}}.",
+        "saved": "Sparade {{name}}.",
+        "updated": "Uppdaterade {{name}}."
+      },
+      "missingDescription": "Den här färdigheten behöver en beskrivning.",
+      "phases": {
+        "authoring": "Skrivande",
+        "communication": "Kommunikation",
+        "figures": "Figurer",
+        "research": "Forskning",
+        "review": "Granskning",
+        "submission": "Inlämning",
+        "tooling": "Verktyg"
+      },
+      "removeAria": "Ta bort {{name}}",
+      "removeDialog": {
+        "description": "Vill du ta bort \"{{name}}\" och dess mapp från Oleafly? Det går inte att ångra.",
+        "title": "Ta bort färdighet"
+      },
+      "resetProject": "Återställ",
+      "resetProjectAria": "Återställ {{name}} till inställningen för alla projekt",
+      "scope": {
+        "device": "Alla projekt",
+        "label": "Var inställningarna gäller",
+        "project": "Det här projektet"
+      },
+      "search": {
+        "ariaLabel": "Sök bland färdigheter och i domänhyllan",
+        "empty": "Inga färdigheter matchar",
+        "placeholder": "Sök färdigheter"
+      },
+      "share": {
+        "description": "Länka in dina färdigheter i de mappar som andra kodagenter på den här datorn redan läser, så att du skriver en färdighet en gång och alla agenter kan använda den.",
+        "emptyBody": "Inga andra agentmappar hittades på den här datorn.",
+        "status": {
+          "linked": "{{linked}} av {{total}} länkade",
+          "undetected": "Hittades inte på den här enheten",
+          "unsupported": "Stöds inte på det här systemet"
+        },
+        "summary": {
+          "checking": "Kontrollerar agentmappar",
+          "linked_one": "{{linked}} av {{count}} agent länkad",
+          "linked_other": "{{linked}} av {{count}} agenter länkade",
+          "none": "Inga andra agentmappar hittades"
+        },
+        "title": "Dela färdigheter med andra agenter på den här datorn"
+      },
+      "source": {
+        "added": "Tillagd",
+        "bundled": "Inbyggd",
+        "catalog": "Installerad"
+      },
+      "tier": {
+        "credits": "Från {{credits}}",
+        "native": "Oleafly-arbetsflöde",
+        "shelf": "Färdighet från domänhyllan",
+        "shelfWithLicense": "Domänhylla, {{license}}",
+        "user": "Din egen färdighet",
+        "vendored": "Medlevererad färdighet"
+      },
+      "title": "Färdigheter",
+      "updateAction": "Uppdatera",
+      "updateDialog": {
+        "description": "Vill du ersätta \"{{name}}\" med den senaste medföljande versionen? Lokala ändringar i dess filer går förlorade.",
+        "title": "Uppdatera färdighet"
+      },
+      "useInAllProjectsAria": "Använd {{name}} i alla projekt",
+      "useInProjectAria": "Använd {{name}} i det här projektet",
+      "validateAria": "Validera {{name}}",
+      "shadowNote": "En nyare Oleafly-version av den här färdigheten finns.",
+      "replaceAction": "Använd Oleaflys version",
+      "replaceTitle": "Vill du ersätta din kopia av {{name}}?",
+      "replaceBody": "Din kopia flyttas till en mapp för säkerhetskopior. Inget raderas.",
+      "replaced": "Din kopia finns i {{path}}."
+    },
+    "tools": {
+      "tabLabel": "Verktyg",
+      "loading": "Läser in inställningar för Verktyg…",
+      "modelTitle": "Modell för Verktyg",
+      "modelDescription": "Bild till LaTeX, ekvationsbilder och inskannade PDF-filer använder den här modellen. Det automatiska valet använder Ollama, så bilderna stannar på den här datorn. Om Ollama inte körs eller saknar en modell som kan läsa bilder skickar Bild till LaTeX och Bild till Typst i redigeraren bilden till assistentens modell i stället. Du kan också välja en ansluten CLI-agent som Claude Code. Den använder din egen inloggning, så den behöver ingen API-nyckel.",
+      "ocrHint": "För bästa lokala resultat hämtar du en OCR-modell i Ollama:",
+      "mathpix": {
+        "title": "Mathpix",
+        "description": "Valfritt. Mathpix läser ekvationer, tabeller och inskannade PDF-filer och debiterar ditt eget Mathpix-konto för varje bild och sida.",
+        "docs": "Skaffa Mathpix-nycklar",
+        "appIdLabel": "App-ID",
+        "appKeyLabel": "Appnyckel",
+        "save": "Spara nycklarna",
+        "remove": "Ta bort nycklarna",
+        "connected": "Ansluten som {{appId}}",
+        "saved": "Mathpix-nycklarna har sparats.",
+        "removed": "Mathpix-nycklarna har tagits bort.",
+        "privacy": "Oleafly ber Mathpix att inte spara dina bilder och raderar varje PDF från Mathpix när resultatet har lästs."
+      }
+    }
+  },
+  "appearance": {
+    "app": {
+      "accent": {
+        "description": "Används för knappar, markeringar och redigerarens markör.",
+        "label": "Accentfärg",
+        "swatchAriaLabel": "Accentfärgen {{name}}"
+      },
+      "appIcon": {
+        "about": "Var appikonen visas",
+        "aurora": "Norrsken",
+        "blue": "Blå",
+        "classic": "Klassisk",
+        "coral": "Korall",
+        "description": "Välj ikonen som Oleafly visar i Dock eller i aktivitetsfältet medan appen är öppen.",
+        "iridescent": "Skimrande",
+        "label": "Appikon",
+        "light": "Ljus",
+        "mint": "Mint",
+        "note": "Finder, Start-menyn och appstartare visar fortfarande standardikonen.",
+        "ocean": "Hav",
+        "pastel": "Pastell",
+        "prism": "Prisma",
+        "sunset": "Solnedgång"
+      },
+      "bgPattern": {
+        "description": "Välj mönstret bakom projekthyllan.",
+        "dots": "Prickar",
+        "grid": "Rutnät",
+        "label": "Bakgrundsmönster"
+      },
+      "dock": {
+        "bottom": "Nederkant",
+        "description": "Välj var dockan på startsidan ska sitta.",
+        "label": "Dockans placering",
+        "left": "Vänster",
+        "right": "Höger"
+      },
+      "font": {
+        "description": "Välj valfritt typsnitt som är installerat på datorn för menyer, paneler och dialogrutor.",
+        "label": "Appens typsnitt"
+      },
+      "fontSize": {
+        "description": "Skala texten i menyer, paneler och knappar.",
+        "label": "Appens teckenstorlek"
+      },
+      "zoom": {
+        "description": "Gör allt i Oleafly större eller mindre, även redigeraren och PDF:en.",
+        "label": "Zoom",
+        "option": "{{value}} %"
+      },
+      "theme": {
+        "description": "System följer operativsystemet och ändras när det gör det.",
+        "label": "Utseende"
+      }
+    },
+    "customTheme": {
+      "cleared": "Temaanpassningen är rensad.",
+      "customCss": {
+        "description": "Valfria deklarationer gäller bara inuti appen. Regler, importer och URL:er blockeras.",
+        "label": "Avgränsade CSS-deklarationer"
+      },
+      "darkRestored": "Värdena för mörkt läge är återställda.",
+      "description": "Ändra appens färgvärden för varje läge. Ändringarna sparas lokalt och börjar gälla direkt.",
+      "exportTheme": "Exportera tema",
+      "fileTooLarge": "Temafilen är större än 128 KiB.",
+      "importFileAriaLabel": "Importera temafil",
+      "importTheme": "Importera tema",
+      "imported": "Temat är importerat och tillämpat.",
+      "importedSkippedMore_one": "Temat är importerat och tillämpat. Hoppade över {{count}} värde som Oleafly inte använder: {{tokens}}, med flera.",
+      "importedSkippedMore_other": "Temat är importerat och tillämpat. Hoppade över {{count}} värden som Oleafly inte använder: {{tokens}}, med flera.",
+      "importedSkipped_one": "Temat är importerat och tillämpat. Hoppade över {{count}} värde som Oleafly inte använder: {{tokens}}.",
+      "importedSkipped_other": "Temat är importerat och tillämpat. Hoppade över {{count}} värden som Oleafly inte använder: {{tokens}}.",
+      "lightRestored": "Värdena för ljust läge är återställda.",
+      "modeDark": "Mörkt läge",
+      "modeFieldsetAriaLabel": "Temaläge att redigera",
+      "modeLight": "Ljust läge",
+      "pickColorDark": "Välj färgen för {{token}} i mörkt läge",
+      "pickColorLight": "Välj färgen för {{token}} i ljust läge",
+      "radius": {
+        "description": "Använd ett värde som 8px, 0.5rem eller 1em. Lämna tomt för standard.",
+        "label": "Hörnradie"
+      },
+      "resetAll": "Återställ allt",
+      "resetMode": "Återställ",
+      "title": "Temaanpassning",
+      "tokenInputDark": "Värdet {{token}} för mörkt läge",
+      "tokenInputLight": "Värdet {{token}} för ljust läge",
+      "tokens": {
+        "accent": "Accent",
+        "accentForeground": "Accenttext",
+        "background": "Bakgrund",
+        "border": "Ram",
+        "card": "Panel",
+        "cardForeground": "Paneltext",
+        "destructive": "Fara",
+        "destructiveForeground": "Faratext",
+        "foreground": "Text",
+        "input": "Fältram",
+        "muted": "Dämpad",
+        "mutedForeground": "Dämpad text",
+        "popover": "Popover",
+        "popoverForeground": "Popover-text",
+        "primary": "Primär",
+        "primaryForeground": "Primär text",
+        "ring": "Fokusring",
+        "secondary": "Sekundär",
+        "secondaryForeground": "Sekundär text",
+        "sidebar": "Sidofält",
+        "sidebarAccent": "Sidofältets accent",
+        "sidebarAccentForeground": "Text på sidofältets accent",
+        "sidebarBorder": "Sidofältets ram",
+        "sidebarForeground": "Sidofältets text"
+      }
+    },
+    "editor": {
+      "autoCloseBrackets": {
+        "description": "Infoga avslutande klamrar och parenteser automatiskt.",
+        "label": "Stäng klamrar automatiskt"
+      },
+      "autoCloseEnvironments": {
+        "description": "Infoga \\end när du trycker på Enter efter \\begin.",
+        "label": "Stäng miljöer automatiskt"
+      },
+      "autoCloseMath": {
+        "description": "Para ihop $, \\( och \\[ medan du skriver.",
+        "label": "Stäng matematik automatiskt"
+      },
+      "groupScripts": {
+        "description": "Sätter klammerparenteser runt ett nedsänkt eller upphöjt index så fort det blir längre än ett tecken, så x^10 blir x^{10}. I Typst blir x^-1 till x^(-1).",
+        "label": "Klammerparenteser runt index och exponenter"
+      },
+      "autocomplete": {
+        "description": "Visa kodkompletteringar medan du skriver. Ctrl+Space öppnar dem ändå när det här är av.",
+        "label": "Automatisk komplettering"
+      },
+      "font": {
+        "description": "Välj valfritt typsnitt som är installerat på datorn för källfiler.",
+        "label": "Redigerarens typsnitt",
+        "monospace": "Fast bredd"
+      },
+      "cjkFont": {
+        "description": "Används för kinesiska, japanska och koreanska tecken som Redigerarens typsnitt saknar.",
+        "label": "CJK-typsnitt"
+      },
+      "useAppFont": {
+        "description": "Redigeraren följer appens teckensnitt och teckenstorlek.",
+        "disabledHint": "Stäng av Använd appens teckensnitt för att ändra detta.",
+        "label": "Använd appens teckensnitt"
+      },
+      "fontSize": {
+        "description": "Ange textstorleken i källkodsredigeraren.",
+        "label": "Redigerarens teckenstorlek",
+        "custom": "Anpassad",
+        "customLabel": "Anpassad teckenstorlek i redigeraren i pixlar"
+      },
+      "ghostCompletion": {
+        "description": "Visa den troliga kompletteringen efter markören. Tryck på Tab för att acceptera den.",
+        "label": "Förslag i löptext"
+      },
+      "stickyScroll": {
+        "description": "Håll kvar aktuella avsnitt, rubriker och miljöer högst upp medan du rullar.",
+        "label": "Klistrig rullning"
+      },
+      "theme": {
+        "dark": {
+          "description": "Redigerarens tema när appen är mörk.",
+          "label": "Tema i mörkt läge"
+        },
+        "light": {
+          "description": "Redigerarens tema när appen är ljus.",
+          "label": "Tema i ljust läge"
+        }
+      },
+      "colors": {
+        "description": "Ändra valfri färg i ett redigerartema. Ändringarna sparas för varje tema.",
+        "editing": "Redigerar {{theme}}",
+        "editorGroup": "Redigerare",
+        "mode": {
+          "dark": "Mörkt läge",
+          "light": "Ljust läge"
+        },
+        "modeAriaLabel": "Tema att anpassa",
+        "names": {
+          "background": "Bakgrund",
+          "command": "Kommandon",
+          "comment": "Kommentarer",
+          "environment": "Miljöer",
+          "formatting": "Formatering",
+          "heading": "Rubriker",
+          "lineNumbers": "Radnummer",
+          "link": "Länkar",
+          "math": "Matematik",
+          "name": "Namn och nycklar",
+          "reference": "Citeringar och referenser",
+          "selection": "Markering",
+          "structure": "Preambel och importer",
+          "symbol": "Parenteser och symboler",
+          "text": "Text",
+          "value": "Värden och strängar"
+        },
+        "pick": "Välj en färg för {{color}}",
+        "previewAriaLabel": "Förhandsvisningens språk",
+        "reset": "Återställ",
+        "syntaxGroup": "Syntax",
+        "title": "Redigerarens färger",
+        "useThemeColor": "Använd temats färg för {{color}}"
+      },
+      "keymap": {
+        "description": "Välj den uppsättning tangentbindningar som källkodsredigeraren använder.",
+        "label": "Tangentbindningar",
+        "options": {
+          "default": "Standard",
+          "emacs": "Emacs",
+          "vim": "Vim"
+        }
+      },
+      "lineHeight": {
+        "description": "Ange det lodräta avståndet mellan källkodsrader.",
+        "label": "Radhöjd",
+        "options": {
+          "compact": "Kompakt",
+          "normal": "Normal",
+          "wide": "Bred",
+          "custom": "Anpassad"
+        },
+        "customLabel": "Anpassad radhöjd"
+      },
+      "letterSpacing": {
+        "customLabel": "Anpassat teckenavstånd i pixlar",
+        "description": "Lägger till avstånd mellan tecknen i källredigeraren. Det ger också mer plats runt markören.",
+        "label": "Teckenavstånd",
+        "option": "+{{value}} px",
+        "options": {
+          "normal": "Normal",
+          "custom": "Anpassad"
+        }
+      },
+      "cursorWidth": {
+        "label": "Markörbredd",
+        "description": "Ange hur tjock redigerarens markör är.",
+        "option": "{{width}} px"
+      },
+      "cursorHeight": {
+        "label": "Markörhöjd",
+        "description": "Ange hur hög markören i redigeraren är. Rad gör den lika hög som hela raden.",
+        "options": {
+          "text": "Text",
+          "line": "Rad"
+        }
+      },
+      "cursorBlinking": {
+        "label": "Markörblinkning",
+        "description": "Välj hur markören i redigeraren blinkar. Av håller den stilla.",
+        "options": {
+          "blink": "Blinka",
+          "smooth": "Mjuk",
+          "phase": "Fas",
+          "expand": "Expandera",
+          "off": "Av"
+        }
+      },
+      "cursorColor": {
+        "label": "Markörfärg",
+        "description": "Ljusa och mörka redigerarteman har var sin markörfärg. Tills du väljer en används temats färg.",
+        "light": "Ljust",
+        "dark": "Mörkt",
+        "pickLight": "Välj markörfärg för ljusa redigerarteman",
+        "pickDark": "Välj markörfärg för mörka redigerarteman",
+        "useTheme": "Använd temats färger"
+      },
+      "lineWrap": {
+        "description": "Bryt långa rader i stället för att rulla i sidled.",
+        "label": "Bryt långa rader"
+      },
+      "highlightCurrentLine": {
+        "label": "Markera aktuell rad",
+        "description": "Färga bakgrunden på raden där markören står."
+      },
+      "tabSize": {
+        "description": "Antal mellanslag per indragsnivå, och bredden en tabb ritas med.",
+        "label": "Tabbstorlek"
+      },
+      "mathPreview": {
+        "description": "Visa den renderade ekvationen ovanför den som markören står i.",
+        "label": "Förhandsvisning av matematik"
+      },
+      "keepVisualMode": {
+        "description": "När du är i visuellt läge öppnar ett hopp från dispositionen, en referens eller ett problem också filen i visuellt läge. När inställningen är av byter hoppet till Kod.",
+        "label": "Stanna i visuellt läge"
+      },
+      "typst": {
+        "title": "Typst",
+        "formatOnSave": {
+          "description": "Snyggar till Typst-filer med typstyle när du trycker på ⌘S eller Ctrl+S. Automatisk sparning lämnar dem orörda.",
+          "label": "Formatera vid sparande"
+        },
+        "lineWidth": {
+          "description": "typstyle bryter rader som är längre än så här.",
+          "label": "Radbredd för formateraren"
+        },
+        "indent": {
+          "description": "Mellanslag per indragsnivå i formaterad Typst-kod.",
+          "label": "Indrag för formateraren"
+        },
+        "inlayHints": {
+          "description": "Visa parameternamn före argumenten i Typst-funktionsanrop.",
+          "label": "Tips om parameternamn"
+        },
+        "lint": {
+          "description": "Kontrollera Typst-filer efter troliga misstag varje gång de sparas. Att slå på eller av detta startar om Typst-språkservern.",
+          "label": "Lint-kontroller för Typst"
+        }
+      },
+      "fileMove": {
+        "label": "När en fil flyttas",
+        "description": "Uppdatera sökvägar som pekar på en omdöpt eller flyttad fil i LaTeX-, Typst- och Markdown-källor.",
+        "options": {
+          "ask": "Fråga",
+          "always": "Uppdatera alltid",
+          "never": "Uppdatera aldrig"
+        }
+      }
+    },
+    "files": {
+      "hidden": {
+        "addAriaLabel": "Lägg till mönster för dolda filer",
+        "description": "Välj vilka genererade filer och mappar som hålls utanför projektträdet.",
+        "inputAriaLabel": "Filnamn eller mönster att dölja",
+        "placeholder": "Lägg till ett filnamn eller mönster",
+        "removeAriaLabel": "Ta bort {{pattern}} från dolda filer",
+        "title": "Dölj filer i filträdet"
+      },
+      "homeView": {
+        "description": "Välj hur projekten ordnas i biblioteket.",
+        "grid": "Rutnät",
+        "label": "Standardvy på startsidan",
+        "list": "Lista"
+      },
+      "openIn": {
+        "description": "Välj layouten som används när ett projekt öppnas.",
+        "label": "Öppna projekt i"
+      },
+      "showTree": {
+        "description": "Öppna filträdet för källkod varje gång du går in i ett projekt.",
+        "label": "Visa filträdet vid öppning"
+      }
+    },
+    "fontSizeOption": "{{size}} px",
+    "fontNotInstalled": "{{font}} är inte installerat, så standardteckensnittet används i stället.",
+    "preview": {
+      "darkMode": {
+        "description": "Invertera PDF-färgerna som standard. Du kan fortfarande byta färger i förhandsvisningens verktygsfält.",
+        "label": "Mörkt läge för PDF"
+      },
+      "hoverPreview": {
+        "description": "Visa den senast kompilerade sidan när du håller muspekaren över ett projekt i biblioteket.",
+        "label": "Förhandsvisa PDF vid hovring"
+      }
+    },
+    "sectionName": "Utseende",
+    "tabs": {
+      "app": "App",
+      "editor": "Redigerare",
+      "files": "Projekt",
+      "pdf": "PDF-förhandsvisning",
+      "terminal": "Terminal",
+      "notes": "Anteckningar"
+    },
+    "terminal": {
+      "colorTheme": {
+        "ariaLabel": "Terminalens färgtema",
+        "description": "Välj terminalens ANSI-färgpalett.",
+        "label": "Färgtema",
+        "optionDark": "{{name}} · mörkt",
+        "optionLight": "{{name}} · ljust"
+      },
+      "colors": {
+        "background": "Bakgrund",
+        "backgroundAriaLabel": "Terminalens bakgrundsfärg",
+        "cursor": "Markör",
+        "cursorAriaLabel": "Terminalens markörfärg",
+        "description": "Justera grundfärgerna men behåll den valda ANSI-paletten.",
+        "followingAppTheme": "Följer appens tema: mörk palett i mörkt läge, ljus palett i ljust läge. Välj en specifik palett ovan för att anpassa de här färgerna.",
+        "foreground": "Text",
+        "foregroundAriaLabel": "Terminalens textfärg",
+        "label": "Terminalens färger"
+      },
+      "confirmClose": {
+        "description": "Fråga först när ett program fortfarande körs i en terminal som du stänger, även när du stänger projektet eller avslutar.",
+        "label": "Fråga innan en upptagen terminal stängs"
+      },
+      "copyOnSelect": {
+        "description": "Kopiera terminaltext så fort du markerar den.",
+        "label": "Kopiera vid markering"
+      },
+      "cursorBlink": {
+        "description": "Låt terminalens markör blinka.",
+        "label": "Blinkande markör"
+      },
+      "cursorStyle": {
+        "ariaLabel": "Terminalens markörstil",
+        "bar": "Streck",
+        "block": "Block",
+        "description": "Välj formen på terminalens markör.",
+        "label": "Markörstil",
+        "underline": "Understreck"
+      },
+      "font": {
+        "ariaLabel": "Terminalens typsnittsfamilj",
+        "description": "Välj typsnittet med fast bredd som terminalen använder.",
+        "label": "Terminalens typsnitt"
+      },
+      "fontSize": {
+        "description": "Ange textstorleken i terminalen.",
+        "label": "Terminalens teckenstorlek"
+      },
+      "fontWeight": {
+        "description": "Ange tjockleken för vanlig terminaltext.",
+        "label": "Tjocklek för vanlig text"
+      },
+      "fontWeightBold": {
+        "description": "Ange tjockleken för fet terminaltext.",
+        "label": "Tjocklek för fet text"
+      },
+      "optionIsMeta": {
+        "description": "Skicka tangentkombinationer med Option till shell som Meta. Option skriver inte längre specialtecken.",
+        "label": "Använd Option som Meta"
+      },
+      "scrollback": {
+        "ariaLabel": "Terminalens rullningshistorik",
+        "description": "Hur många rader varje terminal sparar. Fler rader använder mer minne.",
+        "label": "Rullningshistorik",
+        "lines_one": "{{value}} rad",
+        "lines_other": "{{value}} rader"
+      },
+      "openWith": {
+        "ariaLabel": "Terminal för att öppna mappar och kommandon",
+        "builtin": "Inbyggd terminal",
+        "cmd": "Kommandotolken",
+        "description": "Används för Öppna i terminalen i Utforskaren och för kommandon som Oleafly kör åt dig, till exempel när en agent loggar in. Terminalpanelen är alltid den inbyggda.",
+        "gnome-terminal": "GNOME Terminal",
+        "iterm": "iTerm",
+        "konsole": "Konsole",
+        "label": "Öppna mappar i",
+        "mac-terminal": "Terminal",
+        "notFound": "{{name}} (hittades inte)",
+        "powershell": "PowerShell",
+        "systemDefault": "Systemstandard ({{name}})",
+        "windows-terminal": "Windows Terminal",
+        "x-terminal-emulator": "Systemets standardterminal"
+      },
+      "shell": {
+        "ariaLabel": "Terminalens shell",
+        "description": "Nya terminaler startar det här shellet. Öppna terminaler behåller sitt.",
+        "label": "Shell",
+        "notFound": "{{name}} (hittades inte)",
+        "notFoundNote": "{{name}} är inte tillgängligt på den här datorn, så nya terminaler kan inte starta. Välj ett annat shell.",
+        "options": {
+          "auto": "Standard ({{name}})",
+          "cmd": "Kommandotolken",
+          "custom": "Egen sökväg",
+          "defaultShell": "Standardshell",
+          "gitBash": "Git Bash",
+          "powershell": "Windows PowerShell",
+          "pwsh": "PowerShell 7",
+          "wsl": "WSL"
+        },
+        "path": {
+          "ariaLabel": "Sökväg till eget shell",
+          "description": "Programmet som nya terminaler kör.",
+          "label": "Sökväg till shell",
+          "missing": "Ange den fullständiga sökvägen till ett shell. Nya terminaler kan inte starta förrän du gör det."
+        },
+        "windowsOnly": "{{name}} (bara Windows)",
+        "windowsOnlyNote": "{{name}} körs bara på Windows. Nya terminaler här startar {{fallback}} i stället.",
+        "windowsOnlyNoteDefault": "{{name}} körs bara på Windows. Nya terminaler här startar standardshellet i stället."
+      },
+      "shiftEnter": {
+        "ariaLabel": "Shift+Enter i terminalen",
+        "description": "Vad Shift+Enter skickar till programmet i terminalen. En ny rad låter chattbaserade verktyg som Claude Code lägga till en rad i sin prompt. Enter skickar, precis som Enter-tangenten.",
+        "enter": "Skicka Enter",
+        "label": "Shift+Enter",
+        "newline": "Infoga en ny rad"
+      },
+      "startWithProject": {
+        "description": "Starta shell när ett projekt öppnas i stället för första gången du visar terminalen.",
+        "label": "Starta shell med projektet"
+      }
+    },
+    "zen": {
+      "fullScreen": {
+        "description": "Fyller skärmen i Zen-läge och återställer fönstret när du lämnar det.",
+        "label": "Gå till helskärm"
+      },
+      "showPdf": {
+        "description": "Om PDF:en är dold i Zen-läge öppnas den bredvid redigeraren när du kompilerar.",
+        "label": "Visa PDF:en vid kompilering"
+      },
+      "title": "Zen-läge"
+    }
+  },
+  "checkpoints": {
+    "afterCompile": {
+      "description": "Oleafly sparar den i bakgrunden och bara när källkoden har ändrats.",
+      "label": "Spara en kontrollpunkt efter varje lyckad kompilering"
+    },
+    "config": {
+      "loadFailed": "Det gick inte att läsa in inställningarna för kontrollpunkter.",
+      "saveFailed": "Det gick inte att spara inställningarna för kontrollpunkter."
+    },
+    "description": "En kontrollpunkt registrerar de källfiler som en lyckad kompilering använde.",
+    "notifyOnFailure": {
+      "description": "Oleafly säger till när en kontrollpunkt inte kan sparas, till exempel vid lagringsproblem eller filer som inte gick att fånga.",
+      "label": "Visa ett meddelande när en kontrollpunkt inte kan sparas"
+    },
+    "title": "Kontrollpunkter"
+  },
+  "citations": {
+    "actions": {
+      "removeApiKey": "Ta bort API-nyckeln",
+      "removeEmail": "Ta bort e-postadressen",
+      "removeKey": "Ta bort nyckeln",
+      "saveApiKey": "Spara API-nyckeln",
+      "saveEmail": "Spara e-postadressen",
+      "saveKey": "Spara nyckeln"
+    },
+    "braveSearch": {
+      "docsLink": "Brave Search API",
+      "hint": "Valfritt. Låter assistenten söka på webben när dess leverantör inte har någon egen sökning.",
+      "keyLabel": "Nyckel för Brave Search API",
+      "keyRemoveFailed": "Det gick inte att ta bort nyckeln för Brave Search API.",
+      "keyRemoved": "Nyckeln för Brave Search API är borttagen",
+      "keySaveFailed": "Det gick inte att spara nyckeln för Brave Search API.",
+      "keySaved": "Nyckeln för Brave Search API är sparad"
+    },
+    "connected": "Ansluten",
+    "description": "Hantera uppgifterna som vetenskapliga sökkällor använder.",
+    "keyFree": {
+      "description": "De här källorna är tillgängliga utan API-nyckel.",
+      "title": "Källor utan uppgifter"
+    },
+    "openAlex": {
+      "docsLink": "Gränser för OpenAlex",
+      "emailLabel": "Kontakt-e-post för OpenAlex",
+      "emailPlaceholder": "you@example.com",
+      "emailRemoveFailed": "Det gick inte att ta bort kontakt-e-posten för OpenAlex.",
+      "emailRemoved": "Kontakt-e-posten för OpenAlex är borttagen",
+      "emailSaveFailed": "Det gick inte att spara kontakt-e-posten för OpenAlex.",
+      "emailSaved": "Kontakt-e-posten för OpenAlex är sparad",
+      "hint": "En API-nyckel rekommenderas. OpenAlex kräver nycklar för regelbunden åtkomst, medan sökningar utan nyckel delar en liten daglig pott. En kontakt-e-post ger också tillgång till den artiga poolen. Båda stannar på den här enheten.",
+      "keyLabel": "API-nyckel för OpenAlex",
+      "keyRemoveFailed": "Det gick inte att ta bort API-nyckeln för OpenAlex.",
+      "keyRemoved": "API-nyckeln för OpenAlex är borttagen",
+      "keySaveFailed": "Det gick inte att spara API-nyckeln för OpenAlex.",
+      "keySaved": "API-nyckeln för OpenAlex är sparad"
+    },
+    "semanticScholar": {
+      "docsLink": "Information om Semantic Scholars API",
+      "hint": "En API-nyckel är valfri. Anonyma sökningar använder Semantic Scholars publika gränser.",
+      "keyLabel": "API-nyckel för Semantic Scholar",
+      "keyRemoveFailed": "Det gick inte att ta bort API-nyckeln för Semantic Scholar.",
+      "keyRemoved": "API-nyckeln för Semantic Scholar är borttagen",
+      "keySaveFailed": "Det gick inte att spara API-nyckeln för Semantic Scholar.",
+      "keySaved": "API-nyckeln för Semantic Scholar är sparad"
+    },
+    "serper": {
+      "docsLink": "Serper API",
+      "hint": "Valfritt. Aktiverar källan Google Scholar i Citeringssökning via Serper. Utan nyckel hoppas den källan över när den är vald.",
+      "keyLabel": "API-nyckel för Serper",
+      "keyRemoveFailed": "Det gick inte att ta bort API-nyckeln för Serper.",
+      "keyRemoved": "API-nyckeln för Serper är borttagen",
+      "keySaveFailed": "Det gick inte att spara API-nyckeln för Serper.",
+      "keySaved": "API-nyckeln för Serper är sparad"
+    },
+    "tavily": {
+      "docsLink": "Tavily API",
+      "hint": "Valfritt. Låter assistenten söka på webben när dess leverantör inte har någon egen sökning.",
+      "keyLabel": "API-nyckel för Tavily",
+      "keyRemoveFailed": "Det gick inte att ta bort API-nyckeln för Tavily.",
+      "keyRemoved": "API-nyckeln för Tavily är borttagen",
+      "keySaveFailed": "Det gick inte att spara API-nyckeln för Tavily.",
+      "keySaved": "API-nyckeln för Tavily är sparad"
+    },
+    "title": "Citeringssökning",
+    "webSearchOrder": "För webbsökning använder assistenten först Brave, sedan Tavily och sedan Serper."
+  },
+  "cite": {
+    "apa": "Samma referens i APA ligger bakom Cite this repository på GitHub",
+    "description": "Oleafly är gratis och har öppen källkod, och förblir det så länge folk vet att programmet finns. Om det hjälpte en artikel på traven talar en rad i din bibliografi om för nästa forskare var verktyget kom ifrån. Kopiera den, klistra in den i din .bib-fil och citera nyckeln <citeKey>oleafly</citeKey>.",
+    "title": "Citera Oleafly i din artikel"
+  },
+  "downloads": {
+    "actions": {
+      "addToProject": "Lägg till i projektet",
+      "allDownloaded": "Allt är nedladdat",
+      "download": "Ladda ner",
+      "downloadAll": "Ladda ner allt"
+    },
+    "fontAddedToProject": "{{family}} har lagts till i det här projektet. Använd typsnittet genom att ange namnet, till exempel {{example}}.",
+    "fontAlreadyInProject": "{{family}} finns redan i det här projektet.",
+    "yourTemplates": {
+      "toggle": "Hantera dina mallar",
+      "import": "Importera mall",
+      "empty": "Du har inga egna mallar än. Importera en här, spara ett projekt som mall från dess meny eller generera en i mallgalleriet.",
+      "aiDescription": "AI-genererad mall",
+      "customDescription": "Egen mall",
+      "deleteTitle": "Radera mall",
+      "deleteDescription": "Vill du radera ”{{name}}” från dina mallar? Projekt som du redan har skapat från den behåller sin egen kopia.",
+      "deleted": "Raderade ”{{name}}” från dina mallar",
+      "deleteFailed": "Det gick inte att radera ”{{name}}”."
+    },
+    "fontPacks": {
+      "lato": {
+        "description": "Ett varmt humanistiskt sans-serif-typsnitt som används i många moderna CV-mallar.",
+        "label": "Lato"
+      },
+      "ptsans": {
+        "description": "Ett rent och neutralt sans-serif-typsnitt som läses bra både på skärm och i tryck.",
+        "label": "PT Sans"
+      },
+      "ptserif": {
+        "description": "Ett förfinat transitionellt serif-typsnitt som passar akademiska och formella dokument.",
+        "label": "PT Serif"
+      },
+      "typst-cjk": {
+        "description": "Noto Sans och Serif CJK, Fandol och LXGW WenKai. De ersätter också SimSun, SimHei och KaiTi.",
+        "label": "Kinesiska, japanska och koreanska"
+      },
+      "typst-icons": {
+        "description": "Font Awesome 6 och 7 Free samt Noto Color Emoji.",
+        "label": "Ikoner och emoji"
+      },
+      "typst-mono": {
+        "description": "JetBrains Mono, IBM Plex Mono, Inconsolata, Fira Mono, Cascadia Code och Source Code Pro.",
+        "label": "Kod"
+      },
+      "typst-sans": {
+        "description": "Source Sans, Source Serif, Noto, Fira, Roboto, Inter, Open Sans och IBM Plex.",
+        "label": "Moderna sans och serif"
+      },
+      "typst-text": {
+        "description": "TeX Gyre, Latin Modern, CMU, Liberation, DejaVu, Libertine, Libertinus samt New Computer Modern Sans och Mono.",
+        "label": "Klassisk text"
+      }
+    },
+    "fonts": {
+      "empty": "Inga typsnitt att ladda ner.",
+      "engineNote": "LuaLaTeX-motorn (för taggade, tillgängliga PDF-filer) hanteras i avsnittet LaTeX-motor.",
+      "heading": "Typsnitt",
+      "tooltip": "Vissa mallar använder de här typsnitten med öppen källkod. De laddas bara ner när de behövs, så att Oleafly förblir litet. När du skapar en sådan mall kopieras typsnitten in i projektet, så att det kompilerar offline. Typst-projekt kan använda ett nedladdat typsnitt genom att ange namnet, om inte projektet stänger av systemtypsnitt. För LaTeX öppnar du ett projekt och klickar på ”Lägg till i projektet” för att kopiera in typsnittet där."
+    },
+    "packProgress": "{{index}} av {{total}}",
+    "progress": "{{label}} ({{index}} av {{total}})",
+    "size": {
+      "kilobytes": "{{value}} KB",
+      "megabytes": "{{value}} MB"
+    },
+    "tabs": {
+      "fonts": "Typsnitt",
+      "templates": "Mallar",
+      "dictionaries": "Ordlistor",
+      "sources": "Källor"
+    },
+    "templates": {
+      "empty": "Inga mallpaket att ladda ner.",
+      "heading": "Mallar",
+      "tooltip": "Extra mallpaket laddas ner vid behov så att Oleafly förblir litet. Ladda ner ett paket här för att använda dess mallar offline, eller ta bort dem senare för att frigöra utrymme."
+    },
+    "dictionaries": {
+      "empty": "Inga extra språk är nedladdade än.",
+      "heading": "Stavningsordlistor",
+      "note": "Välj ett språk i avsnittet Allmänt för att ladda ner det. De fem medföljande paketen är alltid tillgängliga och listas inte här.",
+      "tooltip": "Fem språkpaket följer med Oleafly. Alla andra språk laddas ner vid behov när du väljer dem som stavningsordlista, och sparas här så att de fungerar offline efteråt. Att ta bort ett frigör utrymmet och gör att appens inställning används i stället."
+    },
+    "errors": {
+      "fontDownloadFailed": "Det gick inte att ladda ner typsnittet.",
+      "fontsDownloadFailed": "Det gick inte att ladda ner typsnitten.",
+      "fontRemoveFailed": "Det gick inte att ta bort typsnittet.",
+      "fontAddFailed": "Det gick inte att lägga till typsnittet i det här projektet.",
+      "packDownloadFailed": "Det gick inte att ladda ner mallpaketet.",
+      "packsDownloadFailed": "Det gick inte att ladda ner mallpaketen.",
+      "packRemoveFailed": "Det gick inte att ta bort mallpaketet.",
+      "templateDownloadFailed": "Det gick inte att ladda ner mallen.",
+      "packsRefreshFailed": "Det gick inte att söka efter nya paket."
+    },
+    "typstFonts": {
+      "heading": "Typsnitt för Typst",
+      "tooltip": "Kostnadsfria typsnitt som många Typst-mallar ber om. När de är nedladdade kan alla Typst-projekt använda dem, utom ett projekt som stänger av systemtypsnitt."
+    },
+    "packs": {
+      "browse": "Bläddra",
+      "back": "Tillbaka till paketen",
+      "count_one": "{{count}} mall",
+      "count_other": "{{count}} mallar",
+      "installedCount": "{{installed}} av {{total}} installerade",
+      "downloadPack": "Ladda ner paket",
+      "refresh": "Sök efter nya paket",
+      "searchPacks": "Sök paket",
+      "searchTemplates": "Sök mallar",
+      "noPacks": "Inga paket matchar",
+      "noTemplates": "Inga mallar matchar",
+      "loading": "Läser in mallar",
+      "loadFailed": "Det gick inte att läsa in paketet.",
+      "retry": "Försök igen",
+      "installed": "Installerad",
+      "engineFilter": "Motor",
+      "kindFilter": "Typ",
+      "languageFilter": "Språk",
+      "allEngines": "Alla motorer",
+      "allKinds": "Alla typer",
+      "allLanguages": "Alla språk",
+      "groups": {
+        "curated": "Utvalda",
+        "community": "Gemenskap",
+        "typst": "Typst",
+        "university": "Universitet"
+      },
+      "preview": {
+        "image": "Första sidan av {{name}}",
+        "previous": "Föregående mall",
+        "next": "Nästa mall",
+        "engine": "Motor",
+        "license": "Licens",
+        "kind": "Typ",
+        "languages": "Språk",
+        "country": "Land",
+        "institution": "Lärosäte",
+        "originalSource": "Ursprunglig källa",
+        "getTemplate": "Hämta mallen",
+        "useTemplate": "Använd mallen",
+        "getAndCreate": "Hämta och skapa projekt"
+      }
+    },
+    "sources": {
+      "save": "Spara",
+      "environment": "{{variable}} sätter detta till {{value}} på den här datorn. Ta bort den för att välja här.",
+      "files": {
+        "heading": "Var nedladdningar kommer ifrån",
+        "intro": "Oleafly kontrollerar varje nedladdning mot en SHA-256-kontrollsumma som följer med appen, så att en spegel inte kan ge dig en annan fil.",
+        "addressLabel": "Spegelns adress",
+        "addressPlaceholder": "https://mirror.example.edu/oleafly",
+        "choices": {
+          "automatic": {
+            "name": "Oleaflys spegel först",
+            "detail": "Nedladdningar kommer från {{host}}. Om den inte går att nå använder Oleafly den ursprungliga servern."
+          },
+          "original": {
+            "name": "Ursprungliga servrar",
+            "detail": "Nedladdningar kommer direkt från GitHub och de andra projektens egna servrar. Filer som bara finns hos Oleafly kommer fortfarande från Oleaflys spegel."
+          },
+          "custom": {
+            "name": "Din egen spegel",
+            "detail": "En kopia av {{host}} på din egen server, till exempel en spegel vid ett universitet eller labb. Oleafly provar den först, sedan Oleaflys spegel och sist de ursprungliga servrarna."
+          }
+        }
+      },
+      "repository": {
+        "heading": "TeX-paketförråd",
+        "intro": "tlmgr laddar ner TeX Live-paket härifrån när du lägger till ett. Den TinyTeX som Oleafly installerar använder det alltid. Din egen TeX Live använder det bara om du anger en adress.",
+        "addressLabel": "Förrådets adress",
+        "addressPlaceholder": "https://mirror.example.edu/CTAN/systems/texlive/tlnet",
+        "choices": {
+          "automatic": {
+            "name": "Närmaste CTAN-spegel",
+            "detail": "{{host}} skickar varje förfrågan vidare till en CTAN-spegel nära dig."
+          },
+          "custom": {
+            "name": "Ett specifikt förråd",
+            "detail": "En CTAN-spegel eller din institutions eget TeX Live-förråd. Adressen slutar med /systems/texlive/tlnet."
+          }
+        },
+        "miktex": "MiKTeX har en egen pakethanterare, så den här inställningen påverkar den inte."
+      }
+    }
+  },
+  "engine": {
+    "choices": {
+      "latexmk": {
+        "detail": "Endast för projekt du litar på. Kör en lokal TeX-distribution som kan läsa filer som ditt konto kommer åt. Stöder fullständiga paketuppsättningar och arbetsflöden med flera pass. Körning av kommandon på värden är fortfarande en separat behörighet per projekt.",
+        "name": "latexmk (systemets TeX)"
+      },
+      "tectonic": {
+        "detail": "Följer med Oleafly. Snabb, offline, ingen konfiguration. Täcker vanlig LaTeX och de flesta vanliga paket.",
+        "name": "Tectonic (inbyggd)"
+      }
+    },
+    "defaultEngine": {
+      "heading": "Standardmotor för kompilering",
+      "tooltip": "Gäller nya projekt. Varje projekt nålar fast sin egen motor i project.json, så medarbetare som öppnar samma projekt kompilerar det på samma sätt oavsett den här inställningen."
+    },
+    "distributions": {
+      "automatic": "Automatisk",
+      "automaticTooltip": "Låt Oleafly välja igen: först ett fullständigt system-TeX, sedan TinyTeX.",
+      "chooseFolder": "Välj en TeX-mapp",
+      "chooseFolderHint": "Om TeX är installerat någonstans där Oleafly inte letar väljer du mappen här. Mappen med latexmk fungerar, och det gör även TeX Live-årsmappen ovanför, till exempel texlive/2026.",
+      "chooseFolderTitle": "Välj mappen med din TeX-installation",
+      "empty": "Ingen TeX-distribution hittades på den här datorn.",
+      "heading": "Hantera TeX-distributioner",
+      "inUse": "Används",
+      "inUseTooltip": "latexmk-kompileringar körs från den här distributionen.",
+      "rowTooltip": "Följer med {{tools}}. Oleafly kör sina TeX-verktyg från {{binDir}}.",
+      "rowTooltipNoTools": "Ingen latexmk eller tlmgr hittades i den här installationen. Oleafly kör sina TeX-verktyg från {{binDir}}.",
+      "tinytexChooseHint": "Kompileringar fortsätter att använda distributionen som är markerad Används. Om du vill byta efter installationen, klicka på Använd för kompileringar vid TinyTeX.",
+      "tooltip": "Allt som latexmk-motorn kan använda på den här datorn. TinyTeX installeras utan administratörsrättigheter. Systeminstallationer (MacTeX, TeX Live, MiKTeX) hittas automatiskt.",
+      "use": "Använd för kompileringar"
+    },
+    "latexmkMissing": "ingen latexmk hittades",
+    "latexmkNeedsPerl": "latexmk behöver Perl",
+    "markdown": {
+      "downloading": "Laddar ner…",
+      "heading": "Markdown-kompilator",
+      "install": "Installera pandoc",
+      "repair": "Reparera Pandoc",
+      "note": "Att välja en annan PDF-bakänd för Markdown, eller en pandoc från systemet i stället för den hanterade, är inte möjligt än.",
+      "status": {
+        "checking": "Söker efter pandoc…",
+        "installing": "Hämtar en fastnålad pandoc-utgåva. Det tar en stund första gången.",
+        "missing": "Hittades inte. Oleafly kan ladda ner en kompatibel pandoc (2.19 eller senare) till sin egen mapp, inget annat på ditt system ändras.",
+        "ready": "Hittad. Markdown-projekt konverteras till LaTeX med pandoc och kompileras sedan med den medföljande Tectonic."
+      },
+      "tectonicDetail": "Sätter den LaTeX som pandoc producerar. Följer med Oleafly, inget att konfigurera.",
+      "tooltip": "Markdown-projekt konverteras med pandoc (Pandoc Markdown: tabeller, fotnoter, citeringar, matematik) till LaTeX och sätts sedan till PDF av den medföljande Tectonic. Pandoc följer med Oleafly."
+    },
+    "packages": {
+      "ariaLabel": "LaTeX-paket",
+      "badge": {
+        "breaks": "förstör taggning",
+        "caution": "taggning: var försiktig"
+      },
+      "emptySearch": "Inga paket hittades. Prova ett annat namn eller nyckelord.",
+      "emptySuggested": "Inga föreslagna paket matchar. Sök i TeX Live för att kontrollera hela katalogen.",
+      "error": {
+        "install": "Det gick inte att installera {{name}}.",
+        "read": "Det gick inte att läsa de installerade paketen.",
+        "remove": "Det gick inte att ta bort {{name}}.",
+        "withDetail": "{{message}} {{detail}}"
+      },
+      "filterAriaLabel": "Hitta LaTeX-paket",
+      "filterPlaceholder": "Filtrera paket…",
+      "heading": "Paket",
+      "includedIn": "Ingår i {{package}}. Att ta bort det tar också bort de andra filerna i paketet.",
+      "intro": {
+        "available": "De här paketen gäller projekt som använder latexmk (systemets TeX). Tectonic använder sitt eget paketbunt.",
+        "systemManaged": "Den här TeX Live följde med din Linux-distribution, så lägg till paket med {{manager}}. Oleafly kan inte ändra den.",
+        "systemManagedTinytex": "Den här TeX Live följde med din Linux-distribution, så lägg till paket med {{manager}}. Om du vill att Oleafly ska hantera paketen, ladda ner TinyTeX ovan.",
+        "unavailable": "Pakethantering kräver TeX Live eller TinyTeX. För MiKTeX använder du MiKTeX Console."
+      },
+      "refreshInstalled": "Uppdatera installerade paket",
+      "resultsCapped": "{{total}} träffar i TeX Live. Använd en mer specifik sökning för att smalna av listan.",
+      "results_one": "{{count}} träff i TeX Live.",
+      "results_other": "{{count}} träffar i TeX Live.",
+      "search": "Sök i TeX Live",
+      "searching": "Söker…",
+      "suggested": "Föreslagna paket. Sök i TeX Live för fler.",
+      "tree": {
+        "both": "i båda träden",
+        "system": "i systemträdet",
+        "user": "i ditt personliga träd"
+      }
+    },
+    "sectionName": "Motorer",
+    "tagging": {
+      "heading": "Taggad och tillgänglig export",
+      "hint": {
+        "none": "Installera TinyTeX under ”Hantera TeX-distributioner” ovan för att aktivera taggad export.",
+        "system": "Hittad på ditt system. Inget att installera.",
+        "tinytex": "Tillhandahålls av TinyTeX (hanteras ovan)."
+      },
+      "status": {
+        "none": "Ingen taggningsmotor installerad",
+        "system": "Använder systemets LuaLaTeX / TeX Live",
+        "tinytex": "TinyTeX är installerat"
+      },
+      "tooltip": "Standardmotorn (Tectonic) är snabb och fungerar offline men kan inte skapa taggade PDF-filer enligt Section 508 eller PDF/UA. Det kräver systemets LuaLaTeX, som kan läsa lokala filer som ditt konto kommer åt och bara bör användas med projekt du litar på. Oleafly kan använda en befintlig distribution eller hanterad TinyTeX."
+    },
+    "tinytex": {
+      "detail": "Ett kompakt TeX Live som inte kräver administratörsrättigheter. Kärnnedladdningen är cirka 250 MB. Tidskriftsmallar kan lägga till paket senare, upp till ungefär 1 GB totalt. Att installera i förväg gör systemets LaTeX tillgänglig när du uttryckligen väljer den.",
+      "download": "Ladda ner TinyTeX (~250 MB)",
+      "resume": "Återuppta nedladdningen ({{size}} MB klart)",
+      "update": "Uppdatera"
+    },
+    "typst": {
+      "detail": "Följer med Oleafly, så det finns inget att konfigurera. Den behöver bara en nätverksanslutning första gången ett dokument importerar ett @preview-paket.",
+      "heading": "Typst-kompilator",
+      "name": "Typst (inbyggd)",
+      "note": "Välj vilken version ett projekt använder i kompileringsmenyn. Ett projekt behåller den versionen tills du ändrar den.",
+      "tooltip": "Oleafly levereras med en Typst-version och kan ladda ner andra. Varje projekt kompileras med den version det nålar fast, eller med standardversionen om det inte nålar fast någon.",
+      "system": {
+        "name": "Typst på den här datorn",
+        "detail": "Projekt som nålar fast version {{version}} kan kompilera med den."
+      },
+      "versions": {
+        "heading": "Versioner",
+        "tooltip": "Nya projekt börjar med standardversionen, och det gör även projekt utan fastnålad version.",
+        "loading": "Kontrollerar Typst-versioner",
+        "default": "Standard",
+        "setDefault": "Använd Typst {{version}} som standard",
+        "released": "Släpptes {{date}}",
+        "install": "Installera",
+        "installAria": "Installera Typst {{version}}",
+        "removeAria": "Ta bort Typst {{version}}",
+        "removeDefault": "Det här är standardversionen. Välj en annan standard innan du tar bort den.",
+        "tinymist": "Tinymist {{version}}",
+        "source": {
+          "bundled": "Inbyggd",
+          "downloaded": "Nedladdad",
+          "system": "System"
+        }
+      },
+      "progress": {
+        "starting": "Startar",
+        "downloading": "Laddar ner {{percent}} %",
+        "verifying": "Kontrollerar",
+        "extracting": "Packar upp",
+        "done": "Slutför"
+      },
+      "languageServer": {
+        "unused_one": "{{count}} nedladdad språkserver används inte av någon installerad Typst-version.",
+        "unused_other": "{{count}} nedladdade språkservrar används inte av någon installerad Typst-version.",
+        "remove": "Ta bort oanvända språkservrar",
+        "removed_one": "Tog bort {{count}} nedladdad språkserver.",
+        "removed_other": "Tog bort {{count}} nedladdade språkservrar."
+      },
+      "error": {
+        "load": "Det gick inte att läsa Typst-versionerna.",
+        "install": "Det gick inte att installera Typst {{version}}.",
+        "remove": "Det gick inte att ta bort Typst {{version}}.",
+        "default": "Det gick inte att ändra standardversionen av Typst.",
+        "removeTinymist": "Det gick inte att ta bort de oanvända språkservrarna."
+      },
+      "upgrade": {
+        "heading": "Testa en nyare version",
+        "detail": "Bygg det öppna projektet med en nyare installerad version och jämför resultaten innan du byter.",
+        "check": "Kontrollera med Typst {{version}}"
+      }
+    },
+    "notebook": {
+      "loading": "Söker efter Quarto, Calepin och språk på den här datorn",
+      "source": {
+        "system": "På den här datorn",
+        "managed": "Nedladdad av Oleafly"
+      },
+      "active": {
+        "version": "{{tool}} {{version}}",
+        "missing": "Hittades inte på den här datorn.",
+        "outdated": "{{tool}} {{version}} på den här datorn är för gammalt. Oleafly behöver {{minimum}} eller senare, så programmet använder kopian som det laddar ner."
+      },
+      "managedIdle": "Används inte. Oleafly använder först kopian som hittades på den här datorn.",
+      "superseded": "Används inte. Oleafly använder nu {{tool}} {{version}}.",
+      "download": {
+        "optional": "Valfritt. Oleafly använder redan kopian på den här datorn.",
+        "license": "{{license}}-licens.",
+        "action": "Ladda ner {{tool}} {{version}} ({{size}})",
+        "actionNoSize": "Ladda ner {{tool}} {{version}}",
+        "notOffered": "Oleafly kan inte ladda ner {{tool}} för den här datorn. Installera det själv så hittar Oleafly det."
+      },
+      "removeAria": "Ta bort kopian av {{tool}} som Oleafly laddade ner",
+      "languages": {
+        "heading": "Språk",
+        "tooltip": "Kod i Quarto- och Calepin-dokument körs med de här programmen.",
+        "notFound": "Hittades inte",
+        "note": "Oleafly kör kod med R, Python och Julia som redan finns på den här datorn. Oleafly installerar dem aldrig själv."
+      },
+      "codeNote": "Kod i ett dokument körs först när du har tillåtit kod för det projektet i kompileringsmenyn.",
+      "progress": {
+        "starting": "Startar",
+        "downloading": "Laddar ner {{percent}} %",
+        "verifying": "Kontrollerar",
+        "extracting": "Packar upp",
+        "done": "Slutför"
+      },
+      "error": {
+        "load": "Det gick inte att söka efter Quarto, Calepin och språk.",
+        "install": "Det gick inte att installera {{tool}}.",
+        "remove": "Det gick inte att ta bort {{tool}}."
+      }
+    },
+    "quarto": {
+      "heading": "Quarto",
+      "tooltip": "Quarto gör om .qmd- och .Rmd-dokument till en PDF, en webbsida eller presentationsbilder. Oleafly använder Quarto på den här datorn om programmet hittar det, annars en kopia som Oleafly laddar ner.",
+      "detail": "Oleafly kompilerar .qmd- och .Rmd-dokument med den här kopian.",
+      "downloadDetail": "Oleafly sparar en egen kopia i appens mapp. Quarto innehåller Pandoc och andra verktyg under deras egna licenser."
+    },
+    "calepin": {
+      "heading": "Calepin",
+      "tooltip": "Calepin kör koden i ett Typst-dokument och lägger in resultaten i PDF-filen. Oleafly använder Calepin på den här datorn om programmet hittar det, annars en kopia som Oleafly laddar ner.",
+      "detail": "Oleafly kompilerar Calepin-dokument med den här kopian.",
+      "downloadDetail": "Oleafly sparar en egen kopia i appens mapp.",
+      "typstNote": "Calepin renderar med den Typst som är inbyggd i Oleafly. Det kräver Typst 0.15 eller senare."
+    }
+  },
+  "gitHosting": {
+    "account": {
+      "ariaLabel": "{{login}} på {{host}}",
+      "caAdd": "Lägg till certifikatfil",
+      "caChange": "Byt certifikatfil",
+      "caFile": "Certifikatfil: {{file}}",
+      "checking": "Kontrollerar…",
+      "signInAgain": "Logga in igen",
+      "signOut": "Logga ut",
+      "signedInAs": "Inloggad som {{login}}",
+      "signedOut": "Utloggad",
+      "unreachable": "Servern går inte att nå"
+    },
+    "add": {
+      "browserHint": "Loggar in dig med en engångskod i webbläsaren.",
+      "caChoose": "Välj fil…",
+      "caFilter": "Certifikatfiler",
+      "caHint": "Behövs bara när serverns certifikat kommer från din organisations egen certifikatutfärdare.",
+      "caLabel": "Fil för certifikatutfärdare",
+      "caPickerTitle": "Välj en certifikatfil",
+      "caRemove": "Ta bort",
+      "chooseKind": "Servertyp",
+      "connect": "Anslut",
+      "continue": "Fortsätt",
+      "createToken": "Skapa en token på {{host}}",
+      "detecting": "Kontrollerar servern…",
+      "found": "Det här är en {{kind}}-server.",
+      "kindGitea": "Gitea eller Forgejo",
+      "kindGithub": "GitHub Enterprise Server",
+      "otherServer": "En annan server",
+      "replaces": "Inloggningen ersätter {{login}} på {{host}}.",
+      "scopesGitea": "Ge den läs- och skrivåtkomst till repository och user.",
+      "scopesGithub": "Ge den behörigheterna repo och read:user.",
+      "scopesGitlab": "Ge den behörigheterna api och write_repository.",
+      "serverLabel": "Serveradress",
+      "serverPlaceholder": "https://git.example.org",
+      "signInBrowser": "Logga in med {{host}}",
+      "title": "Lägg till ett Git-konto",
+      "tokenLabel": "Åtkomsttoken",
+      "useToken": "Använd en åtkomsttoken i stället"
+    },
+    "addAccount": "Lägg till konto",
+    "description": "Logga in för att göra push och pull, publicera projekt och importera repositorier. Fungerar med GitHub, GitLab, Gitea, Forgejo och Codeberg, och med servrar som du själv driver.",
+    "device": {
+      "open": "Öppna {{host}}",
+      "opened": "Oleafly öppnade <verificationLink>{{url}}</verificationLink> i din webbläsare. Ange koden där för att slutföra inloggningen.",
+      "timedOut": "Inloggningen tog för lång tid. Försök igen.",
+      "title": "Ange den här koden på {{host}}",
+      "waiting": "Väntar på att du ska bli klar i webbläsaren…"
+    },
+    "empty": "Inga konton än. Projekt som du länkar via adress gör fortfarande push och pull med din egen Git-inloggning eller SSH-nyckel.",
+    "notice": {
+      "signedIn": "Inloggad på {{host}} som {{login}}.",
+      "signedOut": "Utloggad från {{host}}."
+    },
+    "title": "Git-värdtjänster"
+  },
+  "github": {
+    "autoInit": {
+      "description": "Nya och öppnade projekt får ett Git-repositorium så att Git-panelen kan följa ändringar. Ett nytt projekt börjar oftast med en incheckning av sina filer. Därefter checkar Oleafly bara in när du ber om det.",
+      "label": "Initiera Git för varje projekt"
+    },
+    "config": {
+      "loadFailed": "Det gick inte att läsa in Git-inställningarna.",
+      "saveFailed": "Det gick inte att spara Git-inställningarna."
+    }
+  },
+  "integrations": {
+    "actions": {
+      "connect": "Anslut",
+      "disconnect": "Koppla från"
+    },
+    "alphaxiv": {
+      "apiKeyHint": "Så här får du en nyckel: logga in på <siteLink>alphaxiv.org</siteLink>, öppna Settings > API Keys, skapa en nyckel och klistra in den här. Oleafly använder den för att ansluta till alphaXivs <docsLink>MCP-server</docsLink>.",
+      "apiKeyLabel": "API-nyckel för alphaXiv",
+      "connected": "Ansluten. Assistenten kan nu använda alphaXiv och frågar dig först varje gång.",
+      "connectFailed": "alphaXiv godtog inte nyckeln, eller så gick tjänsten inte att nå. Kontrollera nyckeln och försök igen.",
+      "description": "Verktyg för litteratursökning och artikelanalys åt assistenten.",
+      "disconnectFailed": "Det gick inte att koppla från alphaXiv. Försök igen."
+    },
+    "cookies": {
+      "confirmTitle": "Bekräfta import av cookies",
+      "detecting": "Letar efter installerade webbläsarprofiler...",
+      "dialogDescription": "Välj en installerad webbläsarprofil. Oleafly läser den först när du har granskat och bekräftat importen. Chromium-cookies låses upp lokalt via macOS nyckelring. Oleafly skickar inga cookievärden till någon Oleafly-tjänst.",
+      "dialogTitle": "Importera webbläsarcookies",
+      "empty": "Inga webbläsarprofiler som stöds hittades.",
+      "errors": {
+        "chooseProfile": "Välj en tillgänglig webbläsarprofil."
+      },
+      "profileGroupLabel": "Webbläsarprofiler",
+      "profileLegend": "Webbläsarprofil",
+      "review": "Granska importen",
+      "status": {
+        "available": "Tillgänglig",
+        "comingSoon": "Kommer snart",
+        "noCookieStore": "Inget cookielager",
+        "notInstalled": "Inte installerad"
+      },
+      "tryAgain": "Försök igen",
+      "label": "Inloggning från webbläsaren",
+      "useBrowserSignIn": "Använd inloggningen från min webbläsare",
+      "signInDescription": "Kopiera din inloggning för {{server}} från en webbläsare på den här datorn, så att du inte behöver logga in igen.",
+      "site": "Webbplats: {{domain}}",
+      "confirmCopy": "Oleafly läser cookies för {{domain}} från profilen {{profile}} i {{browser}}. De stannar i Oleafly och skickas bara till {{domain}}. Du bekräftar en gång till i en systemdialog.",
+      "copyAction": "Kopiera inloggningen",
+      "copying": "Kopierar…",
+      "notSignedIn_one": "Kopierade {{count}} cookie från {{browser}}, men den loggade inte in dig. Logga in i stället.",
+      "notSignedIn_other": "Kopierade {{count}} cookies från {{browser}}, men de loggade inte in dig. Logga in i stället."
+    },
+    "zotero": {
+      "apiKeyHint": "Så här får du en nyckel: logga in på <siteLink>zotero.org</siteLink>, öppna din <keyLink>sida för API-nycklar</keyLink> för att skapa en nyckel, och kopiera ditt numeriska användar-ID från samma sida.",
+      "apiKeyLabel": "API-nyckel för Zotero",
+      "connected": "Anslutet till ditt Zotero-bibliotek.",
+      "connectedAs": "Ansluten som {{username}}.",
+      "disconnectFailed": "Oleafly kunde inte ta bort den sparade Zotero-nyckeln. Försök igen.",
+      "userIdLabel": "Användar-ID i Zotero",
+      "userIdPlaceholder": "Användar-ID",
+      "citeDescription": "Sök i hela ditt Zotero-bibliotek medan du skriver och lägg bara till det du citerar. Oleafly läser ditt bibliotek och ändrar det aldrig.",
+      "local": {
+        "heading": "Zotero på den här datorn",
+        "ready": "Ansluten till Zotero {{version}}.",
+        "readyNoVersion": "Ansluten till Zotero.",
+        "bbtFound": "Better BibTeX {{version}} är installerat, så citeringsnycklarna kommer från Better BibTeX.",
+        "bbtMissing": "Better BibTeX är inte installerat, så citeringsnycklarna kommer från Zotero.",
+        "notRunning": "Zotero körs inte. Öppna Zotero för att söka i ditt bibliotek, eller anslut ditt zotero.org-konto nedan.",
+        "apiDisabled": "Öppna Inställningar > Avancerat i Zotero och slå på ”Allow other applications on this computer to communicate with Zotero”.",
+        "unsupported": "Den här versionen av Zotero kan inte dela sitt bibliotek. Uppdatera till Zotero 7 eller senare.",
+        "unknown": "Oleafly har inte letat efter Zotero än."
+      },
+      "test": "Testa anslutningen",
+      "syncNow": "Synka nu",
+      "report": {
+        "zotero": "Zotero {{version}}",
+        "bbt": "Better BibTeX {{version}}",
+        "noBbt": "Better BibTeX hittades inte",
+        "local": "Läst från Zotero på den här datorn",
+        "web": "Läst från zotero.org",
+        "library_one": "{{name}}: {{formatted}} objekt",
+        "library_other": "{{name}}: {{formatted}} objekt"
+      },
+      "library": {
+        "heading": "Bibliotek att söka i",
+        "myLibrary": "Mitt bibliotek",
+        "toggle": "Sök i {{name}}",
+        "items_one": "{{formatted}} objekt",
+        "items_other": "{{formatted}} objekt"
+      },
+      "sync": {
+        "never": "Inte synkat än.",
+        "syncing": "Synkar ditt Zotero-bibliotek…",
+        "progress": "Synkar {{done}} av {{total}} objekt…",
+        "status_one": "{{formatted}} objekt redo att citera, synkat {{time}}.",
+        "status_other": "{{formatted}} objekt redo att citera, synkat {{time}}.",
+        "fromCache": "Zotero är stängt, så @-sökningen använder kopian från den senaste synkningen.",
+        "rateLimited": "zotero.org bad Oleafly att vänta. Oleafly försöker igen efter {{time}}."
+      },
+      "account": {
+        "heading": "zotero.org-konto",
+        "description": "Använd ditt konto när Zotero inte är öppet på den här datorn. Gruppbibliotek följer också med."
+      }
+    },
+    "overleaf": {
+      "description": "Hämta projekt från ditt Overleaf-konto eller från ditt universitets Overleaf-server och håll dem synkade. Oleafly sparar inloggningen och Git-token krypterade på den här datorn.",
+      "signedInAs": "Inloggad som {{email}} på {{server}}",
+      "signedIn": "Inloggad på {{server}}",
+      "signOut": "Logga ut",
+      "signOutFailed": "Oleafly kunde inte logga ut från Overleaf.",
+      "gitTitle": "Git-token för synkning",
+      "gitSaved": "En Git-token är sparad. Projekt som du länkar hålls synkade med Overleaf.",
+      "gitMissing": "Ingen Git-token än. Skapa en under Git-integration i dina kontoinställningar på Overleaf för att synka projekt.",
+      "gitOpenSettings": "Öppna kontoinställningarna på Overleaf",
+      "gitPlanNote": "Git-integration kräver att projektets ägare har ett betalt abonnemang eller ett universitetsabonnemang hos Overleaf.",
+      "gitLabel": "Git-token från Overleaf",
+      "gitSave": "Spara",
+      "gitRemove": "Ta bort",
+      "gitFailed": "Oleafly kunde inte spara Git-token. Kontrollera att du klistrade in hela token."
+    },
+    "desktopApps": {
+      "tab": "Computer Use",
+      "title": "Computer Use",
+      "description": "Låt agenter använda appar och webbplatser på den här datorn via Cua Driver. De når bara apparna och webbplatserna du anger här.",
+      "docsLink": "Dokumentation för Cua Driver",
+      "status": {
+        "installed": "Cua Driver {{version}} är installerat.",
+        "installedNoVersion": "Cua Driver är installerat.",
+        "notInstalled": "Cua Driver är inte installerat.",
+        "tooOld": "Cua Driver {{version}} är för gammalt. Oleafly behöver {{minimum}} eller senare.",
+        "noAppBundle": "Installera Cua Driver med det officiella installationsprogrammet så att det kan få macOS-behörigheterna.",
+        "unreadableVersion": "Oleafly kunde inte läsa Cua Drivers version. Kontrollera att det körs och kontrollera sedan igen.",
+        "path": "Hittades i {{path}}"
+      },
+      "install": {
+        "heading": "Installera Cua Driver",
+        "hint": "Kör det här kommandot i en terminal, eller använd Kör i terminalen. Kommandot startar Cuas officiella installationsprogram, och Oleafly laddar inte ner Cua Driver själv.",
+        "run": "Kör i terminalen",
+        "needsProject": "Öppna ett projekt för att köra det här i Oleaflys terminal, eller kopiera kommandot.",
+        "confirm": "Det här laddar ner installationsprogrammet för Cua Driver från cua.ai och kör det i din terminal. Vill du fortsätta?",
+        "terminalTitle": "Installera Cua Driver",
+        "checkAgain": "Kontrollera igen"
+      },
+      "permissions": {
+        "heading": "macOS-behörigheter",
+        "granted": "Cua Driver kan använda Hjälpmedel och Skärminspelning.",
+        "needed": "Cua Driver behöver Hjälpmedel och Skärminspelning. Kör steget som ger behörigheterna och följ anvisningarna.",
+        "unknown": "Oleafly kunde inte läsa behörigheterna för Cua Driver.",
+        "unchecked": "Cua Driver har inte kontrollerat sina behörigheter än. Använd ”Ge behörigheter” och slå sedan på Hjälpmedel och Skärminspelning för CuaDriver i Systeminställningar.",
+        "grant": "Ge behörigheter",
+        "terminalTitle": "Behörigheter för Cua Driver"
+      },
+      "gnome": {
+        "heading": "GNOME-hjälpprogram",
+        "needed": "På GNOME kör du Cuas fönsterhjälpprogram en gång och loggar sedan ut och in igen.",
+        "active": "Fönsterhjälpprogrammet för GNOME är på."
+      },
+      "enable": {
+        "label": "Låt agenter använda skrivbordsappar",
+        "description": "Agenter kan se och använda apparna och webbplatserna nedan."
+      },
+      "apps": {
+        "heading": "Tillåtna appar",
+        "empty": "Inga appar än. Agenter kan bara använda appar som du lägger till här.",
+        "add": "Lägg till app",
+        "remove": "Ta bort {{name}}",
+        "missing": "Programmet hittades inte på den här datorn. Ta bort det, eller installera om appen.",
+        "dialog": {
+          "title": "Lägg till en app",
+          "description": "Välj en app som agenter får använda. De kan öppna den, läsa dess fönster och agera i den.",
+          "search": "Sök appar",
+          "loading": "Letar efter appar…",
+          "none": "Inga appar matchar.",
+          "choose": "Välj en annan app…",
+          "add": "Lägg till",
+          "added": "Redan tillagd.",
+          "more": "Visar {{shown}} av {{total}}. Sök för att smalna av listan.",
+          "refresh": "Uppdatera"
+        },
+        "blocked": {
+          "oleafly": "Oleafly kan inte styra sig själv.",
+          "driver": "Cua Driver kan inte styra sig själv.",
+          "terminal": "Terminaler och kodredigerare kör kommandon utan Oleaflys godkännande av kommandon.",
+          "system_settings": "Systeminställningar kan ändra behörigheter.",
+          "passwords": "Lösenordsappar är alltid spärrade.",
+          "scripting": "Skriptkörare kan göra vad som helst på den här datorn.",
+          "wrapper": "Den här posten startar ett annat program. Välj det programmet i stället.",
+          "sandboxed": "Flatpak- och Snap-appar stöds inte än.",
+          "browser": "Lägg i stället till en webbläsares webbplatser under Tillåtna webbplatser."
+        }
+      },
+      "sites": {
+        "heading": "Tillåtna webbplatser",
+        "empty": "Inga webbplatser än.",
+        "add": "Lägg till webbplats",
+        "placeholder": "https://www.example.org",
+        "remove": "Ta bort {{origin}}",
+        "signedIn": {
+          "label": "Använd min inloggade webbläsare",
+          "labelFor": "Använd min inloggade webbläsare på {{origin}}",
+          "description": "Slå på ”Använd min inloggade webbläsare” för en webbplats om agenter ska arbeta i din egen Chrome eller Edge där. När det är av använder de en separat webbläsarprofil."
+        }
+      },
+      "scripted": {
+        "label": "Skriptstyrning",
+        "description": "Låt agenter köra Cua-skript som gör många steg på en gång."
+      },
+      "ask": {
+        "label": "Fråga före varje åtgärd",
+        "description": "Godkänn varje klick, tangenttryckning, sidbyte och skript i en dialogruta. Du kan tillåta en sorts åtgärd resten av en chatt, session eller uppgift, utom i din inloggade webbläsare och för skript. När du lägger till en app eller webbplats rensas de valen."
+      },
+      "test": {
+        "action": "Testa anslutningen",
+        "running": "Testar…",
+        "ok": "Cua Driver körs med dina gränser.",
+        "problems": "Cua Drivers egen kontroll rapporterade också:",
+        "failed": "Testet misslyckades: {{detail}}"
+      },
+      "tool": {
+        "description": "Använd de skrivbordsappar och webbplatser som du har tillåtit i Inställningar.",
+        "note": "Fungerar bara i apparna och på webbplatserna du har tillåtit. Åtgärder frågar först när \"Fråga före varje åtgärd\" är på."
+      },
+      "task": {
+        "label": "Computer Use",
+        "description": "Låt den här uppgiften använda dina tillåtna skrivbordsappar. När \"Fråga före varje åtgärd\" är på behöver du vara vid datorn för att godkänna åtgärder.",
+        "off": "Slå på Computer Use i Inställningar först.",
+        "unattended": "Uppgifter som körs enligt schema eller efter att Oleafly har stängts kan inte använda skrivbordsappar."
+      },
+      "spaces": {
+        "title": "Cua Spaces",
+        "description": "Anslut isolerade skrivbord och containrar från Cua Spaces som en MCP-server.",
+        "notInstalled": "Kommandot cua är inte installerat.",
+        "connect": {
+          "label": "Anslut Cua Spaces",
+          "description": "Agenter kan lista dina Spaces och se hur det går för agenter som körs där."
+        },
+        "fullAccess": {
+          "label": "Tillåt ändringar",
+          "description": "Agenter kan också skapa och radera Spaces och köra kommandon i dem."
+        },
+        "credentials": {
+          "label": "Dela mina agentinloggningar",
+          "description": "Låt agenter som startar i en Space använda din inloggning för Claude Code eller Codex."
+        },
+        "failed": "Oleafly kunde inte uppdatera anslutningen till Cua Spaces.",
+        "install": {
+          "terminalTitle": "Installera Cua",
+          "confirm": "Det här laddar ner installationsprogrammet för Cua från cua.ai och kör det i din terminal. Vill du fortsätta?"
+        }
+      }
+    }
+  },
+  "language": {
+    "ariaLabel": "Gränssnittsspråk",
+    "description": "Välj gränssnittets språk. Systemstandard följer ditt operativsystem.",
+    "label": "Språk",
+    "note": "Att byta gränssnittsspråk ändrar inte dokumentets språk eller inställningarna för korrekturläsning.",
+    "system": "Systemstandard"
+  },
+  "mcp": {
+    "import": {
+      "candidateLabel": "Importera {{name}} från {{source}}",
+      "description": "Välj servrar bland verktygen som är installerade på den här datorn.",
+      "detecting": "Letar efter MCP-servrar...",
+      "duplicateOverwritten": "Finns redan. Den skrivs över.",
+      "duplicateSkipped": "Finns redan. Den hoppas över.",
+      "duplicates": {
+        "legend": "När namnen är lika",
+        "overwrite": {
+          "description": "Ersätt den med den valda servern.",
+          "label": "Skriv över befintlig"
+        },
+        "skip": {
+          "description": "Behåll servern som redan är sparad i Oleafly.",
+          "label": "Hoppa över befintlig"
+        }
+      },
+      "emptyState": "Inga konfigurationer för MCP-servrar hittades.",
+      "importing": "Importerar...",
+      "keys": {
+        "environment": "Miljö: {{names}}",
+        "headers": "Huvuden: {{names}}"
+      },
+      "sourceError": "{{source}}: {{message}}",
+      "submit": "Importera valda",
+      "summary": {
+        "commandFallback": "Lokalt kommando",
+        "remote": "Fjärrserver: {{origin}}.",
+        "remoteUnknown": "Fjärrserver.",
+        "stdio_one": "Lokalt kommando: {{command}}. {{count}} argument.",
+        "stdio_other": "Lokalt kommando: {{command}}. {{count}} argument."
+      },
+      "title": "Importera MCP-servrar"
+    },
+    "registry": {
+      "argumentsLine": "Argument: {{args}}",
+      "description": "Sök i publika servermetadata. Ingenting installeras eller startas här. Granska kommandot eller URL:en innan du lägger till den.",
+      "emptyQuery": "Ange ett servernamn för att söka i det officiella MCP-registret.",
+      "environmentLine": "Miljö: {{names}}",
+      "loadMore": "Läs in fler",
+      "noResults": "Inga matchande poster returnerades från registret.",
+      "review": "Granska innan du lägger till",
+      "searchLabel": "Sök i det officiella MCP-registret",
+      "searchPlaceholder": "Sök servernamn",
+      "title": "Officiellt MCP-register",
+      "unsupportedEntry": "Den här posten anger inget paket och ingen fjärrtransport som Oleafly kan granska.",
+      "version": "v{{version}}"
+    },
+    "section": {
+      "clients": {
+        "title": "Anslut dina appar"
+      },
+      "description": "Claude Desktop, Claude Code, Cursor och andra MCP-klienter kan läsa, redigera och kompilera det öppna projektet, med ditt godkännande för varje ändring.",
+      "enable": {
+        "ariaLabel": "Aktivera MCP-servern",
+        "description": "Lyssnar bara på den här datorn medan Oleafly är öppet.",
+        "label": "Aktivera MCP-servern"
+      },
+      "footer": "Servern lyssnar bara på den här datorn (127.0.0.1) och kräver token ovan. Under de två första policyerna frågar Oleafly alltid efter din bekräftelse innan filer raderas. claude.ai i webbläsaren kan inte nå en lokal server. Använd Claude Desktop i stället.",
+      "policy": {
+        "ask": {
+          "description": "Skrivningar, namnbyten och raderingar visar ett godkännandekort i Oleafly med en jämförelse innan något tillämpas.",
+          "label": "Bekräfta varje ändring"
+        },
+        "autoWrites": {
+          "description": "Skrivningar och namnbyten tillämpas direkt. Raderingar visar fortfarande ett godkännandekort.",
+          "label": "Godkänn ändringar automatiskt, bekräfta raderingar"
+        },
+        "legend": "Godkännandepolicy",
+        "trust": {
+          "description": "Filändringar tillämpas utan att fråga. Shell-kommandon och nya forskningsuppgifter frågar alltid först. Din MCP-klient kan fortfarande fråga på egen hand.",
+          "label": "Lita på den här anslutningen"
+        }
+      },
+      "port": {
+        "ariaLabel": "Automatiskt vald port för MCP-servern",
+        "label": "Port",
+        "restartAriaLabel": "Starta om MCP-servern och välj en ledig port",
+        "restartTooltip": "Starta om MCP-servern. Oleafly återanvänder den här porten om den är ledig, annars väljs en annan ledig port."
+      },
+      "readOnly": {
+        "ariaLabel": "Skrivskyddat läge",
+        "description": "Externa appar kan läsa och kompilera men aldrig ändra filer.",
+        "label": "Skrivskyddat"
+      },
+      "status": {
+        "restartedAt": "Omstartad på {{url}}",
+        "runningAt": "Körs på {{url}}"
+      },
+      "title": "Oleaflys MCP-server",
+      "token": {
+        "copyUrl": "Kopiera URL",
+        "enableToView": "Aktivera servern för att se token.",
+        "help": "Visa eller kopiera bearer-token, kopiera serverns URL, eller generera en ny token för anslutna MCP-klienter.",
+        "hide": "Dölj",
+        "label": "Bearer-token",
+        "regenerate": "Generera ny",
+        "regenerateWarning": "Befintliga klienter behöver den nya token.",
+        "reveal": "Visa"
+      }
+    },
+    "servers": {
+      "addServer": "Lägg till server",
+      "browseRegistry": "Bläddra i registret",
+      "card": {
+        "editLabel": "Redigera {{name}}",
+        "enableLabel": "Aktivera {{name}}",
+        "noTools": "Inga verktyg rapporterade.",
+        "removeLabel": "Ta bort {{name}}",
+        "toolCount_one": "{{count}} verktyg",
+        "toolCount_other": "{{count}} verktyg",
+        "toolsLabel": "Verktyg från {{name}}",
+        "validate": "Validera",
+        "validateLabel": "Validera {{name}}"
+      },
+      "description": "Anslut AI-assistenten till lokala kommandon eller fjärrslutpunkter för MCP. Oleafly kontrollerar varje aktiverad server när den här sidan öppnas, varje minut och på begäran. Programmet visar också vilka verktyg varje server erbjuder.",
+      "editor": {
+        "addAndValidate": "Lägg till och validera",
+        "argsHint": "Ange ett argument per rad.",
+        "argsLabel": "Argument",
+        "commandLabel": "Kommando",
+        "description": "Aktiverade servrar kontrolleras innan deras inställningar sparas.",
+        "formView": "Formulär",
+        "jsonHint": "Klistra in en server med namnet som nyckel, eller ett block inneslutet i mcpServers.",
+        "jsonLabel": "Fullständig konfiguration",
+        "jsonView": "JSON",
+        "nameLabel": "Servernamn",
+        "pairs": {
+          "addHeader": "Lägg till huvud",
+          "addVariable": "Lägg till variabel",
+          "environmentKeyLabel": "Miljönyckel {{index}}",
+          "environmentTitle": "Miljövariabler",
+          "environmentValueLabel": "Miljövärde {{index}}",
+          "headerKeyLabel": "Huvudnyckel {{index}}",
+          "headerValueLabel": "Huvudvärde {{index}}",
+          "headersTitle": "Förfrågningshuvuden",
+          "removeHeaderLabel": "Ta bort huvud {{index}}",
+          "removeVariableLabel": "Ta bort variabel {{index}}",
+          "storedValuePlaceholder": "Sparat värde",
+          "valuePlaceholder": "Värde"
+        },
+        "saveAndValidate": "Spara och validera",
+        "saveChanges": "Spara ändringarna",
+        "titleAdd": "Lägg till MCP-server",
+        "titleEdit": "Redigera MCP-server",
+        "transportLegend": "Transport",
+        "transportRemote": "Fjärr-URL",
+        "transportStdio": "Lokalt kommando",
+        "urlLabel": "Fjärr-URL",
+        "viewSwitchLabel": "Konfigurationsredigerare"
+      },
+      "empty": {
+        "description": "Lägg till en server för att ge assistenten nya verktyg, eller importera dem du redan använder i en annan redigerare.",
+        "title": "Inga servrar tillagda"
+      },
+      "hideRegistry": "Dölj registret",
+      "importButton": "Importera från andra verktyg",
+      "importFailure": "{{name}}: {{reason}}",
+      "importSummary": "Importerade {{imported}}, hoppade över {{skipped}}, misslyckades med {{failed}}.",
+      "live": {
+        "checking": "Kontrollerar {{name}}.",
+        "connected_one": "{{name}} är ansluten. {{count}} verktyg tillgängligt.",
+        "connected_other": "{{name}} är ansluten. {{count}} verktyg tillgängliga.",
+        "disabled": "{{name}} är avstängd.",
+        "disabledLastCheckFailed": "{{name}} är avstängd. Den senaste kontrollen misslyckades.",
+        "disabledLastCheckFound_one": "{{name}} är avstängd. Den senaste kontrollen hittade {{count}} verktyg.",
+        "disabledLastCheckFound_other": "{{name}} är avstängd. Den senaste kontrollen hittade {{count}} verktyg.",
+        "failed": "Valideringen av {{name}} misslyckades."
+      },
+      "loading": "Läser in servrar...",
+      "remove": {
+        "confirm": "Ta bort servern",
+        "description": "Det här tar bort {{name}} från Oleafly. Du kan lägga till den igen senare.",
+        "descriptionFallback": "Det här tar bort servern från Oleafly. Du kan lägga till den igen senare.",
+        "title": "Vill du ta bort servern?"
+      },
+      "status": {
+        "checking": "Kontrollerar...",
+        "connected": "Ansluten",
+        "disabled": "Avstängd",
+        "error": "Fel"
+      },
+      "title": "MCP-servrar för assistenten"
+    }
+  },
+  "proofreading": {
+    "addWord": {
+      "globalAriaLabel": "Lägg till ett ord som ignoreras överallt",
+      "placeholder": "Lägg till ett ord eller uttryck",
+      "projectAriaLabel": "Lägg till ett ord som ignoreras i {{project}}",
+      "submitAriaLabel": "Lägg till ignorerat ord"
+    },
+    "clear": {
+      "confirm": "Rensa orden",
+      "descriptionFallback": "Det här tar bort alla uttryck ur den här ordlistan. De kontrolleras igen direkt.",
+      "descriptionGlobal": "Det här tar bort alla uttryck ur den globala ordlistan. De kontrolleras igen direkt.",
+      "descriptionProject": "Det här tar bort alla uttryck ur {{project}}. De kontrolleras igen direkt.",
+      "descriptionSuppressed": "Det här tar bort alla uttryck ur de bortvalda fynden i {{project}}. De kontrolleras igen direkt.",
+      "suppressedConfirm": "Visa igen",
+      "suppressedTitle": "Vill du visa de bortvalda fynden igen?",
+      "title": "Vill du rensa ignorerade ord?"
+    },
+    "dismissed": {
+      "countTitle": "{{dismissed}} bortvalda, av {{limit}} som projektet kan komma ihåg",
+      "hidden_one": "{{count}} grammatikfynd är dolt i det här projektet eftersom du valde Ignorera i det här projektet. Om du visar dem igen stryks de under på nytt.",
+      "hidden_other": "{{count}} grammatikfynd är dolda i det här projektet eftersom du valde Ignorera i det här projektet. Om du visar dem igen stryks de under på nytt.",
+      "none": "Inget är bortvalt. När du väljer Ignorera i det här projektet på ett grammatikfynd listas det här.",
+      "showAgain": "Visa dem igen",
+      "title": "Bortvalda fynd",
+      "titleInProject": "Bortvalda fynd i {{project}}"
+    },
+    "global": {
+      "emptyDescription": "Ord du lägger till här hoppas över av korrekturläsaren i alla projekt.",
+      "scope": "Gäller alla projekt"
+    },
+    "intro": "Lägg till ord i din personliga ordlista för stavningskontroll. Orden lagras i lokala inställningar och ignoreras i alla projekt. Matchningen är Unicode-normaliserad och skiljer inte på gemener och versaler.",
+    "profileRules": {
+      "description": "Avstängda som standard eftersom de är i vägen för artiklar. Slå på dem du vill ha.",
+      "example": "Exempel: {{example}}",
+      "help": "Harper är anpassad för chatt och e-post. De här reglerna driver antingen en stil som artiklar inte följer, som att skriva ut kB och min, eller snubblar på platshållarna som står i stället för LaTeX-uppmärkning, så Oleafly håller dem avstängda. Varje regel visar vad den skulle flagga. Slå på den om du vill ha de fynden.",
+      "reasons": {
+        "AvoidContractions": "Ber dig skriva ut varje sammandragning.",
+        "CompoundNouns": "Slår ihop ett sammansatt substantiv som skrivits som två ord.",
+        "Dashes": "Ersätter ett skrivet -- eller --- med rätt tankstreckstecken.",
+        "DiscourseMarkers": "Flaggar en mening som inleds med en markör som however och saknar komma efter den.",
+        "EllipsisLength": "Rättar en ellips som inte består av tre punkter.",
+        "ExpandAlgorithm": "Vill att algo skrivs ut.",
+        "ExpandArgument": "Vill att arg skrivs ut.",
+        "ExpandCoordinate": "Vill att coord skrivs ut.",
+        "ExpandMemoryShorthands": "Vill att KB och MB skrivs ut.",
+        "ExpandParameter": "Vill att param skrivs ut.",
+        "ExpandStandardInputAndOutput": "Vill att stdin och stdout skrivs ut.",
+        "ExpandTimeShorthands": "Vill att min och sec skrivs ut.",
+        "ExplainLikeImFive": "Skriver ut en initialförkortning i sin helhet.",
+        "FillerWords": "Flaggar ord som den räknar som utfyllnad.",
+        "Hedging": "Flaggar garderande uttryck som I would argue that och to a certain degree.",
+        "LongSentences": "Flaggar varje mening som är längre än gränsen.",
+        "MergeWords": "Slår ihop ett ord som ett felplacerat mellanslag delat i två, som to gether.",
+        "MoreAdjective": "Föredrar komparativformen framför more plus ett adjektiv.",
+        "NoFrenchSpaces": "Tar bort mellanslaget före skiljetecken som fransk typografi använder.",
+        "NoOxfordComma": "Tar bort oxfordkommat.",
+        "NumericRangeEnDash": "Vill ha ett tankstreck mellan ändpunkterna i ett talintervall.",
+        "OxfordComma": "Kräver oxfordkomma.",
+        "SentenceCapitalization": "Gör första ordet i en mening till versal, även när meningen börjar efter maskerad uppmärkning.",
+        "Spaces": "Slår ihop upprepade mellanslag, som prosamasken lämnar kvar där uppmärkning tömts ut.",
+        "SplitWords": "Delar ett ord som borde vara två, som alot.",
+        "TransposedSpace": "Flyttar ett mellanslag som hamnat på fel sida om ett skiljetecken, vilket maskeringen ofta orsakar."
+      },
+      "title": "Regler som den akademiska profilen håller avstängda",
+      "toggleAriaLabel": "Slå på {{rule}}"
+    },
+    "projects": {
+      "empty": "Öppna ett projekt för att lägga till projektspecifika uttryck.",
+      "emptyDescription": "Ord som läggs till för det här projektet hoppas över av korrekturläsaren bara här.",
+      "terms_one": "{{used}} / {{limit}} uttryck",
+      "terms_other": "{{used}} / {{limit}} uttryck"
+    },
+    "reset": {
+      "confirmationDescription": "Det här tar permanent bort varje ignorerat ord, både globalt och per projekt, och slår på alla grammatikregler du stängt av. Den akademiska profilen håller sina egna regler avstängda. Korrekturläsningen kommer att flagga de orden igen.",
+      "sectionName": "Ordlista"
+    },
+    "search": {
+      "ariaLabel": "Sök ignorerade ord",
+      "placeholder": "Sök i ordlistan"
+    },
+    "tabs": {
+      "global": "Globalt",
+      "projects": "Projekt"
+    },
+    "turnedOff": {
+      "description": "Regler du stängt av och fynd du ignorerat i det här projektet.",
+      "help": "Håll muspekaren över ett understruket ord eller en understruken mening i redigeraren, så visar ett litet kort vad Harper hittade, med åtgärder för att rätta eller ignorera det. Regler du stängt av från det kortet och fynd du ignorerat i det här projektet listas här, så att du kan ta tillbaka dem.",
+      "listAriaLabel": "Avstängda grammatikregler",
+      "none": "Du har inte stängt av några regler.",
+      "restoreAriaLabel": "Slå på regeln {{rule}} igen",
+      "restoreTitle": "Slå på regeln ”{{rule}}” igen",
+      "title": "Grammatikregler och bortvalda fynd"
+    },
+    "words": {
+      "emptyCompact": "Inget ignoreras än.",
+      "emptyTitle": "Inget ignoreras än",
+      "listAriaLabel": "Ignorerade ord",
+      "noMatches": "Inga ignorerade ord matchar den här sökningen.",
+      "removeAriaLabel": "Sluta ignorera {{word}}",
+      "removeTitle": "Sluta ignorera ”{{word}}”"
+    }
+  },
+  "reset": {
+    "button": "Återställ till standard",
+    "changed": "Vissa inställningar här skiljer sig från standard.",
+    "confirmDescription": "Återställ inställningarna för {{sectionName}} till standard. Övriga inställningar lämnas oförändrade.",
+    "confirmTitle": "Vill du återställa inställningarna för {{sectionName}}?",
+    "description": "Återställ inställningarna för {{sectionName}} till standard.",
+    "label": "Återställ inställningar"
+  },
+  "shellCommand": {
+    "afterSignIn": "{{directory}} finns i din PATH när du har loggat ut och in igen. Öppna sedan en ny terminal.",
+    "checking": "Kontrollerar…",
+    "description": "Skriv <code>oleafly .</code> i en terminal för att öppna mappen i Oleafly.",
+    "install": "Installera",
+    "installing": "Installerar…",
+    "loadFailed": "Det gick inte att kontrollera terminalkommandot.",
+    "notOnPath": {
+      "file": "{{directory}} finns inte i din PATH ännu. Lägg till den här raden i {{file}} och öppna sedan en ny terminal:",
+      "run": "{{directory}} finns inte i din PATH ännu. Kör det här en gång och öppna sedan en ny terminal:"
+    },
+    "removing": "Tar bort…",
+    "result": {
+      "copied": "Kommandot kopierades till {{path}}.",
+      "linked": "{{path}} pekar nu på den här kopian av Oleafly.",
+      "removed": "{{path}} togs bort."
+    },
+    "state": {
+      "installed": "Installerat i {{path}}.",
+      "moveApp": "Flytta först Oleafly till mappen Program och installera sedan kommandot här.",
+      "notInstalled": "Lägger till oleafly i {{directory}}.",
+      "occupied": "{{path}} finns redan och skapades inte av Oleafly.",
+      "outdated": "{{path}} pekar fortfarande på en äldre kopia av Oleafly. Uppdatera det så att det använder den här kopian.",
+      "packaged": "Installerat i {{path}} av ditt Oleafly-paket.",
+      "unavailable": "Den här kopian av Oleafly innehåller inte kommandot."
+    },
+    "title": "Terminalkommando",
+    "update": "Uppdatera",
+    "newTerminal": "Öppna en ny terminal för att använda oleafly. Terminaler som redan är öppna ser inte ändringen.",
+    "replace": "Ersätt den",
+    "replaceTitle": "Ersätta kommandot oleafly?",
+    "replaceDescription": "Efter det startar kommandot oleafly i en terminal den här kopian av Oleafly. Filen som ligger där nu ersätts.",
+    "replaceConfirm": "Ersätt"
+  },
+  "shortcuts": {
+    "actions": {
+      "commandPalette": {
+        "description": "Sök och kör kommandon i Oleafly.",
+        "label": "Kommandopalett"
+      },
+      "forwardSync": {
+        "description": "Hoppa från markören i redigeraren till den kompilerade PDF:en.",
+        "label": "Gå till PDF"
+      },
+      "recompile": {
+        "description": "Kompilera det aktuella projektet och visa dess PDF.",
+        "label": "Kompilera om"
+      },
+      "searchDocuments": {
+        "description": "Sök i alla projekt och dokument.",
+        "label": "Sök i alla dokument"
+      },
+      "shortcutReference": {
+        "description": "Öppna projektets kortkommandoreferens.",
+        "label": "Kortkommandoreferens"
+      },
+      "toggleSidebar": {
+        "description": "Visa eller dölj projektets sidofält.",
+        "label": "Visa eller dölj sidofältet"
+      },
+      "togglePreview": {
+        "label": "Visa eller dölj PDF-förhandsvisning",
+        "description": "Visar eller döljer PDF:en bredvid redigeraren, även i Zen-läge."
+      },
+      "toggleTerminal": {
+        "description": "Visa eller dölj projektets terminal.",
+        "label": "Visa eller dölj terminalen"
+      },
+      "newTerminal": {
+        "description": "Öppna en till terminalflik.",
+        "label": "Ny terminal"
+      },
+      "closeTerminal": {
+        "description": "Stäng terminalfliken som du skriver i.",
+        "label": "Stäng terminalen"
+      },
+      "nextTerminal": {
+        "description": "Byt till nästa terminalflik.",
+        "label": "Nästa terminal"
+      },
+      "previousTerminal": {
+        "description": "Byt till föregående terminalflik.",
+        "label": "Föregående terminal"
+      },
+      "openFolder": {
+        "label": "Öppna mapp",
+        "description": "Öppna en mapp från datorn som ett projekt."
+      },
+      "toggleZenMode": {
+        "description": "Dölj allt utom din text, eller visa allt igen.",
+        "label": "Växla Zen-läge"
+      },
+      "openSettings": {
+        "label": "Öppna inställningar",
+        "description": "Öppna inställningarna för Oleafly."
+      },
+      "zoomIn": {
+        "description": "Gör hela appen större.",
+        "label": "Zooma in"
+      },
+      "zoomOut": {
+        "description": "Gör hela appen mindre.",
+        "label": "Zooma ut"
+      },
+      "resetZoom": {
+        "description": "Återställer appen till 100 %.",
+        "label": "Återställ zoom"
+      },
+      "notesQuickSwitcher": {
+        "description": "Hitta en anteckning efter namn och öppna den.",
+        "label": "Anteckningar: gå till anteckning"
+      },
+      "notesTodayNote": {
+        "description": "Öppna dagens anteckning eller påbörja den.",
+        "label": "Anteckningar: dagens anteckning"
+      },
+      "notesGraph": {
+        "description": "Öppna grafen över alla dina anteckningar.",
+        "label": "Anteckningar: graf"
+      },
+      "notesLocalGraph": {
+        "description": "Visa eller dölj länkarna runt den öppna anteckningen.",
+        "label": "Anteckningar: lokal graf"
+      },
+      "notesOutline": {
+        "description": "Visa eller dölj dispositionen för den öppna anteckningen.",
+        "label": "Anteckningar: disposition"
+      },
+      "notesAskAgent": {
+        "description": "Fråga agenten om den markerade texten, eller öppna och stäng anteckningens agent.",
+        "label": "Anteckningar: fråga agenten"
+      },
+      "notesNewNote": {
+        "label": "Anteckningar: ny anteckning",
+        "description": "Börja en ny anteckning i den aktuella panelen."
+      },
+      "notesSearch": {
+        "label": "Anteckningar: sök i anteckningar",
+        "description": "Hoppa till sökrutan högst upp i sidofältet i Anteckningar."
+      },
+      "notesBookmark": {
+        "label": "Anteckningar: bokmärk anteckning",
+        "description": "Lägg till den öppna anteckningen i Favoriter, eller ta bort den därifrån."
+      },
+      "notesCopyLink": {
+        "label": "Anteckningar: kopiera länk till anteckningen",
+        "description": "Kopiera en länk till den öppna anteckningen som du kan klistra in i en annan anteckning eller en chatt."
+      },
+      "notesProperties": {
+        "label": "Anteckningar: visa eller dölj egenskaper",
+        "description": "Öppna eller stäng egenskaperna under anteckningens titel."
+      },
+      "notesQuickCapture": {
+        "description": "Öppna ett litet fönster för att skriva ned något från valfri app, även när Oleafly är i bakgrunden.",
+        "label": "Anteckningar: snabbanteckning"
+      },
+      "notesCopyBlockLink": {
+        "description": "Kopiera en länk till stycket, listpunkten eller tabellen där markören står.",
+        "label": "Anteckningar: kopiera länk till blocket"
+      },
+      "notesBack": {
+        "description": "Gå tillbaka dit du var i den här fliken.",
+        "label": "Anteckningar: tillbaka"
+      },
+      "notesForward": {
+        "description": "Gå framåt igen efter att du har gått tillbaka.",
+        "label": "Anteckningar: framåt"
+      }
+    },
+    "application": {
+      "editAriaLabel": "Redigera {{action}}, just nu {{shortcut}}",
+      "heading": "Kortkommandon i appen",
+      "prompt": "Tryck på den nya tangentkombinationen",
+      "recordAriaLabel": "Spelar in {{action}}. Tryck på ett kortkommando.",
+      "recording": "Spelar in",
+      "resetAriaLabel": "Återställ {{action}}"
+    },
+    "builtIn": {
+      "labels": {
+        "askAiEditSelection": "Be AI redigera markeringen",
+        "bold": "Fet",
+        "findAndReplace": "Sök och ersätt",
+        "findReferences": "Hitta referenser",
+        "goToDefinition": "Gå till definitionen",
+        "goToDefinitionWithPointer": "Gå till definitionen med pekaren",
+        "indentOrAcceptAutocomplete": "Indrag eller acceptera komplettering",
+        "italic": "Kursiv",
+        "jumpToSourceFromPdf": "Hoppa till källkoden från PDF:en",
+        "redo": "Gör om",
+        "renameSymbol": "Byt namn på symbolen eller filen i hela projektet",
+        "slashCommandMenu": "Infogningsmeny med snedstreckskommandon",
+        "triggerAutocomplete": "Utlös komplettering",
+        "undo": "Ångra",
+        "noteBold": "Fet",
+        "noteItalic": "Kursiv",
+        "noteUnderline": "Understruken",
+        "noteStrike": "Genomstruken",
+        "noteCode": "Kod i löptext",
+        "noteHighlight": "Markera med den senast använda färgen",
+        "noteSuperscript": "Upphöjd",
+        "noteSubscript": "Nedsänkt",
+        "noteHeadings": "Rubrik 1 till 6",
+        "noteText": "Gör om till text",
+        "noteQuote": "Citat",
+        "noteCodeBlock": "Kodblock",
+        "noteBulletList": "Punktlista",
+        "noteNumberedList": "Numrerad lista",
+        "noteTaskList": "Uppgiftslista",
+        "noteToggleTask": "Bocka av eller avmarkera en uppgift",
+        "noteIndent": "Öka indraget för en listpunkt",
+        "noteOutdent": "Minska indraget för en listpunkt",
+        "noteLineBreak": "Radbrytning i samma stycke",
+        "noteFind": "Sök och ersätt",
+        "noteSelectAll": "Markera hela anteckningen",
+        "noteUndo": "Ångra",
+        "noteRedo": "Gör om",
+        "noteInsertMenu": "Öppna infogningsmenyn i början av en rad",
+        "noteLinkMenu": "Länka till en anteckning",
+        "noteTag": "Lägg till en tagg"
+      },
+      "managed": "Hanteras av redigeraren"
+    },
+    "categories": {
+      "codeIntelligence": "Kodintelligens",
+      "editor": "Redigerare",
+      "pdf": "PDF",
+      "notes": "Anteckningar"
+    },
+    "error": {
+      "conflict": "Redan tilldelat {{action}}.",
+      "nativeKey": "Menykortkommandon kan inte använda den här tangenten. Bokstäver, siffror och funktionstangenter fungerar.",
+      "reserved": "{{shortcut}} är reserverat av operativsystemet."
+    },
+    "intro": "Anpassa appens kortkommandon och gå igenom redigerarens egna tangentkombinationer.",
+    "reserved": {
+      "closeWindow": "Stäng fönster",
+      "copy": "Kopiera",
+      "cut": "Klipp ut",
+      "hide": "Göm appen",
+      "minimize": "Minimera fönster",
+      "paste": "Klistra in",
+      "quit": "Avsluta",
+      "save": "Spara",
+      "selectAll": "Markera allt",
+      "systemSearch": "Systemsökning",
+      "windowSwitching": "Fönsterväxling"
+    },
+    "reset": {
+      "sectionName": "Kortkommandon"
+    },
+    "tabs": {
+      "application": "App"
+    },
+    "editorKeys": {
+      "clearHint": "Tryck på Backspace för att lämna åtgärden utan tangentbindning.",
+      "heading": "Redigerarens tangenter",
+      "intro": "De här tangenterna fungerar inuti källkodsredigeraren. Vim- och Emacs-lägena behåller sina egna bindningar.",
+      "labels": {
+        "addCursorAbove": "Lägg till markör ovanför",
+        "addCursorBelow": "Lägg till markör nedanför",
+        "deleteLine": "Radera raden",
+        "duplicate": "Duplicera markeringen eller raden",
+        "gotoLine": "Gå till rad",
+        "indentLess": "Minska indraget",
+        "indentMore": "Öka indraget",
+        "lowercase": "Gemener",
+        "selectNextOccurrence": "Markera nästa förekomst",
+        "titleCase": "Inledande versaler",
+        "toggleComment": "Kommentera eller avkommentera",
+        "uppercase": "Versaler"
+      },
+      "unbound": "Inte angiven"
+    },
+    "quickCapture": {
+      "label": "Snabbanteckning var du än är",
+      "description": "Kortkommandot för snabbanteckning fungerar i alla appar på den här datorn.",
+      "ready": "Tryck på {{shortcut}} i valfri app för att öppna snabbanteckningen.",
+      "taken": "En annan app använder redan {{shortcut}}. Välj ett annat kortkommando för Anteckningar: snabbanteckning.",
+      "invalid": "{{shortcut}} fungerar inte utanför Oleafly. Välj ett kortkommando som slutar med en bokstav, en siffra eller en funktionstangent.",
+      "failed": "Oleafly kunde inte ställa in kortkommandot. Stäng av snabbanteckning och slå på den igen för att försöka på nytt.",
+      "wayland": "Wayland låter inte appar lyssna efter tangenter utanför sina egna fönster. Om du vill öppna snabbanteckningen med en tangent lägger du till ett eget kortkommando i systemets tangentbordsinställningar som kör det här kommandot:"
+    }
+  },
+  "systemIntegration": {
+    "title": "Systemintegration",
+    "description": "Öppna mappar i Oleafly direkt från filhanteraren.",
+    "checking": "Kontrollerar…",
+    "loadFailed": "Det gick inte att kontrollera filhanterarens inställningar.",
+    "state": {
+      "installed": "Installerad",
+      "notInstalled": "Inte installerad",
+      "needsAttention": "Behöver åtgärdas"
+    },
+    "actions": {
+      "install": "Installera",
+      "repair": "Reparera"
+    },
+    "failed": {
+      "install": "Det gick inte att installera. Försök igen.",
+      "remove": "Det gick inte att ta bort. Försök igen."
+    },
+    "packaged": "Installerad med Oleafly-paketet.",
+    "quickAction": {
+      "label": "Snabbåtgärder i Finder",
+      "description": "Lägger till Öppna i Oleafly i menyn Tjänster när du högerklickar på en mapp i Finder.",
+      "menuHint": "Inte under Snabbåtgärder än. Högerklicka på en mapp, välj Snabbåtgärder › Anpassa och slå på {{title}}."
+    },
+    "explorerMenu": {
+      "label": "Högerklicksmeny i Utforskaren",
+      "description": "Högerklicka på en mapp, eller på ett tomt område i den, och välj Öppna med Oleafly. I Windows 11 finns den under Visa fler alternativ.",
+      "toggle": "Visa Öppna med Oleafly i Utforskaren"
+    },
+    "dolphin": {
+      "label": "Dolphin",
+      "description": "Lägger till Öppna med Oleafly när du högerklickar på en mapp i Dolphin."
+    },
+    "nemo": {
+      "label": "Nemo",
+      "description": "Lägger till Öppna med Oleafly när du högerklickar på en mapp i Nemo."
+    },
+    "nautilus": {
+      "label": "Filer",
+      "description": "Lägger till Öppna med Oleafly i menyn Skript när du högerklickar på en mapp i GNOME Filer."
+    },
+    "folderOpenWith": {
+      "label": "Menyn Öppna med för mappar",
+      "description": "Visar Oleafly under Öppna med för mappar. Din standardfilhanterare förblir densamma."
+    },
+    "attention": {
+      "outdated": "Den är inaktuell eller blockerad av macOS. Reparera den för att få tillbaka den.",
+      "elsewhere": "Menyn öppnar en annan kopia av Oleafly. Reparera den för att använda den här.",
+      "moved": "Den pekar på en kopia av Oleafly som har flyttats. Reparera den för att använda den här.",
+      "noDefaultFileManager": "Systemet har ingen standardfilhanterare för mappar, så den här posten kan öppna alla mappar i Oleafly. Ta bort den."
+    }
+  },
+  "research": {
+    "background": {
+      "title": "Bakgrundsuppgifter",
+      "enabled": {
+        "label": "Låt uppgifter köras vidare efter att Oleafly stängs",
+        "description": "Uppgifter som du markerar att fortsätta köras flyttas till en liten hjälpprocess i bakgrunden när du avslutar. Oleafly tar tillbaka dem när du öppnar appen."
+      },
+      "atLogin": {
+        "label": "Starta hjälpprocessen när du loggar in",
+        "description": "Återupptar bakgrundsuppgifter efter en omstart. Hjälpprocessen avslutas när den inte har något att göra.",
+        "moveApp": "Flytta först Oleafly till mappen Program.",
+        "needsBackground": "Slå på bakgrundsuppgifter först."
+      },
+      "status": {
+        "label": "Hjälpprocess i bakgrunden",
+        "running": "Körs",
+        "stopped": "Körs inte",
+        "notResponding": "Svarar inte",
+        "tasks_one": "Arbetar med {{count}} uppgift",
+        "tasks_other": "Arbetar med {{count}} uppgifter"
+      },
+      "stop": "Stoppa hjälpprocessen",
+      "stopHint": "Dess uppgifter flyttas tillbaka till Oleafly och fortsätter köras här.",
+      "stopConfirm": {
+        "title": "Vill du stoppa hjälpprocessen i bakgrunden?",
+        "description_one": "{{count}} uppgift flyttas tillbaka till Oleafly och fortsätter köras här.",
+        "description_other": "{{count}} uppgifter flyttas tillbaka till Oleafly och fortsätter köras här."
+      },
+      "stopFailed": "Hjälpprocessen stoppades inte. Försök igen.",
+      "openLog": "Visa loggen",
+      "statusFailed": "Statusen för hjälpprocessen kunde inte läsas.",
+      "toggleFailed": "Det gick inte att ändra den här inställningen. Försök igen."
+    },
+    "mcpServers": {
+      "loadFailed": "Listan över MCP-servrar kunde inte läsas.",
+      "missing": "{{name}} (hittades inte)"
+    }
+  },
+  "logs": {
+    "searchLabel": "Search logs",
+    "searchPlaceholder": "Search logs",
+    "levels": {
+      "label": "Level",
+      "all": "All",
+      "warning": "Warnings",
+      "error": "Errors"
+    },
+    "level": {
+      "info": "Info",
+      "warning": "Warning",
+      "error": "Error"
+    },
+    "actions": {
+      "export": "Export",
+      "openFolder": "Open log folder",
+      "clear": "Clear"
+    },
+    "groups": {
+      "today": "Today",
+      "yesterday": "Yesterday"
+    },
+    "newestFirst": "Newest first",
+    "privateDetails": "Private, left out when you export",
+    "copyEntry": "Copy entry",
+    "copied": "Copied",
+    "loading": "Reading the logs",
+    "loadFailed": "Couldn't read the logs.",
+    "retry": "Try again",
+    "empty": {
+      "title": "No log entries",
+      "description": "Builds and errors show up here as they happen."
+    },
+    "noMatch": {
+      "title": "No entries match \"{{query}}\"",
+      "levelTitle": "No entries at this level",
+      "description": "Try another search or level.",
+      "clearSearch": "Clear search",
+      "showAll": "Show all levels"
+    },
+    "clear": {
+      "title": "Clear all logs?",
+      "confirm": "Clear logs",
+      "description_one": "This deletes {{count}} entry and the log file on this computer. Logs you already exported stay where you saved them.",
+      "description_other": "This deletes all {{count}} entries and the log file on this computer. Logs you already exported stay where you saved them."
+    },
+    "toast": {
+      "exported": "Saved the logs to {{name}}.",
+      "exportFailed": "Couldn't export the logs.",
+      "clearFailed": "Couldn't clear the logs.",
+      "revealFailed": "Couldn't open the log folder."
+    },
+    "dialog": {
+      "filterName": "Zip archive"
+    },
+    "count_one": "{{count}} entry",
+    "count_other": "{{count}} entries",
+    "filteredCount_one": "{{shown}} of {{count}} entry",
+    "filteredCount_other": "{{shown}} of {{count}} entries"
+  }
+}

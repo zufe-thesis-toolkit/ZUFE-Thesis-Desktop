@@ -1,0 +1,1110 @@
+{
+  "runtime": {
+    "ariaLabel": "アシスタントのランタイム",
+    "builtIn": "Oleafly エージェント",
+    "cli": "CLI エージェント"
+  },
+  "shell": {
+    "float": "アシスタントを浮かせる",
+    "floatAriaLabel": "アシスタントをアプリの上に浮かせる",
+    "overlayTitle": "AI アシスタント",
+    "dockAriaLabel": "チャットをサイドバーに戻す",
+    "floatingNotice": "アシスタントがアプリの上に浮いています。",
+    "dockBack": "元の位置に戻す",
+    "loadingAgents": "エージェントを読み込み中…",
+    "openProjectForCli": "CLI エージェントを使うには、プロジェクトを開いてください。"
+  },
+  "minimap": {
+    "ariaLabel": "会話のやり取り",
+    "jumpTo": "移動: {{text}}"
+  },
+  "approval": {
+    "modes": {
+      "askForApproval": {
+        "label": "承認を求める",
+        "description": "ファイルの編集、インターネットへのアクセス、コマンドの実行の前に確認します。"
+      },
+      "approveForMe": {
+        "label": "自動で承認する",
+        "description": "危険と判断された操作のときだけ確認します。"
+      },
+      "fullAccess": {
+        "label": "フルアクセス",
+        "description": "確認なしでツールの操作を実行します。deny のルールでブロックしたツールは除きます。"
+      },
+      "custom": {
+        "label": "カスタム（approvals.toml）",
+        "description": "approvals.toml のルールを使います。ルールは設定の「AI アシスタント」で編集できます。"
+      }
+    },
+    "selectorAriaLabel": "承認モード。{{mode}}",
+    "editProjectRules": "プロジェクトのルールを編集",
+    "confirm": {
+      "command": "コマンドを確認",
+      "externalTool": "外部ツールの操作を確認",
+      "internet": "インターネットへのアクセスを確認",
+      "edit": "AI の編集を確認",
+      "researchTask": "調査タスクを確認",
+      "note": "新しいノートを確認"
+    },
+    "headline": {
+      "command": "アシスタントがこのコマンドを実行しようとしています",
+      "externalTool": "アシスタントが外部ツールを使おうとしています",
+      "internet": "アシスタントがインターネットにアクセスしようとしています",
+      "edit": "アシスタントがファイルを変更しようとしています",
+      "researchTask": "アシスタントが調査タスクを作成しようとしています",
+      "note": "アシスタントがノートを作成しようとしています"
+    },
+    "mcpNote": "以下の引数が、設定済みの MCP サーバーに送信されます。",
+    "line": "{{line}} 行目",
+    "sessionAutoApprove": "このセッションでは書き込みの自動承認が有効です（削除は毎回クリックが必要です）。",
+    "commandLabel": "コマンド",
+    "workingDirectory": "作業ディレクトリ",
+    "mcpServer": "MCP サーバー",
+    "toolLabel": "ツール",
+    "arguments": "引数",
+    "figureAlt": "図のプレビュー",
+    "firstChange": "最初の変更 · L{{line}}",
+    "reject": "拒否",
+    "alwaysInProject": "このプロジェクトでは常に許可",
+    "alwaysInProjectAriaLabel": "このプロジェクトでは常に許可する",
+    "alwaysAllow": "常に許可",
+    "approve": "承認",
+    "external": {
+      "title": "外部エージェントからの要求（MCP）",
+      "moreWaiting_other": "ほかに {{count}} 件が待機中"
+    },
+    "researchTask": {
+      "note": "タスクはプロジェクトのコピーの中で自分で作業します。変更は、後からあなたが確認します。",
+      "title": "タイトル",
+      "goal": "目標",
+      "skills": "スキル",
+      "prompt": "指示",
+      "commands": "コマンド",
+      "commandsAsk": "実行の前に確認",
+      "network": "ネットワーク",
+      "timeBudget": "時間の予算",
+      "timeBudgetDefault": "既定",
+      "minutes_other": "{{count}} 分",
+      "planFirst": "先にプランを確認する",
+      "startNow": "今すぐ開始"
+    },
+    "noteDraft": {
+      "title": "タイトル",
+      "project": "リンク先のプロジェクト",
+      "tags": "タグ",
+      "text": "本文",
+      "empty": "本文はありません",
+      "more": "ノートはこの先も続きます。"
+    }
+  },
+  "attachments": {
+    "remove": "{{name}} を削除",
+    "processing": "{{name}} を準備しています…",
+    "failed": "{{name}} を添付できませんでした。",
+    "pages_other": "{{count}} ページ",
+    "pagesLimited": "{{count}} ページのうち、最初の {{limit}} ページだけを使います。",
+    "tooMany": "1 つのメッセージに添付できるファイルは {{max}} 個までです。",
+    "tooLarge": "{{name}} は {{limit}} を超えています。",
+    "unsupported": "{{name}} は添付できません。画像、PDF、テキストファイルを添付してください。",
+    "unreadableImage": "Oleafly は {{name}} の画像形式を読み取れません。PNG か JPEG で保存してから、もう一度添付してください。",
+    "unreadablePdf": "{{name}} を PDF として開けませんでした。",
+    "storeFailed": "このチャット用に {{name}} を保存できませんでした。",
+    "visionUnsupported": "{{model}} は画像を読み取れないため、このメッセージの画像は送信されません。",
+    "scannedPdf": "{{name}} にはテキストレイヤーがなく、{{model}} は画像を読み取れません。",
+    "dropFiles": "ドロップしてファイルを添付",
+    "dropProjectFile": "ドロップしてこのファイルに言及",
+    "open": "{{name}} を開く",
+    "saveCopy": "{{name}} のコピーを保存",
+    "saved": "{{name}} のコピーを保存しました。",
+    "saveFailed": "{{name}} を保存できませんでした。",
+    "missing": "{{name}} はもう利用できません。",
+    "sentAsText": "このモデルは {{name}} をファイルとして読み取れないため、テキストとして送信しました。",
+    "skipped": "{{name}} は送信されませんでした。",
+    "dropUnreadable": "{{names}} を読み取れませんでした。",
+    "notReplayed": "古いバージョンで保存されたファイルは再送信できません: {{names}}。"
+  },
+  "chat": {
+    "pill": {
+      "plan": "プラン",
+      "step": "ステップ {{current}}/{{total}}",
+      "review": "レビュー"
+    },
+    "plan": {
+      "detailsAriaLabel": "プランの詳細",
+      "headingPlan": "プラン",
+      "headingChanges": "変更",
+      "approve": "プランを承認",
+      "revise": "修正を依頼",
+      "statusAwaiting": "承認待ち",
+      "statusApproved": "承認済み"
+    },
+    "todos": {
+      "ariaLabel": "{{status}}: {{content}}",
+      "status": {
+        "completed": "完了",
+        "inProgress": "進行中",
+        "pending": "未着手",
+        "cancelled": "中止"
+      }
+    },
+    "fileChanges": {
+      "changed": "変更されたファイル",
+      "committed": "{{commit}} としてコミット"
+    },
+    "runSummary": {
+      "plan": "プラン",
+      "stepsDone": "{{total}} 件中 {{done}} 件完了",
+      "filesChanged_other": "{{count}} 件のファイルを変更"
+    },
+    "copyMessage": "メッセージをコピー",
+    "exploration": {
+      "explored": "調べました",
+      "exploredItems": "{{items}}を調べました",
+      "files_other": "{{count}} 件のファイル",
+      "searches_other": "{{count}} 件の検索",
+      "lists_other": "{{count}} 件の一覧"
+    },
+    "reasoning": {
+      "thinking": "考えています…",
+      "thoughtFor": "{{seconds}} 秒考えました",
+      "label": "推論"
+    },
+    "subagent": {
+      "finished": "完了",
+      "failed": "失敗",
+      "stopped": "停止",
+      "usingTool": "{{tool}} を使用中",
+      "working": "作業中",
+      "errorBody": "エージェントはこのタスクを完了できませんでした。",
+      "stoppedBody": "回答する前にタスクが停止されました。",
+      "openTask": "タスクを開く"
+    },
+    "workedSteps": {
+      "duration": "{{seconds}} 秒作業しました",
+      "steps_other": "{{count}} ステップを進めました"
+    },
+    "steered": "途中で指示",
+    "toolOutputError": "エラー: {{message}}",
+    "errorHints": {
+      "emptyReply": "モデルから空の応答が返されました。もう一度試すか、{{where}}モデルを切り替えてください。",
+      "invalidKey": "API キーが無効か、期限切れのようです。設定 → AI アシスタントで更新するか、{{where}}プロバイダを切り替えてください。",
+      "invalidRequest": "プロバイダがリクエストのパラメータを受け付けませんでした。{{where}}別のモデルを試してください。",
+      "outOfCredits": "AI プロバイダのクレジットまたは利用枠が尽きています。アカウントに補充するか、{{where}}別のプロバイダ（またはローカルの Ollama）に切り替えてください。",
+      "overloaded": "プロバイダのサーバーが現在混み合っています（すでに再試行済みです）。少し待ってからもう一度試すか、{{where}}同系列のモデルに切り替えてください。",
+      "rateLimited": "プロバイダがリクエストを制限しています。少し待ってから再試行するか、{{where}}プロバイダを切り替えてください。",
+      "retiredModel": "プロバイダがこのモデルを廃止または制限しました。{{where}}新しいモデルを選んでください（設定 → AI アシスタントに、キーで使えるモデルが一覧表示されます）。",
+      "serverError": "プロバイダでサーバーエラーが発生しました。少し待ってからもう一度試すか、{{where}}モデルを切り替えてください。",
+      "timedOut": "プロバイダの応答に時間がかかりすぎました。もう一度試すか、{{where}}モデルを切り替えてください。",
+      "unreachable": "AI プロバイダに接続できませんでした。接続を確認してください。Ollama を使っている場合は、起動しているか確認してください（設定 → AI アシスタント → Ollama を確認）。",
+      "where": {
+        "inSettings": "設定の「AI アシスタント」で",
+        "modelMenu": "上のモデルメニューから"
+      }
+    }
+  },
+  "composer": {
+    "addContext": "コンテキストを追加",
+    "mentionMenuAgentsAndFiles": "エージェントとプロジェクトのファイル",
+    "mentionMenuFiles": "プロジェクトのファイル",
+    "mentionHeadingAgents": "エージェントに任せる",
+    "mentionHeadingFiles": "プロジェクトのファイル",
+    "slashMenuAriaLabel": "スラッシュコマンド",
+    "placeholderEngineUnavailable": "ドキュメントエンジンを利用できません。AI による編集は無効です",
+    "placeholderDefault": "文書について AI に相談する…",
+    "planRevisionPlaceholder": "プランのどこを変えるか書いてください",
+    "prompts": "プロンプト",
+    "promptShortcutsAriaLabel": "プロンプトのショートカット",
+    "persona": "ペルソナ",
+    "personaActiveTooltip": "{{name}} が有効で、既定の指示の代わりに使われています。",
+    "personaChoose": "ペルソナを選ぶ",
+    "personaActiveAriaLabel": "ペルソナ。{{name}} が有効で、既定の指示の代わりに使われています。",
+    "personaCreate": "設定でペルソナを作成",
+    "personaNone": "なし",
+    "planModeOn": "プランモード オン",
+    "planModeOff": "プランモード オフ",
+    "planModeAriaLabel": "プランモード",
+    "plan": "プラン",
+    "planModeInfo": "プランモードについて",
+    "planModeHint": "プランモードでは、アシスタントは編集する前にプランを提案します。プランをオフにすると、アシスタントはすべてのツールを直接使えるようになります。",
+    "stop": "停止",
+    "stopTitle": "生成を停止",
+    "send": "送信",
+    "checkAgain": "もう一度確認",
+    "resizeHandle": "メッセージ欄のサイズを変更",
+    "resizeHint": "ドラッグでサイズを変更し、ダブルクリックで元に戻します。"
+  },
+  "commands": {
+    "groups": {
+      "skills": "スキル"
+    },
+    "archive": {
+      "label": "アーカイブ",
+      "description": "このチャットをアーカイブします"
+    },
+    "forkChat": {
+      "label": "チャットをフォーク",
+      "description": "この会話から新しいチャットを作ります"
+    },
+    "goal": {
+      "label": "ゴール",
+      "description": "アシスタントが目指し続ける目標を設定します"
+    },
+    "mcp": {
+      "label": "MCP",
+      "description": "接続中の MCP サーバーとその状態を表示します"
+    },
+    "model": {
+      "label": "モデル",
+      "description": "このチャットで使うモデルを選びます"
+    },
+    "planMode": {
+      "enableLabel": "プランモードを有効にする",
+      "disableLabel": "プランモードを無効にする",
+      "description": "段階的な計画の作成をオンまたはオフにします"
+    },
+    "recordSkill": {
+      "label": "スキルを記録",
+      "description": "このチャットの進め方を編集できる下書きとして保存します"
+    },
+    "files": {
+      "label": "ファイル",
+      "description": "次のメッセージにファイルを添付します"
+    }
+  },
+  "models": {
+    "ariaLabel": "AI モデル",
+    "placeholder": "モデルを選択",
+    "triggerTooltip": "{{model}}。プロバイダまたはモデルを切り替えます",
+    "searchLabel": "モデルを検索",
+    "searchPlaceholder": "モデルを検索…",
+    "emptyTitle": "モデルが見つかりません",
+    "emptyHint": "別のキーワードで検索してください。",
+    "trust": {
+      "verified": "検証済み",
+      "untested": "未検証",
+      "blocked": "利用不可"
+    },
+    "trustTitle": {
+      "verified": "Oleafly がこのモデルでアシスタントを動かして確認しています",
+      "untested": "まだアシスタントで試していません。初回利用時に確認されます",
+      "blocked": "このモデルではアシスタントを動かせません"
+    },
+    "chatOnlyHint": "チャットのみ。このモデルはツールを使えません",
+    "checkingHint": "このモデルを確認しています",
+    "blockedWithReason": "このモデルはアシスタントでは利用できません: {{reason}}",
+    "blocked": "このモデルはアシスタントでは利用できません。",
+    "probeFailedWithDetail": "このモデルを確認できませんでした。{{detail}}",
+    "probeFailed": "このモデルを確認できませんでした。"
+  },
+  "history": {
+    "title": "チャット履歴",
+    "closeBackdrop": "チャット履歴を閉じる",
+    "searchLabel": "チャットを検索",
+    "searchPlaceholder": "タイトルとメッセージを検索",
+    "emptyProject": "このプロジェクトに保存されたチャットはまだありません。",
+    "emptySearch": "その検索に一致するチャットはありません。",
+    "untitled": "新しいチャット",
+    "staleTitle": "このチャットは、プロジェクトの以前のバージョンから始まっています",
+    "staleBadge": "以前のバージョン",
+    "messages_other": "{{count}} 件",
+    "tokens": "約 {{amount}} トークン",
+    "deleteAriaLabel": "{{title}} を削除",
+    "deleteFallbackTitle": "チャット",
+    "deleteTitle": "チャットを削除",
+    "relative": {
+      "justNow": "たった今",
+      "minutes": "{{count}} 分前",
+      "hours": "{{count}} 時間前",
+      "days": "{{count}} 日前"
+    },
+    "skipped_other": "{{count}} 件のチャットを読み込めませんでした。ディスクには残っています。",
+    "openFailed": "このチャットを開けませんでした。"
+  },
+  "tools": {
+    "approval": {
+      "never": "しない",
+      "everyTime": "毎回チャットで確認",
+      "askModeOnly": "「承認を求める」モードのときだけ",
+      "unlessAllowed": "する（プロジェクトで許可した場合を除く）"
+    },
+    "catalog": {
+      "readFile": "プロジェクトのファイルを読みます。長いファイルは一部ずつ読みます。",
+      "writeFile": "ファイル全体を書き込み、元の内容を置き換えます。",
+      "replaceInFile": "ファイル内の一致する箇所を見つけて置き換えます。",
+      "createFile": "プロジェクトに新しいファイルまたはフォルダを作ります。",
+      "renameFile": "ファイルまたはフォルダの名前を変えるか移動します。",
+      "deleteFile": "ファイルまたはフォルダを削除します。",
+      "listFiles": "プロジェクト内のすべてのファイルとフォルダを一覧表示します。",
+      "searchProject": "プロジェクトの本文を検索し、ファイルと行の一致箇所を返します。",
+      "projectMap": "文書のアウトラインを読みます。セクション、ラベル、引用キー、マクロ、読み込み、未解決の項目が対象です。",
+      "showLocation": "ファイルの指定行をエディタで開き、PDF プレビューをその位置に合わせます。",
+      "compile": "プロジェクトをそのエンジンでコンパイルし、エラーを報告します。",
+      "getLog": "直近のコンパイルログを読みます。",
+      "getPdfText": "コンパイルされた PDF のテキストをページごとに読みます。",
+      "verifyPdfPages": "コンパイルされたページを画像として描画し、画像認識モデルがレイアウトを確認できるようにします。",
+      "setMainDoc": "プロジェクトのコンパイル元となるファイルを変更します。",
+      "literatureSearch": "OpenAlex をキーワードで検索して論文を探します。キーは不要です。",
+      "verifyCitation": "DOI やタイトルから、doi.org または Crossref を通して検証済みの BibTeX を取得します。",
+      "projectLibrarySearch": "プロジェクト自身の本文とメモをキーワードで検索します。",
+      "previewFigure": "TikZ または CeTZ の図を単独で描画し、結果をチャットに表示します。",
+      "insertFigure": "仕上がった図をキャプションとラベル付きでカーソル位置に挿入し、PNG を figures/ 以下に保存します。",
+      "loadImage": "すでにプロジェクトにある画像を見ます。",
+      "updateTodos": "チャットに表示される手順のプランを書くか更新します。",
+      "getTodos": "現在のプランを読みます。",
+      "rememberNote": "あとのチャットからも見えるプロジェクトのメモを保存します。",
+      "forgetNote": "保存したプロジェクトのメモを削除します。",
+      "listNotes": "保存したプロジェクトのメモを一覧表示します。",
+      "loadSkill": "スキルに従う前に、その完全な指示を読み込みます。",
+      "readSkillFile": "スキルに同梱された参照ファイルやスクリプトを読みます。",
+      "spawnAgent": "独自のタスクとツールを持つ補助エージェントを起動します。",
+      "sendMessage": "動作中の補助エージェントにメッセージを送ります。",
+      "followupTask": "補助エージェントが終わったあとに、別のタスクを与えます。",
+      "waitAgent": "補助エージェントの終了を待ち、その結果を読みます。",
+      "interruptAgent": "補助エージェントの作業を中断します。",
+      "listAgents": "補助エージェントとその状態を一覧表示します。",
+      "closeAgent": "補助エージェントを終了します。",
+      "runCommand": "プロジェクトフォルダで shell コマンドを実行します。制限時間は 2 分です。",
+      "toggleTheme": "ライトモードとダークモードを切り替えます。",
+      "listOverleafProjects": "Overleaf のプロジェクトを一覧表示します。必要に応じて先にサインインします。",
+      "importOverleafProjects": "Overleaf のプロジェクトを、コンパイラとメインファイルの設定ごとライブラリに読み込みます。"
+    },
+    "disableAll": "すべて無効にする",
+    "emptyContext": "この場面で使えるツールはありません。",
+    "enableAll": "すべて有効にする",
+    "enableTool": "{{name}} を有効にする",
+    "enabledCount": "{{total}} 件中 {{enabled}} 件が有効",
+    "groupHeading": "{{label}} {{server}}",
+    "groups": {
+      "agents": "エージェント",
+      "buildAndPdf": "ビルドと PDF",
+      "figures": "図",
+      "files": "ファイル",
+      "planAndMemory": "プランとメモ",
+      "research": "調査",
+      "skills": "スキル",
+      "system": "システム"
+    },
+    "managerAriaLabel": "エージェントのツールを管理",
+    "managerHeading": "ツール",
+    "managerTooltip": "ツール",
+    "noDescription": "説明はありません。",
+    "notes": {
+      "latexOnly": "LaTeX プロジェクトのみ",
+      "latexAndTypstOnly": "LaTeX と Typst のプロジェクトのみ",
+      "pdfCaptureSetting": "PDF のページ取り込み設定が必要",
+      "chatApproval": "チャットで 1 コマンドずつ承認"
+    },
+    "sourceGroups": {
+      "figure": "図",
+      "mcp": "MCP",
+      "project": "プロジェクトのツール",
+      "skills": "スキル"
+    },
+    "table": {
+      "tool": "ツール",
+      "whatItDoes": "できること",
+      "asksFirst": "事前の確認"
+    }
+  },
+  "toolCard": {
+    "approved": "承認済み",
+    "rejected": "拒否済み",
+    "binaryPreview": "このリンク先はバイナリファイルのため、ここではプレビューできません。",
+    "previewTruncated": "プレビューは 256 KiB で打ち切りました。",
+    "previewFailed": "このリンク先のソースはプレビューできませんでした。",
+    "showAll": "{{characters}} 文字すべてを表示",
+    "loadingSource": "ソースを読み込み中",
+    "inspectSource": "ソースを確認",
+    "openFile": "ファイルを開く",
+    "openSource": "出典を開く",
+    "openSourceTitled": "出典を開く: {{title}}",
+    "openTask": "タスクを開く",
+    "doi": "DOI {{doi}}"
+  },
+  "toolPicture": {
+    "figurePreviewAlt": "描画された図のプレビュー",
+    "toolImageAlt": "ツールからの画像",
+    "showFigure": "描画された図を表示",
+    "showTikz": "TikZ のソースを表示",
+    "figureTab": "図",
+    "tikzTab": "TikZ",
+    "saving": "保存中",
+    "saveToProject": "プロジェクトに保存",
+    "copyCode": "コードをコピー",
+    "saved": "{{path}} に保存しました",
+    "saveNeedsProject": "この図を保存するには、プロジェクトを開いてください。",
+    "saveFailed": "図を保存できませんでした。"
+  },
+  "transcript": {
+    "dialogTitle": "委任したタスクの記録",
+    "dialogDescription": "委任されたエージェントがこのタスクで読んだこと、実行したこと、答えたことのすべてです。",
+    "loading": "記録を読み込み中",
+    "failed": "記録を読み込めませんでした。",
+    "empty": "このタスクは記録を残していません。"
+  },
+  "subagents": {
+    "working": "サブエージェントが作業中",
+    "count": "サブエージェント（{{count}}）",
+    "stopAll": "すべて停止",
+    "stopFailed": "サブエージェントを停止できませんでした。",
+    "updates": "{{count}} 件の更新",
+    "openTask": "タスクを開く",
+    "awaitingPermission": "委任したエージェントが許可を待っています。",
+    "taskFailed": "委任したタスクが失敗しました。開いてエラーを確認してください。",
+    "transcriptTruncated": "この記録は、ここに表示されている部分より長く続きます。",
+    "noTranscriptYet": "このタスクはまだ記録を報告していません。",
+    "noSessionInfo": "このタスクには、記録を開くのに十分なセッション情報が残っていません。",
+    "loadingTranscript": "記録を読み込み中…",
+    "transcriptFailed": "記録を読み込めませんでした。",
+    "stillWorking": "このサブエージェントはまだ作業中です。完了すると記録全体を開けます。",
+    "noFinalAnswer": "このエージェントは最終的な回答を記録しませんでした。",
+    "latest": "最新: {{text}}",
+    "workingDetail": "作業中",
+    "status": {
+      "active": "作業中",
+      "awaiting": "許可待ち",
+      "updated": "更新あり",
+      "interrupted": "停止",
+      "completed": "完了",
+      "failed": "失敗"
+    }
+  },
+  "acp": {
+    "newConversation": "新しい会話",
+    "savedConversations": "保存された会話",
+    "untitledConversation": "無題の会話",
+    "agentSetup": "エージェントのセットアップ",
+    "usageReport": "使用状況レポート",
+    "permission": {
+      "ariaLabel": "エージェントの許可",
+      "namedHeadline": "{{agent}} が許可を求めています",
+      "headline": "エージェントが許可を求めています",
+      "expired": "この要求は期限切れです。エージェントにもう一度試すよう伝えてください。",
+      "dismiss": "閉じる",
+      "diff": {
+        "showChange": "変更を表示",
+        "hideChange": "変更を隠す",
+        "large": "{{path}} への大きな変更です。やり取りが終わったあとで確認してください。",
+        "label": "{{path}} への変更案",
+        "loading": "変更を読み込んでいます…"
+      }
+    },
+    "readiness": {
+      "managedBridge": "Oleafly がブリッジ {{version}} をインストールしました。",
+      "bridgeMissingWithCli": "{{cli}} が {{path}} に見つかりました。接続するには ACP ブリッジ {{version}} をインストールしてください。",
+      "bridgeMissing": "このエージェントに接続するには、ACP ブリッジ {{version}} をインストールしてください。",
+      "cliNotFound": "このエージェントのコマンドラインツールが見つかりませんでした。",
+      "unavailable": "このエージェントはこのコンピュータでは動かせません。"
+    },
+    "bridgeSource": {
+      "notInstalled": "未インストール",
+      "managed": "Oleafly が管理"
+    },
+    "installing": "インストール中",
+    "installBridge": "ブリッジをインストール",
+    "assistantAriaLabel": "CLI エージェントのアシスタント",
+    "loadEarlier": "以前のやり取りを読み込む",
+    "starting": "{{agent}} を起動中",
+    "startingFallback": "エージェント",
+    "startingHint": "エージェントのコマンドラインツールを起動しています。初回は数秒かかります。",
+    "readySubtitle": "{{agent}} はこのプロジェクトで使えます",
+    "projectSubtitle": "「{{project}}」で作業中",
+    "signInFallback": "このエージェントの CLI でサインインしてから、接続し直してください。",
+    "reconnectAfterSignIn": "サインイン後に再接続",
+    "reconnect": "会話に再接続",
+    "resumeTask": "この作業を再開するには、調査タスクを開いてください。",
+    "delegatedConversation": "この会話は、委任されたエージェントの実行に属しています。",
+    "noResume": "このエージェントは保存された会話を再開できません。準備ができたら新しい会話を始めてください。",
+    "imageReadFailed": "画像を読み取れませんでした。",
+    "composerAriaLabel": "CLI エージェントへのメッセージ",
+    "composerPlaceholderReady": "このプロジェクトの作業をエージェントに依頼する",
+    "composerPlaceholderIdle": "メッセージを送るには、会話を始めるか再接続してください",
+    "startConversation": "{{agent}} との会話を始める",
+    "startConversationFallback": "エージェント",
+    "agentModel": "エージェントのモデル",
+    "modelManaged": "モデルはエージェントが管理します",
+    "stop": "停止",
+    "stopReason": {
+      "refusal": "エージェントがこの要求の続行を断りました。",
+      "maxTokens": "エージェントは出力の上限に達したため停止しました。",
+      "maxTurnRequests": "エージェントはこのやり取りの要求回数の上限に達したため停止しました。"
+    },
+    "stopTitle": "エージェントを停止",
+    "send": "送信",
+    "connecting": "接続中",
+    "sessionStatusPill": "{{agent}} · {{status}}",
+    "sessionStatus": {
+      "connecting": "接続中",
+      "authRequired": "認証が必要",
+      "ready": "待機中",
+      "running": "実行中",
+      "cancelling": "停止中",
+      "cancelled": "停止済み",
+      "disconnected": "切断",
+      "failed": "失敗"
+    },
+    "roster": {
+      "bridgeMissing": "「エージェントのセットアップ」でブリッジをインストールしてください",
+      "cliMissing": "このコンピュータに CLI が見つかりません",
+      "unavailable": "このコンピュータでは利用できません"
+    },
+    "messageTooLarge": "このメッセージと画像は大きすぎます。メッセージを短くするか、画像を減らしてください。",
+    "terminalCommand": "エージェントがターミナルのコマンドを実行しています。",
+    "agentToolFallback": "エージェントのツール",
+    "agentReported": "エージェントの報告: {{detail}}",
+    "updateTooLarge": "エージェントの出力の一部が大きすぎるため、表示できませんでした（{{size}}）。",
+    "imageAttachmentName": "画像 {{index}}",
+    "agentImage": "[エージェントが画像を返しました。]",
+    "setup": {
+      "cliNotFound": "Oleafly はこのコンピュータで {{cli}} を見つけられませんでした。",
+      "rejected": {
+        "powershellScript": "{{file}} が見つかりましたが、PowerShell スクリプトは起動できません。{{name}}.cmd か {{name}}.exe を選んでください。",
+        "script": "{{file}} が見つかりましたが、Oleafly はこれを直接起動できません。{{name}}.exe を選んでください。",
+        "isDirectory": "{{file}} という名前のフォルダが見つかりました。{{name}} のプログラムファイルを選んでください。",
+        "notExecutable": "{{file}} が見つかりましたが、Oleafly が起動できるプログラムではありません。",
+        "guiProgram": "{{file}} が見つかりましたが、これはデスクトップアプリです。{{name}} のコマンドラインツールを選んでください。",
+        "networkPath": "{{file}} がネットワーク上の場所で見つかりました。このコンピュータ上のコピーを選んでください。"
+      },
+      "foundOnComputer": "このコンピュータで見つかりました。",
+      "usingChosen": "選択したプログラムを使用しています。",
+      "bridgeSourceFound": "このコンピュータで検出",
+      "setUp": "{{name}} をセットアップ",
+      "backgroundTasks": "バックグラウンドタスク: {{reason}}",
+      "cliMissingNextStep": "{{cli}} をインストールするか、インストール先を選んでください。",
+      "installUnavailable": "Oleafly はこのコンピュータにこのブリッジをインストールできません。",
+      "builtIn": "組み込み",
+      "showAgent": "表示"
+    },
+    "export": {
+      "menuItem": "会話を書き出す…",
+      "saved": "会話を書き出しました",
+      "markdown": "Markdown",
+      "json": "JSON",
+      "untitled": "会話",
+      "project": "プロジェクト",
+      "agent": "エージェント",
+      "model": "モデル",
+      "modelManaged": "エージェントが選択",
+      "startRevision": "開始時のコミット",
+      "uncommitted": "{{revision}}（未コミットの変更あり）",
+      "started": "開始日時",
+      "updated": "最終更新日時",
+      "you": "あなた",
+      "skill": "スキル: {{name}}",
+      "tool": "ツール: {{name}}",
+      "changedFiles": "変更されたファイル",
+      "moreFiles_other": "ほか {{count}} 件のファイル",
+      "mode": "モード",
+      "effort": "推論レベル",
+      "permissionProfile": "承認モード",
+      "commits": "コミット"
+    },
+    "composerPlaceholderStart": "{{agent}} にメッセージを送って会話を始めましょう",
+    "composerPlaceholderConnecting": "今すぐ入力できます。エージェントの準備ができたら送信されます。",
+    "composerPlaceholderRunning": "次のメッセージを入力してください。エージェントが終わったら送信されます。",
+    "attachFile": "ファイルを添付",
+    "composer": {
+      "tooManyAttachments": "1 つのメッセージに添付できるファイルは 10 個までです。",
+      "imagesUnsupported": "このエージェントは画像を受け付けません。画像を外してから、もう一度お試しください。",
+      "attachmentsNotReady": "添付ファイルの準備が終わるまでお待ちください。",
+      "removeSelection": "引用 {{label}} を外す"
+    },
+    "queue": {
+      "queued": "待機中: エージェントが終わったら送信します",
+      "remove": "待機中のメッセージを削除",
+      "sendNow": "今すぐ送信",
+      "sendFailed": "このメッセージは送信されませんでした。送信し直すか、削除してください。",
+      "queuedConnecting": "待機中: エージェントの準備ができたら送信します",
+      "queuedSignIn": "待機中: サインインしたら送信します",
+      "retry": "もう一度送信",
+      "edit": "編集"
+    },
+    "slash": {
+      "commands": "エージェントのコマンド",
+      "skills": "スキル"
+    },
+    "controls": {
+      "effort": "推論レベル",
+      "mode": "モード",
+      "more": "エージェントのその他のオプション",
+      "blockedMode": "Oleafly では無効",
+      "blockedModeHint": "Oleafly は権限の確認を常に有効にしているため、このモードは使えません。"
+    },
+    "usage": {
+      "ariaLabel": "エージェントの使用状況を表示",
+      "tooltip": "この会話の使用状況",
+      "contextShare": "コンテキストウィンドウの {{percent}}% を使用",
+      "window": {
+        "fiveHour": "5 時間のセッション",
+        "weekly": "週単位、すべてのモデル",
+        "weeklyOpus": "週単位、Opus",
+        "weeklySonnet": "週単位、Sonnet",
+        "overage": "追加の使用量",
+        "other": "使用量の上限 {{id}}"
+      },
+      "costIn": "エージェントが報告した費用は {{amount}} {{currency}} です。",
+      "modelTokens": "{{model}}: {{tokens}} トークン"
+    },
+    "compaction": {
+      "running": "以前のコンテキストを要約しています",
+      "done": "以前のコンテキストを要約しました",
+      "failed": "以前のコンテキストを要約できませんでした"
+    },
+    "signIn": {
+      "inTerminal": "ターミナルで {{name}}",
+      "afterTerminal": "ターミナルでサインインを終えてから、接続し直してください。",
+      "apiKeyLabel": "{{provider}} の API キー",
+      "apiKeyPlaceholder": "API キーを貼り付け",
+      "geminiGoogle": "個人向けプランでは Google でのサインインが使えなくなりました。Gemini API キーか Vertex AI を使ってください。",
+      "noProject": "ターミナルからサインインするには、プロジェクトを開いてください。",
+      "signOut": "サインアウト",
+      "confirmTerminal": "{{agent}} は下のコマンドでサインインします。コマンドはターミナルのタブで実行されます。承認する前に内容を確認してください。",
+      "remote": "この会話は別のマシンで実行されています。エージェントへのサインインは、そのマシンで行ってください。"
+    },
+    "elicitation": {
+      "ariaLabel": "エージェントからの要求",
+      "from": "{{agent}} からの質問:",
+      "submit": "送信",
+      "decline": "断る",
+      "cancel": "キャンセル",
+      "required": "必須",
+      "invalid": "この項目を確認してください。",
+      "openUrl": "ブラウザで開く",
+      "confirmTitle": "{{host}} を開きますか？",
+      "confirmDescription": "エージェントが、このサイトでの手続きを終えるよう求めています。サイトはブラウザで開きます。",
+      "waiting": "サイトでの完了を待っています。",
+      "openFailed": "リンクをブラウザで開けませんでした。"
+    },
+    "remote": {
+      "banner": "Hermes は SSH 経由で {{host}} 上で動いています。変更はそのマシンに残ります。"
+    },
+    "history": {
+      "all": "すべての会話",
+      "title": "会話",
+      "search": "会話を検索",
+      "empty": "一致する会話はありません。",
+      "loadMore": "さらに読み込む",
+      "rename": "名前を変更",
+      "renameLabel": "会話の名前",
+      "delete": "削除",
+      "deleteTitle": "この会話を削除しますか？",
+      "deleteDescription": "Oleafly は、このプロジェクトから会話の記録と添付ファイルを削除します。",
+      "deleteFromAgent": "{{agent}} からも削除する",
+      "deleteAgentFailed": "Oleafly では削除しました。{{agent}} は自身のコピーを削除できませんでした: {{error}}",
+      "deleteRunning": "この会話を削除する前に、エージェントを停止してください。",
+      "importFind": "このプロジェクトの {{agent}} の会話を探す",
+      "imported": "Oleafly に取り込み済み",
+      "importSelected": "選択した会話を取り込む",
+      "importEmpty": "{{agent}} には、このプロジェクトの会話がほかにありません。"
+    },
+    "header": {
+      "startedAt": "開始時点: {{revision}}",
+      "startedDirty": "開始時点: {{revision}}（未コミットの変更あり）",
+      "menu": "会話の操作",
+      "fork": "会話をフォーク",
+      "forkUnsupported": "このエージェントは会話をフォークできません。",
+      "forkBusy": "フォークする前に、エージェントが終わるのを待ってください。",
+      "v2": "プロトコルプレビュー",
+      "remote": "リモート",
+      "signOutTitle": "{{agent}} からサインアウトしますか？",
+      "signOutDescription": "この操作は {{agent}} のサインイン自体を終了します。同じサインインを使うターミナルもサインアウトされ、再度サインインするまでこの会話は停止します。",
+      "signOutAccount": "{{account}} でサインイン中"
+    },
+    "commit": {
+      "button": "コミット",
+      "title": "このやり取りをコミット",
+      "message": "コミットメッセージ",
+      "files": "コミットするファイル",
+      "defaultMessage": "{{agent}} による変更",
+      "submit": "ファイルをコミット",
+      "cancel": "キャンセル"
+    }
+  },
+  "agents": {
+    "pickerAriaLabel": "CLI エージェント",
+    "unavailableTooltip": "{{name}}: {{hint}}",
+    "notInstalled": "未インストール",
+    "cliDetail": "CLI エージェント · 独自のアカウントを使います",
+    "builtInDetail": "{{provider}} · Oleafly エージェント"
+  },
+  "home": {
+    "heading": "今日は何をしましょうか？",
+    "headingAccent": "何をしましょうか？",
+    "skillCategories": "スキルのカテゴリ",
+    "skillLockedTitle": "{{name}} はこのプロジェクトでは無効です",
+    "recentChats": "最近のチャット",
+    "recentStaleTitle": "プロジェクトの以前のバージョンから始まっています",
+    "recentUntitled": "新しいチャット",
+    "recentStaleBadge": "以前のバージョン",
+    "recentMessages_other": "{{count}} 件",
+    "showAllHistory": "すべての履歴を表示（{{count}}）"
+  },
+  "research": {
+    "sourceOpenFailed": "出典を開けませんでした。",
+    "noProjectPath": "この結果にはプロジェクトのファイルパスが含まれていません。",
+    "resultOpenFailed": "結果のファイルを開けませんでした。"
+  },
+  "shortcuts": {
+    "categories": {
+      "writeAndEdit": "執筆と編集",
+      "citationsAndLiterature": "引用と文献",
+      "review": "レビュー",
+      "figuresAndTables": "図と表"
+    },
+    "improveWriting": {
+      "label": "文章を改善",
+      "description": "わかりやすさ、調子、流れを整えます"
+    },
+    "fixGrammar": {
+      "label": "文法を直す",
+      "description": "文法と句読点を修正します"
+    },
+    "fixLatexErrors": {
+      "label": "LaTeX のエラーを直す",
+      "description": "壊れたコードとコンパイルエラーを修復します"
+    },
+    "writeEquation": {
+      "label": "数式を書く",
+      "description": "自然言語から LaTeX の数式へ"
+    },
+    "draftSection": {
+      "label": "セクションを下書き",
+      "description": "あなたの文体で新しいセクションを書きます"
+    },
+    "paraphrase": {
+      "label": "言い換える",
+      "description": "意味を保ったまま表現を変えます"
+    },
+    "shorten": {
+      "label": "短くする",
+      "description": "文章をより簡潔にします"
+    },
+    "expand": {
+      "label": "詳しくする",
+      "description": "内容を詳しく書き足します"
+    },
+    "journalFormat": {
+      "label": "論文誌の書式",
+      "description": "投稿先の書式に合わせて整えます"
+    },
+    "writeAbstract": {
+      "label": "概要を書く",
+      "description": "論文から概要を下書きします"
+    },
+    "generateTitle": {
+      "label": "タイトルを生成",
+      "description": "目を引く論文タイトルを提案します"
+    },
+    "keywords": {
+      "label": "キーワード",
+      "description": "検索に使えるキーワードを抽出します"
+    },
+    "continueWriting": {
+      "label": "続きを書く",
+      "description": "書きかけの続きから進めます"
+    },
+    "citationSearch": {
+      "label": "引用を検索",
+      "description": "alphaXiv と OpenAlex で論文を探します"
+    },
+    "literatureReview": {
+      "label": "文献レビュー",
+      "description": "実在の資料をもとに関連研究をまとめます"
+    },
+    "citeClaim": {
+      "label": "この主張に出典を付ける",
+      "description": "検証済みの参考文献を見つけて追加します"
+    },
+    "myLibrary": {
+      "label": "マイライブラリ",
+      "description": "読み込んだ自分の参考文献を検索します"
+    },
+    "labSearch": {
+      "label": "研究室を検索",
+      "description": "研究室や研究機関を探します"
+    },
+    "friendlyReview": {
+      "label": "やさしいレビュー",
+      "description": "指導者のような建設的な意見をこの論文にもらいます"
+    },
+    "fireReview": {
+      "label": "厳しいレビュー",
+      "description": "Reviewer #2 のように主張と手法を厳しく検証します"
+    },
+    "academicPresentation": {
+      "label": "学会発表",
+      "description": "論文から Beamer のスライドを作ります"
+    },
+    "academicPoster": {
+      "label": "学会ポスター",
+      "description": "論文から学会ポスターを作ります"
+    },
+    "generateTable": {
+      "label": "表を生成",
+      "description": "チャットで LaTeX の表を下書きします"
+    },
+    "tikzFigure": {
+      "label": "TikZ の図",
+      "description": "チャットで TikZ のコードを下書きします"
+    },
+    "typstVariants": {
+      "fixErrors": {
+        "label": "Typst のエラーを直す"
+      },
+      "writeEquation": {
+        "description": "自然言語から Typst の数式へ"
+      },
+      "academicPresentation": {
+        "description": "論文から Typst のスライドを作ります"
+      },
+      "generateTable": {
+        "description": "チャットで Typst の表を下書きします"
+      },
+      "figure": {
+        "label": "CeTZ の図",
+        "description": "チャットで CeTZ のコードを下書きします"
+      }
+    }
+  },
+  "turn": {
+    "thinking": "考えています…",
+    "continuing": "続けています…",
+    "reasoning": "推論しています…",
+    "runningTool": "{{name}} を実行中…",
+    "processingResult": "結果を処理しています…",
+    "summarizing": "これまでの会話を要約しています…"
+  },
+  "toasts": {
+    "approvalModeSaveFailed": "承認モードを保存できませんでした。",
+    "skillDraftSaved": "スキルの下書きを保存しました。有効にする前に内容を確認してください。",
+    "skillDraftFailed": "スキルの下書きを保存できませんでした。{{error}}",
+    "chatArchived": "チャットをアーカイブしました。",
+    "chatArchiveFailed": "このチャットをアーカイブできませんでした。",
+    "chatForked": "チャットをフォークしました。",
+    "chatForkFailed": "このチャットをフォークできませんでした。",
+    "skillsLoadFailed": "有効なスキルを読み込めませんでした。もう一度お試しください。",
+    "approvalModeLoadFailed": "承認モードを読み込めませんでした。",
+    "approvalRulesLoadFailed": "プロジェクトの承認ルールを読み込めませんでした。",
+    "restoreFailed": "復元できませんでした: {{error}}",
+    "steerFailed": "実行中のやり取りに指示を差し込めませんでした。",
+    "approvalRuleSaveFailed": "プロジェクトの承認ルールを保存できませんでした。",
+    "tooManyTools": "{{enabled}} 件のツールが有効ですが、1 回の実行で使えるのは {{max}} 件までです。「ツール」で少なくとも {{excess}} 件を無効にしてからもう一度お試しください。"
+  },
+  "header": {
+    "mcpTooltip": "アシスタントの MCP サーバーを設定",
+    "mcpAriaLabel": "アシスタントの MCP 設定",
+    "settings": "アシスタントの設定",
+    "usageAriaLabel": "AI の使用状況を表示",
+    "usageReport": "使用状況レポート",
+    "newChat": "新しいチャット",
+    "chatHistory": "チャット履歴",
+    "staleChatHint": "このチャットは、プロジェクトの以前のバージョンから始まっています。ファイルの内容が、AI が見たものと異なる場合があります。"
+  },
+  "usage": {
+    "lastRun": "直近の実行",
+    "steps": "ステップ",
+    "input": "入力",
+    "output": "出力",
+    "thisChat": "このチャット",
+    "runs": "実行回数",
+    "tokens": "トークン",
+    "cacheNote": "キャッシュの利用状況と費用の見積もりは、使用状況レポートにあります。",
+    "summaryRunWithTokens_other": "直近の実行: {{count}} ステップ、報告されたトークン {{tokens}}",
+    "summaryRunNoTokens_other": "直近の実行: {{count}} ステップ、トークンの合計は不明",
+    "summaryChat": "このチャット: {{steps}} ステップ、{{tokens}} トークン",
+    "summaryFallback": "AI の使用状況",
+    "context": "コンテキスト",
+    "contextUsed": "{{size}} トークン中 {{used}}",
+    "contextShare": "コンテキストウィンドウの {{percent}} を使用",
+    "contextUnknown": "このモデルのコンテキストウィンドウは不明です。",
+    "reasoning": "推論",
+    "cacheRead": "キャッシュの読み取り",
+    "cacheWrite": "キャッシュの書き込み",
+    "cost": "推定費用",
+    "budget": "プロジェクトの予算",
+    "budgetUsed": "{{limit}} 中 {{spent}}",
+    "credit": "残りのクレジット",
+    "creditOf": "{{limit}} 中 {{remaining}}",
+    "planLimits": "プランの上限",
+    "resetsAt": "{{time}}にリセット",
+    "windowWarning": "上限に近づいています",
+    "windowBlocked": "上限に達しました",
+    "refreshPlan": "プランの使用状況を更新",
+    "refreshing": "更新しています…",
+    "historyTrimmed_other": "このチャットのうち、モデルに送ったのは直近 {{count}} 回分のやり取りだけです。",
+    "empty": "このチャットにはまだ使用状況がありません。",
+    "loading": "使用状況を読み込んでいます…"
+  },
+  "provider": {
+    "connectTitle": "続けるには AI プロバイダに接続してください",
+    "connectBody": "自分の API キー（OpenAI、Anthropic、Groq など）を使うか、Ollama でモデルをローカルに動かせます。アシスタントはファイルの読み書き、プロジェクトのコンパイル、PDF の確認ができます。",
+    "connectButton": "プロバイダに接続",
+    "runLocal": "Ollama でローカルのモデルを動かす",
+    "quotaWarning": "チャット履歴の保存領域がいっぱいです。古いチャットは削除され、新しいメッセージが保存されない場合があります。履歴から古いチャットを削除して空きを作ってください。"
+  },
+  "conversation": {
+    "renderFailed": "この会話を表示できませんでした。新しいチャットを始めるか、履歴から開き直してください。",
+    "checkpointRestored": "プロジェクトをこのチェックポイントに戻しました",
+    "restoring": "復元しています…",
+    "restoreCheckpoint": "この応答より前の状態にコードを戻す",
+    "restoreConfirm": "プロジェクトのファイルを、この応答より前の状態に戻しますか？これ以降の AI の応答による変更も取り消されます。会話はそのまま残ります。",
+    "noResponse": "このメッセージへの応答が届きませんでした。通信が中断されています。もう一度送るか、新しいチャットを始めてください。",
+    "scrollToBottom": "いちばん下へ",
+    "projectSubtitle": "「{{project}}」で作業中",
+    "noOutput": "モデルから出力が返りませんでした。設定 → AI アシスタントを確認してください。",
+    "planMissing": "承認するプランはまだありません。アシスタントにプランを頼むか、プランをオフにしてください。",
+    "planUnchanged": "プランは変わっていません。",
+    "stillWorking": "まだ処理中です（{{seconds}} 秒）。推論モデルやローカルモデルは時間がかかることがあります。キャンセルするには「停止」をクリックしてください。",
+    "retrying": "接続に問題があります。再試行しています（{{max}} 回中 {{attempt}} 回目）…",
+    "stopped": "停止しました。",
+    "stepLimit": "ステップ数の上限に達しました。続けるには、もう一度メッセージを送ってください。",
+    "outputLimit": "回答がモデルの出力の上限に達しました。続けるには、もう一度メッセージを送ってください。",
+    "tooLargeToSave": "このチャットは長すぎて保存できません。新しいメッセージは Oleafly を閉じるまで保持されます。コピーを残すにはチャットを書き出してください。",
+    "exportChat": "チャットを書き出す",
+    "exported": "チャットを書き出しました。",
+    "exportFailed": "チャットを書き出せませんでした。",
+    "saveFailed": "このチャットの新しいメッセージを保存できませんでした。ディスクに空き容量があるか確認してください。",
+    "exportYou": "あなた",
+    "exportAssistant": "アシスタント",
+    "exportAttachments": "添付ファイル",
+    "exportTools": "使用したツール"
+  },
+  "followUps": {
+    "steered": "実行中のやり取りに差し込みました: {{summary}}",
+    "sending": "次のやり取りとして送信しました: {{summary}}",
+    "waiting": "実行の安全な区切りを待っています: {{summary}}",
+    "queued": "次のやり取り用に予約しました: {{summary}}",
+    "steerNow": "今すぐ差し込む",
+    "startingRun": "実行を開始しています",
+    "discard": "予約したメッセージを取り消す"
+  },
+  "goal": {
+    "editAriaLabel": "ゴールを編集: {{goal}}",
+    "clear": "ゴールを消去",
+    "formAriaLabel": "継続するゴールを設定",
+    "label": "ゴール",
+    "placeholder": "アシスタントに目指し続けてほしいことは何ですか？",
+    "save": "ゴールを保存"
+  },
+  "suggestions": {
+    "literatureSweep": "このプロジェクトの文献を一通り調べる",
+    "relatedWork": "関連研究のセクションを下書きする",
+    "verifyClaims": "すべての主張を出典と照合する",
+    "reviewManuscript": "査読者のように読んでもらう",
+    "latexBuild": "文書のソースのエラーを直す",
+    "preSubmission": "投稿の準備を整える",
+    "slides": "この論文を発表用にまとめる",
+    "recompile": "再コンパイルしてエラーを確認する"
+  },
+  "turnChanges": {
+    "ariaLabel": "このやり取りで変更されたファイル",
+    "changed_other": "{{count}} 件のファイルを変更",
+    "buildOnly": "ビルドファイルが更新されました",
+    "review": "レビュー",
+    "undoAll": "すべて元に戻す",
+    "redoAll": "すべてやり直す",
+    "undo": "元に戻す",
+    "redo": "やり直す",
+    "undoFile": "{{path}} を元に戻す",
+    "redoFile": "{{path}} をやり直す",
+    "kind": {
+      "added": "追加",
+      "modified": "変更",
+      "deleted": "削除"
+    },
+    "undone": "元に戻し済み",
+    "editedAfter": "このやり取りのあとに変更されました",
+    "alsoEdited": "このやり取りの間に、あなたもこのファイルを編集しました",
+    "committed": "{{commit}} でコミット済み",
+    "buildFiles": "ビルドファイルが更新されました",
+    "moreFiles_other": "一覧にないファイルがほかに {{count}} 件あります",
+    "skipped_other": "{{count}} 件のファイルはやり取りの前にコピーできなかったため、元に戻せません。",
+    "overlapped": "別のエージェントが同時にファイルを変更しました。ファイルを 1 つずつ元に戻してください。",
+    "expired": "このやり取りは、もう元に戻せません。",
+    "waitForRun": "エージェントの処理が終わると元に戻せるようになります。",
+    "unavailable": {
+      "tooLarge": "このやり取りは元に戻せません。プロジェクトが大きすぎてコピーできません。",
+      "tooManyFiles": "このやり取りは元に戻せません。プロジェクトのファイルが多すぎます。",
+      "timeout": "このやり取りは元に戻せません。プロジェクトのコピーに時間がかかりすぎました。",
+      "error": "このやり取りは元に戻せません。プロジェクトをコピーできませんでした。"
+    },
+    "previewLoading": "変更を読み込んでいます…",
+    "previewFailed": "この変更を読み込めませんでした。",
+    "binary": "このファイルはテキストではないため、変更を表示できません。",
+    "tooLarge": "この変更は大きすぎるため、ここには表示できません。",
+    "diffLabel": "{{path}} への変更",
+    "undid_other": "{{count}} 件のファイルの変更を元に戻しました。",
+    "redid_other": "{{count}} 件のファイルの変更をやり直しました。",
+    "skippedEdited": "一部のファイルはこのやり取りのあとに変更されていたため、Oleafly はそのままにしました。",
+    "skippedFailed": "一部のファイルを書き込めませんでした。",
+    "undoFailed": "変更を元に戻せませんでした。作業内容を保存してから、もう一度お試しください。",
+    "redoFailed": "変更をやり直せませんでした。作業内容を保存してから、もう一度お試しください。"
+  },
+  "presets": {
+    "literatureSweep": "文献調査",
+    "relatedWork": "関連研究",
+    "citationAudit": "引用チェック",
+    "manuscriptReview": "原稿レビュー",
+    "reproducibilityAudit": "再現性チェック",
+    "figureAudit": "図のチェック",
+    "gitReview": "Git レビュー",
+    "referenceCleanup": "参考文献の整理",
+    "removeSkill": "スキル {{name}} を削除",
+    "compilationRepair": "コンパイルの修正",
+    "submissionPrep": "投稿の準備",
+    "reviewerResponse": "査読への回答"
+  },
+  "effort": {
+    "label": "推論レベル",
+    "tooltip": "回答する前にモデルがどれだけ推論するか",
+    "ariaLabel": "推論レベル: {{level}}",
+    "auto": "自動",
+    "autoDescription": "モデルの既定を使う",
+    "levels": {
+      "none": "なし",
+      "minimal": "最小",
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "xhigh": "とても高い",
+      "max": "最大"
+    }
+  },
+  "web": {
+    "label": "ウェブ",
+    "on": "このチャットではウェブ検索とページの読み取りが有効です",
+    "off": "このチャットでウェブ検索とページの読み取りを有効にする",
+    "ariaLabel": "ウェブへのアクセス",
+    "searchUnavailable": "このモデルは、検索用のキーがないとウェブを検索できません。",
+    "addSearchKey": "検索用のキーを追加",
+    "needsKey": "このモデルでウェブを検索するには、検索用のキーが必要です。リンクしたページは読み込めます。"
+  },
+  "messageActions": {
+    "edit": "メッセージを編集",
+    "regenerate": "回答を生成し直す",
+    "retry": "再試行",
+    "editingLatest": "最後のメッセージを編集しています。送信すると回答が置き換わります。",
+    "editingEarlier": "以前のメッセージを編集しています。送信するとそこから新しいチャットが始まり、このチャットは履歴に残ります。",
+    "cancelEdit": "編集をキャンセル",
+    "replaceTitle": "この回答を置き換えますか？",
+    "replaceDescription_other": "この回答は {{count}} 個のファイルを変更しました。変更はプロジェクトに残りますが、元に戻すカードは回答と一緒に消えます。",
+    "replaceConfirm": "回答を置き換える",
+    "forked": "編集したメッセージから新しいチャットを始めました。",
+    "failed": "メッセージを送信し直せませんでした。"
+  },
+  "noteScope": {
+    "notesOnly": "ノートのアシスタントでのみ使えます。",
+    "tools": {
+      "readNote": "開いているノートを、確認待ちの提案も含めて読みます。",
+      "proposeNoteEdits": "開いているノートへの変更を提案し、あなたが承認または却下します。",
+      "searchNotes": "すべてのノートを検索します。",
+      "listKnowledgeNotes": "ノートをタグまたはプロジェクトごとに一覧表示します。",
+      "readNoteById": "別のノートを読みます。",
+      "createNote": "新しいノートを作成します。",
+      "relatedProjectFiles": "ノートのリンク先プロジェクトにあるファイルを一覧表示します。",
+      "readRelatedProjectFile": "ノートのリンク先プロジェクトにあるファイルを読みます。",
+      "searchRelatedProject": "ノートのリンク先プロジェクトを検索します。"
+    }
+  }
+}

@@ -1,0 +1,389 @@
+import { isEditorMutationLocked, registerEditorMutationOwner } from "@/lib/editor-mutation-lease";
+import { collabDocumentSession } from "@/lib/collab-live-bridge";
+import { activeFileReadOnly, useActiveFileReadOnly } from "@/lib/read-only-files";
+import { useEffect } from "react";
+import type { Extension } from "@codemirror/state";
+import type { KeyBinding } from "@codemirror/view";
+import {
+  CodeMirrorEditor as CodeMirrorEditorCore,
+  type EditorHost,
+  type VisualImage,
+  type VisualPorts,
+} from "@oleafly/editor/CodeMirrorEditor";
+import {
+  setSpellHost,
+  setBibKeysProvider,
+  setEditorErrorReporter,
+  setEditorTranslator,
+  setTypstCslStyleProvider,
+  setTypstStyleVersionProvider,
+  bibKeysFromSources,
+  closeEnvironmentOnEnter,
+  latexListKeymap,
+  latexStructureKeymap,
+  type EditorTranslator,
+} from "@oleafly/editor";
+import { setWysiwygTranslator, type WysiwygTranslator } from "@oleafly/wysiwyg";
+import { i18n } from "@/i18n";
+import { createPreflightLinter } from "./cm/preflight-linter";
+import { createTypstPackageHintLinter } from "./cm/typst-package-hints";
+import { createCompileErrorLinter } from "./cm/compile-error-linter";
+import { hasTypstFormsLint, typstFormsLint } from "./cm/typst-forms-lint";
+import { typstFormsPort } from "./visual-typst-forms";
+import { imagePasteExtension } from "./cm/image-paste";
+import { projectFileLinksExtension } from "./cm/file-links";
+import { cursorSignalExtension } from "./cm/cursor-signal";
+import { collabEditorSlot } from "./cm/collab-slot";
+import { commentsEditorSlot } from "./cm/comments-slot";
+import { suggestionsEditorSlot } from "./cm/suggestions-slot";
+import { requestComment } from "@/components/collab/comments-rail";
+import { historySignalExtension } from "./history-signal";
+import { recompileShortcutBinding } from "./cm/recompile-shortcut";
+import { codeIntel } from "./cm/code-intel";
+import { hoverIntel } from "./cm/hover-intel";
+import { inlineDiffPlugin } from "./cm/inline-ai/plugin";
+import { toggleInlineEdit } from "./cm/inline-ai/openSession";
+import {
+  editorCompletionSourcesForPath,
+  projectCompletionSourcesForPath,
+  projectIntelligenceExtensions,
+} from "./cm/project-intelligence";
+import {
+  languageServiceCompletion,
+  languageServiceEditorExtensions,
+} from "./cm/language-service";
+import { formatsOnSave, saveTypstDocument } from "./cm/language-service-format";
+import { getEditorView } from "./cm/controller";
+import { resolveVisualAsset } from "./wysiwyg/asset-url";
+import { openVisualFigureEditor } from "./visual-figure-edit";
+import { referenceKindIn } from "./visual-reference-kind";
+import { completionSyntaxForPath } from "@/lib/document-engine";
+import { reportFileSaveFailure, useFilesStore } from "@/store/files";
+import { useIndexStore } from "@/store/project-index";
+import { useSettingsStore } from "@/store/settings";
+import { useEditorKeymapStore } from "@/store/editor-keymap";
+import { useCompileStore } from "@/store/compile";
+import { useVisualModeStore } from "@/store/visual-mode";
+import { useDictionary, isWordIgnored, ignoreWordForProject, ignoreWordGlobally } from "@/lib/dictionary";
+import { installAuxNumbers } from "@/lib/aux-numbers";
+import { installLatexCorpus } from "@/lib/latex-corpus";
+import { installTypstMathHost } from "./cm/typst-math-host";
+import { isSessionIgnoredWord } from "@/lib/proofreading/ignored";
+import {
+  cancelProofreading,
+  getRetainedProofreadingResult,
+  proofreadDocument,
+  suggestSpelling,
+} from "@/lib/proofreading/client";
+import { currentDictionaryLocale } from "@/lib/proofreading/effective-locale";
+import { proofreadingPresentationDiagnostics } from "@/store/proofreading";
+import { logError } from "@/lib/log";
+import { useEditorThemeId } from "@/hooks/use-editor-theme";
+
+function sourceProofreadingContextKey(
+  projectId: string | null,
+): string {
+  const settings = useSettingsStore.getState();
+  const dictionary = useDictionary.getState();
+  return JSON.stringify([
+    settings.spellcheck,
+    settings.harper,
+    settings.grammarDialect,
+    currentDictionaryLocale(),
+    settings.showRegionalism,
+    settings.showWordChoice,
+    [...settings.harperDisabledRules].sort((a, b) => Number(a > b) - Number(a < b)),
+    [...settings.harperEnabledRules].sort((a, b) => Number(a > b) - Number(a < b)),
+    dictionary.revision,
+    [...dictionary.global].sort((a, b) => Number(a > b) - Number(a < b)),
+    projectId
+      ? [...(dictionary.ignored[projectId] ?? [])].sort((a, b) => Number(a > b) - Number(a < b))
+      : [],
+  ]);
+}
+
+function translate(
+  key: string,
+  params?: Record<string, string | number>,
+): string {
+  return (
+    i18n.t as unknown as (
+      key: string,
+      params?: Record<string, string | number>,
+    ) => string
+  )(key, params);
+}
+
+const packageMessage: EditorTranslator = (key, params) =>
+  translate(`editor:package.${key}`, params);
+
+const wysiwygMessage: WysiwygTranslator = (key, params) =>
+  translate(`editor:package.wysiwyg.${key}`, params);
+
+setEditorTranslator(packageMessage);
+setEditorErrorReporter((scope, error) => void logError(scope, error));
+setWysiwygTranslator(wysiwygMessage);
+
+setSpellHost({
+  t: packageMessage,
+  getProjectId: () => useFilesStore.getState().projectId,
+  getActivePath: () => useFilesStore.getState().activePath,
+  getProofreadingContextKey: sourceProofreadingContextKey,
+  getLintPrefs: () => {
+    const s = useSettingsStore.getState();
+    return {
+      showRegionalism: s.showRegionalism,
+      showWordChoice: s.showWordChoice,
+      dialect: s.grammarDialect,
+    };
+  },
+  proofread: (input) => {
+    const contextKey = sourceProofreadingContextKey(
+      input.projectId,
+    );
+    const dictionary = useDictionary.getState();
+    const ignoredWords = [
+      ...dictionary.global,
+      ...(input.projectId
+        ? (dictionary.ignored[input.projectId] ?? [])
+        : []),
+    ];
+    return proofreadDocument({
+      cacheKey: contextKey,
+      identity: {
+        projectId: input.projectId,
+        path: input.path,
+        revision: input.revision,
+        surface: input.surface,
+      },
+      text: input.text,
+      format: input.format,
+      mode: input.mode,
+      preferences: {
+        ...input.preferences,
+        dictionaryLocale: currentDictionaryLocale(),
+      },
+      ignoredWords,
+    });
+  },
+  getRetainedProofreading: (input) =>
+    getRetainedProofreadingResult({
+      cacheKey: input.contextKey,
+      projectId: input.projectId,
+      path: input.path,
+      text: input.text,
+      mode: input.mode,
+      surface: "source",
+    }),
+  presentDiagnostics: proofreadingPresentationDiagnostics,
+  getDictionaryLocale: currentDictionaryLocale,
+  suggest: (word) => suggestSpelling(word, currentDictionaryLocale()),
+  cancelProofreading,
+  isSessionIgnored: isSessionIgnoredWord,
+  isWordIgnored,
+  ignoreWordForProject,
+  ignoreWordGlobally,
+});
+
+setTypstStyleVersionProvider(() => useFilesStore.getState().engine.typst_resolved?.version ?? null);
+setTypstCslStyleProvider(() =>
+  useFilesStore
+    .getState()
+    .tree.filter((entry) => !entry.is_dir && /\.csl$/i.test(entry.path))
+    .map((entry) => `/${entry.path}`),
+);
+
+setBibKeysProvider(() => {
+  const filesState = useFilesStore.getState();
+  const bibs = Object.entries(filesState.files)
+    .filter(([path]) => path.endsWith(".bib"))
+    .map(([, state]) => state.content);
+  const intelligence = useIndexStore.getState().intelligenceState;
+  const retainedProjectKeys =
+    intelligence.identity?.projectId === filesState.projectId
+      ? (intelligence.data?.bibliography.entries.map(
+          (entry) => entry.key,
+        ) ?? [])
+      : [];
+  return [
+    ...new Set([
+      ...bibKeysFromSources(bibs),
+      ...retainedProjectKeys,
+    ]),
+  ];
+});
+
+installLatexCorpus();
+installAuxNumbers();
+installTypstMathHost();
+
+function imageKind(path: string): VisualImage["kind"] {
+  const lower = path.toLowerCase();
+  if (lower.endsWith(".svg")) return "svg";
+  if (lower.endsWith(".pdf")) return "pdf";
+  return "raster";
+}
+
+const VISUAL_PORTS: VisualPorts = {
+  resolveImage: (path) =>
+    resolveVisualAsset(path).then((asset) =>
+      asset ? { url: asset.url, kind: imageKind(asset.path) } : null,
+    ),
+  openFigureEditor: (range) => {
+    void openVisualFigureEditor(range);
+  },
+  referenceKind: (key) => referenceKindIn(useIndexStore.getState().index, key),
+  typstForms: typstFormsPort,
+};
+
+export function saveActiveFromKeymap(): void {
+  const { projectId, activePath } = useFilesStore.getState();
+  const view = getEditorView();
+  if (view && formatsOnSave(activePath)) {
+    void saveTypstDocument(view);
+    return;
+  }
+  void useFilesStore
+    .getState()
+    .saveActive({ overwrite: true })
+    .catch((error) => {
+      if (projectId && activePath) {
+        reportFileSaveFailure("editor save", projectId, activePath, error, true);
+      } else {
+        void logError("editor save", error);
+      }
+    });
+}
+
+const HOST: EditorHost = {
+  t: packageMessage,
+  useActivePath: () => useFilesStore((s) => s.activePath),
+  getActivePath: () => useFilesStore.getState().activePath,
+  useDocVersion: () => useFilesStore((s) => s.docVersion),
+  useCompletionSyntax: (path) => {
+    const sourceFormat = useFilesStore((s) => s.engine.source_format);
+    return completionSyntaxForPath(path, sourceFormat);
+  },
+  getContent: (path) => useFilesStore.getState().files[path]?.content ?? "",
+  setContent: (path, content) => useFilesStore.getState().setContent(path, content),
+  documentSession: collabDocumentSession,
+  saveActive: saveActiveFromKeymap,
+  isEditLocked: () =>
+    isEditorMutationLocked(useFilesStore.getState().projectId) || activeFileReadOnly(),
+  useEditLocked: useActiveFileReadOnly,
+  registerMutationOwner: (owner) => registerEditorMutationOwner({
+    ...owner,
+    projectId: () => useFilesStore.getState().projectId,
+  }),
+  useSettings: () => ({
+    keymap: useSettingsStore((s) => s.editorKeymap),
+    spellcheck: useSettingsStore((s) => s.spellcheck),
+    harper: useSettingsStore((s) => s.harper),
+    editorTheme: useEditorThemeId(),
+    tabSize: useSettingsStore((s) => s.editorTabSize),
+    lineWrap: useSettingsStore((s) => s.editorLineWrap),
+    autocomplete: useSettingsStore((s) => s.editorAutocomplete),
+    autoCloseBrackets: useSettingsStore((s) => s.editorAutoCloseBrackets),
+    autoCloseMath: useSettingsStore((s) => s.editorAutoCloseMath),
+    groupScripts: useSettingsStore((s) => s.editorGroupScripts),
+    cursorBlinking: useSettingsStore((s) => s.editorCursorBlinking),
+    highlightCurrentLine: useSettingsStore((s) => s.editorHighlightCurrentLine),
+    cursorHeight: useSettingsStore((s) => s.editorCursorHeight),
+    ghostCompletion: useSettingsStore((s) => s.editorGhostCompletion),
+    stickyScroll: useSettingsStore((s) => s.editorStickyScroll),
+    mathPreview: useSettingsStore((s) => s.editorMathPreview),
+  }),
+  setMathPreview: (enabled) => useSettingsStore.getState().setEditorMathPreview(enabled),
+  useEditorKeymap: () => useEditorKeymapStore((s) => s.keys),
+  useVisualMode: () => useVisualModeStore((s) => s.enabled),
+  visualPorts: VISUAL_PORTS,
+  useLintRefreshDeps: () => [
+    useSettingsStore((s) => s.showRegionalism),
+    useSettingsStore((s) => s.showWordChoice),
+    useDictionary((s) => s.global),
+    useDictionary((s) => s.ignored),
+    useCompileStore((s) => s.errors),
+  ],
+};
+
+const SHELL_EXTENSIONS: Extension[] = [inlineDiffPlugin, cursorSignalExtension(), historySignalExtension()];
+
+const LATEX_EXTENSIONS: Extension[] = [
+  createPreflightLinter(),
+  createCompileErrorLinter(),
+  imagePasteExtension(),
+];
+
+const TYPST_EXTENSIONS: Extension[] = [
+  createPreflightLinter("typst"),
+  createCompileErrorLinter(),
+  createTypstPackageHintLinter(),
+  imagePasteExtension("typst"),
+];
+
+const PROJECT_INTELLIGENCE_EXTENSIONS: Extension[] = [
+  projectFileLinksExtension(),
+  codeIntel(),
+  hoverIntel(),
+  ...projectIntelligenceExtensions(),
+  ...languageServiceEditorExtensions(),
+];
+
+const EXTRA_KEYMAP: KeyBinding[] = [
+  recompileShortcutBinding,
+  {
+    key: "Enter",
+    run: (view) => {
+      const settings = useSettingsStore.getState();
+      return settings.editorAutoCloseBrackets &&
+        settings.editorAutoCloseEnvironments
+        ? closeEnvironmentOnEnter(view)
+        : false;
+    },
+  },
+  ...latexListKeymap,
+  ...latexStructureKeymap,
+  { key: "Mod-l", run: (v) => { toggleInlineEdit(v); return true; } },
+  { key: "Mod-Alt-m", run: requestComment },
+];
+
+export function CodeMirrorEditor({ active = true }: Readonly<{ active?: boolean }>) {
+  useEffect(
+    () =>
+      useSettingsStore.subscribe((settings, previous) => {
+        const disabled =
+          !settings.spellcheck && !settings.harper;
+        const wasEnabled =
+          previous.spellcheck || previous.harper;
+        if (!disabled || !wasEnabled) return;
+        cancelProofreading("source");
+        cancelProofreading("visual");
+      }),
+    [],
+  );
+
+  return (
+    <CodeMirrorEditorCore
+      active={active}
+      host={HOST}
+      extraExtensions={[...SHELL_EXTENSIONS, collabEditorSlot(), commentsEditorSlot(), suggestionsEditorSlot()]}
+      extraExtensionsForPath={(path) => {
+        if (hasTypstFormsLint(path)) return [typstFormsLint(path)];
+        if (!path || !/\.(?:tex|latex|ltx|sty|cls|md|markdown|qmd|rmd|typ|bib)$/i.test(path)) {
+          return [];
+        }
+        if (/\.(?:tex|latex|ltx|sty|cls)$/i.test(path)) {
+          return [...LATEX_EXTENSIONS, ...PROJECT_INTELLIGENCE_EXTENSIONS];
+        }
+        return /\.typ$/i.test(path)
+          ? [...TYPST_EXTENSIONS, ...PROJECT_INTELLIGENCE_EXTENSIONS]
+          : PROJECT_INTELLIGENCE_EXTENSIONS;
+      }}
+      extraCompletionSourcesForPath={(path) =>
+        editorCompletionSourcesForPath(path, languageServiceCompletion)
+      }
+      extraGhostCompletionSourcesForPath={projectCompletionSourcesForPath}
+      extraKeymap={EXTRA_KEYMAP}
+    />
+  );
+}

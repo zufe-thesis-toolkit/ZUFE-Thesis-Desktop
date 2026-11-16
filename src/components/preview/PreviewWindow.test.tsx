@@ -1,0 +1,622 @@
+// @vitest-environment jsdom
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  native: false,
+  readCompiledPdf: vi.fn(),
+  listeners: new Map<string, (event: { payload?: unknown }) => void>(),
+  gotoPage: vi.fn(),
+  getFitScale: vi.fn(() => 1),
+  pickSavePath: vi.fn(),
+  writeBytesFile: vi.fn(),
+  logError: vi.fn(),
+  openCompiledHtml: vi.fn(async (_projectId: string) => {}),
+  compiledHtmlPreviewUrl: vi.fn(async (_projectId: string) => "http://127.0.0.1:4321/0123abcd/report.html"),
+}));
+
+vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => mocks.native }));
+vi.mock("@tauri-apps/api/window", () => ({ getCurrentWindow: () => ({
+  title: async () => "Preview: Paper", setTitle: vi.fn(async () => {}),
+}) }));
+vi.mock("@/lib/preview-geometry", () => ({ usePreviewGeometry: vi.fn(), readPreviewGeometry: () => null }));
+
+vi.mock("@/lib/tauri", () => ({
+  readCompiledPdf: mocks.readCompiledPdf,
+  appendAppLog: vi.fn(async () => {}),
+  writeBytesFile: mocks.writeBytesFile,
+  uint8ToBase64: () => "AQ==",
+  pdfSyncStatus: async () => ({ enabled: false, path: null, failed: null, localOnly: false }),
+  pdfSyncNoteSaved: async () => {},
+}));
+vi.mock("@/lib/native-file-dialog", () => ({ pickSavePath: mocks.pickSavePath }));
+vi.mock("@/lib/log", () => ({ logError: mocks.logError }));
+vi.mock("@/lib/notebook-commands", () => ({
+  openCompiledHtml: mocks.openCompiledHtml,
+  compiledHtmlPreviewUrl: mocks.compiledHtmlPreviewUrl,
+}));
+
+vi.mock("@tauri-apps/api/event", () => ({
+  emitTo: vi.fn(async () => {}),
+  listen: vi.fn(async (
+    name: string,
+    listener: (event: { payload?: unknown }) => void,
+  ) => {
+    mocks.listeners.set(name, listener);
+    return () => {
+      if (mocks.listeners.get(name) === listener) mocks.listeners.delete(name);
+    };
+  }),
+}));
+
+vi.mock("@/components/ui/toolbar-overflow", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useAvailableWidth: () => ({ containerRef: () => {}, availableWidth: Number.POSITIVE_INFINITY }),
+}));
+
+vi.mock("@/components/pdf/PdfViewer", async () => {
+  const React = await import("react");
+  return {
+    PdfViewer: React.forwardRef(function MockPdfViewer(
+      {
+        data,
+        onPageChange,
+        screenReaderMode,
+      }: {
+        data: Uint8Array;
+        onPageChange?: (current: number, total: number) => void;
+        screenReaderMode?: boolean;
+      },
+      ref: React.ForwardedRef<{
+        gotoPage: (page: number) => void;
+        getFitScale: (mode: "width" | "height") => number;
+      }>,
+    ) {
+      React.useImperativeHandle(ref, () => ({
+        gotoPage: mocks.gotoPage,
+        getFitScale: mocks.getFitScale,
+      }));
+      React.useEffect(() => onPageChange?.(1, 3), [onPageChange]);
+      return (
+        <div
+          data-testid="detached-pdf-bytes"
+          data-screen-reader-mode={screenReaderMode ? "true" : "false"}
+        >
+          {Array.from(data).join(",")}
+        </div>
+      );
+    }),
+  };
+});
+
+import {
+  COMPILE_CHECKPOINT_VERSION,
+  fingerprintCompileOutput,
+} from "@/lib/compile-checkpoint";
+import {
+  isPreviewWindowState,
+  type PreviewWindowState,
+} from "@/lib/preview-window";
+import enPreview from "@/i18n/locales/en/preview.json" with { type: "json" };
+import enErrors from "@/i18n/locales/en/errors.json" with { type: "json" };
+import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
+import { emitTo } from "@tauri-apps/api/event";
+import userEvent from "@testing-library/user-event";
+import { PreviewWindow } from "./PreviewWindow";
+import { LATEX_ENGINE } from "@/lib/document-engine";
+import type { PreviewWorkspaceSnapshot } from "@/lib/preview-workspace";
+import type { DocumentEngineDescriptor } from "@/lib/tauri";
+import { useTypstToolchainStore } from "@/store/typst-toolchain";
+
+function successState(
+  projectId: string,
+  value: number,
+  outputRevision: number,
+  projectRevision = outputRevision,
+  projectStateRevision = outputRevision,
+): PreviewWindowState {
+  const identity = {
+    projectId,
+    mainDocument: "main.tex",
+    projectRevision,
+    requestGeneration: projectRevision,
+  };
+  return {
+    projectStateRevision,
+    identity,
+    status: "success",
+    checkpoint: {
+      ...identity,
+      version: COMPILE_CHECKPOINT_VERSION,
+      outputKind: "standard",
+      producerId: "test-producer",
+      outputRevision,
+      outputId: fingerprintCompileOutput(new Uint8Array([value])),
+      completedAt: outputRevision,
+    },
+  };
+}
+
+function emitRefresh(state: PreviewWindowState) {
+  act(() => {
+    mocks.listeners.get("preview:refresh")?.({ payload: state });
+  });
+}
+
+function emitProject(projectId: string) {
+  act(() => {
+    mocks.listeners.get("preview:project")?.({ payload: { projectId } });
+  });
+}
+
+function emitProjectState(projectId: string, revision: number) {
+  act(() => {
+    mocks.listeners.get("project-state-changed")?.({
+      payload: { projectId, revision },
+    });
+  });
+}
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason: unknown) => void;
+  const promise = new Promise<T>((resolvePromise, rejectPromise) => {
+    resolve = resolvePromise;
+    reject = rejectPromise;
+  });
+  return { promise, resolve, reject };
+}
+
+function buffer(value: number): ArrayBuffer {
+  return new Uint8Array([value]).buffer;
+}
+
+beforeEach(() => {
+  mocks.native = false;
+  window.history.replaceState({}, "", "/?view=preview&project=alpha");
+  mocks.readCompiledPdf.mockReset();
+  mocks.listeners.clear();
+  mocks.gotoPage.mockReset();
+  mocks.getFitScale.mockClear();
+  mocks.pickSavePath.mockReset();
+  mocks.writeBytesFile.mockReset();
+  mocks.logError.mockReset();
+});
+
+describe("detached preview download", () => {
+  it("logs a failed download and explains it in the window", async () => {
+    mocks.native = true;
+    mocks.readCompiledPdf.mockResolvedValue(buffer(1));
+    const failure = new Error("disk full");
+    mocks.pickSavePath.mockResolvedValue("/Users/me/Downloads/main.pdf");
+    mocks.writeBytesFile.mockRejectedValue(failure);
+    render(<PreviewWindow />);
+    emitRefresh(successState("alpha", 1, 1));
+    await screen.findByTestId("detached-pdf-bytes");
+
+    fireEvent.click(screen.getByRole("button", { name: enPreview.actions.downloadPdf }));
+
+    expect(await screen.findByText(enPreview.window.downloadFailed)).toBeInTheDocument();
+    expect(mocks.logError).toHaveBeenCalledWith("download preview", failure);
+  });
+});
+
+describe("detached compile controls in an opened folder", () => {
+  const workspace: PreviewWorkspaceSnapshot = {
+    projectId: "alpha", engine: LATEX_ENGINE, engineLoaded: true, mainDoc: "main.tex",
+    status: "idle", log: "", errors: [], diagnostics: null, compileTimeMs: null,
+    compileRevision: 0, autoCompile: false, compileMode: "normal", checkSyntaxBeforeCompile: true, stopOnFirstError: false,
+    noMainDocument: true, systemTexLocked: true,
+  };
+
+  it("holds Compile without a main document and keeps system TeX behind trust", async () => {
+    mocks.native = true;
+    render(<PreviewWindow />);
+    await vi.waitFor(() => expect(mocks.listeners.has("preview:workspace")).toBe(true));
+    act(() => mocks.listeners.get("preview:workspace")?.({ payload: workspace }));
+    const button = screen.getByTestId("compile-button");
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(button);
+    expect(emitTo).not.toHaveBeenCalledWith("main", "preview:command", expect.objectContaining({ action: "compile" }));
+
+    const user = userEvent.setup();
+    await user.click(screen.getByLabelText(enShell.compile.options));
+    const menu = await screen.findByRole("menu");
+    expect(within(menu).getByTestId("compiler-lualatex")).toHaveAttribute("aria-disabled", "true");
+    await user.click(within(menu).getByText(enErrors.trust.system_tex));
+    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { projectId: "alpha", action: "trust-folder" });
+
+    act(() => mocks.listeners.get("preview:workspace")?.({ payload: { ...workspace, noMainDocument: false, systemTexLocked: false } }));
+    expect(screen.getByTestId("compile-button")).not.toHaveAttribute("aria-disabled");
+  });
+});
+
+describe("detached Typst version menu", () => {
+  const typstWorkspace: PreviewWorkspaceSnapshot = {
+    projectId: "alpha",
+    engine: {
+      ...LATEX_ENGINE,
+      id: "typst",
+      label: "Typst",
+      source_format: "typst",
+      main_document: "main.typ",
+      source_extensions: ["typ"],
+      typst_version: "0.15.1",
+      typst_resolved: { version: "0.15.1", source: "bundled" },
+      typst_missing: null,
+    },
+    engineLoaded: true, mainDoc: "main.typ",
+    status: "idle", log: "", errors: [], diagnostics: null, compileTimeMs: null,
+    compileRevision: 0, autoCompile: false, compileMode: "normal", checkSyntaxBeforeCompile: true, stopOnFirstError: false,
+    noMainDocument: false, systemTexLocked: false,
+  };
+
+  it("pins a version through the main window", async () => {
+    mocks.native = true;
+    const refresh = vi.fn(async () => null);
+    useTypstToolchainStore.setState({
+      refresh,
+      status: {
+        bundledVersion: "0.15.1",
+        defaultVersion: "0.15.1",
+        defaultChoice: null,
+        system: null,
+        installing: null,
+        versions: [
+          { version: "0.15.1", releasedAt: "2026-08-01", inCatalog: true, sources: ["bundled"], downloadBytes: 1 },
+          { version: "0.13.1", releasedAt: "2025-03-07", inCatalog: true, sources: ["downloaded"], downloadBytes: 1 },
+        ],
+      },
+    });
+    render(<PreviewWindow />);
+    await vi.waitFor(() => expect(mocks.listeners.has("preview:workspace")).toBe(true));
+    act(() => mocks.listeners.get("preview:workspace")?.({ payload: typstWorkspace }));
+    await vi.waitFor(() => expect(refresh).toHaveBeenCalled());
+
+    const user = userEvent.setup();
+    await user.click(screen.getByLabelText(enShell.compile.options));
+    const menu = await screen.findByRole("menu");
+    expect(within(menu).getByTestId("typst-version-0.15.1")).toHaveAttribute("aria-checked", "true");
+    expect(within(menu).queryByText("Manage Typst versions")).not.toBeInTheDocument();
+    await user.click(within(menu).getByTestId("typst-version-0.13.1"));
+    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", {
+      projectId: "alpha",
+      action: "typst-version",
+      version: "0.13.1",
+    });
+  });
+
+  it("shows the same fonts, build and variant choices as the main window and sends them there", async () => {
+    mocks.native = true;
+    render(<PreviewWindow />);
+    await vi.waitFor(() => expect(mocks.listeners.has("preview:workspace")).toBe(true));
+    act(() => mocks.listeners.get("preview:workspace")?.({
+      payload: {
+        ...typstWorkspace,
+        engine: {
+          ...typstWorkspace.engine,
+          typst_options: {
+            system_fonts: true,
+            reproducible: false,
+            variants: ["draft"],
+            font_dirs: [],
+            flags: ["--creation-timestamp", "--ignore-system-fonts", "--input", "--font-path"],
+            output_formats: ["pdf"],
+            pdf_standards: [],
+          },
+        },
+        autoCompile: true,
+        typstVariant: null,
+        livePreview: { projectId: "alpha", enabled: true, status: "compiling", message: null },
+      },
+    }));
+
+    const user = userEvent.setup();
+    await user.click(screen.getByLabelText(enShell.compile.options));
+    let menu = await screen.findByRole("menu");
+    expect(within(menu).queryAllByRole("menuitemcheckbox")).toHaveLength(0);
+    await user.click(within(menu).getByTestId("typst-project-fonts"));
+    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { projectId: "alpha", action: "typst-options", systemFonts: false });
+
+    await user.click(screen.getByLabelText(enShell.compile.options));
+    menu = await screen.findByRole("menu");
+    await user.click(within(menu).getByTestId("typst-reproducible"));
+    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { projectId: "alpha", action: "typst-options", reproducible: true });
+
+    await user.click(screen.getByLabelText(enShell.compile.options));
+    menu = await screen.findByRole("menu");
+    await user.click(within(menu).getByTestId("typst-variant-draft"));
+    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { projectId: "alpha", action: "typst-variant", variant: "draft" });
+
+    await user.click(screen.getByLabelText(enShell.compile.options));
+    menu = await screen.findByRole("menu");
+    await user.click(within(menu).getByRole("menuitem", { name: enShell.compile.stop }));
+    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", { projectId: "alpha", action: "stop" });
+  });
+});
+
+describe("detached preview request identity", () => {
+  it("loads a restored PDF from the ready snapshot without a live compile event", async () => {
+    mocks.native = true;
+    mocks.readCompiledPdf.mockResolvedValue(buffer(1));
+    render(<PreviewWindow />);
+    const snapshot: PreviewWorkspaceSnapshot = {
+      projectId: "alpha", engine: LATEX_ENGINE, engineLoaded: true, mainDoc: "main.tex",
+      status: "success", log: "Saved compile output", errors: [], diagnostics: null, compileTimeMs: 120,
+      compileRevision: 1, autoCompile: false, compileMode: "normal", checkSyntaxBeforeCompile: true, stopOnFirstError: false,
+      noMainDocument: false, systemTexLocked: false,
+      previewState: successState("beta", 1, 1),
+    };
+    act(() => mocks.listeners.get("preview:workspace")?.({ payload: snapshot }));
+    expect(mocks.readCompiledPdf).not.toHaveBeenCalled();
+    act(() => mocks.listeners.get("preview:workspace")?.({ payload: { ...snapshot, previewState: successState("alpha", 1, 1) } }));
+    await screen.findByTestId("detached-pdf-bytes");
+    expect(mocks.readCompiledPdf).toHaveBeenCalledWith("alpha");
+    expect(screen.getByTestId("detached-pdf-bytes")).toHaveTextContent("1");
+  });
+
+  it("requires checkpoints to match the advertised request identity", () => {
+    const accepted = successState("alpha", 1, 10, 10);
+    expect(isPreviewWindowState(accepted)).toBe(true);
+    expect(
+      isPreviewWindowState({
+        ...accepted,
+        status: "compiling",
+        checkpoint: null,
+      }),
+    ).toBe(true);
+    expect(
+      isPreviewWindowState({
+        ...accepted,
+        status: "compiling",
+        identity: {
+          ...accepted.identity,
+          projectRevision: 11,
+          requestGeneration: 11,
+        },
+      }),
+    ).toBe(false);
+    expect(
+      isPreviewWindowState({
+        ...accepted,
+        checkpoint: null,
+      }),
+    ).toBe(false);
+  });
+
+  it("clears the previous document immediately when the project is retargeted", async () => {
+    const alpha = deferred<ArrayBuffer>();
+    const beta = deferred<ArrayBuffer>();
+    mocks.readCompiledPdf.mockImplementation((projectId: string) =>
+      projectId === "alpha" ? alpha.promise : beta.promise,
+    );
+    render(<PreviewWindow />);
+    emitRefresh(successState("alpha", 1, 1));
+    await vi.waitFor(() =>
+      expect(mocks.readCompiledPdf).toHaveBeenCalledWith("alpha"),
+    );
+    alpha.resolve(buffer(1));
+    await screen.findByText("1");
+
+    emitProject("beta");
+    expect(screen.queryByTestId("detached-pdf-bytes")).not.toBeInTheDocument();
+    expect(
+      screen.getByText(enPreview.window.noVerifiedTitle),
+    ).toBeInTheDocument();
+
+    emitRefresh(successState("beta", 2, 2));
+    await vi.waitFor(() =>
+      expect(mocks.readCompiledPdf).toHaveBeenCalledWith("beta"),
+    );
+    beta.resolve(buffer(2));
+    await screen.findByText("2");
+  });
+
+  it("resets screen reader mode when the window changes projects", async () => {
+    mocks.readCompiledPdf.mockResolvedValue(buffer(1));
+    render(<PreviewWindow />);
+    emitRefresh(successState("alpha", 1, 1));
+    await screen.findByText("1");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: enPreview.actions.readerView }),
+    );
+    expect(screen.getByTestId("detached-pdf-bytes")).toHaveAttribute(
+      "data-screen-reader-mode",
+      "true",
+    );
+
+    emitProject("beta");
+    expect(
+      screen.getByRole("button", { name: enPreview.actions.readerView }),
+    ).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("keeps project B when its load finishes before the older project A request", async () => {
+    const alpha = deferred<ArrayBuffer>();
+    const beta = deferred<ArrayBuffer>();
+    mocks.readCompiledPdf.mockImplementation((projectId: string) =>
+      projectId === "alpha" ? alpha.promise : beta.promise,
+    );
+    render(<PreviewWindow />);
+    emitRefresh(successState("alpha", 1, 1));
+    await vi.waitFor(() =>
+      expect(mocks.readCompiledPdf).toHaveBeenCalledWith("alpha"),
+    );
+    emitProject("beta");
+    emitRefresh(successState("beta", 2, 2));
+    await vi.waitFor(() =>
+      expect(mocks.readCompiledPdf).toHaveBeenCalledWith("beta"),
+    );
+    beta.resolve(buffer(2));
+    await screen.findByText("2");
+
+    alpha.resolve(buffer(1));
+    await act(async () => {
+      await alpha.promise;
+      await Promise.resolve();
+    });
+    expect(screen.getByTestId("detached-pdf-bytes")).toHaveTextContent("2");
+  });
+
+  it("fails closed when the replacement project has no compiled PDF", async () => {
+    mocks.readCompiledPdf
+      .mockResolvedValueOnce(buffer(1))
+      .mockRejectedValueOnce(new Error("missing"));
+    render(<PreviewWindow />);
+    emitRefresh(successState("alpha", 1, 1));
+    await screen.findByText("1");
+
+    emitProject("beta");
+    expect(screen.queryByTestId("detached-pdf-bytes")).not.toBeInTheDocument();
+
+    emitRefresh(successState("beta", 2, 2));
+    await screen.findByText(enPreview.window.artifactUnavailableTitle);
+    expect(screen.queryByTestId("detached-pdf-bytes")).not.toBeInTheDocument();
+  });
+
+  it("clears output on a project-state mutation but ignores a delayed older event", async () => {
+    mocks.readCompiledPdf
+      .mockResolvedValueOnce(buffer(1))
+      .mockResolvedValueOnce(buffer(2));
+    render(<PreviewWindow />);
+    emitRefresh(successState("alpha", 1, 1));
+    await screen.findByText("1");
+
+    emitProjectState("alpha", 10);
+    expect(screen.queryByTestId("detached-pdf-bytes")).not.toBeInTheDocument();
+    expect(
+      screen.getByText(enPreview.window.noVerifiedTitle),
+    ).toBeInTheDocument();
+
+    emitRefresh(successState("alpha", 2, 2));
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(mocks.readCompiledPdf).toHaveBeenCalledTimes(1);
+    expect(
+      screen.getByText(enPreview.window.noVerifiedTitle),
+    ).toBeInTheDocument();
+
+    emitRefresh(successState("alpha", 2, 2, 2, 10));
+    await screen.findByText("2");
+    emitProjectState("alpha", 9);
+    expect(screen.getByTestId("detached-pdf-bytes")).toHaveTextContent("2");
+  });
+
+  it("rejects a delayed success after a newer project revision is announced", async () => {
+    mocks.readCompiledPdf.mockResolvedValue(buffer(1));
+    render(<PreviewWindow />);
+    const accepted = successState("alpha", 1, 10, 10);
+    emitRefresh(accepted);
+    await screen.findByText("1");
+
+    emitRefresh({
+      projectStateRevision: 10,
+      identity: {
+        projectId: "alpha",
+        mainDocument: "main.tex",
+        projectRevision: 12,
+        requestGeneration: 12,
+      },
+      status: "compiling",
+      checkpoint: null,
+    });
+
+    emitRefresh(successState("alpha", 2, 20, 11));
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(mocks.readCompiledPdf).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("detached-pdf-bytes")).toHaveTextContent("1");
+    expect(
+      screen.getByText(enPreview.window.staleHeading),
+    ).toBeInTheDocument();
+  });
+});
+
+it("navigates by a full spread after layout changes", async () => {
+  render(
+    <PreviewWindow
+      disableNativeBridge
+      harnessBytes={new Uint8Array([7])}
+    />,
+  );
+  await vi.waitFor(() =>
+    expect(
+      screen.getByLabelText(enPreview.pageLayout.double),
+    ).toBeInTheDocument(),
+  );
+  fireEvent.click(screen.getByLabelText(enPreview.pageLayout.double));
+  fireEvent.click(screen.getByLabelText(enPreview.pages.next));
+  expect(mocks.gotoPage).toHaveBeenCalledWith(3);
+});
+
+describe("detached preview scroll area", () => {
+  it("draws its own scrollbars over the PDF and scopes select-all to it", async () => {
+    mocks.native = true;
+    mocks.readCompiledPdf.mockResolvedValue(buffer(1));
+    render(<PreviewWindow />);
+    const snapshot: PreviewWorkspaceSnapshot = {
+      projectId: "alpha", engine: LATEX_ENGINE, engineLoaded: true, mainDoc: "main.tex",
+      status: "success", log: "Saved compile output", errors: [], diagnostics: null, compileTimeMs: 120,
+      compileRevision: 1, autoCompile: false, compileMode: "normal", checkSyntaxBeforeCompile: true, stopOnFirstError: false,
+      noMainDocument: false, systemTexLocked: false,
+      previewState: successState("alpha", 1, 1),
+    };
+    act(() => mocks.listeners.get("preview:workspace")?.({ payload: snapshot }));
+    await screen.findByTestId("detached-pdf-bytes");
+    const area = screen.getByTestId("detached-preview-scroll");
+    expect(area).toHaveClass("ofl-native-scrollbar-hidden");
+    const host = area.parentElement as HTMLElement;
+    expect(host.querySelector(":scope > [data-overlay-scrollbar='y']")).not.toBeNull();
+    expect(host.querySelector(":scope > [data-overlay-scrollbar='x']")).not.toBeNull();
+    expect(area).toHaveAttribute("data-select-all-scope");
+  });
+});
+
+describe("detached preview of a notebook", () => {
+  const quartoWorkspace: PreviewWorkspaceSnapshot = {
+    projectId: "alpha",
+    engine: {
+      ...LATEX_ENGINE,
+      id: "quarto",
+      label: "Quarto",
+      source_format: "markdown",
+      main_document: "report.qmd",
+      source_extensions: ["qmd", "rmd"],
+      allow_shell_escape: false,
+    } as unknown as DocumentEngineDescriptor,
+    engineLoaded: true, mainDoc: "report.qmd",
+    status: "success", log: "", errors: [], diagnostics: null, compileTimeMs: 12,
+    compileRevision: 0, autoCompile: false, compileMode: "normal", checkSyntaxBeforeCompile: true, stopOnFirstError: false,
+    noMainDocument: false, systemTexLocked: false,
+    htmlOutput: { projectId: "alpha", path: "/alpha/.oleafly/build/report.html", builtAt: Date.UTC(2026, 9, 24, 9) },
+  };
+
+  it("shows the built page, opens it in the browser and sends the code choice to the main window", async () => {
+    mocks.native = true;
+    render(<PreviewWindow />);
+    await vi.waitFor(() => expect(mocks.listeners.has("preview:workspace")).toBe(true));
+    act(() => mocks.listeners.get("preview:workspace")?.({ payload: quartoWorkspace }));
+    const user = userEvent.setup();
+    expect(await screen.findByTitle("report.html")).toHaveAttribute(
+      "src",
+      `http://127.0.0.1:4321/0123abcd/report.html?v=${Date.UTC(2026, 9, 24, 9)}`,
+    );
+    await user.click(screen.getByRole("button", { name: enPreview.html.open }));
+    expect(mocks.openCompiledHtml).toHaveBeenCalledExactlyOnceWith("alpha");
+
+    await user.click(screen.getByLabelText(enShell.compile.options));
+    const menu = await screen.findByRole("menu");
+    await user.click(within(menu).getByTestId("code-execution-run"));
+    expect(emitTo).toHaveBeenCalledWith("main", "preview:command", {
+      projectId: "alpha",
+      action: "code-execution",
+      value: true,
+    });
+  });
+});

@@ -1,0 +1,20 @@
+{
+  "name": "@oleafly/templates",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./modal-coordinator": "./src/modal-coordinator.ts"
+  },
+  "dependencies": {
+    "@oleafly/i18n-contract": "workspace:*",
+    "clsx": "*",
+    "lucide-react": "*",
+    "react": "*",
+    "tailwind-merge": "^3.7.0"
+  }
+}

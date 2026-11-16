@@ -1,0 +1,1 @@
+{"args":["\\usepackage/multirow#c"],"deps":[],"envs":[],"keys":{"\\usepackage/multirow#c":["debug","longtable","supertabular"]},"macros":[{"name":"bigstrutjot","unusual":true},{"name":"multirow"},{"name":"multirow","snippet":"multirow[${1:opt}]{${2:arg2}}"},{"name":"multirowsetup"},{"name":"newline"},{"name":"STneed"},{"name":"STneed","snippet":"STneed{${1:arg1}}"}]}

@@ -1,86 +1,95 @@
 # ZUFE Thesis Desktop
 
-基于 ZUFE Typst 模板的本地论文编辑器。使用 **Tauri 2 + TypeScript + TipTap / ProseMirror**，由固定版本的原生 Typst 编译器生成论文页面和 PDF。
+基于 **Oleafly 完整桌面源码**的浙财论文编辑器：保留原 React 工作区、工具栏、设置、主题和交互动画，在其中接入 ZUFE Typst 论文模型、块编辑与模板编译。
 
-目前是开发中的桌面 MVP。已在 Apple Silicon macOS 构建并运行；**Windows 尚未完成构建与实机验收**。没有发布经过签名、公证的安装包。
+这是开发中的桌面 MVP。完整 Oleafly 基座的接入正在验收；Windows 尚未构建和实机验收，也没有发布签名、公证安装包。
 
-## 开始开发
+## 开发运行
 
-需要 Node.js 24、npm、Rust stable（至少 1.92）、Git、tar 和对应平台的原生构建工具。macOS 需要 Xcode Command Line Tools；首次构建需要联网下载依赖与编译器源码。
-
-```sh
-npm ci
-npm run compiler:build
-npm run tauri:dev
-```
-
-如果终端找不到 `cargo`，先加载 Rust 环境：
+使用仓库固定的工具链：Node.js 22.22.0（`.nvmrc`；项目允许 22.13 至 24.x）、pnpm 11.9.0、Rust 1.100.0（`rust-toolchain.toml`）。macOS 另需 Xcode Command Line Tools。首次安装需要联网。
 
 ```sh
-source "$HOME/.cargo/env"
+pnpm install --frozen-lockfile
+bash scripts/ensure-e2e-sidecars.sh
+pnpm zufe:compiler:build
+pnpm tauri dev
 ```
 
-`compiler:build` 校验源码归档的 SHA-256，应用仓库内补丁，构建 **Typst 0.15.1+zufe.1** 并放入 `src-tauri/binaries/`。首次编译需要一些时间。准确页面、公式与 PDF 使用同一原生编译器，自动启用 `TYPST_ZUFE_COMPAT=1`。
+第一份脚本准备 Oleafly 的官方 Typst、Tectonic、Biber 和 Pandoc。第二份命令校验源码归档、应用模板补丁，构建专用 `zufe-typst-{target}`：**Typst 0.15.1+zufe.1**。它与普通项目使用的 `typst-{target}` 分开，论文编译自动启用 `TYPST_ZUFE_COMPAT=1`。
 
-单独运行 `npm run dev` 只启动浏览器界面开发服务。打开、保存论文、准确排版和 PDF 导出需要通过 `npm run tauri:dev` 启动桌面应用。
+`pnpm dev` 只启动前端开发服务；本地项目、字体、编译与导出使用 Tauri 原生命令。开发启动默认使用独立的 `~/.zufe-thesis-dev` 工作区，可通过 `OLEAFLY_DATA_DIR` 指定目录。
 
-## 写一篇论文
+## 写作流程
 
-1. 点击「新建」，选择一个**空文件夹**；在「论文信息」中填写题目、姓名等字段，并选择论文类型。
-2. 打开「字体」，选择已有且有权使用的字体目录。应用仅记录本机目录，不安装系统字体，也不将字体上传。也可把项目私有字体放入论文目录的 `.zufe/fonts/`。
-3. 在编辑区写作，通过工具栏插入图、表、公式、代码块及引用；左侧论文结构管理章节、结论、附录和致谢。支持连续编辑与准确页面两种视图，右侧显示编译结果。
-4. 在文献管理中录入或导入 BibTeX，再插入文献引用。图表、公式和文献引用保存目标 ID；移动后按排版结果更新编号，删除目标后提示失效。已打开的论文会自动保存，也可按 `⌘S` / `Ctrl+S`。
-5. 点击「导出 PDF」，按需要勾选匿名。编辑时始终保留实名内容；匿名导出遵循模板规则，正文、图片中的自述信息仍需作者自行检查。
+1. 在原项目库的新建窗口选择「浙财论文」，选择论文类型后进入编辑器。姓名、导师等字段可稍后在「论文信息」填写。
+2. 在字体窗口选择本机字体目录，或将有权使用的字体放在论文目录的 `.zufe/fonts/`。论文字体不随应用分发，也不会安装到系统。
+3. 在原编辑工具栏中使用格式、表格、公式、图片与引用功能；正文支持块拖动和斜杠菜单。左侧原大纲区管理章节、结论、多篇附录和致谢。
+4. 通过文献窗口录入或导入 BibTeX，再用工具栏或 `@` 插入引用。引用保存稳定身份，实际编号来自模板排版；目标删除后显示失效状态。
+5. 连续编辑用于写作，「排版页面」提供真实 Typst 底图上的块定位；右侧保留 Oleafly 原 PDF 预览及其缩放、搜索等控件。
+6. 导出窗口才提供「导出匿名稿」。正常编辑和预览始终保留完整实名内容。
 
-模板实际支持以下 **5 种格式**：本科毕业论文、本科专业实践一、本科专业实践二、硕士学位论文、博士学位论文。硕士、博士没有额外的专业实践样式。
+模板固定版本实际支持 **5 种格式**：本科毕业论文、本科专业实践一、本科专业实践二、硕士学位论文、博士学位论文。硕士、博士没有对应的专业实践样式。
 
-模板要求的论文字体不随本仓库或应用分发；界面使用的 Geist 按 SIL OFL 1.1 随应用提供。字体窗口会检查 Times New Roman、宋体、黑体、楷体、仿宋、隶书及模板数学、等宽字体；缺字或替代字体会影响版面。跨机器复现结果需要一致的字体文件，不能只核对字体名称。
+论文布局、页边距、字体和编号由模板固定。Oleafly 的完整设置窗口、应用主题、界面字号与编辑器偏好仍保留；这些设置不改写论文模板。
 
-## 项目文件与恢复
+## 数据和保存
 
-论文是一个普通文件夹：
+论文仍位于 Oleafly 管理的本地项目目录：
 
 ```text
 我的论文/
-├── .thesis/document.json    # 编辑器的正式数据
-├── .thesis/recovery/        # 最近 10 次保存前的数据快照
-├── .zufe/                  # 随项目固定的模板；fonts/ 可放本地字体
-├── main.typ                # 自动生成的入口
+├── .thesis/document.json    # 唯一可编辑论文数据
+├── .thesis/recovery/        # 保存前的数据快照
+├── .zufe/                  # 固定模板；fonts/ 可存本机字体
+├── main.typ                # 自动生成、在应用中只读
 ├── chapters/               # 自动生成的章节
 ├── references.bib          # 自动生成的文献库
-└── assets/                 # 图片等资源
+└── assets/                 # 图片资源
 ```
 
-请备份整个文件夹。`.typ` 与 `.bib` 是生成结果，外部编辑不会自动导回编辑器；应用发现当前会话中的外部改动会停止覆盖。需要恢复时，先关闭应用并备份项目，再用 `.thesis/recovery/` 中选定的 JSON 替换 `.thesis/document.json`，重新打开核对。当前没有图形化恢复或冲突合并窗口。
+自动保存和手动保存使用同一串行写入路径；切换项目和退出会等待保存。编辑发生在保存过程中时，不会被较旧的保存结果标记为已保存。源码模式展示生成结果，不支持将任意外部 Typst 改动反向导入结构化文档。
 
-## 验证与打包
+请备份整个项目目录。原生普通文件 API 会阻止改写论文生成源；保存基线记录在 `.thesis/generated-hashes.json`，重新打开后也检查外部改动。终端和外部程序不受这层文件 API 保护，修改生成源不能反向转成块。需要恢复时，应同时检查恢复 JSON 与生成文件基线，保留当前项目备份；当前没有图形化恢复与冲突合并界面。
+
+## 验证和构建
 
 ```sh
-npm test
-npm run build
-npm run test:native
-cargo test --manifest-path src-tauri/Cargo.toml --lib -- --ignored
+pnpm exec vitest run packages/zufe-thesis-editor src/features/zufe --maxWorkers=2
+pnpm build
+cargo test -p oleafly --lib zufe_thesis:: --locked
 ```
 
-最后一项会调用实际补丁编译器，验证模板页面、定位、引用及实名 / 匿名 PDF。先完成 `compiler:build`。模板回归还需指定编译器路径和本机字体目录，例如 Apple Silicon macOS：
+使用本机已有的模板字体进行排版回归，例如 Apple Silicon macOS：
 
 ```sh
-TYPST_BIN="$PWD/src-tauri/binaries/typst-aarch64-apple-darwin" \
-ZUFE_FONT_PATH="/你的本地字体目录" npm run test:template
+TYPST_BIN="$PWD/src-tauri/binaries/zufe-typst-aarch64-apple-darwin" \
+ZUFE_FONT_PATH="/你的本机字体目录" pnpm zufe:test:template
+
+ZUFE_FONT_PATH="/你的本机字体目录" \
+cargo test -p oleafly --lib zufe_thesis:: --locked -- --ignored
 ```
 
-生成本机安装产物：
+生成本机调试应用：
 
 ```sh
-npm run tauri:build
+pnpm tauri build --debug --bundles app
 ```
 
-输出位于 `src-tauri/target/release/bundle/`。其他架构需在相应构建环境生成对应 target 的编译器；不能直接复用 macOS ARM64 二进制。
+macOS 产物在 `src-tauri/target/debug/bundle/macos/`（仓库 `.cargo/config.toml` 指定的 target 目录）。其他平台须准备对应 target 的二进制；不能使用 macOS ARM64 编译器替代 Windows 版本。上游完整应用的开发资料见 [原 Oleafly 开发文档](docs/development.md)。
 
-## 当前边界与来源
+## 当前边界
 
-当前每次预览都编译完整论文并返回全部 SVG 页面，另一次 Typst 查询获取块定位与引用编号。尚未实现持久增量编译、逐页加载或字符级光标映射；准确页面的编辑层也不等同于逐字还原 Typst 排版。详见 [架构与实现边界](docs/architecture.md)。
+论文编译仍是完整文档的 CLI 调用，生成 SVG、PDF，并另行查询块定位与编号。尚未采用 DBV 的持久进程内 World、Glyph/Span 字符映射或按需单页传输。
 
-本项目以 [ortic/typst-wysiwyg](https://github.com/ortic/typst-wysiwyg) 的编辑核心为基础，保留其 [MIT 声明](licenses/typst-wysiwyg-MIT.txt)；工作区外观移植 [Oleafly](https://github.com/Oleafly/Oleafly) 的顶栏、侧栏、按钮和视图切换组件到现有 TypeScript 宿主，保留原样式与设计变量，来源提交为 `c7589760b1153d2ee6a5b92849a8538c1bf9790c`。这不代表移植了 Oleafly 的全部功能。[dbv-typst-editor](https://github.com/davidbuenov/dbv-typst-editor) 作为交互与架构参考。桌面项目使用 [AGPL-3.0-only](LICENSE)。
+排版页面上的编辑器是浏览器活动块，跨块、跨页等无法可靠投影的操作会回到连续编辑。它不是逐字符等同于 Typst 页面排版的原生编辑层。应用保留了 Oleafly 的广泛功能源码和入口，但这不表示所有 AI、协作、源码修改与论文结构化模型已经双向集成或经过验收。
 
-论文模板来自 [ZUFE-Thesis-Typst 1.0.1](https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Typst)，固定到提交 `019b424a0509662f3e12fa2205864b195fb84d52`。[来源锁](resources/template/source-lock.json) 记录原文件哈希和桌面适配修改；模板保留 Apache-2.0、相关 MIT 声明及 CSL 内的 CC BY-SA 3.0 声明，见 [模板说明](resources/template/README.md)。Typst 与 Krilla 的补丁保存在 `resources/typst-patches/`，构建脚本保留其上游源码与许可。第三方组件继续遵循各自许可证。
+详见 [架构](docs/architecture.md)、[实际源码复用表](docs/upstream-source-map.md)、[本地验证记录](docs/verification-2026-11-16.md) 和 [第三方声明](THIRD_PARTY_NOTICES.md)。
+
+## 来源与许可
+
+- 完整应用基座：[Oleafly](https://github.com/Oleafly/Oleafly/tree/c7589760b1153d2ee6a5b92849a8538c1bf9790c)，固定 `c7589760b1153d2ee6a5b92849a8538c1bf9790c`，保留原 [NOTICE](NOTICE) 与 AGPL-3.0-or-later 声明。
+- 块编辑核心：[typst-wysiwyg](https://github.com/ortic/typst-wysiwyg/tree/0464c04d70a360535703481fe0b97a21ff453708)，固定 `0464c04d70a360535703481fe0b97a21ff453708`，适配位于 `packages/zufe-thesis-editor/`，原 MIT 许可保留。
+- 论文模板：[ZUFE-Thesis-Typst](https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Typst/tree/019b424a0509662f3e12fa2205864b195fb84d52)，固定 `019b424a0509662f3e12fa2205864b195fb84d52`，来源和修改记录见 [模板锁](resources/template/source-lock.json)。
+- 原生编译与映射参考：[dbv-typst-editor](https://github.com/davidbuenov/dbv-typst-editor/tree/575c8fb100679f2b95a970223393c7269091cf63)，固定 `575c8fb100679f2b95a970223393c7269091cf63`；没有复制其进程内引擎。
+
+各上游文件保留原许可；Oleafly 的完整依赖清单继续保存在 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)，新增模板与编译器许可位于 `licenses/`、`resources/template/LICENSE` 和 `resources/template/LICENSE-MIT`。

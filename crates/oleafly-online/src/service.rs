@@ -1,0 +1,12 @@
+pub const DEFAULT_SERVER: &str = "https://www.overleaf.com";
+pub const SESSIONS_ACCOUNT: &str = "overleaf_sessions";
+pub const GIT_TOKENS_ACCOUNT: &str = "overleaf_git_tokens";
+pub const SERVICE_ID: &str = "overleaf";
+pub const APP_SYNC_DIR: &str = "overleaf-sync";
+pub(crate) const ERROR_PREFIX: &str = "overleaf";
+pub(crate) const BARE_HOST: &str = "overleaf.com";
+pub(crate) const WWW_HOST: &str = "www.overleaf.com";
+pub(crate) const DEFAULT_GIT_ORIGIN: &str = "https://git.overleaf.com";
+pub(crate) const REMOTE_PREFIX: &str = "refs/remotes/overleaf/";
+pub(crate) const REMOTE_BRANCHES: &str = "+refs/heads/*:refs/remotes/overleaf/*";
+pub(crate) const MERGE_MESSAGE: &str = "Merge changes from Overleaf";

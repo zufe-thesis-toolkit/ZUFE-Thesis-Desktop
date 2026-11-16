@@ -1,0 +1,113 @@
+{
+  "actions": {
+    "cancel": "Anulează",
+    "close": "Închide",
+    "save": "Salvează",
+    "delete": "Șterge",
+    "remove": "Elimină",
+    "rename": "Redenumește",
+    "open": "Deschide",
+    "copy": "Copiază",
+    "copied": "Copiat",
+    "retry": "Reîncearcă",
+    "back": "Înapoi",
+    "next": "Înainte",
+    "done": "Gata",
+    "edit": "Editează",
+    "add": "Adaugă",
+    "search": "Caută",
+    "clear": "Golește",
+    "apply": "Aplică",
+    "confirm": "Confirmă",
+    "ok": "OK",
+    "yes": "Da",
+    "no": "Nu",
+    "learnMore": "Află mai multe",
+    "showMore": "Arată mai mult",
+    "showLess": "Arată mai puțin"
+  },
+  "state": {
+    "loading": "Se încarcă…",
+    "saving": "Se salvează…",
+    "none": "Niciunul",
+    "unknown": "Necunoscut",
+    "enabled": "Activat",
+    "disabled": "Dezactivat",
+    "on": "Pornit",
+    "off": "Oprit",
+    "beta": "Beta",
+    "new": "Nou",
+    "default": "Implicit"
+  },
+  "labels": {
+    "name": "Nume",
+    "type": "Tip",
+    "size": "Dimensiune",
+    "date": "Dată",
+    "status": "Stare",
+    "description": "Descriere",
+    "optional": "Opțional",
+    "required": "Obligatoriu"
+  },
+  "toast": {
+    "repeatCount": "×{{count}}"
+  },
+  "byteSize": {
+    "bytes": "{{value}} B",
+    "kilobytes": "{{value}} KB",
+    "megabytes": "{{value}} MB",
+    "gigabytes": "{{value}} GB",
+    "terabytes": "{{value}} TB"
+  },
+  "searchModes": {
+    "label": "Mod de căutare: {{mode}}",
+    "heading": "Mod de căutare",
+    "ranked": {
+      "label": "Cea mai bună potrivire",
+      "description": "Ordonează rezultatele după cât de bine se potrivesc. Cuvintele pot fi oriunde."
+    },
+    "exact": {
+      "label": "Text exact",
+      "description": "Găsește exact aceste caractere. O majusculă face căutarea sensibilă la majuscule și minuscule."
+    },
+    "regex": {
+      "label": "Expresie regulată",
+      "description": "Folosește sintaxa de tipare din ripgrep. Pune tiparul între ghilimele dacă are spații sau paranteze."
+    },
+    "fuzzy": {
+      "label": "Aproximativă",
+      "description": "Găsește nume care conțin literele tale în aceeași ordine, ca fzf. Acceptă și 'exact, ^început, sfârșit$ și !exclus."
+    },
+    "invalid": "Acest tipar nu este valid: {{error}}"
+  },
+  "querySearch": {
+    "suggestions": "Sugestii de căutare",
+    "exclude": "Exclude",
+    "excludeField": "Exclude {{field}}",
+    "dateHint": "Datele se scriu ca 2026-10-02 sau @today-7d. Adaugă >, >=, < sau <= pentru comparație sau scrie un interval ca 2026-01-01..2026-03-31.",
+    "issues": {
+      "unclosedGroup": "Această paranteză ( nu este închisă nicăieri",
+      "unexpectedClose": "Această paranteză ) nu are o ( pereche",
+      "danglingOperator": "Pentru {{operator}} lipsește un termen de căutare",
+      "tooDeep": "Grupurile pot fi imbricate pe cel mult 5 niveluri",
+      "emptyGroup": "Aceste paranteze sunt goale",
+      "unterminatedQuote": "Aceste ghilimele nu sunt închise nicăieri",
+      "unknownQualifier": "Filtru necunoscut: {{key}}",
+      "missingValue": "Adaugă o valoare după {{key}}:",
+      "invalidValue": "{{value}} nu este o valoare validă pentru {{key}}",
+      "invalidDate": "{{value}} nu este o dată. Încearcă 2026-10-02 sau @today-7d",
+      "invalidNumber": "{{value}} nu este un număr",
+      "sortNegated": "{{key}} nu poate fi exclus",
+      "tooManyBranches": "Această căutare are prea multe combinații OR, așa că unele rezultate pot lipsi"
+    }
+  },
+  "avatar": {
+    "more_one": "încă {{count}} persoană",
+    "more_few": "încă {{count}} persoane",
+    "more_other": "încă {{count}} de persoane"
+  },
+  "remoteImage": {
+    "blocked": "Imagine de la {{host}}",
+    "load": "Încarcă imaginea"
+  }
+}

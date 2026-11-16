@@ -1,0 +1,201 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.5.2/schema.json",
+  "files": {
+    "includes": [
+      "src/**/*.ts",
+      "src/**/*.tsx",
+      "packages/*/src/**/*.ts",
+      "packages/*/src/**/*.tsx",
+      "web/src/**/*.ts",
+      "web/src/**/*.tsx",
+      "web/dev/**/*.ts",
+      "web/vitest.setup.ts"
+    ]
+  },
+  "plugins": [
+    ".biome/i18n-attributes.grit",
+    ".biome/i18n-toast-literals.grit",
+    ".biome/toast-imports.grit"
+  ],
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "a11y": {
+        "useButtonType": "warn",
+        "useKeyWithClickEvents": "warn",
+        "noStaticElementInteractions": "warn",
+        "noAutofocus": "warn",
+        "useSemanticElements": "warn"
+      },
+      "suspicious": {
+        "noExplicitAny": "warn",
+        "noArrayIndexKey": "warn",
+        "noAssignInExpressions": "warn"
+      },
+      "correctness": {
+        "useExhaustiveDependencies": "warn"
+      },
+      "style": {
+        "useTemplate": "warn",
+        "noNonNullAssertion": "warn",
+        "noJsxLiterals": {
+          "level": "error",
+          "options": {
+            "allowedStrings": [
+              "·",
+              "•",
+              "/",
+              "×",
+              "…",
+              "(",
+              ")",
+              ":",
+              "-",
+              "+",
+              "%",
+              "=",
+              "|",
+              "→",
+              "←",
+              "↑",
+              "↓",
+              "⌘",
+              "⇧",
+              "⌥",
+              "⌃",
+              "©",
+              "*",
+              "#",
+              "&",
+              ",",
+              ".",
+              "!",
+              "?",
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "LaTeX",
+              "Typst",
+              "Markdown",
+              "PDF",
+              "BibTeX",
+              "Git",
+              "GitHub",
+              "MCP",
+              "Oleafly",
+              "↵",
+              " · ",
+              " ·"
+            ]
+          }
+        },
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "react": {
+                "importNames": [
+                  "lazy"
+                ],
+                "message": "Use lazy from @/lib/preloadable so a view renders at once when its code is already loaded, and pass { warm: true } for views people open by hand."
+              },
+              "@/lib/tauri": {
+                "importNames": [
+                  "writeFileContent"
+                ],
+                "message": "Write project files with useFilesStore.getState().writeProjectFile so the file tree and the project index refresh."
+              }
+            }
+          }
+        }
+      },
+      "complexity": {
+        "useOptionalChain": "warn",
+        "noUselessFragments": "warn"
+      }
+    }
+  },
+  "formatter": {
+    "enabled": false
+  },
+  "assist": {
+    "enabled": false
+  },
+  "overrides": [
+    {
+      "includes": [
+        "src/store/files.ts",
+        "src/lib/ai-tools.ts",
+        "src/components/diagram/DiagramComposer.tsx",
+        "src/lib/preloadable.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "packages/**"
+      ],
+      "linter": {
+        "rules": {
+          "recommended": false,
+          "style": {
+            "noJsxLiterals": {
+              "level": "error",
+              "options": {
+                "allowedStrings": [
+                  "·",
+                  "•",
+                  "/",
+                  "×",
+                  "…",
+                  "(",
+                  ")",
+                  ":",
+                  "-",
+                  "+",
+                  "%"
+                ]
+              }
+            },
+            "useTemplate": "off",
+            "noNonNullAssertion": "off",
+            "noRestrictedImports": "off"
+          },
+          "a11y": {
+            "useButtonType": "off",
+            "useKeyWithClickEvents": "off",
+            "noStaticElementInteractions": "off",
+            "noAutofocus": "off",
+            "useSemanticElements": "off"
+          },
+          "suspicious": {
+            "noExplicitAny": "off",
+            "noArrayIndexKey": "off",
+            "noAssignInExpressions": "off"
+          },
+          "correctness": {
+            "useExhaustiveDependencies": "off"
+          },
+          "complexity": {
+            "useOptionalChain": "off",
+            "noUselessFragments": "off"
+          }
+        }
+      }
+    }
+  ]
+}

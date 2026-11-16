@@ -61,7 +61,7 @@ run(cargo, ['build', '--release', '--locked', '-p', 'typst-cli', '--target', tar
 const extension = target.includes('windows') ? '.exe' : '';
 const binaryDirectory = resolve(root, 'src-tauri/binaries');
 mkdirSync(binaryDirectory, { recursive: true });
-const binary = resolve(binaryDirectory, `typst-${target}${extension}`);
+const binary = resolve(binaryDirectory, `zufe-typst-${target}${extension}`);
 copyFileSync(resolve(source, 'target', target, 'release', `typst${extension}`), binary);
 if (!extension) chmodSync(binary, 0o755);
 console.log(`Built ${binary}`);

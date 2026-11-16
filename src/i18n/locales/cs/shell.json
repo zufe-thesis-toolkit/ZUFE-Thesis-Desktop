@@ -1,0 +1,1720 @@
+{
+  "about": {
+    "close": "Zavřít dialog O aplikaci",
+    "closeBackdrop": "Zavřít O aplikaci Oleafly",
+    "connect": "Spojte se s Oleafly",
+    "links": {
+      "discord": {
+        "description": "Ptejte se, hlaste chyby a sdílejte nápady",
+        "label": "Discord"
+      },
+      "docs": {
+        "description": "Poznejte Oleafly do posledního detailu",
+        "label": "Dokumentace"
+      },
+      "social": {
+        "description": "Sledujte vydání a vývoj",
+        "label": "Oleafly"
+      }
+    },
+    "star": "Dát hvězdu na GitHubu",
+    "tagline": "Otevřený pracovní prostor pro celý článek. Pište, kompilujte, korigujte, spravujte citace, procházejte PDF, sledujte změny v Gitu a pracujte s modely AI, které si zvolíte.",
+    "version": "Verze {{version}}",
+    "viewSource": "Zobrazit zdrojový kód"
+  },
+  "addCitation": {
+    "added": "Přidáno {{cite}}",
+    "adding": "Přidává se…",
+    "close": "Zavřít dialog citace",
+    "confirm": "Přidat do .bib a citovat",
+    "entry": "Záznam",
+    "examples": {
+      "arxiv": "arXiv",
+      "doi": "DOI",
+      "title": "Název"
+    },
+    "hint": "Vložte DOI, identifikátor arXiv nebo adresu URL a záznam se načte přímo, nebo napište název a prohledá se Crossref. Zkuste některý z těchto:",
+    "lookUp": "Vyhledat",
+    "lookingUp": "Vyhledává se „{{query}}“…",
+    "matches_one": "{{count}} shoda z Crossref. Vyberte jednu:",
+    "matches_few": "{{count}} shody z Crossref. Vyberte jednu:",
+    "matches_many": "{{count}} shody z Crossref. Vyberte jednu:",
+    "matches_other": "{{count}} shod z Crossref. Vyberte jednu:",
+    "noResults": "Nebyly nalezeny žádné výsledky. Zkontrolujte identifikátor nebo zkuste jiná slova z názvu.",
+    "placeholder": "DOI, identifikátor arXiv, URL nebo název článku…",
+    "privacyNote": "Odesílá se jen identifikátor nebo název, a to na doi.org, arXiv nebo Crossref.",
+    "title": "Přidat citaci",
+    "bibliography": "Bibliografie",
+    "bibliographyHint": "Tento projekt má víc než jednu bibliografii. Záznam se uloží do souboru, který zde vyberete.",
+    "zoteroMatches": "Z vaší knihovny Zotero",
+    "zoteroPlaceholder": "Prohledejte knihovnu Zotero, nebo vložte DOI, identifikátor arXiv či název"
+  },
+  "backendProtocol": {
+    "mismatch": "Toto okno a jeho backend byly sestaveny pro různé verze Oleafly, takže některé funkce nemusí fungovat. Pomůže přeinstalování aplikace."
+  },
+  "branding": {
+    "assistantMascot": "Maskot asistenta AI aplikace Oleafly"
+  },
+  "changelog": {
+    "installed": "Máte tuto verzi"
+  },
+  "citeOleafly": {
+    "description": "V tomto projektu nebyl nalezen soubor bibliografie, takže se nic nezměnilo. Zkopírujte si záznam níže do své bibliografie, nebo jej později najdete v Nastavení, Nápověda a informace.",
+    "openHelp": "Otevřít Nápovědu a informace",
+    "title": "Citovat Oleafly v tomto článku"
+  },
+  "commandGroups": {
+    "commands": "Příkazy",
+    "compile": "Kompilace",
+    "editor": "Editor",
+    "insert": "Vložit",
+    "project": "Projekt",
+    "settings": "Nastavení",
+    "tools": "Nástroje"
+  },
+  "commandPalette": {
+    "empty": "Nebyly nalezeny žádné výsledky.",
+    "label": "Paleta příkazů",
+    "placeholder": "Napište příkaz nebo hledejte…"
+  },
+  "commands": {
+    "addCitation": {
+      "hint": "DOI / arXiv / název",
+      "label": "Přidat citaci"
+    },
+    "appearance": {
+      "keywords": "motiv vzhled režim",
+      "useDark": "Použít tmavý vzhled",
+      "useLight": "Použít světlý vzhled",
+      "useSystem": "Použít vzhled systému"
+    },
+    "autoCompile": {
+      "disable": "Vypnout automatickou kompilaci",
+      "enable": "Zapnout automatickou kompilaci"
+    },
+    "bold": {
+      "label": "Tučné"
+    },
+    "checkpoints": {
+      "label": "Záchytné body"
+    },
+    "citeOleafly": {
+      "keywords": "citace bibtex bibliografie poděkování oleafly",
+      "label": "Citovat Oleafly v tomto článku"
+    },
+    "clearCache": {
+      "keywords": "vymazat mezipaměť sestavení vyčistit přestavět zastaralé aux",
+      "label": "Vymazat mezipaměť sestavení a kompilovat znovu"
+    },
+    "closeEnvironment": {
+      "keywords": "zavřít ukončit prostředí begin latex",
+      "label": "Uzavřít prostředí LaTeX"
+    },
+    "formatDocument": {
+      "keywords": "formátovat uklidit odsazení typstyle typst",
+      "label": "Formátovat dokument"
+    },
+    "formatSelection": {
+      "keywords": "formátovat výběr uklidit odsazení typstyle typst",
+      "label": "Formátovat výběr"
+    },
+    "createProject": {
+      "keywords": "nový projekt vytvořit šablona galerie",
+      "label": "Vytvořit nový projekt"
+    },
+    "diagramComposer": {
+      "keywords": "diagram obrázek tikz skladatel kreslení plátno",
+      "label": "Otevřít Skladatele diagramů"
+    },
+    "typstPackages": {
+      "keywords": "typst universe balíčky import knihovna procházet převzít do projektu",
+      "label": "Procházet balíčky Typst"
+    },
+    "latexPackages": {
+      "keywords": "latex ctan balíčky usepackage preambule instalovat tlmgr procházet",
+      "label": "Procházet balíčky LaTeX"
+    },
+    "documentCitationScan": {
+      "keywords": "citace literatura kontrola dokument odstavec reference najít",
+      "label": "Najít citace v dokumentu"
+    },
+    "equation": {
+      "label": "Rovnice"
+    },
+    "exportPdf": {
+      "label": "Exportovat PDF…"
+    },
+    "figure": {
+      "label": "Obrázek"
+    },
+    "generateFigure": {
+      "keywords": "obrázek diagram kreslení tikz graf ilustrace",
+      "label": "Vytvořit obrázek pomocí AI"
+    },
+    "gitHistory": {
+      "label": "Historie Git"
+    },
+    "italic": {
+      "label": "Kurzíva"
+    },
+    "label": {
+      "label": "Návěští"
+    },
+    "list": {
+      "label": "Odrážkový seznam"
+    },
+    "newProject": {
+      "label": "Nový projekt…"
+    },
+    "newTerminal": {
+      "keywords": "terminál shell konzole nový",
+      "label": "Nový terminál"
+    },
+    "closeAllEditorTabs": {
+      "keywords": "zavřít všechny karty editor soubory",
+      "label": "Zavřít všechny karty editoru"
+    },
+    "closeAssistantTabs": {
+      "keywords": "zavřít karty soubory asistent ai agent otevřené",
+      "label": "Zavřít soubory otevřené asistentem"
+    },
+    "offline": {
+      "offline": "Režim offline (--only-cached)",
+      "online": "Režim online (povolit stahování balíčků)"
+    },
+    "openTool": "Otevřít {{name}}",
+    "recompile": {
+      "label": "Kompilovat znovu"
+    },
+    "saveSettingsToFolder": {
+      "keywords": "uložit nastavení projektu složka project.json sdílet hlavní dokument",
+      "label": "Uložit nastavení projektu do této složky",
+      "saved": "Nastavení projektu bylo uloženo do souboru project.json v této složce."
+    },
+    "section": {
+      "label": "Sekce"
+    },
+    "settings": {
+      "keywords": "nastavení předvolby možnosti",
+      "label": "Otevřít nastavení"
+    },
+    "spellcheck": {
+      "disable": "Vypnout kontrolu pravopisu",
+      "enable": "Zapnout kontrolu pravopisu"
+    },
+    "surroundEnvironment": {
+      "keywords": "obalit zabalit prostředí begin end latex",
+      "label": "Obalit prostředím"
+    },
+    "synctex": {
+      "label": "Přejít do PDF (SyncTeX)",
+      "typstLabel": "Přejít do PDF"
+    },
+    "table": {
+      "label": "Tabulka"
+    },
+    "theme": {
+      "keywords": "motiv tmavý světlý vzhled režim",
+      "toDark": "Přepnout na tmavý motiv",
+      "toLight": "Přepnout na světlý motiv"
+    },
+    "tools": {
+      "keywords": "nástroje latex pdf rovnice bibtex tabulka laboratoře hledání termíny galerie",
+      "label": "Otevřít Oleafly Tools"
+    },
+    "vim": {
+      "disable": "Vypnout režim Vim",
+      "enable": "Zapnout režim Vim"
+    },
+    "wordCount": {
+      "label": "Počet slov"
+    },
+    "editorCommands": {
+      "keywords": {
+        "deleteLine": "smazat řádek odstranit",
+        "duplicate": "duplikovat řádek výběr kopie",
+        "lowercase": "malá písmena velikost text",
+        "titleCase": "první velká písmena text",
+        "uppercase": "velká písmena velikost text"
+      }
+    },
+    "openFolder": {
+      "label": "Otevřít složku…",
+      "keywords": "otevřít složka adresář existující místní soubory disk"
+    },
+    "underline": {
+      "label": "Podtržené"
+    },
+    "strikethrough": {
+      "label": "Přeškrtnuté"
+    },
+    "inlineCode": {
+      "label": "Kód v řádku"
+    },
+    "link": {
+      "label": "Odkaz"
+    },
+    "footnote": {
+      "label": "Poznámka pod čarou"
+    },
+    "quote": {
+      "label": "Citát"
+    },
+    "inlineMath": {
+      "label": "Matematika v řádku"
+    },
+    "numberedEquation": {
+      "label": "Číslovaná rovnice"
+    },
+    "alignedEquations": {
+      "label": "Zarovnané rovnice"
+    },
+    "fraction": {
+      "label": "Zlomek"
+    },
+    "crossReference": {
+      "label": "Křížový odkaz"
+    },
+    "typstInsights": {
+      "label": "Přehled dokumentu",
+      "keywords": "obrázky tabulky rovnice nadpisy návěští citace todo fixme metadata abstrakt odeslání"
+    },
+    "typstDocumentSettings": {
+      "label": "Nastavení dokumentu",
+      "keywords": "velikost stránky okraje sloupce písmo velikost písma jazyk oblast zarovnání řádkování číslování"
+    },
+    "toggleComment": {
+      "label": "Přepnout komentář",
+      "keywords": "komentář odkomentovat řádek blok"
+    },
+    "goToDefinition": {
+      "label": "Přejít na definici",
+      "keywords": "definice skok symbol navigace"
+    },
+    "findReferences": {
+      "label": "Najít reference",
+      "keywords": "reference použití symbol"
+    },
+    "renameSymbol": {
+      "label": "Přejmenovat symbol",
+      "keywords": "přejmenovat symbol refaktoring"
+    },
+    "migrateToTypst": {
+      "label": "Převést na projekt Typst",
+      "keywords": "typst převést migrace latex projekt nový"
+    },
+    "typstMigrationReport": {
+      "label": "Zobrazit zprávu o převodu do formátu Typst",
+      "keywords": "typst převést migrace zpráva latex"
+    },
+    "present": {
+      "label": "Prezentovat snímky",
+      "keywords": "prezentovat snímky prezentace celá obrazovka beamer touying polylux poznámky přednášejícího pdfpc"
+    },
+    "presentWithPresenter": {
+      "label": "Prezentovat snímky se zobrazením přednášejícího",
+      "keywords": "prezentovat snímky zobrazení přednášejícího poznámky přednášejícího časovač další snímek"
+    },
+    "zenMode": {
+      "keywords": "bez rušení soustředění celá obrazovka skrýt rozhraní minimalistický psaní",
+      "label": "Přepnout režim Zen"
+    },
+    "togglePreview": {
+      "keywords": "pdf náhled zobrazit skrýt rozdělit jen editor",
+      "label": "Přepnout náhled PDF"
+    },
+    "swapEditorPreview": {
+      "keywords": "prohodit editor náhled pdf strany panel pořadí rozvržení",
+      "label": "Prohodit editor a náhled"
+    },
+    "movePaneToEdge": {
+      "bottom": "Přesunout {{pane}} k dolnímu okraji",
+      "keywords": "přesunout panel okraj ukotvit strana rozdělit naskládat rozvržení",
+      "left": "Přesunout {{pane}} k levému okraji",
+      "right": "Přesunout {{pane}} k pravému okraji",
+      "top": "Přesunout {{pane}} k hornímu okraji"
+    },
+    "paneNames": {
+      "assistant": "panel asistenta",
+      "editor": "editor",
+      "pdf": "náhled",
+      "sidebar": "postranní panel",
+      "terminal": "terminál"
+    },
+    "resetPaneLayout": {
+      "keywords": "obnovit rozvržení panelů pořadí přesunout panely postranní panel asistent editor náhled terminál výchozí",
+      "label": "Obnovit uspořádání panelů ve všech projektech"
+    },
+    "saveLayout": {
+      "keywords": "uložit rozvržení vlastní uspořádání panely velikosti název",
+      "label": "Uložit aktuální rozvržení"
+    },
+    "applySavedLayout": {
+      "keywords": "rozvržení uložené vlastní uspořádání panely přepnout použít",
+      "label": "Rozvržení: {{name}}"
+    },
+    "zoomIn": {
+      "keywords": "zvětšit větší lupa",
+      "label": "Přiblížit"
+    },
+    "zoomOut": {
+      "keywords": "zmenšit menší",
+      "label": "Oddálit"
+    },
+    "resetZoom": {
+      "keywords": "skutečná velikost 100",
+      "label": "Obnovit přiblížení"
+    },
+    "zoteroAddMissing": {
+      "label": "Přidat chybějící citace z knihovny Zotero",
+      "keywords": "zotero chybějící citace nedefinované klíče bibliografie oprava"
+    },
+    "zoteroUpdate": {
+      "label": "Aktualizovat záznamy .bib z knihovny Zotero",
+      "keywords": "zotero aktualizovat obnovit bibliografie záznamy změněné"
+    },
+    "zoteroSync": {
+      "label": "Synchronizovat knihovnu Zotero",
+      "keywords": "zotero synchronizovat obnovit knihovna"
+    },
+    "insertFileLink": {
+      "label": "Vložit odkaz na soubor",
+      "keywords": "odkaz soubor cesta poznámka"
+    },
+    "projectNotes": {
+      "open": "Otevřít poznámky k tomuto projektu",
+      "newShared": "Nová poznámka projektu",
+      "newPersonal": "Nová osobní poznámka k tomuto projektu",
+      "keywords": "poznámky výzkum propojený související projekt"
+    },
+    "notes": {
+      "label": "Otevřít Poznámky",
+      "keywords": "poznámky poznámka zápisník znalosti nápady výzkum deník notes notebook knowledge ideas research journal"
+    },
+    "notesQuickCapture": {
+      "label": "Rychlý záznam",
+      "keywords": "rychlý záznam zapsat poznámka doručené dnes quick capture jot note inbox today"
+    }
+  },
+  "community": {
+    "discordOnline": "{{online}} online",
+    "discordOnlineAria": "Právě online na Discordu: {{online}}",
+    "followOnX": "Sledujte nás na X",
+    "joinDiscord": "Přidat se na Discord"
+  },
+  "compile": {
+    "autoCompile": {
+      "off": "Vypnuto",
+      "on": "Zapnuto",
+      "title": "Automatická kompilace",
+      "help": "Zkompiluje dokument několik sekund poté, co přestanete psát. Otevřený soubor se nejprve uloží.",
+      "typstHelp": "Typst běží na pozadí a aktualizuje PDF chvíli poté, co přestanete psát. Když je tato volba zapnutá, otevřený soubor se ukládá sám.",
+      "typstStarting": "Spouští se Typst",
+      "typstRestarting": "Typst se restartuje",
+      "typstFailed": "Typst se po opakovaných chybách zastavil. Úpravou souboru jej znovu spustíte."
+    },
+    "compile": "Kompilovat",
+    "compiler": {
+      "auto": "Automaticky <note>[systémový TeX]</note>",
+      "help": "Tectonic je vestavěný a nepotřebuje žádné nastavení. Ostatní volby spouštějí systémový TeX, který umí číst místní soubory dostupné vašemu účtu, proto je používejte jen u důvěryhodných projektů. Automatická volba vybere překladač podle zdroje. pdfLaTeX odpovídá většině šablon časopisů. XeLaTeX a LuaLaTeX přidávají systémová písma a Unicode. upLaTeX a pLaTeX překládají japonské dokumenty.",
+      "lualatex": "LuaLaTeX <note>[systémový TeX]</note>",
+      "pdflatex": "pdfLaTeX <note>[systémový TeX]</note>",
+      "platex": "pLaTeX <note>[systémový TeX]</note>",
+      "tectonic": "Tectonic <note>[vestavěný]</note>",
+      "title": "Překladač (tento projekt)",
+      "uplatex": "upLaTeX <note>[systémový TeX]</note>",
+      "xelatex": "XeLaTeX <note>[systémový TeX]</note>"
+    },
+    "errors": {
+      "continue": "Zkusit kompilovat i přes chyby",
+      "stop": "Zastavit u první chyby",
+      "title": "Chování při chybách kompilace"
+    },
+    "fromScratch": "Kompilovat znovu od začátku",
+    "mode": {
+      "fast": "Rychlý <note>[koncept]</note>",
+      "normal": "Normální",
+      "title": "Režim kompilace"
+    },
+    "options": "Možnosti kompilace",
+    "recompile": "Kompilovat znovu",
+    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "stop": "Zastavit kompilaci",
+    "syntax": {
+      "check": "Zkontrolovat syntaxi před kompilací",
+      "skip": "Nekontrolovat syntaxi",
+      "title": "Kontroly syntaxe"
+    },
+    "texRootBroken": "% !TEX root v {{file}} odkazuje na chybějící soubor ({{target}})",
+    "texRootLabel": "TEX root",
+    "texRootName": "kořen: {{name}}",
+    "texRootNotTex": "% !TEX root v {{file}} odkazuje na {{target}}, což není soubor LaTeX",
+    "texRootOverride": "kořen: {{path}} (nastaveno pomocí % !TEX root v {{file}})",
+    "typstVersion": {
+      "title": "Verze Typst (tento projekt)",
+      "help": "Připněte verzi, aby výstup tohoto projektu zůstal stejný, i když Oleafly aktualizuje Typst. Výchozí volba se řídí verzí zvolenou v Nastavení. Chcete-li instalovat verze nebo vyzkoušet projekt na novější verzi, otevřete Nastavení → Enginy → Typst.",
+      "default": "Výchozí ({{version}})",
+      "defaultPlain": "Výchozí",
+      "builtIn": "[vestavěný]",
+      "system": "[systémový]",
+      "missing": "[nenainstalováno]",
+      "switchFailed": "Verzi Typst se nepodařilo změnit."
+    },
+    "typstFonts": {
+      "title": "Písma (tento projekt)",
+      "help": "Typst čte písma ze složky fonts v projektu a ze složek uvedených pod font_paths v project.json. Jen s písmy projektu nezávisí PDF na písmech nainstalovaných v tomto počítači. V Nastavení dokumentu uvidíte písma, která Typst dokáže najít.",
+      "systemFonts": "Používat systémová písma",
+      "projectOnly": "Jen písma projektu",
+      "unsupported": "Vyžaduje novější Typst",
+      "saveFailed": "Nastavení písma se nepodařilo uložit."
+    },
+    "typstBuild": {
+      "title": "Sestavení (tento projekt)",
+      "help": "Reprodukovatelné sestavení používá jen písma projektu a datum PDF nastaví podle posledního commitu. Stejné zdroje pak dají stejné PDF na každém počítači.",
+      "standard": "Standardní sestavení",
+      "reproducible": "Reprodukovatelné sestavení",
+      "saveFailed": "Nastavení sestavení se nepodařilo uložit."
+    },
+    "typstVariant": {
+      "title": "Varianta (tento projekt)",
+      "help": "Varianta předává do sys.inputs vlastní hodnoty, například pro koncept nebo finální verzi do tisku. Vybraná varianta zůstává v tomto počítači. Varianty přidáte nebo upravíte v Nastavení dokumentu.",
+      "none": "Bez varianty"
+    },
+    "typEngine": {
+      "title": "Engine (tento projekt)",
+      "help": "Typst zkompiluje dokument tak, jak je napsaný. Calepin navíc spustí kód v dokumentu a výsledky vloží do PDF.",
+      "typst": "Typst <note>[vestavěný]</note>",
+      "calepin": "Calepin <note>[spouští kód]</note>",
+      "calepinMissing": "Calepin <note>[není nainstalován]</note>",
+      "installCalepin": "Nainstalovat Calepin…"
+    },
+    "code": {
+      "title": "Kód (tento počítač)",
+      "help": "Quarto a Calepin mohou spouštět kód v jazycích R, Python a Julia, který tento projekt obsahuje. Kód běží s vašimi oprávněními, proto ho povolte jen u projektu, kterému důvěřujete. Volba platí jen pro tento počítač.",
+      "off": "Vypnuto",
+      "run": "Spouštět kód v tomto počítači"
+    },
+    "sharedViewer": "Ve sdíleném projektu mohou tato nastavení měnit jen vlastníci a editoři."
+  },
+  "datePicker": {
+    "placeholder": "Vyberte datum"
+  },
+  "monthPicker": {
+    "label": "Vyberte měsíc",
+    "previousYear": "Předchozí rok",
+    "nextYear": "Další rok"
+  },
+  "devMenu": {
+    "inspect": "Prozkoumat",
+    "refreshApp": "Obnovit aplikaci"
+  },
+  "dock": {
+    "assistant": {
+      "hide": "Skrýt asistenta AI",
+      "show": "Zobrazit asistenta AI"
+    },
+    "settings": "Nastavení",
+    "sidebar": {
+      "hide": "Skrýt postranní panel ({{shortcut}})",
+      "show": "Zobrazit postranní panel ({{shortcut}})"
+    },
+    "terminal": {
+      "hide": "Skrýt terminál ({{shortcut}})",
+      "show": "Zobrazit terminál ({{shortcut}})"
+    }
+  },
+  "enginePicker": {
+    "descriptionCompileFailure": "Poslední kompilace narazila na známé omezení vestavěného enginu Tectonic. Zvolte, jak se má tento projekt kompilovat. Volba se uloží do projektu, takže spolupracovníci dostanou stejné nastavení.",
+    "descriptionImportScan": "Kontrola importu našla funkce, které vestavěný engine Tectonic neřídí. Zvolte, jak se má tento projekt kompilovat. Volba se uloží do projektu, takže spolupracovníci dostanou stejné nastavení.",
+    "descriptionTexMissing": "Tento projekt se teď kompiluje pomocí latexmk a tento počítač ho zatím spustit neumí. Oleafly může TinyTeX nainstalovat za vás, nebo se můžete vrátit k vestavěnému enginu Tectonic.",
+    "engineNames": {
+      "latexmk": "latexmk",
+      "pdflatexViaLatexmk": "pdfLaTeX přes latexmk"
+    },
+    "findingNotes": {
+      "epsFile": "Kompilace se zastavila u {{file}}.",
+      "missingFiles": "Kompilace nenašla {{files}}.",
+      "mirrorStatus": "Zrcadlo vrátilo HTTP {{status}}."
+    },
+    "findings": {
+      "biblatex-biber": {
+        "title": "Bibliografie používá biblatex a Biber",
+        "detail": "Tento projekt potřebuje Biber k sestavení seznamu literatury. Oleafly dodává Biber, který odpovídá jeho vestavěnému enginu. Pokud po kompilaci citace zůstanou jako „?“, zkontrolujte v protokolu poznámku o Biberu."
+      },
+      "bundle-fetch-failed": {
+        "title": "Stažení balíčků TeXu selhalo",
+        "detail": "Oleafly nedokázal stáhnout balíčky TeXu ze svého zrcadla, takže kompilace se k vašemu dokumentu vůbec nedostala. Zkontrolujte připojení a spusťte kompilaci znovu. Stahování naváže tam, kde skončilo."
+      },
+      "cjk-pdftex-package": {
+        "title": "CJKutf8 potřebuje pdfLaTeX",
+        "detail": "CJKutf8 a CJK fungují jen s pdfLaTeXem. S vestavěným enginem (XeTeX) se dokument sice zkompiluje, ale jeho čínský, japonský nebo korejský text v PDF chybí. Přepněte na pdfLaTeX v systémovém TeXu, nebo balíček nahraďte balíčkem xeCJK."
+      },
+      "class-compat": {
+        "title": "Třída dokumentu naráží na limity enginu",
+        "detail": "Chyby kompilace pocházejí z třídy nebo souboru stylu, ne z vašeho dokumentu. Třídy nakladatelů často závisejí na nástrojích nebo chování pdfTeXu, které vestavěný engine nemá. latexmk kompiluje s úplnou distribucí TeXu."
+      },
+      "eps-image": {
+        "title": "Obrázky EPS potřebují převodník",
+        "detail": "Vestavěný engine neumí umístit obrázky EPS. Převeďte je do PDF pomocí epstopdf nebo Inkscapu, nebo přepněte na pdfLaTeX v systémovém TeXu, který EPS převádí přes Ghostscript."
+      },
+      "fontspec": {
+        "title": "Vlastní písma (fontspec)",
+        "detail": "fontspec potřebuje pojmenovaná písma nainstalovaná v tomto počítači. Písma, která byla součástí online editoru, tady mohou chybět."
+      },
+      "glossaries-index": {
+        "title": "Nástroj pro glosář nebo rejstřík",
+        "detail": "glossaries a makeindex potřebují další běh makeindexu, xindy nebo bib2gls, což vestavěný engine neumí."
+      },
+      "hyperref-pdftex-driver": {
+        "title": "hyperref je nastaven na ovladač pdfTeX",
+        "detail": "Tato třída nebo preambule vynucuje ovladač pdftex balíčku hyperref, který vestavěný engine použít nemůže. Přepněte na pdfLaTeX v systémovém TeXu, nebo odstraňte volbu pdftex, aby si hyperref vybral ovladač sám."
+      },
+      "minted": {
+        "title": "minted potřebuje shell escape a Pygments",
+        "detail": "Výpisy kódu s minted potřebují systémovou distribuci TeXu a pygmentize. Přepněte na systémový LaTeX a pak v tomto počítači povolte externí příkazy, jen pokud důvěřujete každému souboru projektu."
+      },
+      "missing-sty-on-bundled-engine": {
+        "title": "Ve vestavěné sadě chybí balíček",
+        "detail": "Něco, co tento projekt načítá, není ve vestavěné sadě TeXu. Pokud soubor patřil k vaší šabloně, přidejte jej do projektu, nebo přepněte na systémový TeX a nainstalujte balíček z TeX Live."
+      },
+      "pdftex-only": {
+        "title": "Balíčky pro pdfTeX",
+        "detail": "Vestavěný engine vychází z XeTeXu a tento projekt spoléhá na balíčky či příkazy, které fungují jen s pdfTeXem. latexmk kompiluje skutečným pdfLaTeXem."
+      },
+      "pythontex": {
+        "title": "PythonTeX",
+        "detail": "PythonTeX potřebuje svého pomocníka z aktivní systémové distribuce TeXu. Přepněte na systémový LaTeX a pak v tomto počítači povolte externí příkazy, jen pokud důvěřujete každému souboru projektu."
+      },
+      "shell-escape": {
+        "title": "Příkazy shell escape",
+        "detail": "Zdroj používá \\write18 nebo jiný shell escape. Přepněte na systémový LaTeX a pak v tomto počítači povolte externí příkazy, jen pokud důvěřujete každému souboru projektu a jsou nainstalované nástroje, které potřebuje."
+      }
+    },
+    "recommended": "Doporučeno",
+    "shellEscape": {
+      "included": "Tím projektu zároveň povolíte spouštět externí příkazy, které potřebuje. LaTeX pak může spouštět libovolné programy s vašimi oprávněními, proto to udělejte jen u projektu, kterému důvěřujete."
+    },
+    "shellEscapeFailed": "Přístup k externím příkazům se nepodařilo změnit.",
+    "switchFailed": "Engine kompilace se nepodařilo přepnout.",
+    "switched": "Tento projekt se teď kompiluje enginem {{engine}}.",
+    "switchedAfterInstall": "TinyTeX byl nainstalován. Tento projekt se teď kompiluje enginem {{engine}}.",
+    "systemTex": {
+      "found": "V tomto počítači byla nalezena distribuce TeX. Systémový TeX umí číst místní soubory dostupné vašemu účtu, proto jej používejte jen u projektů, kterým věříte. TeX Live dál spouští pomocníky ze svého vlastního seznamu, například převod EPS.",
+      "missing": "V tomto počítači nebyla nalezena žádná distribuce TeX ({{names}}).",
+      "switchPdflatex": "Přepnout na pdfLaTeX a kompilovat znovu",
+      "title": "Použít můj systémový LaTeX (latexmk)",
+      "titlePdflatex": "Použít pdfLaTeX z mého systémového LaTeXu (latexmk)",
+      "use": "Použít systémový LaTeX"
+    },
+    "tectonic": {
+      "description": "Bez nastavování, funguje offline. Stačí na běžný LaTeX a nejrozšířenější balíčky.",
+      "keep": "Ponechat Tectonic",
+      "switchBack": "Přepnout zpět na Tectonic",
+      "title": "Zůstat u Tectonicu",
+      "withFailures_one": "Bez nastavování, funguje offline. Problém výše nezmizí.",
+      "withFailures_few": "Bez nastavování, funguje offline. Problémy výše nezmizí.",
+      "withFailures_many": "Bez nastavování, funguje offline. Problémy výše nezmizí.",
+      "withFailures_other": "Bez nastavování, funguje offline. Problémy výše nezmizí."
+    },
+    "tinytex": {
+      "description": "Nainstaluje kompaktní TeX Live bez nutnosti práv správce. Základní stažení má asi 250 MB. Šablony časopisů mohou později dotáhnout další balíčky, dohromady zhruba do 1 GB.",
+      "download": "Stáhnout a používat TinyTeX",
+      "resume": "Pokračovat ve stahování (hotovo {{megabytes}} MB)",
+      "title": "Stáhnout TinyTeX"
+    },
+    "titleCompileFailure": "Tato kompilace potřebuje víc než vestavěný engine",
+    "titleImportScan": "Tento projekt potřebuje víc než vestavěný engine",
+    "titleTexMissing": "Tento překladač potřebuje funkční distribuci TeXu"
+  },
+  "shellCommands": {
+    "allow": "Povolit externí příkazy",
+    "banner": "Tento dokument při kompilaci spouští externí příkazy a tento projekt je blokuje. Povolte je jen tehdy, pokud důvěřujete každému souboru v projektu."
+  },
+  "codeExecution": {
+    "allow": "Povolit kód v tomto projektu",
+    "needed": "Tento dokument musí při sestavení spustit svůj kód a kód je pro tento projekt vypnutý. Kód povolte jen tehdy, pokud důvěřujete každému souboru v projektu.",
+    "skipped": "Kód v tomto dokumentu se nespustil, protože kód je pro tento projekt vypnutý. Kód povolte jen tehdy, pokud důvěřujete každému souboru v projektu.",
+    "storedResults": "PDF zobrazuje výsledky kódu uložené z dřívějšího spuštění, protože kód je pro tento projekt vypnutý. Kód povolte jen tehdy, pokud důvěřujete každému souboru v projektu."
+  },
+  "typstCjkFonts": {
+    "message": "Tento dokument obsahuje čínský, japonský nebo korejský text, který žádné písmo v tomto počítači nedokáže zobrazit, a proto v PDF chybí.",
+    "download": "Stáhnout písma",
+    "downloadSize": "Stáhnout písma ({{size}})",
+    "downloading": "Stahují se písma"
+  },
+  "errorBoundary": {
+    "copyDiagnostics": "Kopírovat diagnostiku",
+    "description": "Oleafly narazil na neočekávanou chybu a nedokázal tuto obrazovku vykreslit. Soubory vašeho projektu zůstávají na disku. Podrobnosti diagnostiky najdete níže.",
+    "halted": "Zastaveno",
+    "logSaved": "Protokol uložen do <path>{{path}}</path>",
+    "reload": "Znovu načíst Oleafly",
+    "report": "Nahlásit na GitHubu",
+    "runtimeError": "Chyba za běhu",
+    "specimen": {
+      "diagramLabel": "Dekorativní schéma vzorku",
+      "layer": "VRSTVA {{current}}/{{total}}",
+      "specimen": "VZOREK:",
+      "transversePlane": "PŘÍČNÝ ŘEZ",
+      "veinDensity": "HUSTOTA ŽILEK:"
+    },
+    "specimenViewer": "Prohlížeč vzorků",
+    "stackTrace": "Výpis zásobníku",
+    "surfaceCrashed": "{{surface}} spadl.",
+    "surfaceCrashedAgain": "{{surface}} spadl znovu. Znovu načtěte Oleafly a začněte načisto.",
+    "surfaceClosed": "Okno narazilo na chybu a zavřelo se. Podrobnosti jsou uložené v protokolu.",
+    "surfaces": {
+      "aiAssistant": "Asistent AI",
+      "assistantPanel": "Panel asistenta",
+      "chat": "Chat",
+      "diagramComposer": "Skladatel diagramů",
+      "editor": "Editor",
+      "pdfPreview": "Náhled PDF",
+      "researchAssistant": "Výzkumný asistent",
+      "terminalDock": "Dok terminálu",
+      "library": "Panel knihovny",
+      "tool": "Nástroj"
+    },
+    "title": "Něco se pokazilo"
+  },
+  "folderUnavailable": {
+    "missing": {
+      "title": "Tato složka není dostupná.",
+      "body": "Znovu připojte disk nebo složku najděte. Otevřené soubory tu zůstávají a Oleafly nebude ukládat ani kompilovat, dokud se složka nevrátí."
+    },
+    "replaced": {
+      "title": "Tato složka byla nahrazena.",
+      "body": "Na jejím místě je teď jiná složka. Oleafly přestal ukládat, aby tam nic nepřepsal."
+    },
+    "permissionDenied": {
+      "title": "Oleafly tuto složku nemůže otevřít.",
+      "body": "Zkontrolujte oprávnění složky a zkuste to znovu. Otevřené soubory tu zůstávají."
+    },
+    "locate": "Najít",
+    "useThisFolder": "Použít tuto složku",
+    "saveCopy": "Uložit kopii",
+    "tryAgain": "Zkusit znovu",
+    "savedCopy": "Otevřené soubory byly uloženy do {{folder}}."
+  },
+  "home": {
+    "ariaLabel": "Domů",
+    "label": "Domů",
+    "tooltip": "Zpět do knihovny projektů"
+  },
+  "importDestination": {
+    "scansGoTo": "Skeny se odesílají do {{provider}}"
+  },
+  "keys": {
+    "enter": "Enter",
+    "esc": "esc"
+  },
+  "mcpActivity": {
+    "clearLog": "Vymazat protokol",
+    "clearLogAriaLabel": "Vymazat protokol MCP",
+    "live": "Běží",
+    "off": "Vypnuto",
+    "openSettings": "Otevřít nastavení MCP",
+    "serverOff": "Server MCP je vypnutý.",
+    "timeWithDuration": "{{time}} · {{ms}} ms",
+    "toolsTitle": "Nástroje dostupné přes MCP",
+    "waiting": "Čeká se na externí agenty…",
+    "waitingHint": "Nástroje volané přes MCP (Claude, Cursor, Grok, …) se tu objeví živě."
+  },
+  "omnibar": {
+    "bookmarked": "Se záložkou",
+    "createProject": "Vytvořit nový projekt",
+    "groups": {
+      "action": "Akce",
+      "documents": "Dokumenty",
+      "notes": "Poznámky",
+      "references": "Reference"
+    },
+    "label": "Hledat",
+    "noMatches": "Nebyly nalezeny žádné shody",
+    "openReferences": "Otevřít reference tohoto projektu",
+    "placeholder": "Hledejte projekty, dokumenty, nebo napište / pro příkazy…",
+    "placeholderDocuments": "Hledat uvnitř dokumentů…",
+    "placeholderNotes": "Hledat v poznámkách a blocích v nich…",
+    "placeholderProjects": "Hledat projekty podle názvu, enginu, druhu, data nebo metadat…",
+    "referencesNeedProject": "Nejprve otevřete projekt, abyste mohli procházet jeho reference.",
+    "slash": {
+      "create": "otevřít galerii šablon",
+      "docs": "hledat uvnitř dokumentů",
+      "notes": "hledat v poznámkách a blocích v nich",
+      "projects": "hledat ve vašich projektech",
+      "refs": "otevřít reference tohoto projektu",
+      "settings": "otevřít nastavení",
+      "theme": "přepnout barevný motiv"
+    },
+    "tryCommand": "Zkuste příkaz",
+    "unknownCommand": "Neznámý příkaz. Napište / a uvidíte dostupné příkazy."
+  },
+  "openedFolder": {
+    "picker": {
+      "askTitle": "Který dokument má Oleafly kompilovat?",
+      "askDescription": "Tato složka obsahuje více dokumentů. Vyberte hlavní. Později ho můžete změnit.",
+      "askDescriptionOne": "Tato složka obsahuje jeden dokument. Otevřete ho jako hlavní, nebo jen procházejte soubory. Později ho můžete změnit.",
+      "listLabel": "Dokumenty v této složce",
+      "open": "Otevřít",
+      "browse": "Jen procházet soubory",
+      "bestMatch": "Nejlepší shoda",
+      "empty": "Oleafly tu nenašel žádné dokumenty. Klikněte pravým tlačítkem na soubor ve stromu souborů a zvolte Nastavit jako hlavní dokument.",
+      "truncated": "Tato složka je velká, a tak Oleafly přestal hledat dříve. Některé dokumenty nemusí být v seznamu.",
+      "openFailed": "{{path}} se nepodařilo nastavit jako hlavní dokument."
+    },
+    "kind": {
+      "document": "Dokument",
+      "book": "Kniha",
+      "presentation": "Prezentace",
+      "poster": "Plakát",
+      "standalone": "Samostatný obrázek",
+      "typst": "Typst",
+      "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Poznámkový blok Calepin",
+      "unknown": "Jiné"
+    },
+    "reason": {
+      "declared": "Označen jako hlavní soubor",
+      "top_level": "V kořenové složce",
+      "named_main": "Jmenuje se main",
+      "named_after_folder": "Pojmenován podle své složky",
+      "includes_files": "Vkládá další soubory",
+      "has_bibliography": "Obsahuje bibliografii",
+      "no_begin_document": "Bez \\begin{document}",
+      "standalone_figure": "Samostatný obrázek",
+      "placeholder": "Ještě není stažen"
+    },
+    "noMain": "Zatím tu není hlavní dokument. Vyberte soubor a zvolte Nastavit jako hlavní dokument.",
+    "trust": {
+      "banner": "Oleafly v této složce omezil některé funkce. Důvěřovat této složce a zapnout Git, terminál, agenty a shell escape?",
+      "trustFolder": "Důvěřovat této složce",
+      "trustParent": "Důvěřovat nadřazené složce",
+      "trustRepository": "Důvěřovat repozitáři",
+      "hide": "Skrýt",
+      "terminal": "Hooky Gitu a nastavení repozitáře jsou v tomto terminálu vypnuté, dokud složce nebudete důvěřovat.",
+      "terminalReopen": "Tento terminál se spustil dřív, než jste složce začali důvěřovat. Otevřete ho znovu, aby se zapnuly hooky Gitu.",
+      "reopenTerminal": "Znovu otevřít terminál",
+      "failed": "Složku se nepodařilo označit jako důvěryhodnou."
+    },
+    "readOnly": {
+      "banner": "Tato složka je jen pro čtení. Můžete kompilovat, ale úpravy nepůjde uložit.",
+      "copy": "Zkopírovat do knihovny",
+      "copied": "Oleafly zkopíroval tuto složku do vaší knihovny. Teď upravujete kopii."
+    },
+    "sync": {
+      "syncsWith": "Synchronizuje se se službou {{service}}",
+      "cloudStorage": "Synchronizuje se s cloudovou službou",
+      "services": {
+        "icloud_drive": "iCloud Drive",
+        "one_drive": "OneDrive",
+        "dropbox": "Dropbox",
+        "google_drive": "Disk Google",
+        "box": "Box"
+      }
+    }
+  },
+  "projectSearch": {
+    "hint": "Hledejte napříč soubory tohoto projektu.",
+    "noResults": "Žádné výsledky.",
+    "placeholder": "Najít v projektu…",
+    "title": "Hledání"
+  },
+  "quitGuard": {
+    "failure": {
+      "descriptionQuit": "{{reason}} Vaše neuložené změny zůstávají otevřené. Zůstaňte a problém vyřešte, nebo aplikaci přesto ukončete a o změny přijďte.",
+      "descriptionReload": "{{reason}} Vaše neuložené změny zůstávají otevřené. Zůstaňte a problém vyřešte, nebo aplikaci přesto znovu načtěte a o změny přijďte.",
+      "descriptionRestart": "{{reason}} Vaše neuložené změny zůstávají otevřené. Zůstaňte a problém vyřešte, nebo aplikaci přesto restartujte a o změny přijďte.",
+      "quitAnyway": "Přesto ukončit",
+      "reloadAnyway": "Přesto znovu načíst",
+      "restartAnyway": "Přesto restartovat",
+      "stay": "Zůstat",
+      "title": "Některé soubory se nepodařilo uložit"
+    },
+    "flushTimeout": "Ukládání neskončilo do 5 sekund.",
+    "installing": {
+      "description": "Ukládají se vaše soubory a instaluje se aktualizace. Oleafly se restartuje, jakmile bude hotovo.",
+      "title": "Připravuje se restart"
+    }
+  },
+  "rail": {
+    "files": "Průzkumník",
+    "mcp": "Aktivita MCP",
+    "pendingBadge_one": "{{count}} čeká",
+    "pendingBadge_few": "{{count}} čekají",
+    "pendingBadge_many": "{{count}} čeká",
+    "pendingBadge_other": "{{count}} čeká",
+    "preflight": "Předletové kontroly",
+    "references": "Reference a citace",
+    "research": "Výzkumný prostor",
+    "search": "Hledat v projektu",
+    "sourceControl": "Správa verzí",
+    "withShortcut": "{{label}} ({{shortcut}})",
+    "notes": "Poznámky"
+  },
+  "remoteMenu": {
+    "accountLabel": "{{login}} na {{host}}",
+    "actions": "Akce repozitáře",
+    "copyRepositoryLink": "Zkopírovat odkaz na repozitář",
+    "openOnHost": "Otevřít na {{host}}",
+    "settings": "Nastavení hostingu Git",
+    "signedInAs": "Přihlášeno k {{host}} jako {{login}}"
+  },
+  "renameDialog": {
+    "close": "Zavřít dialog přejmenování",
+    "collision": "{{kind}} s názvem „{{name}}“ už existuje.",
+    "commit": "Potvrdit přejmenování",
+    "newName": "Nový název",
+    "planFiles_one": "{{count}} soubor",
+    "planFiles_few": "{{count}} soubory",
+    "planFiles_many": "{{count}} souboru",
+    "planFiles_other": "{{count}} souborů",
+    "planSummary_one": "{{count}} úprava · $t(shell:renameDialog.planFiles, { \"count\": {{files}} })",
+    "planSummary_few": "{{count}} úpravy · $t(shell:renameDialog.planFiles, { \"count\": {{files}} })",
+    "planSummary_many": "{{count}} úpravy · $t(shell:renameDialog.planFiles, { \"count\": {{files}} })",
+    "planSummary_other": "{{count}} úprav · $t(shell:renameDialog.planFiles, { \"count\": {{files}} })",
+    "symbolKinds": {
+      "atuse": "reference",
+      "bibentry": "záznam bibliografie",
+      "cite": "citace",
+      "environment": "prostředí",
+      "envuse": "použití prostředí",
+      "file": "soubor",
+      "glossary": "položka glosáře",
+      "glossaryuse": "použití glosáře",
+      "inputedge": "vložení",
+      "label": "návěští",
+      "macro": "makro",
+      "macrouse": "použití makra",
+      "ref": "reference",
+      "section": "sekce",
+      "theorem": "věta"
+    },
+    "title": "Přejmenovat <symbol>{{name}}</symbol>"
+  },
+  "settings": {
+    "close": "Zavřít nastavení",
+    "data": {
+      "danger": {
+        "confirmDeleteAllAction": "Smazat všechny projekty",
+        "confirmDeleteAllDescription": "Každý aktuální projekt se přesune do koše včetně svých souborů a historie Git. Projekty pak můžete obnovovat jednotlivě.",
+        "confirmDeleteAllTitle_one": "Smazat {{count}} projekt?",
+        "confirmDeleteAllTitle_few": "Smazat všechny {{count}} projekty?",
+        "confirmDeleteAllTitle_many": "Smazat všech {{count}} projektů?",
+        "confirmDeleteAllTitle_other": "Smazat všech {{count}} projektů?",
+        "deleteAll": "Smazat všechny projekty",
+        "deleteAllAction": "Smazat vše",
+        "deleteAllDescription": "Přesune každý projekt do koše. Nic se trvale nesmaže.",
+        "deleting": "Maže se…",
+        "moveFailed": "Projekty se nepodařilo přesunout do koše.",
+        "movePartial_one": "{{count}} projekt byl přesunut do koše. Ostatní přesunuty nebyly.",
+        "movePartial_few": "{{count}} projekty byly přesunuty do koše. Ostatní přesunuty nebyly.",
+        "movePartial_many": "{{count}} projektu bylo přesunuto do koše. Ostatní přesunuty nebyly.",
+        "movePartial_other": "{{count}} projektů bylo přesunuto do koše. Ostatní přesunuty nebyly.",
+        "movedCount_one": "{{count}} projekt byl přesunut do koše.",
+        "movedCount_few": "{{count}} projekty byly přesunuty do koše.",
+        "movedCount_many": "{{count}} projektu bylo přesunuto do koše.",
+        "movedCount_other": "{{count}} projektů bylo přesunuto do koše.",
+        "title": "Nebezpečná zóna"
+      },
+      "gitHostingHint": "Chcete-li projekt zálohovat nebo synchronizovat mezi zařízeními, propojte ho s repozitářem Git a ve správě verzí použijte <push>Odeslat</push> / <pull>Stáhnout</pull>. <setup>Nastavit hosting Git →</setup>",
+      "localFirst": "Oleafly je především místní. Všechny projekty leží na vašem disku:",
+      "plainFolders": "Každý projekt je obyčejná složka. Historie Git je volitelná a nic neopustí váš počítač, dokud to neodešlete na server Git.",
+      "recycleBin": {
+        "clearAll": "Vysypat koš",
+        "clearFailed": "Koš se nepodařilo vysypat.",
+        "clearPartial_one": "Trvale smazán {{count}} projekt. Ostatní zůstaly v koši.",
+        "clearPartial_few": "Trvale smazány {{count}} projekty. Ostatní zůstaly v koši.",
+        "clearPartial_many": "Trvale smazáno {{count}} projektu. Ostatní zůstaly v koši.",
+        "clearPartial_other": "Trvale smazáno {{count}} projektů. Ostatní zůstaly v koši.",
+        "clearedCount_one": "Trvale byl smazán {{count}} projekt.",
+        "clearedCount_few": "Trvale byly smazány {{count}} projekty.",
+        "clearedCount_many": "Trvale bylo smazáno {{count}} projektu.",
+        "clearedCount_other": "Trvale bylo smazáno {{count}} projektů.",
+        "clearing": "Vysypává se…",
+        "confirmClearAction": "Vysypat koš",
+        "confirmClearDescription": "Trvale se smaže každý projekt, který je právě v koši, včetně jeho souborů a historie Git. Tuto akci nelze vrátit zpět.",
+        "confirmClearTitle_one": "Odstranit {{count}} projekt z koše?",
+        "confirmClearTitle_few": "Odstranit {{count}} projekty z koše?",
+        "confirmClearTitle_many": "Odstranit {{count}} projektu z koše?",
+        "confirmClearTitle_other": "Odstranit {{count}} projektů z koše?",
+        "confirmDeleteAction": "Trvale smazat",
+        "confirmDeleteDescription": "Odebere z koše projekt, jeho soubory i jeho historii Git. Tuto akci nelze vrátit zpět.",
+        "confirmDeleteTitle": "Trvale smazat „{{name}}“?",
+        "deleteFailed": "Projekt „{{name}}“ se nepodařilo trvale smazat.",
+        "deleteOne": "Trvale smazat {{name}}",
+        "deleted": "Projekt „{{name}}“ byl trvale smazán.",
+        "deletedAt": "Smazáno {{date}} · {{size}}",
+        "empty": "Koš je prázdný.",
+        "loading": "Načítá se koš…",
+        "restore": "Obnovit",
+        "restoreFailed": "Projekt „{{name}}“ se nepodařilo obnovit.",
+        "restored": "Projekt „{{name}}“ byl obnoven.",
+        "size": "{{size}} · bez automatického úklidu",
+        "subtitle": "Smazané projekty tu zůstanou, dokud je neodstraníte",
+        "title": "Koš"
+      },
+      "reveal": "Zobrazit složku projektů ve Finderu",
+      "storage": {
+        "calculating": "Počítá se využití úložiště…",
+        "desktopOnly": "Podrobnosti o úložišti jsou k dispozici v desktopové aplikaci.",
+        "error": "Podrobnosti o úložišti se nepodařilo spočítat.",
+        "linkedFolders_one": "{{size}} výstupu sestavení a nastavení pro {{count}} otevřenou složku",
+        "linkedFolders_few": "{{size}} výstupu sestavení a nastavení pro {{count}} otevřené složky",
+        "linkedFolders_many": "{{size}} výstupu sestavení a nastavení pro {{count}} otevřené složky",
+        "linkedFolders_other": "{{size}} výstupu sestavení a nastavení pro {{count}} otevřených složek",
+        "refresh": "Obnovit využití úložiště",
+        "stats": {
+          "files": "Soubory",
+          "folders_one": "{{count}} složka",
+          "folders_few": "{{count}} složky",
+          "folders_many": "{{count}} složky",
+          "folders_other": "{{count}} složek",
+          "images": "Obrázky",
+          "pdfs": "Soubory PDF",
+          "projects": "Projekty",
+          "projectsAndNotes": "Projekty a poznámky"
+        },
+        "subtitle": "Projekty, náhledy, historie a data aplikace",
+        "title": "Využití úložiště",
+        "total": "{{size}} ve složce s daty Oleafly",
+        "unreadable_one": "{{count}} nepřístupná položka byla vynechána.",
+        "unreadable_few": "{{count}} nepřístupné položky byly vynechány.",
+        "unreadable_many": "{{count}} nepřístupné položky bylo vynecháno.",
+        "unreadable_other": "{{count}} nepřístupných položek bylo vynecháno.",
+        "groups": {
+          "projects": "Projekty",
+          "appData": "Data aplikace",
+          "elsewhere": "Jinde"
+        },
+        "parts": {
+          "documents": "Dokumenty a kód",
+          "images": "Obrázky",
+          "pdfs": "Soubory PDF",
+          "media": "Zvuk a video",
+          "data": "Datové soubory",
+          "otherFiles": "Další soubory",
+          "git": "Historie Git",
+          "build": "Mezipaměť sestavení",
+          "texDistribution": "Distribuce TeXu",
+          "agents": "Agenti AI",
+          "researchTasks": "Výzkumné úlohy",
+          "tools": "Nástroje",
+          "checkpoints": "Záchytné body",
+          "compileCache": "Mezipaměť kompilace",
+          "otherAppData": "Nastavení a další data",
+          "recycleBin": "Koš",
+          "linkedFolders": "Otevřené složky"
+        },
+        "other": "Ostatní"
+      },
+      "tabs": {
+        "cloud": "Synchronizace v cloudu",
+        "local": "Místní úložiště"
+      }
+    },
+    "experimentation": {
+      "latexTools": {
+        "description": "Zobrazí galerii Oleafly Tools a jednotlivé nástroje (import PDF, rovnice, tabulky, BibTeX, hledání laboratoří a literatury, termíny) i jejich příkazy s lomítkem. Ve výchozím stavu vypnuto, dokud je to v beta verzi.",
+        "label": "Nástroje LaTeX"
+      },
+      "notes": {
+        "description": "Přidá Poznámky do doku na domovské obrazovce. Poznámka je soubor Markdown s diagramy, grafy a matematikou, který můžete upravovat vy i vaši agenti. Poznámky nejsou součástí knihovny projektů a každou poznámku lze propojit s projektem. Během bety je ve výchozím stavu vypnuté.",
+        "label": "Poznámky"
+      },
+      "researchTasks": {
+        "description": "Agent pracuje sám v kopii projektu a své změny nechá vám k posouzení. Velmi nestabilní: spuštění se mohou zaseknout, selhat nebo po sobě nechat změny, které budete muset vyřešit ručně, a po celou dobu spotřebovávají limit vašeho poskytovatele. Přidá do Nastavení sekci „Výzkum“. Po vypnutí se zastaví všechny běžící úlohy. Ve výchozím stavu vypnuto. Zapněte to na vlastní riziko.",
+        "label": "Výzkumné úlohy",
+        "saveFailed": "Přepínač výzkumných úloh se nepodařilo uložit. Zkuste to znovu."
+      },
+      "warning": "Tyto funkce jsou experimentální a stále v beta verzi. Nejsou plně otestované a mohou se změnit, přestat fungovat nebo být v některém dalším vydání odebrány. Zapínejte je jen tehdy, pokud si chcete rozpracovanou práci vyzkoušet."
+    },
+    "footer": {
+      "followOnX": "Sledovat na X",
+      "joinDiscord": "Přidat se ke komunitě na Discordu",
+      "releaseNotes": "Zobrazit poznámky k vydání",
+      "viewSource": "Zobrazit zdrojový kód"
+    },
+    "general": {
+      "dialect": {
+        "ariaLabel": "Dialekt angličtiny pro korekturu",
+        "description": "Použije zvolený pravopis, gramatiku a regionální zvyklosti.",
+        "label": "Dialekt angličtiny"
+      },
+      "dictionary": {
+        "ariaLabel": "Slovník pravopisu pro korekturu",
+        "description": "Balíček Hunspell používaný kontrolou pravopisu ve zdrojovém i vizuálním režimu. Jazyky nad rámec pěti dodávaných balíčků se stahují na vyžádání.",
+        "label": "Slovník pravopisu",
+        "downloadFailed": "Slovník {{name}} se nepodařilo stáhnout.",
+        "downloaded": "{{name}} je připraven pro kontrolu pravopisu.",
+        "downloading": "Stahuje se {{name}}",
+        "offlineRefused": "Režim offline je zapnutý. Vypněte jej, abyste mohli stáhnout {{name}}."
+      },
+      "harper": {
+        "description": "Kontroluje anglickou gramatiku a styl v LaTeXu, Typstu a Markdownu ve zdrojovém i vizuálním režimu, s opravami na jedno kliknutí.",
+        "label": "Gramatika a styl (Harper)",
+        "englishOnly": "Kontrola gramatiky funguje jen pro angličtinu. Je pozastavena, dokud je slovník pravopisu {{name}}."
+      },
+      "offline": {
+        "description": "Kompilovat s --only-cached a nikdy nestahovat balíčky přes síť.",
+        "label": "Režim offline"
+      },
+      "proofreadingNote": "Korektura běží místně v pracovním procesu na pozadí. Harper se řídí zvoleným dialektem angličtiny, pravopis vždy používá přesně zvolený balíček Hunspell. Matematika, kód, komentáře, syntaxe citací, metadata a adresy URL jsou vyloučeny.",
+      "regionalism": {
+        "description": "Označí výrazy, které neodpovídají zvolenému dialektu angličtiny. Vypněte, pokud takové výrazy používáte jako názvy produktů nebo v kódu.",
+        "label": "Návrhy k regionalismům"
+      },
+      "spellcheck": {
+        "description": "Podtrhne chybně napsaná slova podle zvoleného offline slovníku Hunspell a nabídne náhrady ve zdrojovém i vizuálním režimu.",
+        "label": "Kontrola pravopisu"
+      },
+      "wordChoice": {
+        "description": "Navrhne alternativní slova (například „too“ vs. „to“). Vypněte, pokud chcete jen pravopis a gramatiku.",
+        "label": "Návrhy k volbě slov"
+      }
+    },
+    "help": {
+      "community": "Komunita",
+      "copyInfo": "Kopírovat informace",
+      "forksTitle": "Forky na GitHubu",
+      "forks_one": "{{count}} fork na GitHubu",
+      "forks_few": "{{count}} forky na GitHubu",
+      "forks_many": "{{count}} forku na GitHubu",
+      "forks_other": "{{count}} forků na GitHubu",
+      "logoAlt": "Oleafly",
+      "project": "Projekt",
+      "resources": {
+        "documentation": "Dokumentace",
+        "learn": "Výuka",
+        "license": "Licence",
+        "reportCrash": "Nahlásit pád (přiložit protokoly)",
+        "startTour": "Spustit prohlídku",
+        "whatsNew": "Co je nového"
+      },
+      "resourcesTitle": "Zdroje",
+      "starRepo": "Dát hvězdu a prozkoumat na GitHubu",
+      "starsTitle": "Hvězdy na GitHubu",
+      "stars_one": "{{count}} hvězda na GitHubu",
+      "stars_few": "{{count}} hvězdy na GitHubu",
+      "stars_many": "{{count}} hvězdy na GitHubu",
+      "stars_other": "{{count}} hvězd na GitHubu",
+      "support": "Pokud vám Oleafly pomáhá v práci, <star>dejte projektu hvězdu na GitHubu</star>. To malé kliknutí pomůže dalším badatelům Oleafly najít a podpoří jeho další vývoj.",
+      "supportAriaLabel": "Podpořit Oleafly",
+      "tagline": "Pište, kompilujte, korigujte, spravujte citace, procházejte PDF, sledujte změny v Gitu a používejte modely AI, které si zvolíte. Vše v jednom otevřeném pracovním prostoru.",
+      "versionShort": "v{{version}}"
+    },
+    "nav": {
+      "ai": "Asistent AI",
+      "appearance": "Vzhled",
+      "collaboration": "Spolupráce",
+      "data": "Úložiště dat",
+      "dictionary": "Slovník",
+      "downloads": "Stahování",
+      "engine": "Enginy",
+      "experimentation": "Experimenty",
+      "general": "Obecné",
+      "help": "Nápověda a informace",
+      "integrations": "Integrace",
+      "shortcuts": "Klávesové zkratky",
+      "research": "Výzkum",
+      "logs": "Logs"
+    },
+    "search": {
+      "empty": "Žádné nastavení neodpovídá",
+      "keywords": {
+        "ai": "asistent, chat, modely, poskytovatelé, klíče API, agenti, prompty, rozpočet, servery MCP",
+        "appearance": "motiv, vzhled, tmavý režim, světlý režim, barva, barvy, písma, velikost textu, přiblížení, zoom, rozvržení",
+        "collaboration": "servery, přihlášení, zařízení, členové, správci, sdílení, týmy, laboratoře, živé úpravy, reálný čas, protokol zabezpečení",
+        "data": "záloha, zálohování, složka knihovny, složka projektů, úložiště, místo na disku, koš, smazat projekty, záchytné body",
+        "dictionary": "pravopis, vlastní slova, ignorovaná slova, korektura, gramatická pravidla",
+        "downloads": "balíčky, písma, slovníky, soubory offline, zrcadlo, CTAN, repozitář, tlmgr",
+        "engine": "kompilátor, kompilace, LaTeX, TeX, Typst, Markdown, pandoc, sestavení, PDF",
+        "experimentation": "experimenty, laboratoř, beta, experimentální funkce, nové funkce",
+        "general": "předvolby, jazyk, národní prostředí, kontrola pravopisu, pravopis, překlepy, offline, prohlídky, příkaz terminálu",
+        "help": "o aplikaci, verze, aktualizace, seznam změn, co je nového, dokumentace, podpora, nápověda, komunita, Discord, licence, hlášení pádu",
+        "integrations": "Zotero, GitHub, GitLab, Gitea, Forgejo, Codeberg, hosting Git, Computer Use, aplikace v počítači, Cua, MCP, citace, účty, připojení",
+        "shortcuts": "klávesové zkratky, zkratky, klávesy, klávesnice",
+        "research": "výzkum úlohy rozpočet oznámení neusínat experimenty běhy research tasks",
+        "logs": "log, logs, errors, warnings, crashes, builds, diagnostics, troubleshooting, export logs, app.log, debug"
+      },
+      "label": "Hledat v nastavení",
+      "results_one": "{{count}} odpovídající sekce",
+      "results_few": "{{count}} odpovídající sekce",
+      "results_many": "{{count}} odpovídající sekce",
+      "results_other": "{{count}} odpovídajících sekcí"
+    },
+    "sectionsNav": "Sekce nastavení",
+    "title": "Nastavení",
+    "tours": {
+      "confirmDescription": "Tím zavřete všechny zbývající prohlídky a vypnete průvodce prohlídkami. Znovu je zapnete v Obecných nastaveních a začnete od začátku.",
+      "disableConfirm": "Vypnout prohlídky",
+      "disableTitle": "Vypnout průvodce prohlídkami?",
+      "dismissAll": "Zavřít všechny prohlídky",
+      "dismissAllConfirm": "Zavřít vše",
+      "dismissAllTitle": "Zavřít všechny prohlídky?",
+      "enable": "Zapnout průvodce prohlídkami",
+      "enableAll": "Zapnout všechny průvodce prohlídkami",
+      "enableOne": "Zapnout prohlídku {{name}}",
+      "progress": "Postup prohlídek",
+      "progressDetail": "{{completed}} dokončeno a {{dismissed}} zavřeno.",
+      "status": {
+        "completed": "Dokončeno",
+        "dismissed": "Zavřeno",
+        "pending": "Nezahájeno"
+      },
+      "summary": "{{completed}} dokončeno · {{dismissed}} zavřeno · {{total}} celkem"
+    }
+  },
+  "sourceControl": {
+    "abortMerge": "Přerušit sloučení",
+    "abortMergeDescription": "Dosud provedená řešení konfliktů se zahodí a soubory se vrátí do stavu před začátkem sloučení.",
+    "abortMergeTitle": "Přerušit toto sloučení?",
+    "aheadBehind": "{{ahead}} napřed · {{behind}} pozadu za origin/{{branch}}",
+    "branch": "Větve",
+    "branchName": "Název větve",
+    "changeRepo": "Změnit repozitář",
+    "changes": "Změny",
+    "checking": "Kontroluje se správa verzí…",
+    "clean": "Žádné změny. Pracovní strom je čistý.",
+    "commit": "Commitnout",
+    "commitActions": "Další akce commitu",
+    "commitAmend": "Upravit poslední commit",
+    "amendedKeptMessage": "Poslední commit byl upraven a jeho zpráva zůstala.",
+    "commitAndPush": "Commitnout a odeslat",
+    "commitAndSync": "Commitnout a synchronizovat",
+    "commitDescription": "Popis commitu",
+    "commitDescriptionPlaceholder": "Popis (volitelné)",
+    "commitTitle": "Název commitu",
+    "committed": "Commitnuto: „{{subject}}“",
+    "committedRemoteFailed": "Commitnuto místně, ale {{step}} selhalo: {{reason}}",
+    "committedWithConflicts": "Commitnuto místně. Před odesláním vyřešte stažené konflikty.",
+    "confirmDiscard": "Potvrdit zahození",
+    "confirmDiscardTitle": "Zahodit všechny změny v tomto souboru",
+    "continueMerge": "Dokončit sloučení",
+    "copyCommitId": "Kopírovat ID commitu",
+    "create": "Vytvořit",
+    "createBranch": "Vytvořit větev…",
+    "credentialRemoved": "Uložený přihlašovací údaj byl z tohoto vzdáleného repozitáře Git odebrán.",
+    "credentialWarning": "Starší verze Oleafly uložily do tohoto vzdáleného repozitáře Git přihlašovací údaj.",
+    "discard": "Zahodit změny",
+    "discardFor": "Zahodit změny v {{path}}",
+    "discardAll": "Zahodit všechny změny",
+    "discardChangesDescription": "Tyto změny v pracovním stromu budou ztraceny. Nelze je vrátit zpět.",
+    "discardChangesTitle": "Zahodit vybrané změny?",
+    "discardTitle": "Zahodit změny (vrátit se k poslední verzi)",
+    "enterTitle": "Zadejte název commitu",
+    "finishMergeToCommit": "Před commitem dokončete sloučení.",
+    "fetch": "Načíst",
+    "gitMissing": {
+      "copied": "Zkopírováno",
+      "copyCommand": "Kopírovat příkaz",
+      "download": "Stáhnout Git for Windows",
+      "linux": "Správa verzí potřebuje Git. Nainstalujte balíček git pomocí správce balíčků a pak tento panel obnovte.",
+      "mac": "Správa verzí potřebuje Git. Spuštěním tohoto příkazu v aplikaci Terminal nainstalujete nástroje příkazové řádky od Applu, které Git obsahují. Pak tento panel obnovte.",
+      "title": "Git není nainstalován",
+      "windows": "Správa verzí potřebuje Git. Nainstalujte Git for Windows a pak Oleafly restartujte."
+    },
+    "graph": "Graf",
+    "commitCount_one": "{{count}} commit",
+    "commitCount_few": "{{count}} commity",
+    "commitCount_many": "{{count}} commitu",
+    "commitCount_other": "{{count}} commitů",
+    "initialize": "Inicializovat repozitář",
+    "initialized": "Git byl inicializován na větvi {{branch}}.",
+    "markResolved": "Označit jako vyřešené",
+    "mergeNeedsAttention": "Vyřešte konflikty sloučení",
+    "moreActions": "Další akce správy verzí",
+    "noHistory": "Zatím žádné commity",
+    "noProject": "Otevřete projekt, abyste mohli používat správu verzí.",
+    "noStagedChanges": "Žádné připravené změny",
+    "notInitialized": "Správa verzí není inicializovaná",
+    "notInitializedHint": "Oleafly nebude commitovat do repozitáře Git automaticky.",
+    "nothingStaged": "Ke commitu není nic připraveno.",
+    "openAllChanges": "Otevřít všechny změny",
+    "openFile": "Otevřít soubor",
+    "openFileFor": "Otevřít {{path}}",
+    "popStash": "Použít poslední úschovu",
+    "publishRepository": "Publikovat…",
+    "publishTo": "Publikovat na {{host}}",
+    "published": "Publikováno do {{url}}",
+    "pull": "Stáhnout z origin",
+    "pullShort": "Stáhnout",
+    "push": "Commitnout a odeslat do origin",
+    "pushShort": "Odeslat",
+    "pushSkippedNoRemote": "⚠ Odeslání přeskočeno - níže není nastaven vzdálený repozitář origin.",
+    "refresh": "Obnovit",
+    "remote": "Vzdálený repozitář",
+    "remoteHint": "Vytvořte nový repozitář nebo propojte existující jako vzdálený repozitář tohoto projektu a pak odešlete.",
+    "removeCredential": "Odebrat uložený přihlašovací údaj",
+    "repositoryLinkCopied": "Odkaz na repozitář byl zkopírován",
+    "restoreCommit": "Obnovit verzi",
+    "restoreCommitDescription": "Nahradí každý sledovaný soubor projektu touto verzí a odebere soubory přidané později. Vaše větev zůstane na svém aktuálním commitu.",
+    "restoreCommitTitle": "Obnovit tuto verzi?",
+    "sectionActions": "Další akce pro {{section}}",
+    "stage": "Připravit",
+    "stageFor": "Připravit {{path}}",
+    "stageAll": "Připravit vše",
+    "stageFirst": "Nejprve připravte soubor",
+    "stageToCommit": "Připravte soubor k commitu.",
+    "staged": "Připravené",
+    "stagedChanges": "Připravené změny",
+    "stagedChangeCount_one": "{{count}} připravená změna",
+    "stagedChangeCount_few": "{{count}} připravené změny",
+    "stagedChangeCount_many": "{{count}} připravené změny",
+    "stagedChangeCount_other": "{{count}} připravených změn",
+    "stash": "Uschovat změny",
+    "stashNeedsAttention": "Vyřešte konflikty úschovy",
+    "status": {
+      "modified": "Upraveno",
+      "added": "Přidáno",
+      "deleted": "Odstraněno",
+      "renamed": "Přejmenováno",
+      "untracked": "Nesledováno",
+      "conflict": "Konflikt",
+      "containsChanges": "Obsahuje změny"
+    },
+    "sync": "Synchronizovat",
+    "title": "Správa verzí",
+    "titleRequired": "Název commitu je povinný.",
+    "titleRequiredStatus": "Před commitem zadejte název commitu.",
+    "unlink": "Odpojit",
+    "unlinkedFrom": "Propojení s {{host}} bylo zrušeno.",
+    "unstage": "Odebrat z připravených",
+    "unstageFor": "Odebrat {{path}} z připravených",
+    "unstageAll": "Odebrat vše z připravených",
+    "workingChangeCount_one": "{{count}} pracovní změna",
+    "workingChangeCount_few": "{{count}} pracovní změny",
+    "workingChangeCount_many": "{{count}} pracovní změny",
+    "workingChangeCount_other": "{{count}} pracovních změn",
+    "useCurrent": "Použít aktuální",
+    "useIncoming": "Použít příchozí"
+  },
+  "splash": {
+    "initializing": "Inicializuje se Oleafly",
+    "loadingCore": "Načítá se Oleafly Core",
+    "loadingHarness": "Načítá se Oleafly Harness",
+    "loadingParsers": "Načítají se Oleafly Parsers",
+    "starting": "Spouští se Oleafly",
+    "opening": "Otevírá se {{name}}…"
+  },
+  "theme": {
+    "dark": "Tmavý",
+    "light": "Světlý",
+    "menuLabel": "Vzhled: {{name}}",
+    "system": "Systémový",
+    "useDark": "Použít tmavý motiv",
+    "useLight": "Použít světlý motiv",
+    "useSystem": "Použít systémový motiv"
+  },
+  "tinytexGuards": {
+    "quit": {
+      "confirm": "Přesto ukončit",
+      "description": "{{phase}} právě teď. Když aplikaci ukončíte, instalace se pozastaví. Stažená část zůstane a naváže se na ni, až Oleafly zase otevřete.",
+      "title": "TinyTeX se stále instaluje"
+    },
+    "wait": {
+      "description": "{{phase}} Vaše kompilace je ve frontě a spustí se automaticky, jakmile bude engine připraven.",
+      "stop": "Zastavit instalaci",
+      "title": "TinyTeX se stále stahuje"
+    },
+    "typstQuit": {
+      "title": "Typst se stále instaluje",
+      "description": "Typst {{version}} se stahuje. Pokud aplikaci teď ukončíte, stahování se zastaví a budete ho muset spustit znovu z Nastavení."
+    },
+    "packageQuit": {
+      "title": "Oleafly stále mění balíčky TeXu",
+      "description": "Pokud aplikaci teď ukončíte, instalace nebo odebrání se zastaví v půli a správce balíčků TeXu může zůstat poškozený."
+    }
+  },
+  "toolbar": {
+    "cancelRename": "Zrušit (Esc)",
+    "closeForkDialog": "Zavřít dialog rozvětvení",
+    "compileFigureFirst": "Nejprve obrázek zkompilujte",
+    "compilePdfFirst": "PDF vyžaduje nejprve kompilaci",
+    "export": "Exportovat",
+    "exportComplete": "Export {{format}} dokončen",
+    "exportDocx": "Exportovat jako Word (.docx)",
+    "exportEpub": "Exportovat jako EPUB (.epub)",
+    "exportHtml": "Exportovat jako HTML (.html)",
+    "exportMarkdown": "Exportovat jako Markdown (.md)",
+    "exportPdf": "Exportovat jako PDF",
+    "exportPdfVector": "Exportovat jako PDF (vektorový obrázek)",
+    "exportPngRaster": "Exportovat jako PNG",
+    "exportPagePng": "Exportovat stránku jako PNG",
+    "exportAs": "Exportovat jako {{format}}",
+    "exportPptx": "Exportovat jako PowerPoint (.pptx)",
+    "exportSourceZip": "Exportovat zdroj (.zip)",
+    "exportTxt": "Exportovat jako prostý text (.txt)",
+    "exportZipFailed": "Archiv zip projektu se nepodařilo vyexportovat",
+    "exporting": "Exportuje se .{{format}}…",
+    "exportingStep": "Exportuje se .{{format}}: {{step}}",
+    "stopExport": "Zastavit",
+    "fork": "Rozvětvit",
+    "forkDescription": "Zkopíruje projekt <name>{{name}}</name> i jeho historii v Gitu do nového projektu. Záchytné body začínají prázdné.",
+    "forkFailed": "Projekt se nepodařilo rozvětvit.",
+    "forkProject": "Rozvětvit projekt",
+    "layout": "Rozvržení",
+    "layouts": {
+      "aiOnly": "Jen AI",
+      "editorAi": "Editor a AI",
+      "editorOnly": "Jen editor",
+      "editorPreview": "Editor a náhled",
+      "editorPreviewAi": "Editor, náhled a AI",
+      "previewAi": "Náhled a AI",
+      "previewOnly": "Jen náhled",
+      "zenMode": "Režim Zen"
+    },
+    "newProjectName": "Název nového projektu",
+    "projectName": "Název projektu",
+    "saveName": "Uložit (Enter)",
+    "saveNameAriaLabel": "Uložit název",
+    "untitledProject": "projekt",
+    "versioning": "Správa verzí",
+    "viewFile": "Zobrazit soubor",
+    "views": {
+      "editor": "Zobrazení zdroje",
+      "pdf": "Zobrazení PDF",
+      "split": "Rozdělené zobrazení"
+    },
+    "moreActions": "Další akce",
+    "resetPaneLayout": "Obnovit uspořádání panelů",
+    "resetPaneLayoutScope": "Všechny projekty",
+    "savedLayouts": {
+      "close": "Zavřít",
+      "delete": "Smazat",
+      "deleteConfirm": "Smazat rozvržení „{{name}}“?",
+      "limit": "Limit rozvržení: {{count}}. Další uložíte po smazání jednoho.",
+      "manage": "Spravovat rozvržení",
+      "name": "Název rozvržení",
+      "rename": "Přejmenovat",
+      "renameTitle": "Přejmenovat rozvržení",
+      "replace": "Nahradit",
+      "replaceConfirm": "Rozvržení s názvem „{{name}}“ už existuje. Nahradit ho?",
+      "save": "Uložit aktuální rozvržení",
+      "saveButton": "Uložit",
+      "saveTitle": "Uložit rozvržení",
+      "update": "Aktualizovat podle aktuálního"
+    },
+    "renameFailed": "Projekt se nepodařilo přejmenovat."
+  },
+  "tour": {
+    "chooseColor": "Vyberte svou charakteristickou barvu",
+    "diagramArrow": "Zakřivená šipka ukazující na plátno diagramu",
+    "pointer": "Ukazatel bubliny prohlídky",
+    "quitConfirm": "Ukončit prohlídku",
+    "quitDescription": "Váš postup se neuloží. Kteroukoli prohlídku můžete později spustit znovu z nabídky Nápověda.",
+    "quitTitle": "Ukončit prohlídku?",
+    "setMood": "Nalaďte se",
+    "showMeAround": "Proveďte mě",
+    "skip": "Přeskočit",
+    "step": "Krok {{step}}",
+    "stepOfTotal": "Krok {{step}} z {{total}}",
+    "stepOfTour": "Krok {{step}} · {{tour}}",
+    "useAccent": "Použít barvu zvýraznění {{name}}",
+    "welcomeArrow": "Ručně kreslená šipka ukazující na uvítací odstavec",
+    "welcomeBody": "Doveďte článek od prvního konceptu k finálnímu PDF v jednom otevřeném pracovním prostoru. Pište, kompilujte, korigujte, spravujte citace, tvořte obrázky, procházejte každou změnu v Gitu a používejte modely AI, které si zvolíte. Vaše projekty zůstávají ve vašem počítači.",
+    "welcomeTitle": "Vítejte v Oleafly"
+  },
+  "updateChecker": {
+    "available": "Dostupná aktualizace · v{{version}}",
+    "check": "Zkontrolovat aktualizace",
+    "checkAgain": "Zkontrolovat znovu",
+    "checkFailed": "Aktualizace se nepodařilo zkontrolovat.",
+    "checking": "Kontroluje se…",
+    "downloadFromGithub": "Stáhnout z GitHubu",
+    "downloading": "Stahuje se… {{percent}} %",
+    "installing": "Instaluje se…",
+    "lastCheckFailed": "Poslední automatická kontrola selhala.",
+    "lastCheckFailedAt": "Poslední automatická kontrola selhala · {{when}}.",
+    "latest": "Máte nejnovější verzi",
+    "releaseNotes": "Poznámky k vydání",
+    "restartNotice": "Oleafly se pro dokončení restartuje.",
+    "tryAgain": "Zkusit znovu",
+    "unsupported": "Aktualizace spravuje desktopová aplikace.",
+    "updateNow": "Aktualizovat teď"
+  },
+  "updateWindow": {
+    "available": "Dostupná aktualizace",
+    "checking": "Kontrolují se aktualizace…",
+    "currentVersion": "Máte verzi v{{version}}",
+    "error": "Aktualizaci se nepodařilo dokončit. Zkuste to prosím později.",
+    "historyFailed": "Starší poznámky k vydání se nepodařilo načíst.",
+    "later": "Později",
+    "looking": "Hledá se nejnovější verze…",
+    "packageInstall": "Nainstalováno z balíčku. Aktualizujte stažením nové verze.",
+    "ready": "Nová verze je připravená k instalaci.",
+    "released": "Vydáno {{when}}",
+    "upToDate": "Máte aktuální verzi",
+    "upToDateGeneric": "Používáte nejnovější verzi Oleafly",
+    "upToDateHeadline": "Máte vše aktuální!",
+    "upToDateVersion": "Oleafly v{{version}} je nejnovější verze",
+    "viewRelease": "Zobrazit vydání"
+  },
+  "windowControls": {
+    "group": "Ovládání okna",
+    "maximize": "Maximalizovat",
+    "minimize": "Minimalizovat",
+    "restore": "Obnovit"
+  },
+  "windows": {
+    "preview": "Náhled: {{title}}",
+    "update": "Aktualizace Oleafly"
+  },
+  "openFolder": {
+    "confirmTitle": "Zastavit a otevřít {{name}}?",
+    "confirmCompile": "{{project}} se stále kompiluje. Otevřením {{name}} se kompilace zastaví. Vaše změny se nejdřív uloží.",
+    "confirmAssistant": "Asistent v {{project}} stále pracuje. Otevřením {{name}} se jeho odpověď zastaví. Vaše změny se nejdřív uloží.",
+    "confirmBoth": "{{project}} se stále kompiluje a asistent stále pracuje. Otevřením {{name}} se zastaví obojí. Vaše změny se nejdřív uloží.",
+    "confirmAction": "Zastavit a otevřít",
+    "chooseSubfolder": "Vybrat podsložku",
+    "refusedTitle": "{{name}} se nepodařilo otevřít",
+    "refused": "{{name}} se nepodařilo otevřít. {{reason}}",
+    "reasonWithHint": "{{reason}} {{hint}}",
+    "permissionHint": {
+      "mac": "V Nastavení systému otevřete Soukromí a zabezpečení, potom Soubory a složky, a zapněte Oleafly. Pokud tam Oleafly není, přidejte ho v části Přístup k celému disku a zkuste to znovu.",
+      "windows": "Na kartě Zabezpečení ve Vlastnostech složky ověřte, že ji váš účet může číst, a zkuste to znovu.",
+      "linux": "Ověřte, že váš účet může tuto složku číst, a zkuste to znovu."
+    }
+  },
+  "quickActionOffer": {
+    "title": "Otevírejte složky z Finderu",
+    "body": "Přidejte Otevřít v Oleafly do Finderu. Z nabídky Služby funguje hned, z nabídky Rychlé akce až po zapnutí.",
+    "add": "Přidat do Finderu",
+    "notNow": "Teď ne",
+    "added": "Přidáno. Teď ji najdete v nabídce Služby ve Finderu. Pokud ji chcete používat i z nabídky Rychlé akce, klikněte pravým tlačítkem na složku a zapněte ji v nabídce Rychlé akce › Vlastní.",
+    "addedInQuickActions": "Přidáno. Klikněte pravým tlačítkem na složku a najdete ji v nabídce Rychlé akce.",
+    "failed": "Přidání se nezdařilo. Můžete to zkusit znovu v Nastavení › Obecné."
+  },
+  "typstMigration": {
+    "title": "Převést na projekt Typst",
+    "closeLabel": "Zavřít převod do formátu Typst",
+    "intro": "Oleafly z tohoto projektu LaTeX vytvoří nový projekt Typst. Tento projekt se nezmění.",
+    "points": {
+      "text": "Pandoc převede text, matematiku, obrázky a tabulky.",
+      "files": "Z každého souboru input a include se stane samostatný soubor Typst.",
+      "bibliography": "Soubory BibTeX se zkopírují beze změny.",
+      "compile": "Typst nový projekt zkompiluje, aby jej zkontroloval."
+    },
+    "nameLabel": "Název nového projektu",
+    "defaultName": "{{name}} (Typst)",
+    "notLatex": "Otevřete projekt LaTeX, který chcete převést.",
+    "convert": "Převést",
+    "retry": "Zkusit znovu",
+    "progress": {
+      "reading": "Čte se projekt LaTeX",
+      "converting": "Převádí se nástrojem Pandoc",
+      "creating": "Vytváří se projekt Typst",
+      "compiling": "Kompiluje se nástrojem Typst"
+    },
+    "errors": {
+      "pandoc": "Pandoc není připraven. Opravte jej v Nastavení > Enginy > Markdown a zkuste to znovu.",
+      "noMain": "Hlavní soubor LaTeX se nepodařilo přečíst.",
+      "emptyOutput": "Pandoc vrátil prázdný dokument.",
+      "failed": "Převod se zastavil: {{detail}}"
+    },
+    "report": {
+      "created": "Vytvořeno: {{name}}.",
+      "compiled": "Projekt jde zkompilovat nástrojem Typst.",
+      "compileFailed_one": "Zatím se nezkompiluje. Je potřeba opravit {{count}} chybu.",
+      "compileFailed_few": "Zatím se nezkompiluje. Je potřeba opravit {{count}} chyby.",
+      "compileFailed_many": "Zatím se nezkompiluje. Je potřeba opravit {{count}} chyby.",
+      "compileFailed_other": "Zatím se nezkompiluje. Je potřeba opravit {{count}} chyb.",
+      "compileUnavailable": "Oleafly jej nedokázal zkompilovat: {{detail}}",
+      "converted": "Převedeno",
+      "sources_one": "{{count}} zdrojový soubor",
+      "sources_few": "{{count}} zdrojové soubory",
+      "sources_many": "{{count}} zdrojového souboru",
+      "sources_other": "{{count}} zdrojových souborů",
+      "figures_one": "{{count}} obrázek",
+      "figures_few": "{{count}} obrázky",
+      "figures_many": "{{count}} obrázku",
+      "figures_other": "{{count}} obrázků",
+      "tables_one": "{{count}} tabulka",
+      "tables_few": "{{count}} tabulky",
+      "tables_many": "{{count}} tabulky",
+      "tables_other": "{{count}} tabulek",
+      "equations_one": "{{count}} samostatná rovnice",
+      "equations_few": "{{count}} samostatné rovnice",
+      "equations_many": "{{count}} samostatné rovnice",
+      "equations_other": "{{count}} samostatných rovnic",
+      "references_one": "{{count}} křížový odkaz",
+      "references_few": "{{count}} křížové odkazy",
+      "references_many": "{{count}} křížového odkazu",
+      "references_other": "{{count}} křížových odkazů",
+      "mathFixed_one": "{{count}} vzorec opravený převodníkem matematiky",
+      "mathFixed_few": "{{count}} vzorce opravené převodníkem matematiky",
+      "mathFixed_many": "{{count}} vzorce opraveného převodníkem matematiky",
+      "mathFixed_other": "{{count}} vzorců opravených převodníkem matematiky",
+      "copied_one": "{{count}} soubor zkopírován",
+      "copied_few": "{{count}} soubory zkopírovány",
+      "copied_many": "{{count}} souboru zkopírováno",
+      "copied_other": "{{count}} souborů zkopírováno",
+      "style": "Styl bibliografie {{style}}",
+      "mapping": "{{source}} na {{target}}",
+      "attention": "Vyžaduje pozornost",
+      "noAttention": "Nic nevyžaduje pozornost.",
+      "problems": "Chyby a varování kompilace",
+      "location": "{{file}}, řádek {{line}}",
+      "noLocation": "Bez umístění v souboru",
+      "openAt": "Otevřít {{file}} na řádku {{line}}",
+      "open": "Otevřít projekt Typst"
+    },
+    "notes": {
+      "missingInclude": "Soubor {{detail}} nebyl nalezen, proto byl vynechán.",
+      "lostInclude": "{{detail}} nemohl dostat vlastní soubor. Jeho text zůstává v souboru, který jej vkládal.",
+      "missingImage": "Obrázek {{detail}} nebyl nalezen.",
+      "unsupportedImage": "Typst neumí zobrazit {{detail}}. Převeďte jej do PDF, PNG nebo SVG.",
+      "math": "Tato matematika vyžaduje ruční opravu: {{detail}}",
+      "bibliographyStyle": "Styl BibTeX {{detail}} nemá obdobu pro Typst. Použije se výchozí styl.",
+      "skippedFile": "{{detail}} se nezkopíroval, protože projekt je příliš velký.",
+      "unreadableFile": "{{detail}} se nepodařilo přečíst.",
+      "equationLabel": "Typst čísluje celé rovnice, takže odkazy na {{detail}} teď míří na rovnici, ve které byl."
+    }
+  },
+  "typstExport": {
+    "menuItem": "Obrázky a HTML",
+    "title": "Export nástrojem Typst",
+    "close": "Zavřít export Typst",
+    "format": "Formát",
+    "png": "Obrázky PNG",
+    "svg": "Obrázky SVG",
+    "html": "HTML",
+    "experimental": "Experimentální",
+    "htmlNote": "Export HTML v nástroji Typst je stále experimentální. Zachovává text a obrázky, ale ne nastavení stránky ani kresby.",
+    "htmlNoteOldTypst": "Typst {{version}} vynechává z HTML rovnice. Typst 0.15 nebo novější je zachovává.",
+    "ppi": "Rozlišení",
+    "ppiValue": "{{ppi}} PPI",
+    "pages": "Stránky",
+    "pagesPlaceholder": "Všechny stránky",
+    "pagesHelp": "Použijte čísla stránek a rozsahy, například 1, 3-5 nebo 8-.",
+    "pagesInvalid": "Zkontrolujte rozsah stránek. Použijte čísla stránek a rozsahy, například 1, 3-5 nebo 8-.",
+    "pagesUnsupported": "Tato verze Typst vždy exportuje všechny stránky.",
+    "multiPage": "Každá stránka se uloží jako samostatný soubor očíslovaný podle zvoleného názvu.",
+    "export": "Exportovat",
+    "cancel": "Zrušit"
+  },
+  "typstUpgrade": {
+    "title": "Vyzkoušet novější verzi Typst",
+    "description": "Oleafly sestaví tento projekt oběma verzemi v dočasných složkách. Dokud verzi nepřepnete, ve vašem projektu se nic nezmění.",
+    "compareWith": "Novější verze",
+    "running": "Sestavuje se pomocí Typst {{current}} a {{candidate}}",
+    "current": "Typst {{version}} (aktuální)",
+    "candidate": "Typst {{version}}",
+    "built": "Sestaveno",
+    "failed": "Selhalo",
+    "pages_one": "{{count}} stránka",
+    "pages_few": "{{count}} stránky",
+    "pages_many": "{{count}} stránky",
+    "pages_other": "{{count}} stránek",
+    "pagesUnknown": "Počet stránek neznámý",
+    "errors_one": "{{count}} chyba",
+    "errors_few": "{{count}} chyby",
+    "errors_many": "{{count}} chyby",
+    "errors_other": "{{count}} chyb",
+    "warnings_one": "{{count}} varování",
+    "warnings_few": "{{count}} varování",
+    "warnings_many": "{{count}} varování",
+    "warnings_other": "{{count}} varování",
+    "pageChange": "Počet stránek se změní z {{from}} na {{to}}.",
+    "pageSame": "Počet stránek zůstává {{pages}}.",
+    "added": "Nové v Typst {{version}}",
+    "removed": "Typst {{version}} už nehlásí",
+    "noChanges": "Obě verze hlásí stejné chyby a varování.",
+    "unchanged_one": "{{count}} zpráva je v obou verzích stejná.",
+    "unchanged_few": "{{count}} zprávy jsou v obou verzích stejné.",
+    "unchanged_many": "{{count}} zprávy je v obou verzích stejných.",
+    "unchanged_other": "{{count}} zpráv je v obou verzích stejných.",
+    "buildFailed": "Typst {{version}} nedokázal projekt sestavit.",
+    "switch": "Přepnout na Typst {{version}}",
+    "switched": "Tento projekt nyní používá Typst {{version}}.",
+    "switchFailed": "Verzi Typst se nepodařilo přepnout.",
+    "runAgain": "Zkontrolovat znovu",
+    "close": "Zavřít",
+    "checkFailed": "Kontrolu se nepodařilo dokončit.",
+    "noNewer": "Není nainstalovaná žádná novější verze Typst. Můžete ji nainstalovat v Nastavení.",
+    "openSettings": "Otevřít nastavení Typst",
+    "location": "{{file}}, řádek {{line}}",
+    "error": "Chyba",
+    "warning": "Varování"
+  },
+  "fileRenameDialog": {
+    "title": "Přejmenovat soubor",
+    "titleFolder": "Přejmenovat složku",
+    "newPath": "Nová cesta",
+    "hint": "Chybějící složky se vytvoří.",
+    "invalid": "Použijte cestu uvnitř tohoto projektu.",
+    "exists": "{{path}} už existuje."
+  },
+  "zen": {
+    "compileFailed": "Kompilace selhala",
+    "compiling": "Kompilace probíhá",
+    "hideLog": "Skrýt protokol kompilace",
+    "showLog": "Zobrazit protokol kompilace"
+  },
+  "collabSync": {
+    "paused_one": "{{count}} soubor se změnil mimo Oleafly. Odeslat tuto změnu všem, nebo ji ponechat jen místně?",
+    "paused_few": "{{count}} soubory se změnily mimo Oleafly. Odeslat tyto změny všem, nebo je ponechat jen místně?",
+    "paused_many": "{{count}} souboru se změnilo mimo Oleafly. Odeslat tyto změny všem, nebo je ponechat jen místně?",
+    "paused_other": "{{count}} souborů se změnilo mimo Oleafly. Odeslat tyto změny všem, nebo je ponechat jen místně?",
+    "send": "Odeslat",
+    "keepLocal": "Ponechat místně",
+    "unavailable": "Složka projektu není dostupná, takže synchronizace je pozastavená. Znovu se spustí, až se složka vrátí."
+  },
+  "overleafSync": {
+    "button": "Synchronizace s Overleafem",
+    "title": "Synchronizovat s Overleafem",
+    "cancel": "Zrušit",
+    "more_one": "a {{count}} další soubor",
+    "more_few": "a {{count}} další soubory",
+    "more_many": "a {{count}} dalšího souboru",
+    "more_other": "a {{count}} dalších souborů",
+    "status": {
+      "notLinked": "Zatím nesynchronizováno s Overleafem.",
+      "linking": "Propojování s Overleafem",
+      "syncing": "Synchronizace s Overleafem",
+      "needsToken": "Pro synchronizaci přidejte svůj token Git z Overleafu.",
+      "never": "Zatím nesynchronizováno.",
+      "justNow": "před chvílí",
+      "synced": "Synchronizováno {{time}}.",
+      "conflicts_one": "{{count}} soubor se změnil na obou stranách. Vyberte, kterou verzi ponechat.",
+      "conflicts_few": "{{count}} soubory se změnily na obou stranách. Vyberte, které verze ponechat.",
+      "conflicts_many": "{{count}} souboru se změnilo na obou stranách. Vyberte, které verze ponechat.",
+      "conflicts_other": "{{count}} souborů se změnilo na obou stranách. Vyberte, které verze ponechat."
+    },
+    "actions": {
+      "keepInSync": "Udržovat synchronizované s Overleafem",
+      "syncNow": "Synchronizovat teď",
+      "auto": "Synchronizovat automaticky",
+      "resolve": "Vybrat verze",
+      "unlink": "Ukončit synchronizaci",
+      "addToken": "Přidat token Git",
+      "changeToken": "Změnit token Git"
+    },
+    "token": {
+      "title": "Přidejte svůj token Git z Overleafu",
+      "description": "Oleafly synchronizuje přes integraci Git v Overleafu. Vytvořte token v nastavení svého účtu Overleaf v části Integrace Git a vložte ho sem. Zůstane v tomto počítači zašifrovaný.",
+      "openSettings": "Otevřít nastavení účtu Overleaf",
+      "label": "Token Git",
+      "note": "Integrace Git vyžaduje, aby vlastník projektu měl placený nebo univerzitní tarif Overleaf.",
+      "save": "Uložit a synchronizovat"
+    },
+    "choice": {
+      "title": "Která verze má platit?",
+      "description": "Tyto soubory se tady a v Overleafu liší. Soubory, které existují jen na jedné straně, se ponechají na obou, takže se nic nesmaže.",
+      "mine": "Použít moje verze",
+      "theirs": "Použít verze z Overleafu"
+    },
+    "conflicts": {
+      "title": "Vybrat verze",
+      "description": "Tyto soubory se od poslední synchronizace změnily tady i v Overleafu. U každého vyberte verzi, kterou chcete ponechat. Dokud volbu nepoužijete, nic se nezmění.",
+      "mine": "Moje",
+      "theirs": "Z Overleafu",
+      "allMine": "Ponechat všechny moje",
+      "allTheirs": "Použít všechny z Overleafu",
+      "apply": "Použít a synchronizovat"
+    }
+  },
+  "stuckWindow": {
+    "reloaded": "Oleafly toto okno znovu načetlo, protože 30 sekund nereagovalo. Změny provedené těsně předtím se možná neuložily.",
+    "reloadedAgain": "Oleafly toto okno znovu načetlo, protože opět přestalo reagovat. Váš projekt tentokrát neotevřelo pro případ, že problém způsobuje něco v něm."
+  }
+}

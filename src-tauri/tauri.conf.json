@@ -1,45 +1,139 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "ZUFE Thesis Desktop",
-  "version": "0.1.0",
+  "version": "0.4.12",
   "identifier": "org.zufe-thesis-toolkit.desktop",
   "build": {
-    "beforeDevCommand": "npm run dev",
+    "beforeDevCommand": "pnpm dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "npm run build:tauri",
+    "beforeBuildCommand": "pnpm build",
     "frontendDist": "../dist"
   },
   "app": {
+    "macOSPrivateApi": true,
     "windows": [
       {
         "title": "ZUFE 论文",
         "width": 1280,
-        "height": 840,
+        "height": 800,
+        "transparent": true,
         "minWidth": 900,
-        "minHeight": 600
+        "minHeight": 600,
+        "decorations": true,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "fullscreen": false,
+        "resizable": true,
+        "center": true,
+        "dragDropEnabled": false
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: asset: http://asset.localhost; font-src 'self' data: asset: http://asset.localhost; connect-src ipc: http://ipc.localhost; object-src 'none'; frame-src 'none'"
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; worker-src 'self' blob:; media-src 'self' blob:; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:* http://localhost:* https://api.openalex.org; object-src 'none'; base-uri 'self'; frame-src 'self' oleafly-artifact: http://oleafly-artifact.localhost http://127.0.0.1:*; frame-ancestors 'none'"
     }
   },
   "bundle": {
     "active": true,
     "targets": "all",
+    "createUpdaterArtifacts": false,
+    "publisher": "ZUFE Thesis Toolkit",
+    "homepage": "https://github.com/zufe-thesis-toolkit",
+    "copyright": "Copyright © 2026 Prajwal Murthy and contributors",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
-      "icons/icon.ico",
-      "icons/icon.png"
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "externalBin": [
+      "binaries/tectonic",
+      "binaries/tectonic-biber",
+      "binaries/pandoc",
+      "binaries/typst",
+      "binaries/zufe-typst"
     ],
     "resources": {
+      "resources/templates/": "resources/templates/",
+      "resources/font-packs.json": "resources/font-packs.json",
+      "resources/dictionary-packs.json": "resources/dictionary-packs.json",
+      "resources/template-packs.json": "resources/template-packs.json",
+      "resources/deadlines-seed.json": "resources/deadlines-seed.json",
+      "resources/deadlines-extra.json": "resources/deadlines-extra.json",
+      "resources/licenses/": "resources/licenses/",
+      "resources/language-servers/": "resources/language-servers/",
+      "resources/skills/": "resources/skills/",
+      "resources/skills-catalog.json": "resources/skills-catalog.json",
       "../resources/template/": "template/",
       "../licenses/": "licenses/",
-      "../LICENSE": "licenses/ZUFE-Desktop-AGPL-3.0.txt"
+      "../LICENSE": "licenses/ZUFE-Desktop-AGPL-3.0.txt",
+      "../NOTICE": "licenses/Oleafly-NOTICE.txt",
+      "../THIRD_PARTY_LICENSES.md": "licenses/Oleafly-THIRD-PARTY-LICENSES.md",
+      "../THIRD_PARTY_NOTICES.md": "licenses/ZUFE-THIRD-PARTY-NOTICES.md"
     },
-    "externalBin": [
-      "binaries/typst"
-    ]
+    "macOS": {
+      "hardenedRuntime": true,
+      "entitlements": "entitlements.plist",
+      "minimumSystemVersion": "10.15",
+      "files": {
+        "Resources/zh-Hans.lproj/InfoPlist.strings": "./infoplist/zh-Hans.lproj/InfoPlist.strings"
+      }
+    },
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "languages": [
+          "English",
+          "SimpChinese",
+          "TradChinese",
+          "German",
+          "French",
+          "Spanish",
+          "Italian",
+          "Dutch",
+          "PortugueseBR",
+          "Polish",
+          "Russian",
+          "Ukrainian",
+          "Turkish",
+          "Czech",
+          "Danish",
+          "Swedish",
+          "Norwegian",
+          "Finnish",
+          "Romanian",
+          "Japanese",
+          "Korean",
+          "Vietnamese"
+        ],
+        "displayLanguageSelector": true,
+        "installerHooks": "windows/hooks.nsh"
+      },
+      "wix": {
+        "fragmentPaths": [
+          "windows/explorer-menu.wxs"
+        ],
+        "componentGroupRefs": [
+          "OleaflyExplorerMenu"
+        ]
+      }
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": [
+          "zufe-thesis"
+        ]
+      }
+    },
+    "updater": {
+      "endpoints": [],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZFODU2Q0Q0QTZFMjA1NjgKUldSb0JlS20xR3lGYm5uQlNsYml5VWhrQUhYSXV0NnFVc0xINmNjWGgzM3pza3pWMXJWei9EbFYK",
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }

@@ -1,0 +1,112 @@
+{
+  "actions": {
+    "cancel": "Annuleren",
+    "close": "Sluiten",
+    "save": "Opslaan",
+    "delete": "Verwijderen",
+    "remove": "Weghalen",
+    "rename": "Naam wijzigen",
+    "open": "Openen",
+    "copy": "Kopiëren",
+    "copied": "Gekopieerd",
+    "retry": "Opnieuw proberen",
+    "back": "Terug",
+    "next": "Volgende",
+    "done": "Klaar",
+    "edit": "Bewerken",
+    "add": "Toevoegen",
+    "search": "Zoeken",
+    "clear": "Wissen",
+    "apply": "Toepassen",
+    "confirm": "Bevestigen",
+    "ok": "OK",
+    "yes": "Ja",
+    "no": "Nee",
+    "learnMore": "Meer informatie",
+    "showMore": "Meer tonen",
+    "showLess": "Minder tonen"
+  },
+  "state": {
+    "loading": "Laden…",
+    "saving": "Opslaan…",
+    "none": "Geen",
+    "unknown": "Onbekend",
+    "enabled": "Ingeschakeld",
+    "disabled": "Uitgeschakeld",
+    "on": "Aan",
+    "off": "Uit",
+    "beta": "Bèta",
+    "new": "Nieuw",
+    "default": "Standaard"
+  },
+  "labels": {
+    "name": "Naam",
+    "type": "Type",
+    "size": "Grootte",
+    "date": "Datum",
+    "status": "Status",
+    "description": "Beschrijving",
+    "optional": "Optioneel",
+    "required": "Vereist"
+  },
+  "toast": {
+    "repeatCount": "×{{count}}"
+  },
+  "byteSize": {
+    "bytes": "{{value}} B",
+    "kilobytes": "{{value}} KB",
+    "megabytes": "{{value}} MB",
+    "gigabytes": "{{value}} GB",
+    "terabytes": "{{value}} TB"
+  },
+  "searchModes": {
+    "label": "Zoekmodus: {{mode}}",
+    "heading": "Zoekmodus",
+    "ranked": {
+      "label": "Beste overeenkomst",
+      "description": "Rangschikt resultaten op hoe goed ze overeenkomen. Woorden mogen overal staan."
+    },
+    "exact": {
+      "label": "Exacte tekst",
+      "description": "Vindt precies deze tekens. Met een hoofdletter wordt het zoeken hoofdlettergevoelig."
+    },
+    "regex": {
+      "label": "Reguliere expressie",
+      "description": "Gebruikt de patroonsyntaxis van ripgrep. Zet een patroon tussen aanhalingstekens als het spaties of haakjes bevat."
+    },
+    "fuzzy": {
+      "label": "Benaderend",
+      "description": "Vindt namen met je letters in volgorde, zoals fzf dat doet. Accepteert ook 'exact, ^start, end$ en !leave-out."
+    },
+    "invalid": "Dit patroon is niet geldig: {{error}}"
+  },
+  "querySearch": {
+    "suggestions": "Zoeksuggesties",
+    "exclude": "Uitsluiten",
+    "excludeField": "{{field}} uitsluiten",
+    "dateHint": "Datums zien eruit als 2026-10-02 of @today-7d. Zet er >, >=, < of <= voor om te vergelijken, of schrijf een periode als 2026-01-01..2026-03-31.",
+    "issues": {
+      "unclosedGroup": "Deze ( wordt nergens gesloten",
+      "unexpectedClose": "Bij deze ) hoort geen (",
+      "danglingOperator": "Bij {{operator}} ontbreekt een zoekterm",
+      "tooDeep": "Groepen kunnen maximaal 5 niveaus diep genest worden",
+      "emptyGroup": "Deze haakjes zijn leeg",
+      "unterminatedQuote": "Dit aanhalingsteken wordt nergens gesloten",
+      "unknownQualifier": "Onbekend filter: {{key}}",
+      "missingValue": "Voeg een waarde toe na {{key}}:",
+      "invalidValue": "{{value}} is geen geldige waarde voor {{key}}",
+      "invalidDate": "{{value}} is geen datum. Probeer 2026-10-02 of @today-7d",
+      "invalidNumber": "{{value}} is geen getal",
+      "sortNegated": "{{key}} kan niet worden uitgesloten",
+      "tooManyBranches": "Deze zoekopdracht heeft te veel OR-combinaties, dus er kunnen resultaten ontbreken"
+    }
+  },
+  "avatar": {
+    "more_one": "nog {{count}} persoon",
+    "more_other": "nog {{count}} personen"
+  },
+  "remoteImage": {
+    "blocked": "Afbeelding van {{host}}",
+    "load": "Afbeelding laden"
+  }
+}

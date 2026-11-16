@@ -1,0 +1,280 @@
+{
+  "files": {
+    "collapseAll": "Comprimi tutte le cartelle",
+    "confirmDelete": "Vuoi eliminare {{path}}? L'operazione non può essere annullata.",
+    "conflict": {
+      "cancelAriaLabel": "Annulla lo spostamento del file",
+      "createBody": "<destination>{{destination}}</destination> esiste già. Puoi tenere entrambi i file usando <suggestion>{{suggestion}}</suggestion>. La creazione non sostituisce mai un file esistente.",
+      "dialogAriaLabel": "Conflitto nello spostamento del file",
+      "keepBoth": "Tieni entrambi",
+      "renameBody": "<destination>{{destination}}</destination> esiste già. Puoi tenere entrambi i file usando <suggestion>{{suggestion}}</suggestion> oppure sostituire la destinazione esistente. Oleafly non la sostituisce se non scegli Sostituisci.",
+      "replace": "Sostituisci",
+      "title": "Questo nome è già in uso",
+      "unchanged": "I percorsi di origine e destinazione sono rimasti invariati.",
+      "renameFolderBody": "<destination>{{destination}}</destination> è una cartella esistente. Puoi tenerle entrambe usando <suggestion>{{suggestion}}</suggestion>. In una cartella aperta nella sua posizione, Oleafly non sostituisce mai un'intera cartella."
+    },
+    "createFailed": "Impossibile creare \"{{path}}\".",
+    "deleteFailed": "Impossibile eliminare \"{{path}}\".",
+    "expandAll": "Espandi tutte le cartelle",
+    "importAriaLabel": "Importa nella cartella selezionata",
+    "importFiles": "Importa file",
+    "importFolder": "Importa una cartella",
+    "importTitle": "Importa un file o una cartella (nella cartella selezionata)",
+    "makeCopy": "Crea una copia",
+    "moreActions": "Altre azioni per {{name}}",
+    "moveFailed": "Impossibile spostare \"{{path}}\". Il percorso originale è rimasto invariato.",
+    "newEntry": {
+      "fileInFolder": "Nome del nuovo file nella cartella {{folder}}",
+      "fileInRoot": "Nome del nuovo file nella radice del progetto",
+      "filePlaceholder": "Nome del nuovo file",
+      "folderInFolder": "Nome della nuova cartella nella cartella {{folder}}",
+      "folderInRoot": "Nome della nuova cartella nella radice del progetto",
+      "folderPlaceholder": "Nome della nuova cartella"
+    },
+    "newFile": "Nuovo file",
+    "newFileAriaLabel": "Nuovo file nella cartella selezionata",
+    "newFileTitle": "Nuovo file (nella cartella selezionata)",
+    "newFolder": "Nuova cartella",
+    "newFolderAriaLabel": "Nuova cartella nella cartella selezionata",
+    "newFolderTitle": "Nuova cartella (nella cartella selezionata)",
+    "renameAriaLabel": "Rinomina il file",
+    "renameFailed": "Impossibile rinominare \"{{path}}\". Il percorso originale è rimasto invariato.",
+    "setMain": "Imposta come documento principale",
+    "title": "Esplora file",
+    "treeAriaLabel": "Albero dei file del progetto",
+    "setMainFailed": "Impossibile impostare \"{{path}}\" come documento principale.",
+    "listingStopped": "Vengono mostrati i primi {{limit}} elementi. Il resto di questa cartella non è elencato.",
+    "unreadable": "Nessun accesso",
+    "unreadableHint": "Oleafly non ha il permesso di aprire questo elemento.",
+    "confirmTrash": "Vuoi spostare {{path}} nel Cestino?",
+    "confirmTrashWindows": "Vuoi spostare {{path}} nel Cestino?",
+    "confirmPermanentDelete": "Oleafly non è riuscito a spostare {{path}} nel Cestino. Vuoi eliminarlo definitivamente? L'operazione non può essere annullata.",
+    "confirmPermanentDeleteWindows": "Oleafly non è riuscito a spostare {{path}} nel Cestino. Vuoi eliminarlo definitivamente? L'operazione non può essere annullata.",
+    "linkedReadOnly": "Rimanda a un file fuori da questa cartella, quindi è in sola lettura.",
+    "partialFolder": "Alcuni elementi di questa cartella non sono elencati.",
+    "insertLink": "Inserisci collegamento",
+    "copyLink": "Copia collegamento",
+    "linkCopied": "Collegamento copiato",
+    "copyLinkFailed": "Il collegamento non è stato copiato. Controlla l'accesso agli appunti e riprova."
+  },
+  "explorer": {
+    "resizeSections": "Ridimensiona {{first}} e {{second}}"
+  },
+  "intelligence": {
+    "badges": {
+      "ambiguous": "ambiguo",
+      "cycle": "ciclo",
+      "definitions_one": "{{count}} definizione",
+      "definitions_many": "{{count}} definizioni",
+      "definitions_other": "{{count}} definizioni",
+      "duplicate": "duplicato",
+      "external": "esterno",
+      "folded": "compresso",
+      "incomplete": "incompleto",
+      "missing": "mancante"
+    },
+    "bibEntryIn": "Voce {{type}} in {{file}}",
+    "duplicateKey": "Chiave duplicata.",
+    "duplicateKeyIn": "Chiave {{key}} duplicata in {{file}}",
+    "folded": {
+      "description": "Questo ramo è compresso per mantenere reattivi i grafi di progetto molto grandi.",
+      "label": "Apri il sorgente collegato per continuare"
+    },
+    "fromFile": "{{kind}} da {{file}}",
+    "groups": {
+      "bibliography": "Bibliografia",
+      "bibtexEntries": "Voci BibTeX",
+      "commands": "Comandi",
+      "definitions_one": "Definizione",
+      "definitions_many": "Definizioni",
+      "definitions_other": "Definizioni",
+      "dependencies": "Collegamenti e dipendenze",
+      "duplicateCitations": "Chiavi di citazione duplicate",
+      "environments": "Ambienti",
+      "labels": "Etichette e ancore",
+      "occurrences": "Occorrenze",
+      "sections": "Sezioni",
+      "unlinked": "File non collegati",
+      "unresolvedCitations": "Citazioni non risolte",
+      "unresolvedDuplicate": "Non risolte e duplicate"
+    },
+    "inFile": "{{kind}} in {{file}}",
+    "incompleteEntry": "Voce incompleta.",
+    "kinds": {
+      "anchor": "ancora",
+      "asset": "risorsa",
+      "bibentry": "voce bibliografica",
+      "bibliography": "bibliografia",
+      "citation": "citazione",
+      "environment": "ambiente",
+      "file": "file",
+      "glossary": "glossario",
+      "import": "importazione",
+      "include": "inclusione",
+      "label": "etichetta",
+      "link": "collegamento",
+      "macro": "macro",
+      "reference": "riferimento",
+      "section": "sezione"
+    }
+  },
+  "outline": {
+    "ariaLabel": "Struttura del documento",
+    "collapseHeading": "Comprimi {{title}}",
+    "collapseAll": "Comprimi tutti i titoli",
+    "empty": "Nessuna sezione o inclusione in questo documento.",
+    "emptyDetail": "Aggiungi un titolo di sezione per costruire una struttura navigabile.",
+    "entryCount_one": "{{count}} voce della struttura",
+    "entryCount_many": "{{count}} voci della struttura",
+    "entryCount_other": "{{count}} voci della struttura",
+    "expandHeading": "Espandi {{title}}",
+    "expandAll": "Espandi tutti i titoli",
+    "title": "Struttura"
+  },
+  "panelError": {
+    "message": "Il layout dei pannelli ha avuto un problema. I file del tuo progetto sono al sicuro sul disco.",
+    "reload": "Ricarica Oleafly"
+  },
+  "structure": {
+    "ariaLabel": "Mappa del progetto",
+    "collapseAll": "Comprimi tutti gli elementi della mappa",
+    "empty": "Nella mappa del progetto non è presente nessun file supportato.",
+    "filterLabel": "Filtra la mappa del progetto",
+    "filterPlaceholder": "Filtra la mappa del progetto…",
+    "expandAll": "Espandi tutti gli elementi della mappa",
+    "itemCount_one": "{{count}} elemento della mappa",
+    "itemCount_many": "{{count}} elementi della mappa",
+    "itemCount_other": "{{count}} elementi della mappa",
+    "noMatch": "Nessun elemento corrisponde a “{{query}}”.",
+    "notice": {
+      "partial": "Mappa parziale. I file illeggibili o malformati restano visibili dove possibile.",
+      "stale": "Aggiornamento in corso. La mappa della revisione precedente resta nascosta finché non sono pronti gli intervalli del sorgente attuale."
+    },
+    "title": "Mappa",
+    "treeLabel": "Mappa del progetto",
+    "unavailable": {
+      "failed": {
+        "detail": "Non è stato possibile analizzare il progetto. I tuoi file sorgente non sono stati modificati.",
+        "title": "Impossibile costruire la mappa"
+      },
+      "mapping": {
+        "detail": "Oleafly sta indicizzando titoli, file collegati, simboli e voci bibliografiche.",
+        "title": "Mappatura del progetto in corso"
+      },
+      "noProject": {
+        "detail": "Apri un progetto di documento per esplorarne la struttura locale e quella di progetto.",
+        "title": "Nessun progetto aperto"
+      },
+      "noSource": {
+        "detail": "Apri un file sorgente o bibliografico supportato per vederne la struttura.",
+        "title": "Nessun sorgente attivo"
+      },
+      "offline": {
+        "detail": "L'analisi del progetto non è disponibile in questo momento per quest'area di lavoro.",
+        "title": "Servizio della mappa non disponibile"
+      },
+      "unsupported": {
+        "detail": "Questo tipo di file non ha un provider per la mappa del progetto.",
+        "title": "Mappa non disponibile"
+      },
+      "waiting": {
+        "detail": "L'ultima revisione del progetto non è ancora stata indicizzata.",
+        "title": "In attesa della mappa del progetto"
+      }
+    }
+  },
+  "surfaces": {
+    "assistant": "Caricamento dell'assistente",
+    "editor": "Caricamento dell'editor",
+    "preview": "Caricamento dell'anteprima",
+    "terminal": "Caricamento del terminale"
+  },
+  "terminal": {
+    "activity": "Nuova attività",
+    "clipboard": {
+      "blocked": "Un programma nel terminale vuole copiare del testo."
+    },
+    "closeCurrent": "Chiudi il corrente",
+    "closeLeft": "Chiudi tutti a sinistra",
+    "closeOthers": "Chiudi gli altri",
+    "closeRight": "Chiudi tutti a destra",
+    "closeTab": "Chiudi {{title}}",
+    "color": "Colore",
+    "dropRefused_one": "Il nome di questo file contiene un carattere di controllo, quindi il terminale non lo digiterà.",
+    "dropRefused_many": "{{count}} nomi di file contengono caratteri di controllo, quindi il terminale non li digiterà.",
+    "dropRefused_other": "{{count}} nomi di file contengono caratteri di controllo, quindi il terminale non li digiterà.",
+    "errors": {
+      "input": "La shell non ha potuto accettare l'input",
+      "resize": "Non è stato possibile ridimensionare il terminale",
+      "start": "Impossibile avviare la shell"
+    },
+    "find": {
+      "count": "{{current}} di {{total}}",
+      "label": "Trova nel terminale",
+      "next": "Corrispondenza successiva",
+      "none": "Nessuna corrispondenza",
+      "previous": "Corrispondenza precedente"
+    },
+    "launch": {
+      "invalid": "Questo comando non può essere eseguito nel terminale.",
+      "noProject": "Apri un progetto per usare il terminale.",
+      "run": "Esegui",
+      "title": "Eseguire questo comando nel terminale?"
+    },
+    "limitReached": "Chiudi un terminale per aprirne un altro",
+    "links": {
+      "openFile": "{{modifier}}-clic per aprire",
+      "openUrl": "{{modifier}}-clic per aprire nel tuo browser",
+      "openUrlFailed": "Impossibile aprire il collegamento."
+    },
+    "newTerminal": "Nuovo terminale",
+    "openInTerminal": "Apri nel terminale",
+    "settings": "Impostazioni del terminale",
+    "starting": "Avvio della shell del progetto…",
+    "stop": {
+      "closeMany": "Chiudi i terminali",
+      "closeOne": "Chiudi il terminale",
+      "closeProject": "Chiudi il progetto",
+      "dontAsk": "Non chiedere più",
+      "dontAskHint": "Per riattivarla, vai in Impostazioni, Aspetto, Terminale, Chiedi prima di chiudere un terminale occupato.",
+      "many_one": "Un programma è ancora in esecuzione in {{count}} terminale.",
+      "many_many": "Ci sono ancora programmi in esecuzione in {{count}} terminali.",
+      "many_other": "Ci sono ancora programmi in esecuzione in {{count}} terminali.",
+      "named": "{{process}} è ancora in esecuzione in {{title}}.",
+      "quit": "Esci",
+      "reload": "Ricarica",
+      "restart": "Riavvia",
+      "switchProject": "Cambia progetto",
+      "titleMany": "Fermare i programmi in esecuzione?",
+      "titleOne": "Fermare il programma in esecuzione?",
+      "unnamed": "Un programma è ancora in esecuzione in {{title}}."
+    },
+    "tabs": "Terminali",
+    "titleInput": "Titolo del terminale"
+  },
+  "tree": {
+    "breadcrumbWithProject": "{{project}}, {{path}}",
+    "clearFilter": "Cancella il filtro",
+    "filterPlaceholder": "Filtra…",
+    "noProject": "Nessun progetto"
+  },
+  "fileReferences": {
+    "title": "Aggiornare i riferimenti a {{name}}?",
+    "files_one": "{{count}} file",
+    "files_many": "{{count}} file",
+    "files_other": "{{count}} file",
+    "summary_one": "{{count}} riferimento in $t(workspace:fileReferences.files, { \"count\": {{files}} }) usa ancora il vecchio percorso, {{path}}.",
+    "summary_many": "{{count}} riferimenti in $t(workspace:fileReferences.files, { \"count\": {{files}} }) usano ancora il vecchio percorso, {{path}}.",
+    "summary_other": "{{count}} riferimenti in $t(workspace:fileReferences.files, { \"count\": {{files}} }) usano ancora il vecchio percorso, {{path}}.",
+    "fileCount_one": "{{count}} riferimento",
+    "fileCount_many": "{{count}} riferimenti",
+    "fileCount_other": "{{count}} riferimenti",
+    "dontAsk": "Non chiedere più",
+    "update": "Aggiorna i riferimenti",
+    "skip": "Non aggiornare",
+    "failed_one": "{{count}} file è cambiato dopo lo spostamento o non è stato possibile salvarlo. Usa ancora il vecchio percorso.",
+    "failed_many": "{{count}} file sono cambiati dopo lo spostamento o non è stato possibile salvarli. Usano ancora il vecchio percorso.",
+    "failed_other": "{{count}} file sono cambiati dopo lo spostamento o non è stato possibile salvarli. Usano ancora il vecchio percorso.",
+    "close": "Chiudi senza aggiornare i riferimenti"
+  }
+}

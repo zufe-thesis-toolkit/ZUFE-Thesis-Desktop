@@ -1,0 +1,1650 @@
+{
+  "about": {
+    "close": "Sulje Tietoja-ikkuna",
+    "closeBackdrop": "Sulje Tietoja Oleaflystä",
+    "connect": "Pidä yhteyttä Oleaflyyn",
+    "links": {
+      "discord": {
+        "description": "Kysy, ilmoita vioista ja jaa ideoita",
+        "label": "Discord"
+      },
+      "docs": {
+        "description": "Opi Oleaflyn kaikki osat",
+        "label": "Dokumentaatio"
+      },
+      "social": {
+        "description": "Seuraa julkaisuja ja kehitystä",
+        "label": "Oleafly"
+      }
+    },
+    "star": "Tähditä GitHubissa",
+    "tagline": "Avoimen lähdekoodin työtila koko artikkelille. Kirjoita, käännä, oikolue, hallitse viittauksia, tarkista PDF-tiedostoja, seuraa muutoksia Git-versionhallinnassa ja työskentele valitsemiesi tekoälymallien kanssa.",
+    "version": "Versio {{version}}",
+    "viewSource": "Katso lähdekoodi"
+  },
+  "addCitation": {
+    "added": "{{cite}} lisättiin",
+    "adding": "Lisätään…",
+    "close": "Sulje viittausikkuna",
+    "confirm": "Lisää .bib-tiedostoon ja viittaa",
+    "entry": "Viite",
+    "examples": {
+      "arxiv": "arXiv",
+      "doi": "DOI",
+      "title": "Otsikko"
+    },
+    "hint": "Liitä DOI, arXiv-tunnus tai URL, niin viite haetaan suoraan, tai kirjoita otsikko, niin Crossrefistä haetaan. Kokeile jotakin näistä:",
+    "lookUp": "Hae",
+    "lookingUp": "Haetaan \"{{query}}\"…",
+    "matches_one": "{{count}} osuma Crossrefistä. Valitse yksi:",
+    "matches_other": "{{count}} osumaa Crossrefistä. Valitse yksi:",
+    "noResults": "Tuloksia ei löytynyt. Tarkista tunniste tai kokeile toisia otsikon sanoja.",
+    "placeholder": "DOI, arXiv-tunnus, URL tai artikkelin otsikko…",
+    "privacyNote": "Vain tunniste tai otsikko lähetetään, ja vain doi.orgille, arXiville tai Crossrefille.",
+    "title": "Lisää viittaus",
+    "bibliography": "Lähdeluettelo",
+    "bibliographyHint": "Tässä projektissa on useampi kuin yksi lähdeluettelo. Viite lisätään tässä valitsemaasi tiedostoon.",
+    "zoteroMatches": "Zotero-kirjastostasi",
+    "zoteroPlaceholder": "Hae Zotero-kirjastostasi tai liitä DOI, arXiv-tunnus tai otsikko"
+  },
+  "backendProtocol": {
+    "mismatch": "Tämä ikkuna ja sen taustaosa on koostettu eri Oleafly-versioille, joten kaikki toiminnot eivät ehkä toimi. Sovelluksen uudelleenasennus korjaa tämän."
+  },
+  "branding": {
+    "assistantMascot": "Oleaflyn tekoälyavustajan maskotti"
+  },
+  "changelog": {
+    "installed": "Käytössä on tämä versio"
+  },
+  "citeOleafly": {
+    "description": "Tästä projektista ei löytynyt lähdeluettelotiedostoa, joten mitään ei muutettu. Kopioi alla oleva viite lähdeluetteloosi tai etsi se myöhemmin kohdasta Asetukset, Ohje ja tietoja.",
+    "openHelp": "Avaa Ohje ja tietoja",
+    "title": "Viittaa Oleaflyyn tässä artikkelissa"
+  },
+  "commandGroups": {
+    "commands": "Komennot",
+    "compile": "Kääntäminen",
+    "editor": "Editori",
+    "insert": "Lisää",
+    "project": "Projekti",
+    "settings": "Asetukset",
+    "tools": "Työkalut"
+  },
+  "commandPalette": {
+    "empty": "Tuloksia ei löytynyt.",
+    "label": "Komentopaletti",
+    "placeholder": "Kirjoita komento tai hae…"
+  },
+  "commands": {
+    "addCitation": {
+      "hint": "DOI / arXiv / otsikko",
+      "label": "Lisää viittaus"
+    },
+    "appearance": {
+      "keywords": "teema ulkoasu tila theme appearance mode",
+      "useDark": "Käytä tummaa ulkoasua",
+      "useLight": "Käytä vaaleaa ulkoasua",
+      "useSystem": "Käytä järjestelmän ulkoasua"
+    },
+    "autoCompile": {
+      "disable": "Poista automaattikäännös käytöstä",
+      "enable": "Ota automaattikäännös käyttöön"
+    },
+    "bold": {
+      "label": "Lihavointi"
+    },
+    "checkpoints": {
+      "label": "Tarkistuspisteet"
+    },
+    "citeOleafly": {
+      "keywords": "viittaus bibtex lähdeluettelo kiitos oleafly citation bibliography acknowledge",
+      "label": "Viittaa Oleaflyyn tässä artikkelissa"
+    },
+    "clearCache": {
+      "keywords": "tyhjennä käännösvälimuisti puhdista uudelleenkäännös vanhentunut nollaa clear build cache clean rebuild stale reset aux",
+      "label": "Tyhjennä käännösvälimuisti ja käännä uudelleen"
+    },
+    "closeEnvironment": {
+      "keywords": "sulje lopeta ympäristö aloita latex close end environment begin",
+      "label": "Sulje LaTeX-ympäristö"
+    },
+    "formatDocument": {
+      "keywords": "muotoile siisti sisennä typstyle typst format tidy indent",
+      "label": "Muotoile dokumentti"
+    },
+    "formatSelection": {
+      "keywords": "muotoile valinta siisti sisennä typstyle typst format selection tidy indent",
+      "label": "Muotoile valinta"
+    },
+    "createProject": {
+      "keywords": "uusi projekti luo mallipohja galleria new project create template gallery",
+      "label": "Luo uusi projekti"
+    },
+    "diagramComposer": {
+      "keywords": "kaavio kuva tikz editori piirrä piirtoalusta diagram figure composer draw canvas",
+      "label": "Avaa kaavioeditori"
+    },
+    "typstPackages": {
+      "keywords": "typst universe paketit tuonti kirjasto selaa kopioi projektiin packages import library browse vendor",
+      "label": "Selaa Typst-paketteja"
+    },
+    "latexPackages": {
+      "keywords": "latex ctan paketit usepackage esittelyosa asenna tlmgr selaa packages preamble install browse",
+      "label": "Selaa LaTeX-paketteja"
+    },
+    "documentCitationScan": {
+      "keywords": "viittaukset kirjallisuus haku dokumentti kappale viitteet etsi citations literature scan document paragraph references find",
+      "label": "Etsi viittaukset dokumentista"
+    },
+    "equation": {
+      "label": "Kaava"
+    },
+    "exportPdf": {
+      "label": "Vie PDF…"
+    },
+    "figure": {
+      "label": "Kuva"
+    },
+    "generateFigure": {
+      "keywords": "kuva kaavio piirrä tikz kuvaaja diagrammi kuvitus figure diagram draw plot chart illustration",
+      "label": "Luo kuva tekoälyllä"
+    },
+    "gitHistory": {
+      "label": "Git-historia"
+    },
+    "italic": {
+      "label": "Kursivointi"
+    },
+    "label": {
+      "label": "Nimike"
+    },
+    "list": {
+      "label": "Merkitty luettelo"
+    },
+    "newProject": {
+      "label": "Uusi projekti…"
+    },
+    "newTerminal": {
+      "keywords": "pääte shell konsoli uusi terminal console new",
+      "label": "Uusi pääte"
+    },
+    "closeAllEditorTabs": {
+      "keywords": "sulje kaikki editori välilehdet tiedostot",
+      "label": "Sulje kaikki editorin välilehdet"
+    },
+    "closeAssistantTabs": {
+      "keywords": "sulje välilehdet tiedostot avustaja tekoäly agentti avatut",
+      "label": "Sulje avustajan avaamat tiedostot"
+    },
+    "offline": {
+      "offline": "Offline-tila (--only-cached)",
+      "online": "Verkkotila (salli pakettien haku)"
+    },
+    "openTool": "Avaa {{name}}",
+    "recompile": {
+      "label": "Käännä uudelleen"
+    },
+    "saveSettingsToFolder": {
+      "keywords": "tallenna projektin asetukset kansio project.json jaa päädokumentti moottori save project settings folder share main document engine",
+      "label": "Tallenna projektin asetukset tähän kansioon",
+      "saved": "Projektin asetukset tallennettiin tämän kansion project.json-tiedostoon."
+    },
+    "section": {
+      "label": "Luku"
+    },
+    "settings": {
+      "keywords": "asetukset valinnat settings preferences options",
+      "label": "Avaa asetukset"
+    },
+    "spellcheck": {
+      "disable": "Poista oikoluku käytöstä",
+      "enable": "Ota oikoluku käyttöön"
+    },
+    "surroundEnvironment": {
+      "keywords": "ympäröi kääri ympäristö aloita lopeta latex surround wrap environment begin end",
+      "label": "Ympäröi ympäristöllä"
+    },
+    "synctex": {
+      "label": "Siirry PDF:ään (SyncTeX)",
+      "typstLabel": "Siirry PDF-tiedostoon"
+    },
+    "table": {
+      "label": "Taulukko"
+    },
+    "theme": {
+      "keywords": "teema tumma vaalea ulkoasu tila theme dark light appearance mode",
+      "toDark": "Vaihda tummaan teemaan",
+      "toLight": "Vaihda vaaleaan teemaan"
+    },
+    "tools": {
+      "keywords": "työkalut latex pdf kaava bibtex taulukko labrahaku määräajat galleria tools equation table lab search deadlines gallery",
+      "label": "Avaa Oleafly Tools"
+    },
+    "vim": {
+      "disable": "Poista Vim-tila käytöstä",
+      "enable": "Ota Vim-tila käyttöön"
+    },
+    "wordCount": {
+      "label": "Sanamäärä"
+    },
+    "editorCommands": {
+      "keywords": {
+        "deleteLine": "poista rivi delete line remove",
+        "duplicate": "kahdenna rivi valinta kopioi duplicate line selection copy",
+        "lowercase": "pienet kirjaimet kirjainkoko teksti lowercase case text",
+        "titleCase": "alkukirjaimet isoiksi kirjainkoko teksti title case capitalize",
+        "uppercase": "isot kirjaimet kirjainkoko teksti uppercase case text"
+      }
+    },
+    "openFolder": {
+      "label": "Avaa kansio…",
+      "keywords": "avaa kansio hakemisto olemassa oleva paikallinen tiedostot levy open folder directory existing local files disk"
+    },
+    "underline": {
+      "label": "Alleviivaus"
+    },
+    "strikethrough": {
+      "label": "Yliviivaus"
+    },
+    "inlineCode": {
+      "label": "Tekstin sisäinen koodi"
+    },
+    "link": {
+      "label": "Linkki"
+    },
+    "footnote": {
+      "label": "Alaviite"
+    },
+    "quote": {
+      "label": "Lainaus"
+    },
+    "inlineMath": {
+      "label": "Tekstin sisäinen matematiikka"
+    },
+    "numberedEquation": {
+      "label": "Numeroitu kaava"
+    },
+    "alignedEquations": {
+      "label": "Kohdistetut kaavat"
+    },
+    "fraction": {
+      "label": "Murtoluku"
+    },
+    "crossReference": {
+      "label": "Ristiviittaus"
+    },
+    "typstInsights": {
+      "label": "Dokumentin tiedot",
+      "keywords": "kuvat taulukot kaavat otsikot nimikkeet viittaukset todo fixme metatiedot tiivistelmä lähetys figures tables equations headings labels citations metadata abstract submission"
+    },
+    "typstDocumentSettings": {
+      "label": "Dokumentin asetukset",
+      "keywords": "sivukoko marginaalit palstat fontti fonttikoko kieli alue tasaus riviväli numerointi page size margins columns font size language region justify leading line spacing numbering"
+    },
+    "toggleComment": {
+      "label": "Kommentoi tai poista kommentointi",
+      "keywords": "kommentti poista kommentointi rivi lohko comment uncomment line block"
+    },
+    "goToDefinition": {
+      "label": "Siirry määritelmään",
+      "keywords": "määritelmä hyppää symboli siirry definition jump symbol navigate"
+    },
+    "findReferences": {
+      "label": "Etsi viitteet",
+      "keywords": "viitteet käyttökohdat symboli references usages symbol"
+    },
+    "renameSymbol": {
+      "label": "Nimeä symboli uudelleen",
+      "keywords": "nimeä uudelleen symboli refaktoroi rename symbol refactor"
+    },
+    "migrateToTypst": {
+      "label": "Muunna Typst-projektiksi",
+      "keywords": "typst muunna siirrä latex projekti uusi convert migrate project new"
+    },
+    "typstMigrationReport": {
+      "label": "Näytä Typst-muunnoksen raportti",
+      "keywords": "typst muunna siirrä raportti latex convert migrate report"
+    },
+    "present": {
+      "label": "Esitä kalvot",
+      "keywords": "esitä kalvot esitys koko näyttö beamer touying polylux puhujan muistiinpanot pdfpc present slides presentation fullscreen speaker notes"
+    },
+    "presentWithPresenter": {
+      "label": "Esitä kalvot esittäjän näkymällä",
+      "keywords": "esitä kalvot esittäjän näkymä puhujan muistiinpanot ajastin seuraava kalvo present slides presenter view speaker notes timer next slide"
+    },
+    "zenMode": {
+      "keywords": "häiriötön keskittyminen koko näyttö piilota käyttöliittymä minimaalinen kirjoitus",
+      "label": "Vaihda Zen-tilaa"
+    },
+    "togglePreview": {
+      "keywords": "pdf esikatselu näytä piilota jaa vain editori",
+      "label": "Näytä tai piilota PDF-esikatselu"
+    },
+    "swapEditorPreview": {
+      "keywords": "vaihda editori esikatselu pdf puolet paneeli järjestys asettelu",
+      "label": "Vaihda editorin ja esikatselun paikkaa"
+    },
+    "movePaneToEdge": {
+      "bottom": "Siirrä {{pane}} alareunaan",
+      "keywords": "siirrä paneeli reuna telakoi sivu jaa pinoa asettelu",
+      "left": "Siirrä {{pane}} vasempaan reunaan",
+      "right": "Siirrä {{pane}} oikeaan reunaan",
+      "top": "Siirrä {{pane}} yläreunaan"
+    },
+    "paneNames": {
+      "assistant": "avustajapaneeli",
+      "editor": "editori",
+      "pdf": "esikatselu",
+      "sidebar": "sivupalkki",
+      "terminal": "pääte"
+    },
+    "resetPaneLayout": {
+      "keywords": "palauta paneelien asettelu järjestys siirrä paneelit sivupalkki avustaja editori esikatselu pääte oletus",
+      "label": "Palauta paneelien järjestys kaikissa projekteissa"
+    },
+    "saveLayout": {
+      "keywords": "tallenna asettelu mukautettu järjestys paneelit koot nimi",
+      "label": "Tallenna nykyinen asettelu"
+    },
+    "applySavedLayout": {
+      "keywords": "asettelu tallennettu mukautettu järjestys paneelit vaihda käytä",
+      "label": "Asettelu: {{name}}"
+    },
+    "zoomIn": {
+      "keywords": "suurenna isompi",
+      "label": "Lähennä"
+    },
+    "zoomOut": {
+      "keywords": "pienennä pienempi",
+      "label": "Loitonna"
+    },
+    "resetZoom": {
+      "keywords": "todellinen koko 100",
+      "label": "Palauta zoomaus"
+    },
+    "zoteroAddMissing": {
+      "label": "Lisää puuttuvat viittaukset Zoterosta",
+      "keywords": "zotero puuttuvat viittaukset määrittelemättömät avaimet lähdeluettelo korjaa missing citations undefined keys bibliography repair"
+    },
+    "zoteroUpdate": {
+      "label": "Päivitä .bib-viitteet Zoterosta",
+      "keywords": "zotero päivitä lähdeluettelo viitteet muuttuneet update refresh bibliography entries changed"
+    },
+    "zoteroSync": {
+      "label": "Synkronoi Zotero-kirjasto",
+      "keywords": "zotero synkronoi päivitä kirjasto sync refresh library"
+    },
+    "insertFileLink": {
+      "label": "Lisää linkki tiedostoon",
+      "keywords": "linkki tiedosto polku muistiinpano viittaus"
+    },
+    "projectNotes": {
+      "open": "Avaa tämän projektin muistiinpanot",
+      "newShared": "Uusi projektin muistiinpano",
+      "newPersonal": "Uusi henkilökohtainen muistiinpano tähän projektiin",
+      "keywords": "muistiinpanot tutkimus linkitetty liittyvä projekti"
+    },
+    "notes": {
+      "label": "Avaa Muistiinpanot",
+      "keywords": "muistiinpanot muistiinpano muistikirja tieto tietämys ideat tutkimus päiväkirja notes notebook knowledge ideas research journal"
+    },
+    "notesQuickCapture": {
+      "label": "Pikakirjaus",
+      "keywords": "pikakirjaus kirjaa muistiinpano saapuneet tänään quick capture jot note inbox today"
+    }
+  },
+  "community": {
+    "discordOnline": "{{online}} paikalla",
+    "discordOnlineAria": "Discordissa paikalla nyt: {{online}}",
+    "followOnX": "Seuraa meitä X:ssä",
+    "joinDiscord": "Liity Discordiin"
+  },
+  "compile": {
+    "autoCompile": {
+      "off": "Pois",
+      "on": "Päällä",
+      "title": "Automaattikäännös",
+      "help": "Kääntää muutaman sekunnin kuluttua siitä, kun lopetat kirjoittamisen. Avoin tiedosto tallennetaan ensin.",
+      "typstHelp": "Typst on käynnissä koko ajan ja päivittää PDF-tiedoston hetki sen jälkeen, kun lopetat kirjoittamisen. Avoin tiedosto tallentuu itsestään, kun tämä on päällä.",
+      "typstStarting": "Käynnistetään Typst",
+      "typstRestarting": "Typst käynnistyy uudelleen",
+      "typstFailed": "Typst pysähtyi toistuvien virheiden jälkeen. Käynnistä se uudelleen muokkaamalla tiedostoa."
+    },
+    "compile": "Käännä",
+    "compiler": {
+      "auto": "Automaattinen <note>[järjestelmän TeX]</note>",
+      "help": "Tectonic on sisäänrakennettu eikä vaadi asennusta. Muut vaihtoehdot käyttävät järjestelmän TeX-asennusta, joka voi lukea käyttäjätunnuksesi ulottuvilla olevia paikallisia tiedostoja, joten käytä niitä vain luotettujen projektien kanssa. Automaattinen valitsee kääntäjän lähdekoodin perusteella. pdfLaTeX sopii useimpiin lehtien mallipohjiin. XeLaTeX ja LuaLaTeX tuovat mukaan järjestelmän fontit ja Unicoden. upLaTeX ja pLaTeX kääntävät japaninkielisiä asiakirjoja.",
+      "lualatex": "LuaLaTeX <note>[järjestelmän TeX]</note>",
+      "pdflatex": "pdfLaTeX <note>[järjestelmän TeX]</note>",
+      "platex": "pLaTeX <note>[järjestelmän TeX]</note>",
+      "tectonic": "Tectonic <note>[sisäänrakennettu]</note>",
+      "title": "Kääntäjä (tämä projekti)",
+      "uplatex": "upLaTeX <note>[järjestelmän TeX]</note>",
+      "xelatex": "XeLaTeX <note>[järjestelmän TeX]</note>"
+    },
+    "errors": {
+      "continue": "Yritä kääntää virheistä huolimatta",
+      "stop": "Pysähdy ensimmäiseen virheeseen",
+      "title": "Käännösvirheiden käsittely"
+    },
+    "fromScratch": "Käännä alusta uudelleen",
+    "mode": {
+      "fast": "Nopea <note>[luonnos]</note>",
+      "normal": "Normaali",
+      "title": "Käännöstila"
+    },
+    "options": "Käännösasetukset",
+    "recompile": "Käännä uudelleen",
+    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "stop": "Pysäytä kääntäminen",
+    "syntax": {
+      "check": "Tarkista syntaksi ennen kääntämistä",
+      "skip": "Älä tarkista syntaksia",
+      "title": "Syntaksitarkistukset"
+    },
+    "texRootBroken": "% !TEX root tiedostossa {{file}} osoittaa puuttuvaan tiedostoon ({{target}})",
+    "texRootLabel": "TEX root",
+    "texRootName": "juuri: {{name}}",
+    "texRootNotTex": "% !TEX root tiedostossa {{file}} osoittaa kohteeseen {{target}}, joka ei ole LaTeX-tiedosto",
+    "texRootOverride": "juuri: {{path}} (asetettu komennolla % !TEX root tiedostossa {{file}})",
+    "typstVersion": {
+      "title": "Typst-versio (tämä projekti)",
+      "help": "Kiinnitä versio, niin tämän projektin tuloste pysyy samana, vaikka Oleafly päivittäisi Typst-kääntäjän. Oletus seuraa asetuksissa valittua versiota. Jos haluat asentaa versioita tai testata projektia uudemmalla versiolla, siirry kohtaan Asetukset → Moottorit → Typst.",
+      "default": "Oletus ({{version}})",
+      "defaultPlain": "Oletus",
+      "builtIn": "[sisäänrakennettu]",
+      "system": "[järjestelmä]",
+      "missing": "[ei asennettu]",
+      "switchFailed": "Typst-versiota ei voitu vaihtaa."
+    },
+    "typstFonts": {
+      "title": "Fontit (tämä projekti)",
+      "help": "Typst lukee fontit projektin fonts-kansiosta ja kansioista, jotka on lueteltu project.json-tiedoston kohdassa font_paths. Kun käytössä on vain projektin fontit, PDF ei riipu tälle tietokoneelle asennetuista fonteista. Kohdassa Dokumentin asetukset näet, mitkä fontit Typst löytää.",
+      "systemFonts": "Käytä järjestelmän fontteja",
+      "projectOnly": "Vain projektin fontit",
+      "unsupported": "Vaatii uudemman Typst-version",
+      "saveFailed": "Fonttiasetusta ei voitu tallentaa."
+    },
+    "typstBuild": {
+      "title": "Käännös (tämä projekti)",
+      "help": "Toistettava käännös käyttää vain projektin fontteja ja asettaa PDF-tiedoston päivämääräksi viimeisimmän commitin ajan. Samat lähteet tuottavat silloin saman PDF-tiedoston millä tahansa tietokoneella.",
+      "standard": "Tavallinen käännös",
+      "reproducible": "Toistettava käännös",
+      "saveFailed": "Käännösasetusta ei voitu tallentaa."
+    },
+    "typstVariant": {
+      "title": "Muunnelma (tämä projekti)",
+      "help": "Muunnelma välittää omat arvonsa kohteeseen sys.inputs, esimerkiksi luonnosta tai lopullista painoversiota varten. Valitsemasi muunnelma säilyy tällä tietokoneella. Lisää tai muokkaa muunnelmia kohdassa Dokumentin asetukset.",
+      "none": "Ei muunnelmaa"
+    },
+    "typEngine": {
+      "title": "Moottori (tämä projekti)",
+      "help": "Typst kääntää dokumentin sellaisenaan. Calepin myös suorittaa sen koodin ja lisää tulokset PDF:ään.",
+      "typst": "Typst <note>[sisäänrakennettu]</note>",
+      "calepin": "Calepin <note>[suorittaa koodia]</note>",
+      "calepinMissing": "Calepin <note>[ei asennettu]</note>",
+      "installCalepin": "Asenna Calepin…"
+    },
+    "code": {
+      "title": "Koodi (tämä kone)",
+      "help": "Quarto ja Calepin voivat suorittaa tämän projektin R-, Python- ja Julia-koodin. Koodi suoritetaan sinun oikeuksillasi, joten salli se vain projektille, johon luotat. Valinta koskee vain tätä konetta.",
+      "off": "Pois",
+      "run": "Suorita koodi tällä koneella"
+    },
+    "sharedViewer": "Vain omistajat ja muokkaajat voivat muuttaa näitä asetuksia jaetussa projektissa."
+  },
+  "datePicker": {
+    "placeholder": "Valitse päivämäärä"
+  },
+  "monthPicker": {
+    "label": "Valitse kuukausi",
+    "previousYear": "Edellinen vuosi",
+    "nextYear": "Seuraava vuosi"
+  },
+  "devMenu": {
+    "inspect": "Tarkastele",
+    "refreshApp": "Päivitä sovellus"
+  },
+  "dock": {
+    "assistant": {
+      "hide": "Piilota tekoälyavustaja",
+      "show": "Näytä tekoälyavustaja"
+    },
+    "settings": "Asetukset",
+    "sidebar": {
+      "hide": "Piilota sivupalkki ({{shortcut}})",
+      "show": "Näytä sivupalkki ({{shortcut}})"
+    },
+    "terminal": {
+      "hide": "Piilota pääte ({{shortcut}})",
+      "show": "Näytä pääte ({{shortcut}})"
+    }
+  },
+  "enginePicker": {
+    "descriptionCompileFailure": "Viimeisin käännös törmäsi sisäänrakennetun Tectonic-moottorin tunnettuun rajoitukseen. Valitse, miten tämä projekti käännetään. Valinta tallennetaan projektiin, joten yhteistyökumppanit saavat saman asetuksen.",
+    "descriptionImportScan": "Tuontitarkistus löysi ominaisuuksia, joita mukana tuleva Tectonic-moottori ei hallitse. Valitse, miten tämä projekti käännetään. Valinta tallennetaan projektiin, joten yhteistyökumppanit saavat saman asetuksen.",
+    "descriptionTexMissing": "Tämä projekti kääntyy nyt latexmkillä, eikä tämä kone voi vielä ajaa sitä. Oleafly voi asentaa TinyTeXin puolestasi tai voit palata sisäänrakennettuun Tectonic-moottoriin.",
+    "engineNames": {
+      "latexmk": "latexmk",
+      "pdflatexViaLatexmk": "pdfLaTeX latexmkin kautta"
+    },
+    "findingNotes": {
+      "epsFile": "Käännös pysähtyi tiedoston {{file}} kohdalla.",
+      "missingFiles": "Käännös ei löytänyt seuraavia tiedostoja: {{files}}.",
+      "mirrorStatus": "Peilipalvelin vastasi HTTP-tilakoodilla {{status}}."
+    },
+    "findings": {
+      "biblatex-biber": {
+        "title": "Lähdeluettelo käyttää biblatexia ja Biberiä",
+        "detail": "Tämä projekti tarvitsee Biberin lähdeluettelon muodostamiseen. Oleaflyn mukana tulee sen sisäänrakennettua moottoria vastaava Biber. Jos lähdeviitteet näkyvät käännöksen jälkeen yhä kysymysmerkkeinä (”?”), tarkista lokista Biberin ilmoitus."
+      },
+      "bundle-fetch-failed": {
+        "title": "TeX-pakettien lataus epäonnistui",
+        "detail": "Oleafly ei voinut ladata TeX-paketteja peilipalvelimeltaan, joten käännös ei edennyt dokumenttiisi asti. Tarkista yhteys ja käännä uudelleen. Lataus jatkuu siitä, mihin se jäi."
+      },
+      "cjk-pdftex-package": {
+        "title": "CJKutf8 tarvitsee pdfLaTeXin",
+        "detail": "CJKutf8 ja CJK toimivat vain pdfLaTeXilla. Sisäänrakennetulla moottorilla (XeTeX) dokumentti kyllä kääntyy, mutta sen kiinalainen, japanilainen tai korealainen teksti puuttuu PDF:stä. Vaihda järjestelmän TeXin pdfLaTeXiin tai korvaa paketti paketilla xeCJK."
+      },
+      "class-compat": {
+        "title": "Dokumenttiluokka törmää moottorin rajoituksiin",
+        "detail": "Käännösvirheet tulevat luokka- tai tyylitiedostosta, eivät dokumentistasi. Kustantajien luokat nojaavat usein työkaluihin tai pdfTeXin toimintaan, joita sisäänrakennetussa moottorissa ei ole. latexmk kääntää täydellä TeX-jakelulla."
+      },
+      "eps-image": {
+        "title": "EPS-kuvat tarvitsevat muunnintyökalun",
+        "detail": "Sisäänrakennettu moottori ei voi sijoittaa EPS-kuvia. Muunna ne PDF:ksi epstopdf-työkalulla tai Inkscapella tai vaihda järjestelmän TeXin pdfLaTeXiin, joka muuntaa EPS-kuvat Ghostscriptin kautta."
+      },
+      "fontspec": {
+        "title": "Mukautetut fontit (fontspec)",
+        "detail": "fontspec tarvitsee nimetyt fontit tälle tietokoneelle. Verkkoeditorin mukana tulleet fontit voivat puuttua täältä."
+      },
+      "glossaries-index": {
+        "title": "Sanasto- tai hakemistotyökalu",
+        "detail": "glossaries ja makeindex tarvitsevat ylimääräisen makeindex-, xindy- tai bib2gls-ajon, jota sisäänrakennettu moottori ei tee."
+      },
+      "hyperref-pdftex-driver": {
+        "title": "hyperref on asetettu käyttämään pdfTeX-ajuria",
+        "detail": "Tämä luokka tai esittelyosa pakottaa hyperrefin pdftex-ajurin, jota sisäänrakennettu moottori ei voi käyttää. Vaihda järjestelmän TeXin pdfLaTeXiin tai poista pdftex-asetus, jotta hyperref valitsee ajurin itse."
+      },
+      "minted": {
+        "title": "minted tarvitsee shell escapen ja Pygmentsin",
+        "detail": "minted-koodilistaukset tarvitsevat järjestelmän TeX-jakelun ja pygmentizen. Vaihda järjestelmän LaTeXiin ja salli ulkoiset komennot tällä koneella vain, jos luotat jokaiseen projektin tiedostoon."
+      },
+      "missing-sty-on-bundled-engine": {
+        "title": "Paketti puuttuu sisäänrakennetusta TeX-kokoelmasta",
+        "detail": "Jokin, minkä tämä projekti lataa, ei ole sisäänrakennetussa TeX-kokoelmassa. Lisää tiedosto projektiin, jos se tuli mallipohjasi mukana, tai vaihda järjestelmän TeXiin ja asenna paketti TeX Livestä."
+      },
+      "pdftex-only": {
+        "title": "pdfTeX-paketit",
+        "detail": "Sisäänrakennettu moottori perustuu XeTeXiin, ja tämä projekti nojaa paketteihin tai komentoihin, jotka toimivat vain pdfTeXillä. latexmk kääntää oikealla pdfLaTeXilla."
+      },
+      "pythontex": {
+        "title": "PythonTeX",
+        "detail": "PythonTeX tarvitsee apuohjelmansa käytössä olevasta järjestelmän TeX-jakelusta. Vaihda järjestelmän LaTeXiin ja salli ulkoiset komennot tällä koneella vain, jos luotat jokaiseen projektin tiedostoon."
+      },
+      "shell-escape": {
+        "title": "Shell escape -komennot",
+        "detail": "Lähdekoodi käyttää komentoa \\write18 tai muuta shell escape -toimintoa. Vaihda järjestelmän LaTeXiin ja salli ulkoiset komennot tällä koneella vain, jos luotat jokaiseen projektin tiedostoon ja tarvittavat työkalut on asennettu."
+      }
+    },
+    "recommended": "Suositus",
+    "shellEscape": {
+      "included": "Tämä sallii projektille myös sen tarvitsemat ulkoiset komennot. LaTeX voi silloin suorittaa mitä tahansa ohjelmaa sinun oikeuksillasi, joten tee näin vain projektille, johon luotat."
+    },
+    "shellEscapeFailed": "Ulkoisten komentojen käyttöoikeutta ei voitu päivittää.",
+    "switchFailed": "Käännösmoottoria ei voitu vaihtaa.",
+    "switched": "Tämä projekti kääntyy nyt moottorilla {{engine}}.",
+    "switchedAfterInstall": "TinyTeX asennettiin. Tämä projekti kääntyy nyt moottorilla {{engine}}.",
+    "systemTex": {
+      "found": "Tältä koneelta löytyi TeX-jakelu. Järjestelmän TeX voi lukea käyttäjätunnuksesi ulottuvilla olevia paikallisia tiedostoja, joten käytä sitä vain projekteissa, joihin luotat. TeX Live ajaa silti oman sallittujen listansa apuohjelmat, kuten EPS-muunnoksen.",
+      "missing": "Tältä koneelta ei löytynyt TeX-jakelua ({{names}}).",
+      "switchPdflatex": "Vaihda pdfLaTeXiin ja käännä uudelleen",
+      "title": "Käytä järjestelmän LaTeXia (latexmk)",
+      "titlePdflatex": "Käytä pdfLaTeXia järjestelmän LaTeXissa (latexmk)",
+      "use": "Käytä järjestelmän LaTeXia"
+    },
+    "tectonic": {
+      "description": "Ei asennusta, toimii ilman verkkoa. Sopii tavalliseen LaTeXiin ja useimpiin yleisiin paketteihin.",
+      "keep": "Pidä Tectonic",
+      "switchBack": "Vaihda takaisin Tectonicin",
+      "title": "Jatka Tectonicin käyttöä",
+      "withFailures_one": "Ei asennusta, toimii ilman verkkoa. Yllä oleva ongelma ei katoa.",
+      "withFailures_other": "Ei asennusta, toimii ilman verkkoa. Yllä olevat ongelmat eivät katoa."
+    },
+    "tinytex": {
+      "description": "Asentaa kompaktin TeX Live -jakelun ilman pääkäyttäjän oikeuksia. Ydinlataus on noin 250 MB. Lehtien mallipohjat voivat hakea lisää paketteja myöhemmin, yhteensä noin 1 GB asti.",
+      "download": "Lataa ja ota TinyTeX käyttöön",
+      "resume": "Jatka latausta ({{megabytes}} MB valmiina)",
+      "title": "Lataa TinyTeX"
+    },
+    "titleCompileFailure": "Tämä käännös vaatii enemmän kuin sisäänrakennettu moottori",
+    "titleImportScan": "Tämä projekti vaatii enemmän kuin sisäänrakennettu moottori",
+    "titleTexMissing": "Tämä kääntäjä tarvitsee toimivan TeX-jakelun"
+  },
+  "shellCommands": {
+    "allow": "Salli ulkoiset komennot",
+    "banner": "Tämä dokumentti suorittaa ulkoisia komentoja käännöksen aikana, ja tämä projekti estää ne. Salli ne vain, jos luotat jokaiseen projektin tiedostoon."
+  },
+  "codeExecution": {
+    "allow": "Salli koodi tässä projektissa",
+    "needed": "Tämän dokumentin koodi täytyy suorittaa, jotta dokumentti kääntyy, ja koodin suoritus on tässä projektissa pois päältä. Salli koodi vain, jos luotat jokaiseen projektin tiedostoon.",
+    "skipped": "Tämän dokumentin koodia ei suoritettu, koska koodin suoritus on tässä projektissa pois päältä. Salli koodi vain, jos luotat jokaiseen projektin tiedostoon.",
+    "storedResults": "PDF näyttää aiemmalla suorituskerralla tallennetut koodin tulokset, koska koodin suoritus on tässä projektissa pois päältä. Salli koodi vain, jos luotat jokaiseen projektin tiedostoon."
+  },
+  "typstCjkFonts": {
+    "message": "Asiakirjassa on kiinan-, japanin- tai koreankielistä tekstiä, jota mikään tämän tietokoneen fontti ei pysty näyttämään, joten se puuttuu PDF:stä.",
+    "download": "Lataa fontit",
+    "downloadSize": "Lataa fontit ({{size}})",
+    "downloading": "Ladataan fontteja"
+  },
+  "errorBoundary": {
+    "copyDiagnostics": "Kopioi diagnostiikka",
+    "description": "Oleaflyssä tapahtui odottamaton virhe, eikä tätä näkymää voitu piirtää. Projektitiedostot ovat tallessa levyllä. Diagnostiikkatiedot ovat alla.",
+    "halted": "Pysähtynyt",
+    "logSaved": "Loki tallennettiin kohteeseen <path>{{path}}</path>",
+    "reload": "Lataa Oleafly uudelleen",
+    "report": "Ilmoita GitHubissa",
+    "runtimeError": "Ajonaikainen virhe",
+    "specimen": {
+      "diagramLabel": "Koristeellinen näytekaavio",
+      "layer": "KERROS {{current}}/{{total}}",
+      "specimen": "NÄYTE:",
+      "transversePlane": "POIKKILEIKKAUSTASO",
+      "veinDensity": "SUONITIHEYS:"
+    },
+    "specimenViewer": "Näytekatselin",
+    "stackTrace": "Kutsupino",
+    "surfaceCrashed": "Kaatui: {{surface}}.",
+    "surfaceCrashedAgain": "Kaatui uudelleen: {{surface}}. Lataa Oleafly uudelleen, niin se alkaa alusta.",
+    "surfaceClosed": "Ikkunassa tapahtui virhe, ja se suljettiin. Tiedot tallennettiin lokiin.",
+    "surfaces": {
+      "aiAssistant": "tekoälyavustaja",
+      "assistantPanel": "avustajapaneeli",
+      "chat": "keskustelu",
+      "diagramComposer": "kaavioeditori",
+      "editor": "editori",
+      "pdfPreview": "PDF-esikatselu",
+      "researchAssistant": "tutkimusavustaja",
+      "terminalDock": "päätetelakka",
+      "library": "kirjasto",
+      "tool": "työkalu"
+    },
+    "title": "Jokin meni vikaan"
+  },
+  "folderUnavailable": {
+    "missing": {
+      "title": "Tämä kansio ei ole käytettävissä.",
+      "body": "Liitä asema uudelleen tai etsi kansio. Avoimet tiedostosi pysyvät täällä, eikä Oleafly tallenna tai käännä ennen kuin kansio on taas saatavilla."
+    },
+    "replaced": {
+      "title": "Tämä kansio on korvattu.",
+      "body": "Sen paikalla on nyt toinen kansio. Oleafly lopetti tallentamisen, jotta mitään siellä ei korvattaisi."
+    },
+    "permissionDenied": {
+      "title": "Oleafly ei voi avata tätä kansiota.",
+      "body": "Tarkista kansion käyttöoikeudet ja yritä uudelleen. Avoimet tiedostosi pysyvät täällä."
+    },
+    "locate": "Etsi",
+    "useThisFolder": "Käytä tätä kansiota",
+    "saveCopy": "Tallenna kopio",
+    "tryAgain": "Yritä uudelleen",
+    "savedCopy": "Avoimet tiedostosi tallennettiin kansioon {{folder}}."
+  },
+  "home": {
+    "ariaLabel": "Aloitusnäkymä",
+    "label": "Aloitus",
+    "tooltip": "Palaa projektikirjastoon"
+  },
+  "importDestination": {
+    "scansGoTo": "Skannaukset lähetetään palveluun {{provider}}"
+  },
+  "keys": {
+    "enter": "Enter",
+    "esc": "esc"
+  },
+  "mcpActivity": {
+    "clearLog": "Tyhjennä loki",
+    "clearLogAriaLabel": "Tyhjennä MCP-loki",
+    "live": "Käynnissä",
+    "off": "Pois",
+    "openSettings": "Avaa MCP-asetukset",
+    "serverOff": "MCP-palvelin on pois päältä.",
+    "timeWithDuration": "{{time}} · {{ms}} ms",
+    "toolsTitle": "MCP:n kautta käytettävissä olevat työkalut",
+    "waiting": "Odotetaan ulkoisia agentteja…",
+    "waitingHint": "MCP:n kautta kutsutut työkalut (Claude, Cursor, Grok, …) näkyvät tässä reaaliajassa."
+  },
+  "omnibar": {
+    "bookmarked": "Kirjanmerkitty",
+    "createProject": "Luo uusi projekti",
+    "groups": {
+      "action": "Toiminto",
+      "documents": "Dokumentit",
+      "notes": "Muistiinpanot",
+      "references": "Viitteet"
+    },
+    "label": "Haku",
+    "noMatches": "Osumia ei löytynyt",
+    "openReferences": "Avaa tämän projektin viitteet",
+    "placeholder": "Hae projekteja, dokumentteja tai kirjoita / komentoja varten…",
+    "placeholderDocuments": "Hae dokumenttien sisältä…",
+    "placeholderNotes": "Hae muistiinpanoista ja niiden lohkoista…",
+    "placeholderProjects": "Hae projekteja nimen, moottorin, lajin, päivämäärän tai metatietojen mukaan…",
+    "referencesNeedProject": "Avaa ensin projekti, niin sen viitteitä voi selata.",
+    "slash": {
+      "create": "avaa mallipohjagalleria",
+      "docs": "hae dokumenttien sisältä",
+      "notes": "hae muistiinpanoista ja niiden lohkoista",
+      "projects": "hae omista projekteista",
+      "refs": "avaa tämän projektin viitteet",
+      "settings": "avaa asetukset",
+      "theme": "vaihda väriteemaa"
+    },
+    "tryCommand": "Kokeile komentoa",
+    "unknownCommand": "Tuntematon komento. Kirjoita / nähdäksesi käytettävissä olevat komennot."
+  },
+  "openedFolder": {
+    "picker": {
+      "askTitle": "Minkä dokumentin Oleafly kääntää?",
+      "askDescription": "Tässä kansiossa on useampi dokumentti. Valitse päädokumentti. Voit vaihtaa sen myöhemmin.",
+      "askDescriptionOne": "Tässä kansiossa on yksi dokumentti. Avaa se päädokumenttina tai selaa vain tiedostoja. Voit vaihtaa sen myöhemmin.",
+      "listLabel": "Tämän kansion dokumentit",
+      "open": "Avaa",
+      "browse": "Selaa vain tiedostoja",
+      "bestMatch": "Paras osuma",
+      "empty": "Oleafly ei löytänyt täältä dokumentteja. Napsauta tiedostoa tiedostopuussa hiiren oikealla painikkeella ja valitse Aseta päädokumentiksi.",
+      "truncated": "Kansio on suuri, joten Oleafly lopetti etsimisen aikaisin. Kaikki dokumentit eivät ehkä näy luettelossa.",
+      "openFailed": "Tiedostoa {{path}} ei voitu asettaa päädokumentiksi."
+    },
+    "kind": {
+      "document": "Dokumentti",
+      "book": "Kirja",
+      "presentation": "Esitys",
+      "poster": "Juliste",
+      "standalone": "Erillinen kuva",
+      "typst": "Typst",
+      "markdown": "Markdown",
+      "quarto": "Quarto",
+      "calepin": "Calepin-muistikirja",
+      "unknown": "Muu"
+    },
+    "reason": {
+      "declared": "Merkitty päätiedostoksi",
+      "top_level": "Ylimmässä kansiossa",
+      "named_main": "Nimeltään main",
+      "named_after_folder": "Nimetty kansionsa mukaan",
+      "includes_files": "Sisältää muita tiedostoja",
+      "has_bibliography": "Sisältää lähdeluettelon",
+      "no_begin_document": "Ei \\begin{document} -komentoa",
+      "standalone_figure": "Erillinen kuva",
+      "placeholder": "Ei vielä ladattu"
+    },
+    "noMain": "Päädokumenttia ei ole vielä. Valitse tiedosto ja sitten Aseta päädokumentiksi.",
+    "trust": {
+      "banner": "Oleafly rajoitti joitakin toimintoja tässä kansiossa. Luotetaanko kansioon, jotta Git, pääte, agentit ja shell escape otetaan käyttöön?",
+      "trustFolder": "Luota tähän kansioon",
+      "trustParent": "Luota yläkansioon",
+      "trustRepository": "Luota repositorioon",
+      "hide": "Piilota",
+      "terminal": "Git-koukut ja repositorion asetukset ovat pois päältä tässä päätteessä, kunnes luotat kansioon.",
+      "terminalReopen": "Tämä pääte käynnistyi ennen kuin luotit kansioon. Avaa se uudelleen, niin Git-koukut tulevat käyttöön.",
+      "reopenTerminal": "Avaa pääte uudelleen",
+      "failed": "Kansioon luottaminen epäonnistui."
+    },
+    "readOnly": {
+      "banner": "Tämä kansio on vain luku -tilassa. Voit kääntää, mutta muutoksia ei voi tallentaa.",
+      "copy": "Kopioi kirjastoon",
+      "copied": "Oleafly kopioi kansion kirjastoosi. Muokkaat nyt kopiota."
+    },
+    "sync": {
+      "syncsWith": "Synkronoidaan palveluun {{service}}",
+      "cloudStorage": "Synkronoidaan pilvipalveluun",
+      "services": {
+        "icloud_drive": "iCloud Drive",
+        "one_drive": "OneDrive",
+        "dropbox": "Dropbox",
+        "google_drive": "Google Drive",
+        "box": "Box"
+      }
+    }
+  },
+  "projectSearch": {
+    "hint": "Hae tämän projektin tiedostoista.",
+    "noResults": "Ei tuloksia.",
+    "placeholder": "Etsi projektista…",
+    "title": "Haku"
+  },
+  "quitGuard": {
+    "failure": {
+      "descriptionQuit": "{{reason}} Tallentamattomat muutokset pidetään avoinna. Jää korjaamaan ongelma tai lopeta silti ja menetä ne.",
+      "descriptionReload": "{{reason}} Tallentamattomat muutokset pidetään avoinna. Jää korjaamaan ongelma tai lataa silti uudelleen ja menetä ne.",
+      "descriptionRestart": "{{reason}} Tallentamattomat muutokset pidetään avoinna. Jää korjaamaan ongelma tai käynnistä silti uudelleen ja menetä ne.",
+      "quitAnyway": "Lopeta silti",
+      "reloadAnyway": "Lataa silti uudelleen",
+      "restartAnyway": "Käynnistä silti uudelleen",
+      "stay": "Jää",
+      "title": "Joitakin tiedostoja ei voitu tallentaa"
+    },
+    "flushTimeout": "Tallennus ei valmistunut viidessä sekunnissa.",
+    "installing": {
+      "description": "Tallennetaan tiedostoja ja asennetaan päivitystä. Oleafly käynnistyy uudelleen, kun se on valmis.",
+      "title": "Valmistellaan uudelleenkäynnistystä"
+    }
+  },
+  "rail": {
+    "files": "Resurssienhallinta",
+    "mcp": "MCP-toiminta",
+    "pendingBadge_one": "{{count}} odottaa",
+    "pendingBadge_other": "{{count}} odottaa",
+    "preflight": "Esitarkistukset",
+    "references": "Viitteet ja viittaukset",
+    "research": "Tutkimustyötila",
+    "search": "Hae projektista",
+    "sourceControl": "Versionhallinta",
+    "withShortcut": "{{label}} ({{shortcut}})",
+    "notes": "Muistiinpanot"
+  },
+  "remoteMenu": {
+    "accountLabel": "{{login}} palvelussa {{host}}",
+    "actions": "Repositorion toiminnot",
+    "copyRepositoryLink": "Kopioi repositorion linkki",
+    "openOnHost": "Avaa palvelussa {{host}}",
+    "settings": "Git-palveluiden asetukset",
+    "signedInAs": "Kirjautunut palveluun {{host}} käyttäjänä {{login}}"
+  },
+  "renameDialog": {
+    "close": "Sulje uudelleennimeämisikkuna",
+    "collision": "{{kind}} nimeltä \"{{name}}\" on jo olemassa.",
+    "commit": "Vahvista uudelleennimeäminen",
+    "newName": "Uusi nimi",
+    "planFiles_one": "{{count}} tiedostossa",
+    "planFiles_other": "{{count}} tiedostossa",
+    "planSummary_one": "{{count}} muokkaus $t(shell:renameDialog.planFiles, { \"count\": {{files}} })",
+    "planSummary_other": "{{count}} muokkausta $t(shell:renameDialog.planFiles, { \"count\": {{files}} })",
+    "symbolKinds": {
+      "atuse": "viite",
+      "bibentry": "lähdeviite",
+      "cite": "viittaus",
+      "environment": "ympäristö",
+      "envuse": "ympäristön käyttö",
+      "file": "tiedosto",
+      "glossary": "sanastokohta",
+      "glossaryuse": "sanastokohdan käyttö",
+      "inputedge": "sisällytys",
+      "label": "nimike",
+      "macro": "makro",
+      "macrouse": "makron käyttö",
+      "ref": "viite",
+      "section": "luku",
+      "theorem": "lause"
+    },
+    "title": "Nimeä uudelleen: <symbol>{{name}}</symbol>"
+  },
+  "settings": {
+    "close": "Sulje asetukset",
+    "data": {
+      "danger": {
+        "confirmDeleteAllAction": "Poista kaikki projektit",
+        "confirmDeleteAllDescription": "Jokainen nykyinen projekti siirtyy roskakoriin, mukaan lukien sen tiedostot ja Git-historia. Projektit voi palauttaa jälkeenpäin yksitellen.",
+        "confirmDeleteAllTitle_one": "Poistetaanko kaikki {{count}} projekti?",
+        "confirmDeleteAllTitle_other": "Poistetaanko kaikki {{count}} projektia?",
+        "deleteAll": "Poista kaikki projektit",
+        "deleteAllAction": "Poista kaikki",
+        "deleteAllDescription": "Siirtää jokaisen projektin roskakoriin. Mitään ei poisteta pysyvästi.",
+        "deleting": "Poistetaan…",
+        "moveFailed": "Projekteja ei voitu siirtää roskakoriin.",
+        "movePartial_one": "{{count}} projekti siirrettiin roskakoriin. Muita ei siirretty.",
+        "movePartial_other": "{{count}} projektia siirrettiin roskakoriin. Muita ei siirretty.",
+        "movedCount_one": "{{count}} projekti siirrettiin roskakoriin.",
+        "movedCount_other": "{{count}} projektia siirrettiin roskakoriin.",
+        "title": "Vaaravyöhyke"
+      },
+      "gitHostingHint": "Varmuuskopioi tai synkronoi projekti laitteiden välillä: linkitä se Git-repositorioon ja käytä sitten Versionhallinnan toimintoja <push>Työnnä</push> / <pull>Nouda</pull>. <setup>Määritä Git-palvelut →</setup>",
+      "localFirst": "Oleafly on paikallisuutta korostava. Kaikki projektit ovat omalla levylläsi:",
+      "plainFolders": "Jokainen projekti on tavallinen kansio. Git-historia on valinnainen, eikä mikään lähde koneeltasi, ellet työnnä sitä Git-palvelimelle.",
+      "recycleBin": {
+        "clearAll": "Tyhjennä kaikki",
+        "clearFailed": "Roskakoria ei voitu tyhjentää.",
+        "clearPartial_one": "{{count}} projekti poistettiin pysyvästi. Loput ovat yhä roskakorissa.",
+        "clearPartial_other": "{{count}} projektia poistettiin pysyvästi. Loput ovat yhä roskakorissa.",
+        "clearedCount_one": "{{count}} projekti poistettiin pysyvästi.",
+        "clearedCount_other": "{{count}} projektia poistettiin pysyvästi.",
+        "clearing": "Tyhjennetään…",
+        "confirmClearAction": "Tyhjennä roskakori",
+        "confirmClearDescription": "Tämä poistaa pysyvästi jokaisen roskakorissa olevan projektin, mukaan lukien sen tiedostot ja Git-historian. Tätä toimintoa ei voi kumota.",
+        "confirmClearTitle_one": "Poistetaanko roskakorista {{count}} projekti?",
+        "confirmClearTitle_other": "Poistetaanko roskakorista {{count}} projektia?",
+        "confirmDeleteAction": "Poista pysyvästi",
+        "confirmDeleteDescription": "Tämä poistaa projektin, sen tiedostot ja Git-historian roskakorista. Tätä toimintoa ei voi kumota.",
+        "confirmDeleteTitle": "Poistetaanko ”{{name}}” pysyvästi?",
+        "deleteFailed": "Kohdetta \"{{name}}\" ei voitu poistaa pysyvästi.",
+        "deleteOne": "Poista {{name}} pysyvästi",
+        "deleted": "\"{{name}}\" poistettiin pysyvästi.",
+        "deletedAt": "Poistettu {{date}} · {{size}}",
+        "empty": "Roskakori on tyhjä.",
+        "loading": "Ladataan roskakoria…",
+        "restore": "Palauta",
+        "restoreFailed": "Kohdetta \"{{name}}\" ei voitu palauttaa.",
+        "restored": "\"{{name}}\" palautettiin.",
+        "size": "{{size}} · ei automaattista siivousta",
+        "subtitle": "Poistetut projektit säilyvät täällä, kunnes ne poistetaan",
+        "title": "Roskakori"
+      },
+      "reveal": "Näytä projektikansio Finderissa",
+      "storage": {
+        "calculating": "Lasketaan tallennustilan käyttöä…",
+        "desktopOnly": "Tallennustilan tiedot ovat saatavilla työpöytäsovelluksessa.",
+        "error": "Tallennustilan tietoja ei voitu laskea.",
+        "linkedFolders_one": "{{size}} käännöstulosteita ja asetuksia {{count}} avatulle kansiolle",
+        "linkedFolders_other": "{{size}} käännöstulosteita ja asetuksia {{count}} avatulle kansiolle",
+        "refresh": "Päivitä tallennustilan käyttö",
+        "stats": {
+          "files": "Tiedostot",
+          "folders_one": "{{count}} kansio",
+          "folders_other": "{{count}} kansiota",
+          "images": "Kuvat",
+          "pdfs": "PDF-tiedostot",
+          "projects": "Projektit",
+          "projectsAndNotes": "Projektit ja muistiinpanot"
+        },
+        "subtitle": "Projektit, esikatselut, historia ja sovellustiedot",
+        "title": "Tallennustilan käyttö",
+        "total": "{{size}} Oleaflyn datakansiossa",
+        "unreadable_one": "{{count}} kohde jätettiin pois, koska siihen ei päästy käsiksi.",
+        "unreadable_other": "{{count}} kohdetta jätettiin pois, koska niihin ei päästy käsiksi.",
+        "groups": {
+          "projects": "Projektit",
+          "appData": "Sovellustiedot",
+          "elsewhere": "Muualla"
+        },
+        "parts": {
+          "documents": "Dokumentit ja koodi",
+          "images": "Kuvat",
+          "pdfs": "PDF-tiedostot",
+          "media": "Ääni ja video",
+          "data": "Datatiedostot",
+          "otherFiles": "Muut tiedostot",
+          "git": "Git-historia",
+          "build": "Käännösvälimuisti",
+          "texDistribution": "TeX-jakelu",
+          "agents": "Tekoälyagentit",
+          "researchTasks": "Tutkimustehtävät",
+          "tools": "Työkalut",
+          "checkpoints": "Tarkistuspisteet",
+          "compileCache": "Kääntäjän välimuisti",
+          "otherAppData": "Asetukset ja muut tiedot",
+          "recycleBin": "Roskakori",
+          "linkedFolders": "Avatut kansiot"
+        },
+        "other": "Muut"
+      },
+      "tabs": {
+        "cloud": "Pilvisynkronointi",
+        "local": "Paikallinen tallennus"
+      }
+    },
+    "experimentation": {
+      "latexTools": {
+        "description": "Näytä Oleafly Tools -galleria ja yksittäiset työkalut (PDF-tuonti, kaavat, taulukot, BibTeX, labra- ja kirjallisuushaku, määräajat) sekä niiden kauttaviivakomennot. Oletuksena pois, koska nämä ovat vielä beta-vaiheessa.",
+        "label": "LaTeX-työkalut"
+      },
+      "notes": {
+        "description": "Lisää Muistiinpanot aloitusnäkymän telakkaan. Muistiinpano on Markdown-tiedosto, jossa voi olla kaavioita, diagrammeja ja matematiikkaa ja jota sekä sinä että agenttisi voitte muokata. Muistiinpanot eivät kuulu projektikirjastoon, ja jokaisen muistiinpanon voi linkittää projektiin. Oletuksena pois käytöstä beta-vaiheen ajan.",
+        "label": "Muistiinpanot"
+      },
+      "researchTasks": {
+        "description": "Agentti työskentelee itsenäisesti projektin kopiossa ja jättää muutokset sinun tarkistettavaksesi. Erittäin epävakaa: ajot voivat jumittua, epäonnistua tai jättää muutoksia, jotka pitää selvittää käsin, ja ne kuluttavat tekoälypalvelusi kiintiötä koko ajan. Lisää asetuksiin Tutkimus-osion. Kun kytket sen pois, kaikki käynnissä olevat tehtävät pysähtyvät. Oletuksena pois. Ota käyttöön omalla vastuullasi.",
+        "label": "Tutkimustehtävät",
+        "saveFailed": "Tutkimustehtävien kytkintä ei voitu tallentaa. Yritä uudelleen."
+      },
+      "warning": "Nämä ominaisuudet ovat kokeellisia ja yhä beta-vaiheessa. Niitä ei ole vielä testattu kattavasti, ja ne voivat muuttua, hajota tai poistua tulevassa julkaisussa. Ota ne käyttöön vain, jos haluat kokeilla keskeneräistä työtä."
+    },
+    "footer": {
+      "followOnX": "Seuraa X:ssä",
+      "joinDiscord": "Liity Discord-yhteisöön",
+      "releaseNotes": "Näytä julkaisutiedot",
+      "viewSource": "Näytä lähdekoodi"
+    },
+    "general": {
+      "dialect": {
+        "ariaLabel": "Kielentarkistuksen englannin muunnos",
+        "description": "Käytä valittua oikeinkirjoitusta, kielioppia ja alueellisia käytäntöjä.",
+        "label": "Englannin muunnos"
+      },
+      "dictionary": {
+        "ariaLabel": "Kielentarkistuksen oikolukusanakirja",
+        "description": "Hunspell-paketti, jota lähdekoodin ja visuaalisen tilan oikoluku käyttää. Viiden mukana tulevan paketin ulkopuoliset kielet ladataan tarvittaessa.",
+        "label": "Oikolukusanakirja",
+        "downloadFailed": "Sanakirjaa {{name}} ei voitu ladata.",
+        "downloaded": "{{name}} on valmiina oikolukuun.",
+        "downloading": "Ladataan {{name}}",
+        "offlineRefused": "Offline-tila on päällä. Poista se käytöstä, niin {{name}} voidaan ladata."
+      },
+      "harper": {
+        "description": "Tarkista englannin kielioppi ja tyyli LaTeXissa, Typstissa ja Markdownissa sekä lähdekoodi- että visuaalisessa muokkauksessa, yhden napsautuksen korjauksilla.",
+        "label": "Kielioppi ja tyyli (Harper)",
+        "englishOnly": "Kieliopin tarkistus toimii vain englannille. Se on tauolla, kun oikeinkirjoitussanakirja on {{name}}."
+      },
+      "offline": {
+        "description": "Käännä valitsimella --only-cached äläkä koskaan hae paketteja verkosta.",
+        "label": "Offline-tila"
+      },
+      "proofreadingNote": "Kielentarkistus ajetaan paikallisesti taustaprosessissa. Harper noudattaa valittua englannin muunnosta, ja oikoluku käyttää aina täsmälleen valittua Hunspell-pakettia. Matematiikka, koodi, kommentit, viittausten syntaksi, metatiedot ja URL-osoitteet jätetään pois.",
+      "regionalism": {
+        "description": "Nosta esiin termit, jotka eivät vastaa valittua englannin muunnosta. Poista käytöstä, jos käytät tällaisia termejä tuote- tai koodiniminä.",
+        "label": "Aluemuotoehdotukset"
+      },
+      "spellcheck": {
+        "description": "Alleviivaa väärin kirjoitetut sanat valitulla offline-Hunspell-sanakirjalla ja tarjoa korvausehdotuksia lähdekoodi- ja visuaalisessa muokkauksessa.",
+        "label": "Oikoluku"
+      },
+      "wordChoice": {
+        "description": "Ehdota vaihtoehtoisia sanoja (esimerkiksi ”too” ja ”to”). Poista käytöstä, jos haluat vain oikeinkirjoituksen ja kieliopin.",
+        "label": "Sanavalintaehdotukset"
+      }
+    },
+    "help": {
+      "community": "Yhteisö",
+      "copyInfo": "Kopioi tiedot",
+      "forksTitle": "GitHub-haarautukset",
+      "forks_one": "{{count}} GitHub-haarautus",
+      "forks_other": "{{count}} GitHub-haarautusta",
+      "logoAlt": "Oleafly",
+      "project": "Projekti",
+      "resources": {
+        "documentation": "Dokumentaatio",
+        "learn": "Opi",
+        "license": "Lisenssi",
+        "reportCrash": "Ilmoita kaatumisesta (liitä lokit)",
+        "startTour": "Aloita esittely",
+        "whatsNew": "Mitä uutta"
+      },
+      "resourcesTitle": "Resurssit",
+      "starRepo": "Tähditä ja tutustu GitHubissa",
+      "starsTitle": "GitHub-tähdet",
+      "stars_one": "{{count}} GitHub-tähti",
+      "stars_other": "{{count}} GitHub-tähteä",
+      "support": "Jos Oleafly auttaa työssäsi, <star>tähditä projekti GitHubissa</star>. Se pieni napsautus auttaa useampia tutkijoita löytämään sen ja tukee kehityksen jatkumista.",
+      "supportAriaLabel": "Tue Oleaflyä",
+      "tagline": "Kirjoita, käännä, oikolue, hallitse viittauksia, tarkista PDF-tiedostoja, seuraa muutoksia Git-versionhallinnassa ja käytä valitsemiasi tekoälymalleja. Kaikki yhdessä avoimen lähdekoodin työtilassa.",
+      "versionShort": "v{{version}}"
+    },
+    "nav": {
+      "ai": "Tekoälyavustaja",
+      "appearance": "Ulkoasu",
+      "collaboration": "Yhteistyö",
+      "data": "Tietojen tallennus",
+      "dictionary": "Sanakirja",
+      "downloads": "Lataukset",
+      "engine": "Moottorit",
+      "experimentation": "Kokeilut",
+      "general": "Yleiset",
+      "help": "Ohje ja tietoja",
+      "integrations": "Integraatiot",
+      "shortcuts": "Pikanäppäimet",
+      "research": "Tutkimus",
+      "logs": "Logs"
+    },
+    "search": {
+      "empty": "Ei vastaavia asetuksia",
+      "keywords": {
+        "ai": "avustaja, keskustelu, chat, mallit, palveluntarjoajat, API-avaimet, agentit, kehotteet, budjetti, MCP-palvelimet",
+        "appearance": "teema, ulkoasu, tumma tila, vaalea tila, väri, värit, fontit, tekstin koko, zoomaus, asettelu",
+        "collaboration": "palvelimet, kirjautuminen, kirjaudu sisään, laitteet, jäsenet, valvojat, jakaminen, tiimit, laboratoriot, reaaliaikainen muokkaus, reaaliaika, tietoturvaloki",
+        "data": "varmuuskopio, kirjastokansio, projektikansio, tallennustila, levytila, roskakori, poista projekteja, tarkistuspisteet",
+        "dictionary": "oikeinkirjoitus, omat sanat, ohitetut sanat, oikoluku, kielioppisäännöt",
+        "downloads": "paketit, fontit, sanakirjat, offline-tiedostot, peilipalvelin, CTAN, pakettivarasto, tlmgr",
+        "engine": "kääntäjä, kääntäminen, LaTeX, TeX, Typst, Markdown, pandoc, koonti, PDF",
+        "experimentation": "kokeilut, kokeelliset ominaisuudet, beta, varhaiset ominaisuudet",
+        "general": "asetukset, kieli, alue, kielialue, oikoluku, oikeinkirjoitus, kirjoitusvirheet, offline, esittelyt, päätekomento",
+        "help": "tietoja, versio, päivitykset, muutosloki, mitä uutta, dokumentaatio, ohjeet, tuki, yhteisö, Discord, lisenssi, kaatumisraportti",
+        "integrations": "Zotero, GitHub, GitLab, Gitea, Forgejo, Codeberg, Git-palvelut, Computer Use, työpöytäsovellukset, Cua, MCP, viittaukset, viitteet, tilit, yhteydet",
+        "shortcuts": "pikanäppäimet, näppäinyhdistelmät, näppäimet, näppäimistö",
+        "research": "tutkimus tehtävät budjetti ilmoitukset hereillä pito kokeet ajot",
+        "logs": "log, logs, errors, warnings, crashes, builds, diagnostics, troubleshooting, export logs, app.log, debug"
+      },
+      "label": "Hae asetuksista",
+      "results_one": "{{count}} osio vastaa hakua",
+      "results_other": "{{count}} osiota vastaa hakua"
+    },
+    "sectionsNav": "Asetusten osiot",
+    "title": "Asetukset",
+    "tours": {
+      "confirmDescription": "Tämä sulkee kaikki jäljellä olevat esittelyt ja poistaa esittelyoppaat käytöstä. Ne voi ottaa uudelleen käyttöön yleisissä asetuksissa ja aloittaa alusta.",
+      "disableConfirm": "Poista esittelyt käytöstä",
+      "disableTitle": "Poistetaanko esittelyoppaat käytöstä?",
+      "dismissAll": "Sulje kaikki esittelyt",
+      "dismissAllConfirm": "Sulje kaikki",
+      "dismissAllTitle": "Suljetaanko kaikki esittelyt?",
+      "enable": "Ota esittelyoppaat käyttöön",
+      "enableAll": "Ota kaikki esittelyoppaat käyttöön",
+      "enableOne": "Ota käyttöön esittely {{name}}",
+      "progress": "Esittelyiden eteneminen",
+      "progressDetail": "{{completed}} suoritettu ja {{dismissed}} suljettu.",
+      "status": {
+        "completed": "Suoritettu",
+        "dismissed": "Suljettu",
+        "pending": "Aloittamatta"
+      },
+      "summary": "{{completed}} suoritettu · {{dismissed}} suljettu · {{total}} yhteensä"
+    }
+  },
+  "sourceControl": {
+    "abortMerge": "Keskeytä yhdistäminen",
+    "abortMergeDescription": "Tähän mennessä tehdyt ristiriitojen ratkaisut hylätään ja tiedostot palaavat yhdistämistä edeltäneeseen tilaan.",
+    "abortMergeTitle": "Keskeytetäänkö tämä yhdistäminen?",
+    "aheadBehind": "{{ahead}} edellä · {{behind}} jäljessä haaraa origin/{{branch}}",
+    "branch": "Haarat",
+    "branchName": "Haaran nimi",
+    "changeRepo": "Vaihda repositoriota",
+    "changes": "Muutokset",
+    "checking": "Tarkistetaan versionhallintaa…",
+    "clean": "Ei muutoksia. Työhakemisto on siisti.",
+    "commit": "Vahvista",
+    "commitActions": "Lisää vahvistustoimintoja",
+    "commitAmend": "Muuta viimeisintä commitia",
+    "amendedKeptMessage": "Viimeisintä commitia muutettiin ja sen viesti säilytettiin.",
+    "commitAndPush": "Vahvista ja työnnä",
+    "commitAndSync": "Vahvista ja synkronoi",
+    "commitDescription": "Commitin kuvaus",
+    "commitDescriptionPlaceholder": "Kuvaus (valinnainen)",
+    "commitTitle": "Commitin otsikko",
+    "committed": "Vahvistettu: \"{{subject}}\"",
+    "committedRemoteFailed": "Vahvistettiin paikallisesti, mutta {{step}} epäonnistui: {{reason}}",
+    "committedWithConflicts": "Vahvistettiin paikallisesti. Ratkaise noudetut ristiriidat ennen työntämistä.",
+    "confirmDiscard": "Vahvista hylkäys",
+    "confirmDiscardTitle": "Hylkää kaikki tämän tiedoston muutokset",
+    "continueMerge": "Viimeistele yhdistäminen",
+    "copyCommitId": "Kopioi commitin tunnus",
+    "create": "Luo",
+    "createBranch": "Luo haara…",
+    "credentialRemoved": "Tallennettu tunnistetieto poistettiin tästä Git-etäosoitteesta.",
+    "credentialWarning": "Vanhemmat Oleafly-versiot tallensivat tunnistetiedon tähän Git-etäosoitteeseen.",
+    "discard": "Hylkää muutokset",
+    "discardFor": "Hylkää kohteen {{path}} muutokset",
+    "discardAll": "Hylkää kaikki muutokset",
+    "discardChangesDescription": "Nämä työhakemiston muutokset menetetään. Tätä ei voi kumota.",
+    "discardChangesTitle": "Hylätäänkö valitut muutokset?",
+    "discardTitle": "Hylkää muutokset (palauta viimeisin versio)",
+    "enterTitle": "Kirjoita commitin otsikko",
+    "finishMergeToCommit": "Viimeistele yhdistäminen ennen vahvistamista.",
+    "fetch": "Nouda",
+    "gitMissing": {
+      "copied": "Kopioitu",
+      "copyCommand": "Kopioi komento",
+      "download": "Lataa Git for Windows",
+      "linux": "Versionhallinta tarvitsee Gitin. Asenna git-paketti paketinhallinnalla ja päivitä sitten tämä paneeli.",
+      "mac": "Versionhallinta tarvitsee Gitin. Asenna Applen komentorivityökalut, joihin Git sisältyy, ajamalla tämä komento Terminal-sovelluksessa. Päivitä sitten tämä paneeli.",
+      "title": "Gitiä ei ole asennettu",
+      "windows": "Versionhallinta tarvitsee Gitin. Asenna Git for Windows ja käynnistä sitten Oleafly uudelleen."
+    },
+    "graph": "Kaavio",
+    "commitCount_one": "{{count}} commit",
+    "commitCount_other": "{{count}} commitia",
+    "initialize": "Alusta repositorio",
+    "initialized": "Git alustettiin haaraan {{branch}}.",
+    "markResolved": "Merkitse ratkaistuksi",
+    "mergeNeedsAttention": "Ratkaise yhdistämisristiriidat",
+    "moreActions": "Lisää versionhallinnan toimintoja",
+    "noHistory": "Ei vielä commiteja",
+    "noProject": "Avaa projekti, niin versionhallintaa voi käyttää.",
+    "noStagedChanges": "Ei valmisteltuja muutoksia",
+    "notInitialized": "Versionhallintaa ei ole alustettu",
+    "notInitializedHint": "Oleafly ei vahvista muutoksia Git-repositorioon automaattisesti.",
+    "nothingStaged": "Vahvistettavaksi ei ole valmisteltu mitään.",
+    "openAllChanges": "Avaa kaikki muutokset",
+    "openFile": "Avaa tiedosto",
+    "openFileFor": "Avaa {{path}}",
+    "popStash": "Ota käyttöön viimeisin varasto",
+    "publishRepository": "Julkaise…",
+    "publishTo": "Julkaise palveluun {{host}}",
+    "published": "Julkaistiin kohteeseen {{url}}",
+    "pull": "Nouda origin-etäosoitteesta",
+    "pullShort": "Nouda",
+    "push": "Vahvista ja työnnä origin-etäosoitteeseen",
+    "pushShort": "Työnnä",
+    "pushSkippedNoRemote": "⚠ Työntö ohitettiin - alla ei ole asetettu origin-etäosoitetta.",
+    "refresh": "Päivitä",
+    "remote": "Etäosoite",
+    "remoteHint": "Luo uusi repositorio tai linkitä olemassa oleva tämän projektin etäosoitteeksi ja työnnä sitten.",
+    "removeCredential": "Poista tallennettu tunnistetieto",
+    "repositoryLinkCopied": "Repositorion linkki kopioitiin",
+    "restoreCommit": "Palauta versio",
+    "restoreCommitDescription": "Tämä korvaa jokaisen seuratun projektitiedoston tällä versiolla ja poistaa myöhemmin lisätyt tiedostot. Haara pysyy nykyisessä commitissaan.",
+    "restoreCommitTitle": "Palautetaanko tämä versio?",
+    "sectionActions": "Lisää toimintoja osiolle {{section}}",
+    "stage": "Valmistele",
+    "stageFor": "Valmistele {{path}}",
+    "stageAll": "Valmistele kaikki",
+    "stageFirst": "Valmistele ensin jokin tiedosto",
+    "stageToCommit": "Valmistele tiedosto vahvistusta varten.",
+    "staged": "Valmisteltu",
+    "stagedChanges": "Valmistellut muutokset",
+    "stagedChangeCount_one": "{{count}} valmisteltu muutos",
+    "stagedChangeCount_other": "{{count}} valmisteltua muutosta",
+    "stash": "Varastoi muutokset",
+    "stashNeedsAttention": "Ratkaise varaston ristiriidat",
+    "status": {
+      "modified": "Muokattu",
+      "added": "Lisätty",
+      "deleted": "Poistettu",
+      "renamed": "Nimetty uudelleen",
+      "untracked": "Ei seurannassa",
+      "conflict": "Ristiriita",
+      "containsChanges": "Sisältää muutoksia"
+    },
+    "sync": "Synkronoi",
+    "title": "Versionhallinta",
+    "titleRequired": "Commitin otsikko vaaditaan.",
+    "titleRequiredStatus": "Kirjoita commitin otsikko ennen vahvistamista.",
+    "unlink": "Poista linkitys",
+    "unlinkedFrom": "Linkitys palveluun {{host}} poistettiin.",
+    "unstage": "Peru valmistelu",
+    "unstageFor": "Peru kohteen {{path}} valmistelu",
+    "unstageAll": "Peru kaikkien valmistelu",
+    "workingChangeCount_one": "{{count}} työhakemiston muutos",
+    "workingChangeCount_other": "{{count}} työhakemiston muutosta",
+    "useCurrent": "Käytä nykyistä",
+    "useIncoming": "Käytä saapuvaa"
+  },
+  "splash": {
+    "initializing": "Alustetaan Oleaflyä",
+    "loadingCore": "Ladataan Oleafly Corea",
+    "loadingHarness": "Ladataan Oleafly Harnessia",
+    "loadingParsers": "Ladataan Oleafly Parsersia",
+    "starting": "Käynnistetään Oleaflyä",
+    "opening": "Avataan {{name}}…"
+  },
+  "theme": {
+    "dark": "Tumma",
+    "light": "Vaalea",
+    "menuLabel": "Ulkoasu: {{name}}",
+    "system": "Järjestelmä",
+    "useDark": "Käytä tummaa teemaa",
+    "useLight": "Käytä vaaleaa teemaa",
+    "useSystem": "Käytä järjestelmän teemaa"
+  },
+  "tinytexGuards": {
+    "quit": {
+      "confirm": "Lopeta silti",
+      "description": "{{phase}} juuri nyt. Jos lopetat, asennus keskeytyy. Ladattu osa säilyy ja jatkuu, kun Oleafly avataan seuraavan kerran.",
+      "title": "TinyTeX asentuu yhä"
+    },
+    "wait": {
+      "description": "{{phase}} Käännös on jonossa ja alkaa automaattisesti heti, kun moottori on valmis.",
+      "stop": "Pysäytä asennus",
+      "title": "TinyTeX latautuu yhä"
+    },
+    "typstQuit": {
+      "title": "Typst asentuu yhä",
+      "description": "Typst {{version}} latautuu. Jos lopetat nyt, lataus pysähtyy ja sinun on aloitettava se uudelleen asetuksista."
+    },
+    "packageQuit": {
+      "title": "Oleafly muuttaa yhä TeX-paketteja",
+      "description": "Jos lopetat nyt, asennus tai poisto pysähtyy kesken ja TeX-paketinhallinta voi jäädä rikki."
+    }
+  },
+  "toolbar": {
+    "cancelRename": "Peruuta (Esc)",
+    "closeForkDialog": "Sulje haaroitusikkuna",
+    "compileFigureFirst": "Käännä kuva ensin",
+    "compilePdfFirst": "PDF vaatii ensin käännöksen",
+    "export": "Vie",
+    "exportComplete": "Vienti valmis: {{format}}",
+    "exportDocx": "Vie Word-muodossa (.docx)",
+    "exportEpub": "Vie EPUB-muodossa (.epub)",
+    "exportHtml": "Vie HTML-muodossa (.html)",
+    "exportMarkdown": "Vie Markdown-muodossa (.md)",
+    "exportPdf": "Vie PDF-muodossa",
+    "exportPdfVector": "Vie PDF-muodossa (vektorikuva)",
+    "exportPngRaster": "Vie PNG-muodossa",
+    "exportPagePng": "Vie sivu PNG-muodossa",
+    "exportAs": "Vie muodossa {{format}}",
+    "exportPptx": "Vie PowerPoint-muodossa (.pptx)",
+    "exportSourceZip": "Vie lähdekoodi (.zip)",
+    "exportTxt": "Vie pelkkänä tekstinä (.txt)",
+    "exportZipFailed": "Projektin zip-vienti ei onnistunut",
+    "exporting": "Viedään .{{format}}…",
+    "exportingStep": "Viedään .{{format}}: {{step}}",
+    "stopExport": "Pysäytä",
+    "fork": "Haaroita",
+    "forkDescription": "Kopioi projektin <name>{{name}}</name> ja sen Git-historian uudeksi projektiksi. Tarkistuspisteet alkavat tyhjinä.",
+    "forkFailed": "Projektin haaroittaminen ei onnistunut.",
+    "forkProject": "Haaroita projekti",
+    "layout": "Asettelu",
+    "layouts": {
+      "aiOnly": "Vain tekoäly",
+      "editorAi": "Editori ja tekoäly",
+      "editorOnly": "Vain editori",
+      "editorPreview": "Editori ja esikatselu",
+      "editorPreviewAi": "Editori, esikatselu ja tekoäly",
+      "previewAi": "Esikatselu ja tekoäly",
+      "previewOnly": "Vain esikatselu",
+      "zenMode": "Zen-tila"
+    },
+    "newProjectName": "Uuden projektin nimi",
+    "projectName": "Projektin nimi",
+    "saveName": "Tallenna (Enter)",
+    "saveNameAriaLabel": "Tallenna nimi",
+    "untitledProject": "projekti",
+    "versioning": "Versiointi",
+    "viewFile": "Näytä tiedosto",
+    "views": {
+      "editor": "Lähdekoodinäkymä",
+      "pdf": "PDF-näkymä",
+      "split": "Jaettu näkymä"
+    },
+    "moreActions": "Lisää toimintoja",
+    "resetPaneLayout": "Palauta paneelien järjestys",
+    "resetPaneLayoutScope": "Kaikki projektit",
+    "savedLayouts": {
+      "close": "Sulje",
+      "delete": "Poista",
+      "deleteConfirm": "Poistetaanko asettelu {{name}}?",
+      "limit": "Voit säilyttää enintään {{count}} asettelua. Poista yksi, jotta voit tallentaa uuden.",
+      "manage": "Hallitse asetteluja",
+      "name": "Asettelun nimi",
+      "rename": "Nimeä uudelleen",
+      "renameTitle": "Nimeä asettelu uudelleen",
+      "replace": "Korvaa",
+      "replaceConfirm": "Asettelu nimeltä {{name}} on jo olemassa. Korvataanko se?",
+      "save": "Tallenna nykyinen asettelu",
+      "saveButton": "Tallenna",
+      "saveTitle": "Tallenna asettelu",
+      "update": "Päivitä nykyiseksi"
+    },
+    "renameFailed": "Projektia ei voitu nimetä uudelleen."
+  },
+  "tour": {
+    "chooseColor": "Valitse oma tunnusvärisi",
+    "diagramArrow": "Kaareva nuoli, joka osoittaa kaavion piirtoalustaan",
+    "pointer": "Esittelyn vinkkiosoitin",
+    "quitConfirm": "Lopeta esittely",
+    "quitDescription": "Edistymistä ei tallenneta. Minkä tahansa esittelyn voi käynnistää myöhemmin uudelleen Ohje-valikosta.",
+    "quitTitle": "Lopetetaanko esittely?",
+    "setMood": "Aseta tunnelma",
+    "showMeAround": "Näytä minulle ympäriinsä",
+    "skip": "Ohita",
+    "step": "Vaihe {{step}}",
+    "stepOfTotal": "Vaihe {{step}}/{{total}}",
+    "stepOfTour": "Vaihe {{step}} · {{tour}}",
+    "useAccent": "Käytä korostusväriä {{name}}",
+    "welcomeArrow": "Käsin piirretty nuoli, joka osoittaa tervetulokappaleeseen",
+    "welcomeBody": "Vie artikkeli ensimmäisestä luonnoksesta valmiiksi PDF:ksi yhdessä avoimen lähdekoodin työtilassa. Kirjoita, käännä, oikolue, hallitse viittauksia, rakenna kuvia, tarkastele jokaista muutosta Git-versionhallinnassa ja käytä valitsemiasi tekoälymalleja. Projektit pysyvät omalla koneellasi.",
+    "welcomeTitle": "Tervetuloa Oleaflyyn"
+  },
+  "updateChecker": {
+    "available": "Päivitys saatavilla · v{{version}}",
+    "check": "Etsi päivityksiä",
+    "checkAgain": "Tarkista uudelleen",
+    "checkFailed": "Päivityksiä ei voitu tarkistaa.",
+    "checking": "Tarkistetaan…",
+    "downloadFromGithub": "Lataa GitHubista",
+    "downloading": "Ladataan… {{percent}} %",
+    "installing": "Asennetaan…",
+    "lastCheckFailed": "Viimeisin automaattinen tarkistus epäonnistui.",
+    "lastCheckFailedAt": "Viimeisin automaattinen tarkistus epäonnistui · {{when}}.",
+    "latest": "Käytössä on uusin versio",
+    "releaseNotes": "Julkaisutiedot",
+    "restartNotice": "Oleafly käynnistyy uudelleen viimeistelläkseen.",
+    "tryAgain": "Yritä uudelleen",
+    "unsupported": "Työpöytäsovellus hallitsee päivityksiä.",
+    "updateNow": "Päivitä nyt"
+  },
+  "updateWindow": {
+    "available": "Päivitys saatavilla",
+    "checking": "Etsitään päivityksiä…",
+    "currentVersion": "Käytössä on v{{version}}",
+    "error": "Päivitystä ei voitu viedä loppuun. Yritä myöhemmin uudelleen.",
+    "historyFailed": "Aiempia julkaisutietoja ei voitu ladata.",
+    "later": "Myöhemmin",
+    "looking": "Etsitään uusinta versiota…",
+    "packageInstall": "Asennettu paketista. Päivitä lataamalla uusi versio.",
+    "ready": "Uusi versio on valmiina asennettavaksi.",
+    "released": "Julkaistu {{when}}",
+    "upToDate": "Kaikki on ajan tasalla",
+    "upToDateGeneric": "Käytössä on Oleaflyn uusin versio",
+    "upToDateHeadline": "Kaikki on ajan tasalla!",
+    "upToDateVersion": "Oleafly v{{version}} on uusin versio",
+    "viewRelease": "Katso julkaisu"
+  },
+  "windowControls": {
+    "group": "Ikkunan hallinta",
+    "maximize": "Suurenna",
+    "minimize": "Pienennä",
+    "restore": "Palauta"
+  },
+  "windows": {
+    "preview": "Esikatselu: {{title}}",
+    "update": "Oleafly-päivitys"
+  },
+  "openFolder": {
+    "confirmTitle": "Pysäytetäänkö ja avataan {{name}}?",
+    "confirmCompile": "{{project}} kääntyy yhä. Kun avaat kohteen {{name}}, kääntäminen pysähtyy. Muutoksesi tallennetaan ensin.",
+    "confirmAssistant": "Avustaja työskentelee yhä projektissa {{project}}. Kun avaat kohteen {{name}}, vastaus pysähtyy. Muutoksesi tallennetaan ensin.",
+    "confirmBoth": "{{project}} kääntyy yhä ja avustaja työskentelee yhä. Kun avaat kohteen {{name}}, molemmat pysähtyvät. Muutoksesi tallennetaan ensin.",
+    "confirmAction": "Pysäytä ja avaa",
+    "chooseSubfolder": "Valitse alikansio",
+    "refusedTitle": "Kohdetta {{name}} ei voitu avata",
+    "refused": "Kohdetta {{name}} ei voitu avata. {{reason}}",
+    "reasonWithHint": "{{reason}} {{hint}}",
+    "permissionHint": {
+      "mac": "Avaa Järjestelmäasetuksista Yksityisyys ja suojaus ja sitten Tiedostot ja kansiot, ja salli Oleafly. Jos Oleaflyä ei ole luettelossa, lisää se kohtaan Täysi levyn käyttöoikeus ja yritä uudelleen.",
+      "windows": "Varmista kansion Ominaisuudet-ikkunan Suojaus-välilehdeltä, että tililläsi on lukuoikeus kansioon, ja yritä uudelleen.",
+      "linux": "Varmista, että tililläsi on lukuoikeus tähän kansioon, ja yritä uudelleen."
+    }
+  },
+  "quickActionOffer": {
+    "title": "Avaa kansioita Finderista",
+    "body": "Lisää Avaa sovelluksessa Oleafly -komento Finderiin. Palvelut-valikosta se toimii heti ja Pikatoiminnot-valikosta sen jälkeen, kun otat sen käyttöön.",
+    "add": "Lisää Finderiin",
+    "notNow": "Ei nyt",
+    "added": "Lisätty. Se on nyt Finderin Palvelut-valikossa. Jos haluat käyttää sitä myös Pikatoiminnot-valikosta, napsauta kansiota hiiren oikealla ja ota se käyttöön kohdassa Pikatoiminnot › Muokkaa.",
+    "addedInQuickActions": "Lisätty. Napsauta kansiota hiiren oikealla, niin löydät sen Pikatoiminnot-valikosta.",
+    "failed": "Lisääminen epäonnistui. Voit yrittää uudelleen kohdassa Asetukset › Yleiset."
+  },
+  "typstMigration": {
+    "title": "Muunna Typst-projektiksi",
+    "closeLabel": "Sulje Typst-muunnos",
+    "intro": "Oleafly luo tästä LaTeX-projektista uuden Typst-projektin. Tätä projektia ei muuteta.",
+    "points": {
+      "text": "Pandoc muuntaa tekstin, matematiikan, kuvat ja taulukot.",
+      "files": "Jokaisesta input- ja include-tiedostosta tulee oma Typst-tiedostonsa.",
+      "bibliography": "BibTeX-tiedostot kopioidaan sellaisinaan.",
+      "compile": "Typst kääntää uuden projektin sen tarkistamiseksi."
+    },
+    "nameLabel": "Uuden projektin nimi",
+    "defaultName": "{{name}} (Typst)",
+    "notLatex": "Avaa LaTeX-projekti, jotta voit muuntaa sen.",
+    "convert": "Muunna",
+    "retry": "Yritä uudelleen",
+    "progress": {
+      "reading": "Luetaan LaTeX-projektia",
+      "converting": "Muunnetaan Pandoc-työkalulla",
+      "creating": "Luodaan Typst-projektia",
+      "compiling": "Käännetään Typst-kääntäjällä"
+    },
+    "errors": {
+      "pandoc": "Pandoc ei ole valmis. Korjaa se kohdassa Asetukset > Moottorit > Markdown ja yritä sitten uudelleen.",
+      "noMain": "LaTeX-päätiedostoa ei voitu lukea.",
+      "emptyOutput": "Pandoc palautti tyhjän dokumentin.",
+      "failed": "Muunnos pysähtyi: {{detail}}"
+    },
+    "report": {
+      "created": "{{name}} luotiin.",
+      "compiled": "Se kääntyy Typst-kääntäjällä.",
+      "compileFailed_one": "Se ei vielä käänny. {{count}} virhe pitää korjata.",
+      "compileFailed_other": "Se ei vielä käänny. {{count}} virhettä pitää korjata.",
+      "compileUnavailable": "Oleafly ei voinut kääntää sitä: {{detail}}",
+      "converted": "Muunnettu",
+      "sources_one": "{{count}} lähdetiedosto",
+      "sources_other": "{{count}} lähdetiedostoa",
+      "figures_one": "{{count}} kuva",
+      "figures_other": "{{count}} kuvaa",
+      "tables_one": "{{count}} taulukko",
+      "tables_other": "{{count}} taulukkoa",
+      "equations_one": "{{count}} erillinen kaava",
+      "equations_other": "{{count}} erillistä kaavaa",
+      "references_one": "{{count}} ristiviittaus",
+      "references_other": "{{count}} ristiviittausta",
+      "mathFixed_one": "Matematiikkamuunnin korjasi {{count}} kaavan",
+      "mathFixed_other": "Matematiikkamuunnin korjasi {{count}} kaavaa",
+      "copied_one": "{{count}} tiedosto kopioitu",
+      "copied_other": "{{count}} tiedostoa kopioitu",
+      "style": "Lähdeluettelon tyyli {{style}}",
+      "mapping": "{{source}} → {{target}}",
+      "attention": "Vaatii huomiota",
+      "noAttention": "Mikään ei vaadi huomiota.",
+      "problems": "Käännösvirheet ja -varoitukset",
+      "location": "{{file}}, rivi {{line}}",
+      "noLocation": "Ei sijaintia tiedostossa",
+      "openAt": "Avaa {{file}} riviltä {{line}}",
+      "open": "Avaa Typst-projekti"
+    },
+    "notes": {
+      "missingInclude": "Tiedostoa {{detail}} ei löytynyt, joten se jätettiin pois.",
+      "lostInclude": "{{detail}} ei saanut omaa tiedostoaan. Sen teksti jää tiedostoon, joka sisällytti sen.",
+      "missingImage": "Kuvaa {{detail}} ei löytynyt.",
+      "unsupportedImage": "Typst ei voi näyttää kuvaa {{detail}}. Muunna se PDF-, PNG- tai SVG-muotoon.",
+      "math": "Tämä matematiikka vaatii käsin korjausta: {{detail}}",
+      "bibliographyStyle": "BibTeX-tyylille {{detail}} ei ole Typst-vastinetta. Käytetään oletustyyliä.",
+      "skippedFile": "{{detail}} jäi kopioimatta, koska projekti on liian suuri.",
+      "unreadableFile": "Tiedostoa {{detail}} ei voitu lukea.",
+      "equationLabel": "Typst numeroi kokonaisia kaavoja, joten viittaukset kohteeseen {{detail}} osoittavat nyt kaavaan, jossa se oli."
+    }
+  },
+  "typstExport": {
+    "menuItem": "Kuvat ja HTML",
+    "title": "Vie Typst-kääntäjällä",
+    "close": "Sulje Typst-vienti",
+    "format": "Muoto",
+    "png": "PNG-kuvat",
+    "svg": "SVG-kuvat",
+    "html": "HTML",
+    "experimental": "Kokeellinen",
+    "htmlNote": "Typst-kääntäjän HTML-vienti on yhä kokeellinen. Se säilyttää tekstin ja kuvat mutta ei sivun asettelua eikä piirroksia.",
+    "htmlNoteOldTypst": "Typst {{version}} jättää kaavat pois HTML:stä. Typst 0.15 ja uudemmat säilyttävät ne.",
+    "ppi": "Tarkkuus",
+    "ppiValue": "{{ppi}} PPI",
+    "pages": "Sivut",
+    "pagesPlaceholder": "Kaikki sivut",
+    "pagesHelp": "Käytä sivunumeroita ja -alueita, kuten 1, 3-5 tai 8-.",
+    "pagesInvalid": "Tarkista sivualue. Käytä sivunumeroita ja -alueita, kuten 1, 3-5 tai 8-.",
+    "pagesUnsupported": "Tämä Typst-versio vie aina kaikki sivut.",
+    "multiPage": "Jokainen sivu tallennetaan omaksi tiedostokseen, joka numeroidaan valitsemasi nimen perään.",
+    "export": "Vie",
+    "cancel": "Peruuta"
+  },
+  "typstUpgrade": {
+    "title": "Kokeile uudempaa Typst-versiota",
+    "description": "Oleafly kääntää tämän projektin molemmilla versioilla väliaikaisissa kansioissa. Projektissasi ei muutu mitään, ellet vaihda versiota.",
+    "compareWith": "Uudempi versio",
+    "running": "Käännetään Typst-versioilla {{current}} ja {{candidate}}",
+    "current": "Typst {{version}} (nykyinen)",
+    "candidate": "Typst {{version}}",
+    "built": "Käännetty",
+    "failed": "Epäonnistui",
+    "pages_one": "{{count}} sivu",
+    "pages_other": "{{count}} sivua",
+    "pagesUnknown": "Sivumäärä tuntematon",
+    "errors_one": "{{count}} virhe",
+    "errors_other": "{{count}} virhettä",
+    "warnings_one": "{{count}} varoitus",
+    "warnings_other": "{{count}} varoitusta",
+    "pageChange": "Sivumäärä muuttuu arvosta {{from}} arvoon {{to}}.",
+    "pageSame": "Sivumäärä pysyy samana: {{pages}}.",
+    "added": "Uutta versiossa Typst {{version}}",
+    "removed": "Typst {{version}} ei enää ilmoita",
+    "noChanges": "Molemmat versiot ilmoittavat samat virheet ja varoitukset.",
+    "unchanged_one": "{{count}} ilmoitus on sama molemmissa versioissa.",
+    "unchanged_other": "{{count}} ilmoitusta on samoja molemmissa versioissa.",
+    "buildFailed": "Typst {{version}} ei pystynyt kääntämään projektia.",
+    "switch": "Vaihda versioon Typst {{version}}",
+    "switched": "Tämä projekti käyttää nyt versiota Typst {{version}}.",
+    "switchFailed": "Typst-versiota ei voitu vaihtaa.",
+    "runAgain": "Tarkista uudelleen",
+    "close": "Sulje",
+    "checkFailed": "Tarkistusta ei voitu viedä loppuun.",
+    "noNewer": "Uudempaa Typst-versiota ei ole asennettu. Voit asentaa sellaisen asetuksissa.",
+    "openSettings": "Avaa Typst-asetukset",
+    "location": "{{file}}, rivi {{line}}",
+    "error": "Virhe",
+    "warning": "Varoitus"
+  },
+  "fileRenameDialog": {
+    "title": "Nimeä tiedosto uudelleen",
+    "titleFolder": "Nimeä kansio uudelleen",
+    "newPath": "Uusi polku",
+    "hint": "Puuttuvat kansiot luodaan.",
+    "invalid": "Käytä polkua tämän projektin sisällä.",
+    "exists": "{{path}} on jo olemassa."
+  },
+  "zen": {
+    "compileFailed": "Kääntäminen epäonnistui",
+    "compiling": "Käännetään",
+    "hideLog": "Piilota käännöslokit",
+    "showLog": "Näytä käännöslokit"
+  },
+  "collabSync": {
+    "paused_one": "{{count}} tiedosto muuttui Oleaflyn ulkopuolella. Lähetetäänkö muutos kaikille vai pidetäänkö se paikallisena?",
+    "paused_other": "{{count}} tiedostoa muuttui Oleaflyn ulkopuolella. Lähetetäänkö muutokset kaikille vai pidetäänkö ne paikallisina?",
+    "send": "Lähetä",
+    "keepLocal": "Pidä paikallisena",
+    "unavailable": "Projektikansio ei ole käytettävissä, joten synkronointi on keskeytetty. Se jatkuu, kun kansio on taas käytettävissä."
+  },
+  "overleafSync": {
+    "button": "Overleaf-synkronointi",
+    "title": "Synkronoi Overleafin kanssa",
+    "cancel": "Peruuta",
+    "more_one": "ja {{count}} muu tiedosto",
+    "more_other": "ja {{count}} muuta tiedostoa",
+    "status": {
+      "notLinked": "Ei vielä synkronoitu Overleafin kanssa.",
+      "linking": "Yhdistetään Overleafiin",
+      "syncing": "Synkronoidaan Overleafin kanssa",
+      "needsToken": "Lisää Overleafin Git-tokeni, jotta voit synkronoida.",
+      "never": "Ei vielä synkronoitu.",
+      "justNow": "juuri äsken",
+      "synced": "Synkronoitu {{time}}.",
+      "conflicts_one": "{{count}} tiedosto muuttui molemmilla puolilla. Valitse, kumpi versio säilytetään.",
+      "conflicts_other": "{{count}} tiedostoa muuttui molemmilla puolilla. Valitse, mitkä versiot säilytetään."
+    },
+    "actions": {
+      "keepInSync": "Pidä synkronoituna Overleafin kanssa",
+      "syncNow": "Synkronoi nyt",
+      "auto": "Synkronoi automaattisesti",
+      "resolve": "Valitse versiot",
+      "unlink": "Lopeta synkronointi",
+      "addToken": "Lisää Git-tokeni",
+      "changeToken": "Vaihda Git-tokeni"
+    },
+    "token": {
+      "title": "Lisää Overleafin Git-tokeni",
+      "description": "Oleafly synkronoi Overleafin Git-integraation kautta. Luo tokeni Overleafin tiliasetusten kohdassa Git-integraatio ja liitä se tähän. Se säilyy salattuna tällä koneella.",
+      "openSettings": "Avaa Overleafin tiliasetukset",
+      "label": "Git-tokeni",
+      "note": "Git-integraatio vaatii, että projektin omistajalla on maksullinen tai yliopiston Overleaf-tilaus.",
+      "save": "Tallenna ja synkronoi"
+    },
+    "choice": {
+      "title": "Kumpi versio jää voimaan?",
+      "description": "Nämä tiedostot eroavat täällä ja Overleafissa. Tiedostot, jotka ovat vain toisella puolella, säilytetään molemmilla, joten mitään ei poisteta.",
+      "mine": "Käytä omia versioitani",
+      "theirs": "Käytä Overleafin versioita"
+    },
+    "conflicts": {
+      "title": "Valitse versiot",
+      "description": "Nämä tiedostot ovat muuttuneet sekä täällä että Overleafissa edellisen synkronoinnin jälkeen. Valitse kullekin säilytettävä versio. Mikään ei muutu, ennen kuin otat valinnat käyttöön.",
+      "mine": "Oma",
+      "theirs": "Overleafin",
+      "allMine": "Pidä kaikki omat",
+      "allTheirs": "Käytä kaikkia Overleafin",
+      "apply": "Käytä ja synkronoi"
+    }
+  },
+  "stuckWindow": {
+    "reloaded": "Oleafly latasi tämän ikkunan uudelleen, koska se ei vastannut 30 sekuntiin. Juuri ennen sitä tehdyt muutokset eivät ehkä tallentuneet.",
+    "reloadedAgain": "Oleafly latasi tämän ikkunan uudelleen, koska se lakkasi taas vastaamasta. Projektiasi ei avattu uudelleen siltä varalta, että ongelma johtuu jostakin siinä."
+  }
+}

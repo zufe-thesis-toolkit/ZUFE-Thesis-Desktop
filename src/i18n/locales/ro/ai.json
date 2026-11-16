@@ -1,0 +1,1152 @@
+{
+  "runtime": {
+    "ariaLabel": "Mediul de execuție al asistentului",
+    "builtIn": "Agentul Oleafly",
+    "cli": "Agent din linia de comandă"
+  },
+  "shell": {
+    "float": "Desprinde asistentul",
+    "floatAriaLabel": "Desprinde asistentul peste aplicație",
+    "overlayTitle": "Asistentul AI",
+    "dockAriaLabel": "Readu conversația în bara laterală",
+    "floatingNotice": "Asistentul plutește peste aplicație.",
+    "dockBack": "Readu-l la loc",
+    "loadingAgents": "Se încarcă agenții…",
+    "openProjectForCli": "Deschide un proiect ca să lucrezi cu un agent din linia de comandă."
+  },
+  "minimap": {
+    "ariaLabel": "Schimburile din conversație",
+    "jumpTo": "Sari la: {{text}}"
+  },
+  "approval": {
+    "modes": {
+      "askForApproval": {
+        "label": "Cere aprobare",
+        "description": "Întreabă înainte de modificări de fișiere, acces la internet și comenzi."
+      },
+      "approveForMe": {
+        "label": "Aprobă în locul meu",
+        "description": "Întreabă doar înaintea acțiunilor considerate riscante."
+      },
+      "fullAccess": {
+        "label": "Acces complet",
+        "description": "Rulează acțiunile instrumentelor fără să întrebe, cu excepția celor blocate de o regulă de refuz."
+      },
+      "custom": {
+        "label": "Personalizat (approvals.toml)",
+        "description": "Folosește regulile din approvals.toml. Le modifici în Setări, Asistentul AI."
+      }
+    },
+    "selectorAriaLabel": "Modul de aprobare. {{mode}}",
+    "editProjectRules": "Modifică regulile proiectului",
+    "confirm": {
+      "command": "Confirmă comanda",
+      "externalTool": "Confirmă acțiunea instrumentului extern",
+      "internet": "Confirmă accesul la internet",
+      "edit": "Confirmă modificarea făcută de AI",
+      "researchTask": "Confirmă sarcina de cercetare",
+      "note": "Confirmă notița nouă"
+    },
+    "headline": {
+      "command": "Asistentul vrea să ruleze această comandă",
+      "externalTool": "Asistentul vrea să folosească un instrument extern",
+      "internet": "Asistentul vrea să acceseze internetul",
+      "edit": "Asistentul vrea să îți modifice fișierele",
+      "researchTask": "Asistentul vrea să creeze o sarcină de cercetare",
+      "note": "Asistentul vrea să creeze o notiță"
+    },
+    "mcpNote": "Aceasta trimite argumentele de mai jos către serverul MCP configurat.",
+    "line": "linia {{line}}",
+    "sessionAutoApprove": "Aprobarea automată pe sesiune este activă pentru scrieri (ștergerile încă cer un clic).",
+    "commandLabel": "Comandă",
+    "workingDirectory": "Director de lucru",
+    "mcpServer": "Server MCP",
+    "toolLabel": "Instrument",
+    "arguments": "Argumente",
+    "figureAlt": "Previzualizarea figurii",
+    "firstChange": "prima modificare · L{{line}}",
+    "reject": "Respinge",
+    "alwaysInProject": "Întotdeauna în acest proiect",
+    "alwaysInProjectAriaLabel": "Permite întotdeauna în acest proiect",
+    "alwaysAllow": "Permite întotdeauna",
+    "approve": "Aprobă",
+    "external": {
+      "title": "Cerere de la un agent extern (MCP)",
+      "moreWaiting_one": "încă {{count}} în așteptare",
+      "moreWaiting_few": "încă {{count}} în așteptare",
+      "moreWaiting_other": "încă {{count}} în așteptare"
+    },
+    "researchTask": {
+      "note": "Sarcina lucrează de una singură într-o copie a proiectului. Îi verifici modificările după aceea.",
+      "title": "Titlu",
+      "goal": "Obiectiv",
+      "skills": "Abilități",
+      "prompt": "Prompt",
+      "commands": "Comenzi",
+      "commandsAsk": "Întreabă înainte de fiecare",
+      "network": "Rețea",
+      "timeBudget": "Buget de timp",
+      "timeBudgetDefault": "Implicit",
+      "minutes_one": "{{count}} minut",
+      "minutes_few": "{{count}} minute",
+      "minutes_other": "{{count}} de minute",
+      "planFirst": "Planifică mai întâi",
+      "startNow": "Pornește imediat"
+    },
+    "noteDraft": {
+      "title": "Titlu",
+      "project": "Proiect asociat",
+      "tags": "Etichete",
+      "text": "Text",
+      "empty": "Fără text",
+      "more": "Notița continuă după acest punct."
+    }
+  },
+  "attachments": {
+    "remove": "Elimină {{name}}",
+    "processing": "Se pregătește {{name}}…",
+    "failed": "{{name}} nu a putut fi atașat.",
+    "pages_one": "{{count}} pagină",
+    "pages_few": "{{count}} pagini",
+    "pages_other": "{{count}} de pagini",
+    "pagesLimited": "Pagini folosite: primele {{limit}} din {{count}}.",
+    "tooMany": "Numărul maxim de fișiere atașate la un mesaj este {{max}}.",
+    "tooLarge": "{{name}} este mai mare de {{limit}}.",
+    "unsupported": "{{name}} nu poate fi atașat. Atașează imagini, fișiere PDF sau fișiere text.",
+    "unreadableImage": "Oleafly nu poate citi formatul imaginii {{name}}. Salveaz-o ca PNG sau JPEG și atașeaz-o din nou.",
+    "unreadablePdf": "{{name}} nu a putut fi deschis ca PDF.",
+    "storeFailed": "{{name}} nu a putut fi salvat pentru această conversație.",
+    "visionUnsupported": "{{model}} nu poate citi imagini, așa că imaginile din acest mesaj nu vor fi trimise.",
+    "scannedPdf": "{{name}} nu are strat de text, iar {{model}} nu poate citi imagini.",
+    "dropFiles": "Plasează fișierele aici ca să le atașezi",
+    "dropProjectFile": "Plasează aici ca să menționezi acest fișier",
+    "open": "Deschide {{name}}",
+    "saveCopy": "Salvează o copie a fișierului {{name}}",
+    "saved": "Copia fișierului {{name}} a fost salvată.",
+    "saveFailed": "{{name}} nu a putut fi salvat.",
+    "missing": "{{name}} nu mai este disponibil.",
+    "sentAsText": "{{name}} a fost trimis ca text, fiindcă acest model nu îl poate citi ca fișier.",
+    "skipped": "{{name}} nu a fost trimis.",
+    "dropUnreadable": "{{names}} nu au putut fi citite.",
+    "notReplayed": "Fișierele dintr-o versiune mai veche nu pot fi trimise din nou: {{names}}."
+  },
+  "chat": {
+    "pill": {
+      "plan": "PLAN",
+      "step": "PASUL {{current}}/{{total}}",
+      "review": "VERIFICARE"
+    },
+    "plan": {
+      "detailsAriaLabel": "Detaliile planului",
+      "headingPlan": "Plan",
+      "headingChanges": "Modificări",
+      "approve": "Aprobă planul",
+      "revise": "Revizuiește",
+      "statusAwaiting": "Se așteaptă aprobarea",
+      "statusApproved": "Aprobat"
+    },
+    "todos": {
+      "ariaLabel": "{{status}}: {{content}}",
+      "status": {
+        "completed": "finalizat",
+        "inProgress": "în curs",
+        "pending": "în așteptare",
+        "cancelled": "anulat"
+      }
+    },
+    "fileChanges": {
+      "changed": "Modificate",
+      "committed": "Comise în {{commit}}"
+    },
+    "runSummary": {
+      "plan": "Plan",
+      "stepsDone": "{{done}}/{{total}} gata",
+      "filesChanged_one": "{{count}} fișier modificat",
+      "filesChanged_few": "{{count}} fișiere modificate",
+      "filesChanged_other": "{{count}} de fișiere modificate"
+    },
+    "copyMessage": "Copiază mesajul",
+    "exploration": {
+      "explored": "A explorat",
+      "exploredItems": "A explorat {{items}}",
+      "files_one": "un fișier",
+      "files_few": "{{count}} fișiere",
+      "files_other": "{{count}} de fișiere",
+      "searches_one": "o căutare",
+      "searches_few": "{{count}} căutări",
+      "searches_other": "{{count}} de căutări",
+      "lists_one": "o listare",
+      "lists_few": "{{count}} listări",
+      "lists_other": "{{count}} de listări"
+    },
+    "reasoning": {
+      "thinking": "Se gândește…",
+      "thoughtFor": "S-a gândit {{seconds}}s",
+      "label": "Raționament"
+    },
+    "subagent": {
+      "finished": "Terminat",
+      "failed": "Eșuat",
+      "stopped": "Oprit",
+      "usingTool": "Folosește {{tool}}",
+      "working": "Lucrează la asta",
+      "errorBody": "Agentul nu a putut duce la capăt această sarcină.",
+      "stoppedBody": "Sarcina a fost oprită înainte să răspundă.",
+      "openTask": "Deschide sarcina"
+    },
+    "workedSteps": {
+      "duration": "A lucrat {{seconds}}s",
+      "steps_one": "A parcurs {{count}} pas",
+      "steps_few": "A parcurs {{count}} pași",
+      "steps_other": "A parcurs {{count}} de pași"
+    },
+    "steered": "Direcționat",
+    "toolOutputError": "Eroare: {{message}}",
+    "errorHints": {
+      "emptyReply": "Modelul a trimis un răspuns gol. Încearcă din nou sau schimbă modelul {{where}}.",
+      "invalidKey": "Cheia ta API pare nevalidă sau expirată. Actualizeaz-o în Setări → Asistentul AI sau schimbă furnizorul {{where}}.",
+      "invalidRequest": "Furnizorul a respins parametrii cererii. Încearcă alt model {{where}}.",
+      "outOfCredits": "Furnizorul tău AI a rămas fără credite sau fără cotă. Alimentează contul sau treci la alt furnizor (ori la Ollama local) {{where}}.",
+      "overloaded": "Serverele furnizorului sunt supraîncărcate acum (s-a reîncercat deja). Așteaptă un minut și încearcă din nou sau treci la un model înrudit {{where}}.",
+      "rateLimited": "Furnizorul limitează ritmul cererilor. Așteaptă puțin și reîncearcă sau schimbă furnizorul {{where}}.",
+      "retiredModel": "Furnizorul a retras sau a restricționat acest model. Alege un model mai nou {{where}} (Setări → Asistentul AI arată ce poate folosi cheia ta).",
+      "serverError": "Furnizorul a avut o eroare de server. Așteaptă un minut și încearcă din nou sau schimbă modelul {{where}}.",
+      "timedOut": "Furnizorul a întârziat prea mult cu răspunsul. Încearcă din nou sau schimbă modelul {{where}}.",
+      "unreachable": "Furnizorul AI nu a putut fi contactat. Verifică-ți conexiunea, iar dacă folosești Ollama, asigură-te că rulează (Setări → Asistentul AI → Caută Ollama).",
+      "where": {
+        "inSettings": "în Setări, Asistentul AI",
+        "modelMenu": "din meniul de modele de mai sus"
+      }
+    }
+  },
+  "composer": {
+    "addContext": "Adaugă context",
+    "mentionMenuAgentsAndFiles": "Agenți și fișiere de proiect",
+    "mentionMenuFiles": "Fișierele proiectului",
+    "mentionHeadingAgents": "Deleagă unui agent",
+    "mentionHeadingFiles": "Fișierele proiectului",
+    "slashMenuAriaLabel": "Comenzi cu bară oblică",
+    "placeholderEngineUnavailable": "Motorul de documente nu este disponibil. Editarea cu AI este dezactivată",
+    "placeholderDefault": "Cere-i AI-ului ajutor cu documentul tău…",
+    "planRevisionPlaceholder": "Descrie ce trebuie schimbat în plan",
+    "prompts": "Prompturi",
+    "promptShortcutsAriaLabel": "Scurtături de prompturi",
+    "persona": "Personaj",
+    "personaActiveTooltip": "{{name}} este activ și îți înlocuiește instrucțiunile implicite.",
+    "personaChoose": "Alege un personaj",
+    "personaActiveAriaLabel": "Personaj. {{name}} este activ și înlocuiește instrucțiunile implicite.",
+    "personaCreate": "Creează un personaj în Setări",
+    "personaNone": "Niciunul",
+    "planModeOn": "Modul Plan este pornit",
+    "planModeOff": "Modul Plan este oprit",
+    "planModeAriaLabel": "Modul Plan",
+    "plan": "Plan",
+    "planModeInfo": "Despre modul Plan",
+    "planModeHint": "Modul Plan: asistentul propune un plan înainte să editeze. Oprește Plan ca să îi dai asistentului acces direct la toate instrumentele.",
+    "stop": "Oprește",
+    "stopTitle": "Oprește generarea",
+    "send": "Trimite",
+    "checkAgain": "Verifică din nou",
+    "resizeHandle": "Redimensionează caseta de mesaj",
+    "resizeHint": "Trage ca să redimensionezi. Dublu clic pentru dimensiunea inițială."
+  },
+  "commands": {
+    "groups": {
+      "skills": "Abilități"
+    },
+    "archive": {
+      "label": "Arhivează",
+      "description": "Arhivează această conversație"
+    },
+    "forkChat": {
+      "label": "Bifurcă conversația",
+      "description": "Creează o conversație nouă pornind de la aceasta"
+    },
+    "goal": {
+      "label": "Obiectiv",
+      "description": "Stabilește spre ce trebuie să lucreze asistentul în continuare"
+    },
+    "mcp": {
+      "label": "MCP",
+      "description": "Vezi serverele MCP conectate și starea lor"
+    },
+    "model": {
+      "label": "Model",
+      "description": "Alege modelul pentru această conversație"
+    },
+    "planMode": {
+      "enableLabel": "Activează modul Plan",
+      "disableLabel": "Dezactivează modul Plan",
+      "description": "Pornește sau oprește planificarea structurată"
+    },
+    "recordSkill": {
+      "label": "Înregistrează o abilitate",
+      "description": "Salvează abordarea acestei conversații ca ciornă editabilă"
+    },
+    "files": {
+      "label": "Fișiere",
+      "description": "Atașează fișiere la următorul tău mesaj"
+    }
+  },
+  "models": {
+    "ariaLabel": "Model AI",
+    "placeholder": "Alege un model",
+    "triggerTooltip": "{{model}}. Schimbă furnizorul sau modelul",
+    "searchLabel": "Caută modele",
+    "searchPlaceholder": "Caută modele…",
+    "emptyTitle": "Nu s-a găsit niciun model",
+    "emptyHint": "Încearcă altă căutare.",
+    "trust": {
+      "verified": "Verificat",
+      "untested": "Netestat",
+      "blocked": "Blocat"
+    },
+    "trustTitle": {
+      "verified": "Oleafly a rulat asistentul pe acest model",
+      "untested": "Încă nu a fost încercat cu asistentul. Se verifică la prima folosire",
+      "blocked": "Asistentul nu poate rula pe acest model"
+    },
+    "chatOnlyHint": "Doar conversație, acest model nu poate folosi instrumente",
+    "checkingHint": "Se verifică acest model",
+    "blockedWithReason": "Acest model este blocat pentru asistent: {{reason}}",
+    "blocked": "Acest model este blocat pentru asistent.",
+    "probeFailedWithDetail": "Acest model nu a putut fi verificat. {{detail}}",
+    "probeFailed": "Acest model nu a putut fi verificat."
+  },
+  "history": {
+    "title": "Istoricul conversațiilor",
+    "closeBackdrop": "Închide istoricul conversațiilor",
+    "searchLabel": "Caută conversații",
+    "searchPlaceholder": "Caută în titluri și mesaje",
+    "emptyProject": "Acest proiect nu are încă nicio conversație salvată.",
+    "emptySearch": "Nicio conversație nu corespunde acelei căutări.",
+    "untitled": "Conversație nouă",
+    "staleTitle": "Această conversație a pornit de la o versiune mai veche a proiectului",
+    "staleBadge": "versiune mai veche",
+    "messages_one": "{{count}} mesaj",
+    "messages_few": "{{count}} mesaje",
+    "messages_other": "{{count}} de mesaje",
+    "tokens": "~{{amount}} tok",
+    "deleteAriaLabel": "Șterge {{title}}",
+    "deleteFallbackTitle": "conversație",
+    "deleteTitle": "Șterge conversația",
+    "relative": {
+      "justNow": "chiar acum",
+      "minutes": "acum {{count}} min",
+      "hours": "acum {{count}} h",
+      "days": "acum {{count}} z"
+    },
+    "skipped_one": "{{count}} conversație nu a putut fi încărcată. Este încă pe disc.",
+    "skipped_few": "{{count}} conversații nu au putut fi încărcate. Sunt încă pe disc.",
+    "skipped_other": "{{count}} de conversații nu au putut fi încărcate. Sunt încă pe disc.",
+    "openFailed": "Această conversație nu a putut fi deschisă."
+  },
+  "tools": {
+    "approval": {
+      "never": "Niciodată",
+      "everyTime": "De fiecare dată, în conversație",
+      "askModeOnly": "Doar în modul Cere aprobare",
+      "unlessAllowed": "Da, dacă nu este deja permis pentru proiect"
+    },
+    "catalog": {
+      "readFile": "Citește un fișier din proiect, bucată cu bucată pentru cele lungi.",
+      "writeFile": "Scrie un fișier întreg, înlocuind ce era acolo.",
+      "replaceInFile": "Găsește un pasaj exact într-un fișier și îl înlocuiește.",
+      "createFile": "Creează un fișier sau un folder nou în proiect.",
+      "renameFile": "Redenumește sau mută un fișier ori un folder.",
+      "deleteFile": "Șterge un fișier sau un folder.",
+      "listFiles": "Listează toate fișierele și folderele din proiect.",
+      "searchProject": "Caută în textul proiectului și returnează fișierele și liniile găsite.",
+      "projectMap": "Citește structura documentului: secțiuni, etichete, chei de citare, macrouri, includeri și tot ce este nerezolvat.",
+      "showLocation": "Deschide un fișier la o anumită linie în editor și duce previzualizarea PDF în acel loc.",
+      "compile": "Compilează proiectul cu motorul lui și raportează erorile.",
+      "getLog": "Citește ultimul jurnal de compilare.",
+      "getPdfText": "Citește textul PDF-ului compilat, pagină cu pagină.",
+      "verifyPdfPages": "Randează paginile compilate ca imagini, ca un model de viziune să poată verifica aspectul.",
+      "setMainDoc": "Schimbă fișierul din care se compilează proiectul.",
+      "literatureSearch": "Caută lucrări în OpenAlex după cuvinte-cheie, fără cheie de acces.",
+      "verifyCitation": "Transformă un DOI sau un titlu în BibTeX verificat, prin doi.org sau Crossref.",
+      "projectLibrarySearch": "Caută după cuvinte-cheie în textul și notele proiectului.",
+      "previewFigure": "Randează separat o figură TikZ sau CeTZ și arată rezultatul în conversație.",
+      "insertFigure": "Inserează figura finită la cursor, cu legendă și etichetă, și salvează un PNG în figures/.",
+      "loadImage": "Se uită la o imagine care este deja în proiect.",
+      "updateTodos": "Scrie sau actualizează planul pas cu pas afișat în conversație.",
+      "getTodos": "Citește planul curent.",
+      "rememberNote": "Salvează o notă de proiect pe care o vor vedea conversațiile ulterioare.",
+      "forgetNote": "Elimină o notă de proiect salvată.",
+      "listNotes": "Listează notele de proiect salvate.",
+      "loadSkill": "Încarcă instrucțiunile complete ale unei abilități înainte să o urmeze.",
+      "readSkillFile": "Citește un fișier de referință sau un script care vine cu o abilitate.",
+      "spawnAgent": "Pornește un agent ajutător, cu sarcina și instrumentele lui.",
+      "sendMessage": "Trimite un mesaj unui agent ajutător care rulează.",
+      "followupTask": "Dă unui agent ajutător altă sarcină după ce termină.",
+      "waitAgent": "Așteaptă ca un agent ajutător să termine și îi citește rezultatul.",
+      "interruptAgent": "Oprește ce face un agent ajutător.",
+      "listAgents": "Listează agenții ajutători și starea lor.",
+      "closeAgent": "Închide un agent ajutător.",
+      "runCommand": "Rulează o comandă shell în folderul proiectului, cu o limită de două minute.",
+      "toggleTheme": "Comută între tema deschisă și cea întunecată.",
+      "listOverleafProjects": "Listează proiectele tale Overleaf și se autentifică mai întâi, dacă e nevoie.",
+      "importOverleafProjects": "Importă proiecte Overleaf în biblioteca ta, cu compilatorul și fișierul principal."
+    },
+    "disableAll": "Dezactivează tot",
+    "emptyContext": "Niciun instrument nu este disponibil în acest context.",
+    "enableAll": "Activează tot",
+    "enableTool": "Activează {{name}}",
+    "enabledCount": "{{enabled}} din {{total}} activate",
+    "groupHeading": "{{label}} {{server}}",
+    "groups": {
+      "agents": "Agenți",
+      "buildAndPdf": "Compilare și PDF",
+      "figures": "Figuri",
+      "files": "Fișiere",
+      "planAndMemory": "Plan și memorie",
+      "research": "Cercetare",
+      "skills": "Abilități",
+      "system": "Sistem"
+    },
+    "managerAriaLabel": "Gestionează instrumentele agentului",
+    "managerHeading": "Instrumente",
+    "managerTooltip": "Instrumente",
+    "noDescription": "Nu s-a oferit nicio descriere.",
+    "notes": {
+      "latexOnly": "Doar pentru proiecte LaTeX",
+      "latexAndTypstOnly": "Doar pentru proiecte LaTeX și Typst",
+      "pdfCaptureSetting": "Necesită setarea de captură a paginilor PDF",
+      "chatApproval": "Aprobat în conversație, câte o comandă pe rând"
+    },
+    "sourceGroups": {
+      "figure": "Figură",
+      "mcp": "MCP",
+      "project": "Instrumente de proiect",
+      "skills": "Abilități"
+    },
+    "table": {
+      "tool": "Instrument",
+      "whatItDoes": "Ce face",
+      "asksFirst": "Cere confirmare"
+    }
+  },
+  "toolCard": {
+    "approved": "Aprobat",
+    "rejected": "Respins",
+    "binaryPreview": "Acest fișier asociat este binar, așa că nu poate fi previzualizat aici.",
+    "previewTruncated": "Previzualizarea s-a oprit la 256 KiB.",
+    "previewFailed": "Această sursă asociată nu a putut fi previzualizată.",
+    "showAll": "Arată toate cele {{characters}} de caractere",
+    "loadingSource": "Se încarcă sursa",
+    "inspectSource": "Inspectează sursa",
+    "openFile": "Deschide fișierul",
+    "openSource": "Deschide sursa",
+    "openSourceTitled": "Deschide sursa: {{title}}",
+    "openTask": "Deschide sarcina",
+    "doi": "DOI {{doi}}"
+  },
+  "toolPicture": {
+    "figurePreviewAlt": "Previzualizarea figurii randate",
+    "toolImageAlt": "Imagine de la instrument",
+    "showFigure": "Arată figura randată",
+    "showTikz": "Arată sursa TikZ",
+    "figureTab": "Figură",
+    "tikzTab": "TikZ",
+    "saving": "Se salvează",
+    "saveToProject": "Salvează în proiect",
+    "copyCode": "Copiază codul",
+    "saved": "Salvat în {{path}}",
+    "saveNeedsProject": "Deschide un proiect ca să salvezi această figură.",
+    "saveFailed": "Figura nu a putut fi salvată."
+  },
+  "transcript": {
+    "dialogTitle": "Transcrierea sarcinii delegate",
+    "dialogDescription": "Tot ce a citit, a rulat și a răspuns agentul delegat cât timp a lucrat la această sarcină.",
+    "loading": "Se încarcă transcrierea",
+    "failed": "Transcrierea nu a putut fi încărcată.",
+    "empty": "Această sarcină nu a înregistrat o transcriere."
+  },
+  "subagents": {
+    "working": "Subagenți la lucru",
+    "count": "Subagenți ({{count}})",
+    "stopAll": "Oprește-i pe toți",
+    "stopFailed": "Subagenții nu au putut fi opriți.",
+    "updates": "{{count}} actualizări",
+    "openTask": "Deschide sarcina",
+    "awaitingPermission": "Un agent delegat așteaptă o permisiune.",
+    "taskFailed": "O sarcină delegată a eșuat. Deschide-o ca să citești eroarea.",
+    "transcriptTruncated": "Această transcriere este mai lungă decât porțiunea afișată aici.",
+    "noTranscriptYet": "Această sarcină nu a raportat încă nicio activitate în transcriere.",
+    "noSessionInfo": "Această sarcină nu a înregistrat destule informații de sesiune ca să i se poată deschide transcrierea.",
+    "loadingTranscript": "Se încarcă transcrierea…",
+    "transcriptFailed": "Transcrierea nu a putut fi încărcată.",
+    "stillWorking": "Acest subagent încă lucrează. Transcrierea lui completă se deschide când termină.",
+    "noFinalAnswer": "Acest agent nu a înregistrat un răspuns final.",
+    "latest": "Cel mai recent: {{text}}",
+    "workingDetail": "lucrează",
+    "status": {
+      "active": "lucrează",
+      "awaiting": "are nevoie de permisiune",
+      "updated": "actualizat",
+      "interrupted": "oprit",
+      "completed": "gata",
+      "failed": "eșuat"
+    }
+  },
+  "acp": {
+    "newConversation": "Conversație nouă",
+    "savedConversations": "Conversații salvate",
+    "untitledConversation": "Conversație fără titlu",
+    "agentSetup": "Configurarea agentului",
+    "usageReport": "Raport de utilizare",
+    "permission": {
+      "ariaLabel": "Permisiunea agentului",
+      "namedHeadline": "{{agent}} are nevoie de permisiune",
+      "headline": "Agentul are nevoie de permisiune",
+      "expired": "Această cerere a expirat. Cere-i agentului să încerce din nou.",
+      "dismiss": "Închide",
+      "diff": {
+        "showChange": "Arată modificarea",
+        "hideChange": "Ascunde modificarea",
+        "large": "Modificare mare în {{path}}. Verific-o după acest schimb.",
+        "label": "Modificare propusă în {{path}}",
+        "loading": "Se încarcă modificarea…"
+      }
+    },
+    "readiness": {
+      "managedBridge": "Puntea {{version}} a fost instalată de Oleafly.",
+      "bridgeMissingWithCli": "{{cli}} a fost găsit la {{path}}. Instalează puntea ACP {{version}} ca să te poți conecta.",
+      "bridgeMissing": "Instalează puntea ACP {{version}} ca să conectezi acest agent.",
+      "cliNotFound": "Instrumentul de linie de comandă al acestui agent nu a fost găsit.",
+      "unavailable": "Acest agent nu poate rula pe acest computer."
+    },
+    "bridgeSource": {
+      "notInstalled": "Neinstalată",
+      "managed": "Gestionată de Oleafly"
+    },
+    "installing": "Se instalează",
+    "installBridge": "Instalează puntea",
+    "assistantAriaLabel": "Asistent cu agent din linia de comandă",
+    "loadEarlier": "Încarcă activitatea anterioară",
+    "starting": "Pornește {{agent}}",
+    "startingFallback": "agentul",
+    "startingHint": "Instrumentul de linie de comandă al agentului pornește. Prima dată durează câteva secunde.",
+    "readySubtitle": "{{agent}} este pregătit în acest proiect",
+    "projectSubtitle": "Lucrează la „{{project}}”",
+    "signInFallback": "Autentifică-te din linia de comandă a acestui agent, apoi reconectează-te.",
+    "reconnectAfterSignIn": "Reconectează-te după autentificare",
+    "reconnect": "Reconectează-te la conversație",
+    "resumeTask": "Deschide sarcina de cercetare ca să reiei această lucrare.",
+    "delegatedConversation": "Această conversație aparține unei rulări delegate unui agent.",
+    "noResume": "Acest agent nu poate relua conversațiile salvate. Începe o conversație nouă când ești pregătit.",
+    "imageReadFailed": "Imaginea nu a putut fi citită.",
+    "composerAriaLabel": "Scrie agentului din linia de comandă",
+    "composerPlaceholderReady": "Cere-i agentului să lucreze la acest proiect",
+    "composerPlaceholderIdle": "Pornește sau reconectează o conversație ca să trimiți un mesaj",
+    "startConversation": "Începe o conversație cu {{agent}}",
+    "startConversationFallback": "un agent",
+    "agentModel": "Modelul agentului",
+    "modelManaged": "Modelul este gestionat de agent",
+    "stop": "Oprește",
+    "stopReason": {
+      "refusal": "Agentul a refuzat să continue această cerere.",
+      "maxTokens": "Agentul a atins limita de ieșire și s-a oprit.",
+      "maxTurnRequests": "Agentul a atins limita de cereri pentru acest schimb și s-a oprit."
+    },
+    "stopTitle": "Oprește agentul",
+    "send": "Trimite",
+    "connecting": "Se conectează",
+    "sessionStatusPill": "{{agent}} · {{status}}",
+    "sessionStatus": {
+      "connecting": "se conectează",
+      "authRequired": "necesită autentificare",
+      "ready": "pregătit",
+      "running": "rulează",
+      "cancelling": "se oprește",
+      "cancelled": "oprit",
+      "disconnected": "deconectat",
+      "failed": "eșuat"
+    },
+    "roster": {
+      "bridgeMissing": "instalează puntea din Configurarea agentului",
+      "cliMissing": "instrumentul de linie de comandă nu a fost găsit pe acest computer",
+      "unavailable": "nu este disponibil pe acest computer"
+    },
+    "messageTooLarge": "Acest mesaj și imaginile lui sunt prea mari. Scurtează mesajul sau elimină o imagine.",
+    "terminalCommand": "Agentul rulează o comandă în terminal.",
+    "agentToolFallback": "Instrument al agentului",
+    "agentReported": "Agentul a raportat: {{detail}}",
+    "updateTooLarge": "O parte din rezultatul agentului era prea mare pentru a fi afișată ({{size}}).",
+    "imageAttachmentName": "Imaginea {{index}}",
+    "agentImage": "[Agentul a returnat o imagine.]",
+    "setup": {
+      "cliNotFound": "Oleafly nu a găsit {{cli}} pe acest computer.",
+      "rejected": {
+        "powershellScript": "S-a găsit {{file}}, dar scripturile PowerShell nu pot fi pornite. Alege {{name}}.cmd sau {{name}}.exe.",
+        "script": "S-a găsit {{file}}, dar Oleafly nu îl poate porni direct. Alege {{name}}.exe.",
+        "isDirectory": "S-a găsit un folder numit {{file}}. Alege fișierul programului {{name}}.",
+        "notExecutable": "S-a găsit {{file}}, dar nu este un program pe care Oleafly îl poate porni.",
+        "guiProgram": "S-a găsit {{file}}, dar este o aplicație desktop. Alege instrumentul de linie de comandă {{name}}.",
+        "networkPath": "S-a găsit {{file}} într-o locație din rețea. Alege o copie de pe acest computer."
+      },
+      "foundOnComputer": "Găsit pe acest computer.",
+      "usingChosen": "Se folosește programul ales de tine.",
+      "bridgeSourceFound": "Găsită pe acest computer",
+      "setUp": "Configurează {{name}}",
+      "backgroundTasks": "Sarcini în fundal: {{reason}}",
+      "cliMissingNextStep": "Instalează {{cli}} sau alege unde este instalat.",
+      "installUnavailable": "Oleafly nu poate instala această punte pe acest computer.",
+      "builtIn": "Inclus",
+      "showAgent": "Arată"
+    },
+    "export": {
+      "menuItem": "Exportă conversația…",
+      "saved": "Conversația a fost exportată",
+      "markdown": "Markdown",
+      "json": "JSON",
+      "untitled": "Conversație",
+      "project": "Proiect",
+      "agent": "Agent",
+      "model": "Model",
+      "modelManaged": "Ales de agent",
+      "startRevision": "Comiterea de pornire",
+      "uncommitted": "{{revision}} cu modificări necomise",
+      "started": "Data începerii",
+      "updated": "Ultima actualizare",
+      "you": "Tu",
+      "skill": "Abilitate: {{name}}",
+      "tool": "Instrument: {{name}}",
+      "changedFiles": "Fișiere modificate",
+      "moreFiles_one": "și încă {{count}} fișier",
+      "moreFiles_few": "și încă {{count}} fișiere",
+      "moreFiles_other": "și încă {{count}} de fișiere",
+      "mode": "Mod",
+      "effort": "Efort",
+      "permissionProfile": "Mod de aprobare",
+      "commits": "Comiteri"
+    },
+    "composerPlaceholderStart": "Scrie-i lui {{agent}} ca să începi o conversație",
+    "composerPlaceholderConnecting": "Poți scrie de acum. Mesajul pleacă când agentul este gata.",
+    "composerPlaceholderRunning": "Scrie următorul mesaj. Pleacă după ce agentul termină.",
+    "attachFile": "Atașează fișiere",
+    "composer": {
+      "tooManyAttachments": "Atașează cel mult 10 fișiere la un mesaj.",
+      "imagesUnsupported": "Acest agent nu acceptă imagini. Elimină-le și încearcă din nou.",
+      "attachmentsNotReady": "Așteaptă până se termină pregătirea atașamentelor.",
+      "removeSelection": "Elimină citatul {{label}}"
+    },
+    "queue": {
+      "queued": "În coadă: pleacă după ce agentul termină",
+      "remove": "Elimină mesajul din coadă",
+      "sendNow": "Trimite acum",
+      "sendFailed": "Acest mesaj nu a fost trimis. Trimite-l din nou sau elimină-l.",
+      "queuedConnecting": "În coadă: pleacă când agentul este pregătit",
+      "queuedSignIn": "În coadă: pleacă după ce te autentifici",
+      "retry": "Trimite din nou",
+      "edit": "Editează"
+    },
+    "slash": {
+      "commands": "Comenzile agentului",
+      "skills": "Abilități"
+    },
+    "controls": {
+      "effort": "Efort",
+      "mode": "Mod",
+      "more": "Mai multe opțiuni ale agentului",
+      "blockedMode": "Dezactivat în Oleafly",
+      "blockedModeHint": "Oleafly păstrează verificarea permisiunilor activă, așa că acest mod nu este disponibil."
+    },
+    "usage": {
+      "ariaLabel": "Vezi utilizarea agentului",
+      "tooltip": "Utilizarea în această conversație",
+      "contextShare": "S-a folosit {{percent}}% din fereastra de context",
+      "window": {
+        "fiveHour": "Sesiune de 5 ore",
+        "weekly": "Săptămânal, toate modelele",
+        "weeklyOpus": "Săptămânal, Opus",
+        "weeklySonnet": "Săptămânal, Sonnet",
+        "overage": "Utilizare suplimentară",
+        "other": "Limita de utilizare {{id}}"
+      },
+      "costIn": "Agentul a raportat un cost de {{amount}} {{currency}}.",
+      "modelTokens": "{{model}}, tokenuri: {{tokens}}"
+    },
+    "compaction": {
+      "running": "Se rezumă contextul anterior",
+      "done": "Contextul anterior a fost rezumat",
+      "failed": "Contextul anterior nu a putut fi rezumat"
+    },
+    "signIn": {
+      "inTerminal": "{{name}} în terminal",
+      "afterTerminal": "Termină autentificarea în terminal, apoi reconectează-te.",
+      "apiKeyLabel": "Cheie API pentru {{provider}}",
+      "apiKeyPlaceholder": "Lipește cheia ta API",
+      "geminiGoogle": "Autentificarea cu Google nu mai funcționează pentru planurile individuale. Folosește o cheie API Gemini sau Vertex AI.",
+      "noProject": "Deschide un proiect ca să te autentifici din terminal.",
+      "signOut": "Deconectează-te",
+      "confirmTerminal": "{{agent}} se autentifică prin comanda de mai jos, care rulează într-o filă de terminal. Verific-o înainte să fii de acord.",
+      "remote": "Această conversație rulează pe alt computer. Autentifică-te la agent de acolo."
+    },
+    "elicitation": {
+      "ariaLabel": "Cererea agentului",
+      "from": "{{agent}} întreabă:",
+      "submit": "Trimite",
+      "decline": "Refuză",
+      "cancel": "Anulează",
+      "required": "Obligatoriu",
+      "invalid": "Verifică acest câmp.",
+      "openUrl": "Deschide în browser",
+      "confirmTitle": "Deschizi {{host}}?",
+      "confirmDescription": "Agentul ți-a cerut să termini un pas pe acest site. Site-ul se deschide în browserul tău.",
+      "waiting": "Se așteaptă ca site-ul să termine.",
+      "openFailed": "Linkul nu a putut fi deschis în browserul tău."
+    },
+    "remote": {
+      "banner": "Hermes rulează pe {{host}} prin SSH. Modificările lui rămân pe acel computer."
+    },
+    "history": {
+      "all": "Toate conversațiile",
+      "title": "Conversații",
+      "search": "Caută în conversații",
+      "empty": "Nicio conversație nu se potrivește.",
+      "loadMore": "Încarcă mai multe",
+      "rename": "Redenumește",
+      "renameLabel": "Numele conversației",
+      "delete": "Șterge",
+      "deleteTitle": "Ștergi această conversație?",
+      "deleteDescription": "Oleafly îi elimină transcrierea și atașamentele din acest proiect.",
+      "deleteFromAgent": "Șterge-o și din {{agent}}",
+      "deleteAgentFailed": "Ștearsă în Oleafly. {{agent}} nu și-a putut șterge copia: {{error}}",
+      "deleteRunning": "Oprește agentul înainte să ștergi această conversație.",
+      "importFind": "Găsește conversațiile {{agent}} pentru acest proiect",
+      "imported": "Deja în Oleafly",
+      "importSelected": "Importă selecția",
+      "importEmpty": "{{agent}} nu are alte conversații pentru acest proiect."
+    },
+    "header": {
+      "startedAt": "Pornită la {{revision}}",
+      "startedDirty": "Pornită la {{revision}}, cu modificări necomise",
+      "menu": "Acțiuni pentru conversație",
+      "fork": "Ramifică conversația",
+      "forkUnsupported": "Acest agent nu poate ramifica conversații.",
+      "forkBusy": "Așteaptă ca agentul să termine înainte să ramifici conversația.",
+      "v2": "Previzualizare a protocolului",
+      "remote": "La distanță",
+      "signOutTitle": "Te deconectezi de la {{agent}}?",
+      "signOutDescription": "Aceasta încheie chiar autentificarea cu {{agent}}. Un terminal care folosește aceeași autentificare este deconectat și el, iar această conversație se oprește până te autentifici din nou.",
+      "signOutAccount": "Autentificat cu {{account}}"
+    },
+    "commit": {
+      "button": "Comite",
+      "title": "Comite acest schimb",
+      "message": "Mesajul comiterii",
+      "files": "Fișiere de comis",
+      "defaultMessage": "Modificări de la {{agent}}",
+      "submit": "Comite fișierele",
+      "cancel": "Anulează"
+    }
+  },
+  "agents": {
+    "pickerAriaLabel": "Agent din linia de comandă",
+    "unavailableTooltip": "{{name}}: {{hint}}",
+    "notInstalled": "neinstalat",
+    "cliDetail": "Agent din linia de comandă · folosește contul lui",
+    "builtInDetail": "{{provider}} · agent Oleafly"
+  },
+  "home": {
+    "heading": "Cu ce ai vrea să te ajut astăzi?",
+    "headingAccent": "să te ajut astăzi?",
+    "skillCategories": "Categorii de abilități",
+    "skillLockedTitle": "{{name}} este dezactivată pentru acest proiect",
+    "recentChats": "Conversații recente",
+    "recentStaleTitle": "Pornită de la o versiune mai veche a proiectului",
+    "recentUntitled": "Conversație nouă",
+    "recentStaleBadge": "Versiune mai veche",
+    "recentMessages_one": "{{count}} mesaj",
+    "recentMessages_few": "{{count}} mesaje",
+    "recentMessages_other": "{{count}} de mesaje",
+    "showAllHistory": "Arată tot istoricul ({{count}})"
+  },
+  "research": {
+    "sourceOpenFailed": "Sursa nu a putut fi deschisă.",
+    "noProjectPath": "Acest rezultat nu conține o cale de fișier din proiect.",
+    "resultOpenFailed": "Fișierul cu rezultatul nu a putut fi deschis."
+  },
+  "shortcuts": {
+    "categories": {
+      "writeAndEdit": "Scriere și editare",
+      "citationsAndLiterature": "Citări și literatură",
+      "review": "Recenzie",
+      "figuresAndTables": "Figuri și tabele"
+    },
+    "improveWriting": {
+      "label": "Îmbunătățește scrierea",
+      "description": "Șlefuiește claritatea, tonul și cursivitatea"
+    },
+    "fixGrammar": {
+      "label": "Corectează gramatica",
+      "description": "Îndreaptă gramatica și punctuația"
+    },
+    "fixLatexErrors": {
+      "label": "Repară erorile LaTeX",
+      "description": "Repară codul stricat și erorile de compilare"
+    },
+    "writeEquation": {
+      "label": "Scrie o ecuație",
+      "description": "Din limbaj natural în formule LaTeX"
+    },
+    "draftSection": {
+      "label": "Schițează o secțiune",
+      "description": "Scrie o secțiune nouă în stilul tău"
+    },
+    "paraphrase": {
+      "label": "Parafrazează",
+      "description": "Reformulează păstrând sensul"
+    },
+    "shorten": {
+      "label": "Scurtează",
+      "description": "Fă textul mai concis"
+    },
+    "expand": {
+      "label": "Dezvoltă",
+      "description": "Detaliază mai pe larg"
+    },
+    "journalFormat": {
+      "label": "Format de revistă",
+      "description": "Reformatează pentru un anumit loc de publicare"
+    },
+    "writeAbstract": {
+      "label": "Scrie rezumatul",
+      "description": "Schițează un rezumat pornind de la lucrare"
+    },
+    "generateTitle": {
+      "label": "Generează titluri",
+      "description": "Titluri de lucrare convingătoare"
+    },
+    "keywords": {
+      "label": "Cuvinte-cheie",
+      "description": "Extrage cuvinte-cheie pentru căutare"
+    },
+    "continueWriting": {
+      "label": "Continuă scrierea",
+      "description": "Reia de unde ai rămas"
+    },
+    "citationSearch": {
+      "label": "Caută citări",
+      "description": "Caută lucrări în alphaXiv și OpenAlex"
+    },
+    "literatureReview": {
+      "label": "Analiza literaturii",
+      "description": "Trece în revistă lucrările înrudite, cu surse reale"
+    },
+    "citeClaim": {
+      "label": "Citează această afirmație",
+      "description": "Găsește și adaugă o referință verificată"
+    },
+    "myLibrary": {
+      "label": "Biblioteca mea",
+      "description": "Caută în referințele tale importate"
+    },
+    "labSearch": {
+      "label": "Caută laboratoare",
+      "description": "Găsește laboratoare de cercetare și instituții"
+    },
+    "friendlyReview": {
+      "label": "Recenzie prietenoasă",
+      "description": "Feedback constructiv, ca de la un mentor, pentru această lucrare"
+    },
+    "fireReview": {
+      "label": "Recenzie dură",
+      "description": "Testul sever al recenzentului numărul 2 pentru afirmații și metode"
+    },
+    "academicPresentation": {
+      "label": "Prezentare academică",
+      "description": "O prezentare Beamer pornind de la lucrarea ta"
+    },
+    "academicPoster": {
+      "label": "Poster academic",
+      "description": "Un poster de conferință pornind de la lucrarea ta"
+    },
+    "generateTable": {
+      "label": "Generează un tabel",
+      "description": "Schițează un tabel LaTeX în conversație"
+    },
+    "tikzFigure": {
+      "label": "Figură TikZ",
+      "description": "Schițează cod TikZ în conversație"
+    },
+    "typstVariants": {
+      "fixErrors": {
+        "label": "Repară erorile Typst"
+      },
+      "writeEquation": {
+        "description": "Din limbaj natural în formule Typst"
+      },
+      "academicPresentation": {
+        "description": "O prezentare Typst pornind de la lucrarea ta"
+      },
+      "generateTable": {
+        "description": "Schițează un tabel Typst în conversație"
+      },
+      "figure": {
+        "label": "Figură CeTZ",
+        "description": "Schițează cod CeTZ în conversație"
+      }
+    }
+  },
+  "turn": {
+    "thinking": "Se gândește…",
+    "continuing": "Continuă…",
+    "reasoning": "Raționează…",
+    "runningTool": "Rulează {{name}}…",
+    "processingResult": "Se procesează rezultatul…",
+    "summarizing": "Se rezumă conversația anterioară…"
+  },
+  "toasts": {
+    "approvalModeSaveFailed": "Modul de aprobare nu a putut fi salvat.",
+    "skillDraftSaved": "Ciorna de abilitate a fost salvată. Verific-o înainte să o activezi.",
+    "skillDraftFailed": "Ciorna de abilitate nu a putut fi salvată. {{error}}",
+    "chatArchived": "Conversația a fost arhivată.",
+    "chatArchiveFailed": "Această conversație nu a putut fi arhivată.",
+    "chatForked": "Conversația a fost bifurcată.",
+    "chatForkFailed": "Această conversație nu a putut fi bifurcată.",
+    "skillsLoadFailed": "Abilitățile activate nu au putut fi încărcate. Încearcă din nou.",
+    "approvalModeLoadFailed": "Modul de aprobare nu a putut fi încărcat.",
+    "approvalRulesLoadFailed": "Regulile de aprobare ale proiectului nu au putut fi încărcate.",
+    "restoreFailed": "Restabilirea nu a reușit: {{error}}",
+    "steerFailed": "Rularea în curs nu a putut fi direcționată.",
+    "approvalRuleSaveFailed": "Regula de aprobare a proiectului nu a putut fi salvată.",
+    "tooManyTools": "Sunt activate {{enabled}} instrumente, dar o rulare acceptă cel mult {{max}}. Dezactivează cel puțin {{excess}} în Instrumente și încearcă din nou."
+  },
+  "header": {
+    "mcpTooltip": "Configurează serverele MCP ale asistentului",
+    "mcpAriaLabel": "Setările MCP ale asistentului",
+    "settings": "Setările asistentului",
+    "usageAriaLabel": "Vezi utilizarea AI",
+    "usageReport": "Raport de utilizare",
+    "newChat": "Conversație nouă",
+    "chatHistory": "Istoricul conversațiilor",
+    "staleChatHint": "Această conversație a pornit de la o versiune mai veche a proiectului. Conținutul fișierelor poate fi diferit de ce a văzut AI-ul."
+  },
+  "usage": {
+    "lastRun": "Ultima rulare",
+    "steps": "Pași",
+    "input": "Intrare",
+    "output": "Ieșire",
+    "thisChat": "Această conversație",
+    "runs": "Rulări",
+    "tokens": "Tokenuri",
+    "cacheNote": "Utilizarea cache-ului și costurile estimate se află în raportul de utilizare.",
+    "summaryRunWithTokens_one": "Ultima rulare: {{count}} pas, {{tokens}} tokenuri raportate",
+    "summaryRunWithTokens_few": "Ultima rulare: {{count}} pași, {{tokens}} tokenuri raportate",
+    "summaryRunWithTokens_other": "Ultima rulare: {{count}} de pași, {{tokens}} tokenuri raportate",
+    "summaryRunNoTokens_one": "Ultima rulare: {{count}} pas, totalul de tokenuri nu este disponibil",
+    "summaryRunNoTokens_few": "Ultima rulare: {{count}} pași, totalul de tokenuri nu este disponibil",
+    "summaryRunNoTokens_other": "Ultima rulare: {{count}} de pași, totalul de tokenuri nu este disponibil",
+    "summaryChat": "Această conversație: {{steps}} pași, {{tokens}} tokenuri",
+    "summaryFallback": "Utilizare AI",
+    "context": "Context",
+    "contextUsed": "Tokenuri: {{used}} din {{size}}",
+    "contextShare": "S-a folosit {{percent}} din fereastra de context",
+    "contextUnknown": "Fereastra de context a acestui model nu este cunoscută.",
+    "reasoning": "Raționament",
+    "cacheRead": "Citiri din cache",
+    "cacheWrite": "Scrieri în cache",
+    "cost": "Cost estimat",
+    "budget": "Bugetul proiectului",
+    "budgetUsed": "{{spent}} din {{limit}}",
+    "credit": "Credit rămas",
+    "creditOf": "{{remaining}} din {{limit}}",
+    "planLimits": "Limitele planului",
+    "resetsAt": "Se resetează {{time}}",
+    "windowWarning": "Aproape de limită",
+    "windowBlocked": "Limită atinsă",
+    "refreshPlan": "Reîmprospătează utilizarea planului",
+    "refreshing": "Se reîmprospătează…",
+    "historyTrimmed_one": "Modelului i s-a trimis doar {{count}} schimb din această conversație, cel mai recent.",
+    "historyTrimmed_few": "Modelului i s-au trimis doar ultimele {{count}} schimburi din această conversație.",
+    "historyTrimmed_other": "Modelului i s-au trimis doar ultimele {{count}} de schimburi din această conversație.",
+    "empty": "Încă nu există utilizare în această conversație.",
+    "loading": "Se încarcă utilizarea…"
+  },
+  "provider": {
+    "connectTitle": "Conectează un furnizor AI ca să continui",
+    "connectBody": "Adu-ți propria cheie API (OpenAI, Anthropic, Groq și altele) sau rulează un model local cu Ollama. Asistentul poate citi și modifica fișiere, îți poate compila proiectul și poate verifica PDF-ul.",
+    "connectButton": "Conectează un furnizor",
+    "runLocal": "Rulează un model local cu Ollama",
+    "quotaWarning": "Spațiul de stocare pentru istoricul conversațiilor este plin. Conversațiile mai vechi au fost curățate, iar mesajele noi s-ar putea să nu fie salvate. Șterge din istoric conversațiile vechi ca să eliberezi spațiu."
+  },
+  "conversation": {
+    "renderFailed": "Această conversație nu a putut fi afișată. Începe o conversație nouă sau redeschide-o din istoric.",
+    "checkpointRestored": "Proiectul a fost restabilit la acest punct de control",
+    "restoring": "Se restabilește…",
+    "restoreCheckpoint": "Restabilește codul la starea dinaintea acestui răspuns",
+    "restoreConfirm": "Restabilești fișierele proiectului la starea dinaintea acestui răspuns? Se pierd și modificările de cod făcute de răspunsurile AI ulterioare. Conversația rămâne aici.",
+    "noResponse": "Nu a sosit niciun răspuns la acest mesaj. Fluxul a fost întrerupt. Trimite-l din nou sau începe o conversație nouă.",
+    "scrollToBottom": "Derulează la sfârșit",
+    "projectSubtitle": "Lucrează la „{{project}}”",
+    "noOutput": "Modelul nu a returnat nimic. Verifică Setări → Asistentul AI.",
+    "planMissing": "Încă nu există un plan de aprobat. Cere-i asistentului un plan sau oprește Plan.",
+    "planUnchanged": "Planul nu s-a schimbat.",
+    "stillWorking": "Încă lucrează ({{seconds}} s). Modelele cu raționament și modelele locale pot fi lente. Apasă Oprește ca să anulezi.",
+    "retrying": "Problemă de conexiune. Se reîncearcă ({{attempt}} din {{max}})…",
+    "stopped": "Oprit.",
+    "stepLimit": "S-a atins limita de pași. Trimite alt mesaj ca să continui.",
+    "outputLimit": "Răspunsul a atins limita de ieșire a modelului. Trimite alt mesaj ca să continui.",
+    "tooLargeToSave": "Această conversație este prea lungă pentru a fi salvată. Mesajele noi se păstrează până închizi Oleafly. Exportă conversația ca să păstrezi o copie.",
+    "exportChat": "Exportă conversația",
+    "exported": "Conversația a fost exportată.",
+    "exportFailed": "Conversația nu a putut fi exportată.",
+    "saveFailed": "Mesajele noi din această conversație nu au putut fi salvate. Verifică dacă discul are spațiu liber.",
+    "exportYou": "Tu",
+    "exportAssistant": "Asistent",
+    "exportAttachments": "Atașamente",
+    "exportTools": "Instrumente folosite"
+  },
+  "followUps": {
+    "steered": "Direcționat în rularea curentă: {{summary}}",
+    "sending": "Trimis ca următorul schimb: {{summary}}",
+    "waiting": "Se așteaptă un moment sigur din rulare: {{summary}}",
+    "queued": "Pus la coadă pentru următorul schimb: {{summary}}",
+    "steerNow": "Direcționează acum",
+    "startingRun": "Pornește rularea",
+    "discard": "Renunță la mesajul din coadă"
+  },
+  "goal": {
+    "editAriaLabel": "Modifică obiectivul: {{goal}}",
+    "clear": "Șterge obiectivul",
+    "formAriaLabel": "Stabilește un obiectiv permanent",
+    "label": "Obiectiv",
+    "placeholder": "Spre ce ar trebui să lucreze asistentul în continuare?",
+    "save": "Salvează obiectivul"
+  },
+  "suggestions": {
+    "literatureSweep": "Treci în revistă literatura pentru acest proiect",
+    "relatedWork": "Schițează secțiunea de lucrări înrudite",
+    "verifyClaims": "Verifică fiecare afirmație în raport cu sursa ei",
+    "reviewManuscript": "Recenzeaz-o ca un referent",
+    "latexBuild": "Repară erorile de sursă din documentul meu",
+    "preSubmission": "Pregătește-o pentru trimitere",
+    "slides": "Transformă lucrarea aceasta într-o prezentare",
+    "recompile": "Recompilează și caută erori"
+  },
+  "turnChanges": {
+    "ariaLabel": "Fișiere modificate în acest schimb",
+    "changed_one": "{{count}} fișier modificat",
+    "changed_few": "{{count}} fișiere modificate",
+    "changed_other": "{{count}} de fișiere modificate",
+    "buildOnly": "Fișiere de compilare actualizate",
+    "review": "Verifică",
+    "undoAll": "Anulează tot",
+    "redoAll": "Refă tot",
+    "undo": "Anulează",
+    "redo": "Refă",
+    "undoFile": "Anulează {{path}}",
+    "redoFile": "Refă {{path}}",
+    "kind": {
+      "added": "Adăugat",
+      "modified": "Modificat",
+      "deleted": "Șters"
+    },
+    "undone": "Anulat",
+    "editedAfter": "Modificat după acest schimb",
+    "alsoEdited": "Ai modificat și tu acest fișier în timpul schimbului",
+    "committed": "Comis în {{commit}}",
+    "buildFiles": "Fișiere de compilare actualizate",
+    "moreFiles_one": "Încă {{count}} fișier nu apare în listă",
+    "moreFiles_few": "Încă {{count}} fișiere nu apar în listă",
+    "moreFiles_other": "Încă {{count}} de fișiere nu apar în listă",
+    "skipped_one": "{{count}} fișier nu a putut fi copiat înainte de acest schimb, așa că nu poate fi pus la loc cu Anulează.",
+    "skipped_few": "{{count}} fișiere nu au putut fi copiate înainte de acest schimb, așa că nu pot fi puse la loc cu Anulează.",
+    "skipped_other": "{{count}} de fișiere nu au putut fi copiate înainte de acest schimb, așa că nu pot fi puse la loc cu Anulează.",
+    "overlapped": "Un alt agent a modificat fișiere în același timp. Anulează fișierele unul câte unul.",
+    "expired": "Anularea nu mai este disponibilă pentru acest schimb.",
+    "waitForRun": "Poți anula după ce agentul termină.",
+    "unavailable": {
+      "tooLarge": "Anularea nu este disponibilă pentru acest schimb: proiectul este prea mare pentru a fi copiat.",
+      "tooManyFiles": "Anularea nu este disponibilă pentru acest schimb: proiectul are prea multe fișiere.",
+      "timeout": "Anularea nu este disponibilă pentru acest schimb: copierea proiectului a durat prea mult.",
+      "error": "Anularea nu este disponibilă pentru acest schimb: proiectul nu a putut fi copiat."
+    },
+    "previewLoading": "Se încarcă modificarea…",
+    "previewFailed": "Modificarea nu a putut fi încărcată.",
+    "binary": "Acest fișier nu conține text, așa că modificarea nu poate fi afișată.",
+    "tooLarge": "Această modificare este prea mare pentru a fi afișată aici.",
+    "diffLabel": "Modificare în {{path}}",
+    "undid_one": "Modificarea a fost anulată pentru {{count}} fișier.",
+    "undid_few": "Modificările au fost anulate pentru {{count}} fișiere.",
+    "undid_other": "Modificările au fost anulate pentru {{count}} de fișiere.",
+    "redid_one": "Modificarea a fost refăcută pentru {{count}} fișier.",
+    "redid_few": "Modificările au fost refăcute pentru {{count}} fișiere.",
+    "redid_other": "Modificările au fost refăcute pentru {{count}} de fișiere.",
+    "skippedEdited": "Unele fișiere s-au modificat după acest schimb, așa că Oleafly nu le-a atins.",
+    "skippedFailed": "Unele fișiere nu au putut fi scrise.",
+    "undoFailed": "Modificările nu au putut fi anulate. Salvează-ți munca și încearcă din nou.",
+    "redoFailed": "Modificările nu au putut fi refăcute. Salvează-ți munca și încearcă din nou."
+  },
+  "presets": {
+    "literatureSweep": "Explorarea literaturii",
+    "relatedWork": "Lucrări înrudite",
+    "citationAudit": "Auditul citărilor",
+    "manuscriptReview": "Recenzia manuscrisului",
+    "reproducibilityAudit": "Auditul reproductibilității",
+    "figureAudit": "Auditul figurilor",
+    "gitReview": "Verificare Git",
+    "referenceCleanup": "Curățarea referințelor",
+    "removeSkill": "Elimină abilitatea {{name}}",
+    "compilationRepair": "Repararea compilării",
+    "submissionPrep": "Pregătirea pentru trimitere",
+    "reviewerResponse": "Răspuns către recenzenți"
+  },
+  "effort": {
+    "label": "Efort",
+    "tooltip": "Cât raționează modelul înainte să răspundă",
+    "ariaLabel": "Efort de raționament: {{level}}",
+    "auto": "Automat",
+    "autoDescription": "Folosește valoarea implicită a modelului",
+    "levels": {
+      "none": "Deloc",
+      "minimal": "Minim",
+      "low": "Scăzut",
+      "medium": "Mediu",
+      "high": "Ridicat",
+      "xhigh": "Foarte ridicat",
+      "max": "Maxim"
+    }
+  },
+  "web": {
+    "label": "Web",
+    "on": "Căutarea pe web și citirea paginilor sunt active pentru această conversație",
+    "off": "Activează căutarea pe web și citirea paginilor pentru această conversație",
+    "ariaLabel": "Acces la web",
+    "searchUnavailable": "Acest model nu poate căuta pe web fără o cheie de căutare.",
+    "addSearchKey": "Adaugă o cheie de căutare",
+    "needsKey": "Acest model are nevoie de o cheie de căutare ca să caute pe web. Poate citi totuși paginile spre care trimiți un link."
+  },
+  "messageActions": {
+    "edit": "Editează mesajul",
+    "regenerate": "Regenerează răspunsul",
+    "retry": "Reîncearcă",
+    "editingLatest": "Editezi ultimul tău mesaj. Când îl trimiți, înlocuiește răspunsul.",
+    "editingEarlier": "Editezi un mesaj anterior. Când îl trimiți, de acolo pornește o conversație nouă, iar aceasta rămâne în Istoric.",
+    "cancelEdit": "Anulează editarea",
+    "replaceTitle": "Înlocuiești acest răspuns?",
+    "replaceDescription_one": "Răspunsul a modificat {{count}} fișier. Modificarea rămâne în proiectul tău, dar cardul ei de anulare dispare odată cu răspunsul.",
+    "replaceDescription_few": "Răspunsul a modificat {{count}} fișiere. Modificările rămân în proiectul tău, dar cardul lor de anulare dispare odată cu răspunsul.",
+    "replaceDescription_other": "Răspunsul a modificat {{count}} de fișiere. Modificările rămân în proiectul tău, dar cardul lor de anulare dispare odată cu răspunsul.",
+    "replaceConfirm": "Înlocuiește răspunsul",
+    "forked": "A pornit o conversație nouă de la mesajul editat.",
+    "failed": "Mesajul nu a putut fi trimis din nou."
+  },
+  "noteScope": {
+    "notesOnly": "Doar în asistentul unei notițe.",
+    "tools": {
+      "readNote": "Citește notița deschisă, inclusiv sugestiile care așteaptă revizuirea.",
+      "proposeNoteEdits": "Propune modificări la notița deschisă, pe care tu le accepți sau le respingi.",
+      "searchNotes": "Caută în toate notițele tale.",
+      "listKnowledgeNotes": "Listează notițele tale, după etichetă sau proiect.",
+      "readNoteById": "Citește o altă notiță.",
+      "createNote": "Creează o notiță nouă.",
+      "relatedProjectFiles": "Listează fișierele proiectului asociat notiței.",
+      "readRelatedProjectFile": "Citește un fișier din proiectul asociat notiței.",
+      "searchRelatedProject": "Caută în proiectul asociat notiței."
+    }
+  }
+}

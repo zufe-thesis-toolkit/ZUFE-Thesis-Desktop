@@ -1,0 +1,112 @@
+{
+  "actions": {
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "save": "Speichern",
+    "delete": "Löschen",
+    "remove": "Entfernen",
+    "rename": "Umbenennen",
+    "open": "Öffnen",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "retry": "Erneut versuchen",
+    "back": "Zurück",
+    "next": "Weiter",
+    "done": "Fertig",
+    "edit": "Bearbeiten",
+    "add": "Hinzufügen",
+    "search": "Suchen",
+    "clear": "Leeren",
+    "apply": "Übernehmen",
+    "confirm": "Bestätigen",
+    "ok": "OK",
+    "yes": "Ja",
+    "no": "Nein",
+    "learnMore": "Mehr erfahren",
+    "showMore": "Mehr anzeigen",
+    "showLess": "Weniger anzeigen"
+  },
+  "state": {
+    "loading": "Wird geladen…",
+    "saving": "Wird gespeichert…",
+    "none": "Keine",
+    "unknown": "Unbekannt",
+    "enabled": "Aktiviert",
+    "disabled": "Deaktiviert",
+    "on": "Ein",
+    "off": "Aus",
+    "beta": "Beta",
+    "new": "Neu",
+    "default": "Standard"
+  },
+  "labels": {
+    "name": "Name",
+    "type": "Typ",
+    "size": "Größe",
+    "date": "Datum",
+    "status": "Status",
+    "description": "Beschreibung",
+    "optional": "Optional",
+    "required": "Erforderlich"
+  },
+  "toast": {
+    "repeatCount": "×{{count}}"
+  },
+  "byteSize": {
+    "bytes": "{{value}} B",
+    "kilobytes": "{{value}} KB",
+    "megabytes": "{{value}} MB",
+    "gigabytes": "{{value}} GB",
+    "terabytes": "{{value}} TB"
+  },
+  "searchModes": {
+    "label": "Suchmodus: {{mode}}",
+    "heading": "Suchmodus",
+    "ranked": {
+      "label": "Beste Treffer",
+      "description": "Ordnet Ergebnisse danach, wie gut sie passen. Die Wörter können überall stehen."
+    },
+    "exact": {
+      "label": "Exakter Text",
+      "description": "Findet genau diese Zeichen. Mit einem Großbuchstaben wird Groß- und Kleinschreibung beachtet."
+    },
+    "regex": {
+      "label": "Regulärer Ausdruck",
+      "description": "Verwendet die Mustersyntax von ripgrep. Setzen Sie ein Muster in Anführungszeichen, wenn es Leerzeichen oder Klammern enthält."
+    },
+    "fuzzy": {
+      "label": "Unscharf",
+      "description": "Findet Namen, die Ihre Buchstaben in dieser Reihenfolge enthalten, wie fzf. Versteht auch 'exact, ^start, end$ und !leave-out."
+    },
+    "invalid": "Dieses Muster ist ungültig: {{error}}"
+  },
+  "querySearch": {
+    "suggestions": "Suchvorschläge",
+    "exclude": "Ausschließen",
+    "excludeField": "{{field}} ausschließen",
+    "dateHint": "Datumsangaben haben die Form 2026-10-02 oder @today-7d. Stellen Sie zum Vergleichen >, >=, < oder <= voran oder schreiben Sie einen Zeitraum als 2026-01-01..2026-03-31.",
+    "issues": {
+      "unclosedGroup": "Diese Klammer ( wird nie geschlossen",
+      "unexpectedClose": "Zu dieser ) gibt es keine passende (",
+      "danglingOperator": "Bei {{operator}} fehlt ein Suchbegriff",
+      "tooDeep": "Gruppen lassen sich höchstens 5 Ebenen tief verschachteln",
+      "emptyGroup": "Diese Klammern sind leer",
+      "unterminatedQuote": "Dieses Anführungszeichen wird nie geschlossen",
+      "unknownQualifier": "Unbekannter Filter: {{key}}",
+      "missingValue": "Geben Sie einen Wert nach {{key}}: an",
+      "invalidValue": "{{value}} ist kein gültiger Wert für {{key}}",
+      "invalidDate": "{{value}} ist kein Datum. Versuchen Sie 2026-10-02 oder @today-7d",
+      "invalidNumber": "{{value}} ist keine Zahl",
+      "sortNegated": "{{key}} lässt sich nicht ausschließen",
+      "tooManyBranches": "Diese Suche hat zu viele OR-Kombinationen, daher fehlen möglicherweise einige Ergebnisse"
+    }
+  },
+  "avatar": {
+    "more_one": "{{count}} weitere Person",
+    "more_other": "{{count}} weitere Personen"
+  },
+  "remoteImage": {
+    "blocked": "Bild von {{host}}",
+    "load": "Bild laden"
+  }
+}

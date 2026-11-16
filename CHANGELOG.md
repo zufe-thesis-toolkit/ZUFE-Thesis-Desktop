@@ -1,0 +1,4852 @@
+# Changelog
+
+All notable changes to Oleafly are documented here.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Double-click a `.tex`, `.typ` or `.md` file in Finder, File Explorer or a Linux file manager and it opens in Oleafly, in a tab inside a project for its folder. Oleafly also becomes the default app for these files, on macOS and Linux the first time it runs and on Windows when it's installed. If you already picked another app for one of them, that app stays the default.
+- You can now set the reasoning effort for a custom provider. Turn on Send reasoning effort when you add or edit it, and the effort menu in chat offers Low, Medium and High, which Oleafly sends as `reasoning_effort`. If the server rejects the field, testing the model tells you.
+
+### Fixed
+
+- When cloud sync left two versions of a note and you kept one, the other was
+  deleted for good, although the dialog said it went to the Recycle Bin. It
+  now goes to this computer's trash, so you can still get it back.
+
+### Added
+
+- Show matched LaTeX outline headings with numbers from the last successful
+  compile. Starred headings remain unnumbered; edits may leave numbers stale
+  or missing until recompilation.
+
+## [0.4.12] - 2026-11-12
+
+### Added
+
+- Notes, a knowledge base for research notes, ships in this release as an
+  experiment and is off until you turn it on in Settings > Experimentation.
+  Each note is a Markdown file you own, edited in a rich editor with
+  callouts, tables, charts, diagrams, math, notebooks, links and backlinks,
+  tags, and tasks with due dates. Notes open as tabs you can split and dock,
+  each tab with its own Back and Forward, and Notes Home lists them with
+  search, tags, a task list and a calendar. A note can start from a template,
+  live inside a project as `notes/<Title>.md`, be edited together through a
+  collaboration server, and take suggestions from the assistant or a CLI
+  agent that you accept or reject in place. Quick capture is a small floating
+  window for a thought you want to keep, and Notes has its own Appearance tab
+  in Settings with a live preview.
+- A Markdown document can say what it is with `type:` in its front matter:
+  `article`, `report` (or `thesis`), `book`, `slides`, `poster`, `letter` or
+  `cv`. Slides build as 16:9 Beamer slides that the Present button can show, a
+  poster is one beamerposter page with its title as the header, a letter is a
+  KOMA letter built from `to`, `from`, `opening` and `closing`, and a report or
+  book starts chapters at `#` headings. Your own front matter still wins, LaTeX
+  and PowerPoint exports follow the type, and Document settings has a Document
+  type field for it. The same works in `oleafly build`.
+
+### Changed
+
+- Windows and panels that load on demand open as soon as their code has
+  loaded, and the ones you open by hand load in the background while the app
+  is idle. Settings opens in about 90 ms the first time, down from about
+  380 ms.
+- With no TeX installed, the engine window puts Download and use TinyTeX
+  first, marked Recommended, instead of a greyed-out Switch to pdfLaTeX
+  button that looked broken. The Keep using Tectonic card and the compile
+  failure heading now read as plain sentences, and the terminal setting is
+  called Open folders in, because the terminal panel always uses the
+  built-in terminal.
+
+### Fixed
+
+- Web pages built by Quarto, such as `format: html` and reveal.js decks, show
+  in the preview pane instead of asking you to open a browser. The page runs in
+  a sandboxed frame that cannot reach the app, and Open in browser is still in
+  the preview toolbar.
+- On macOS, pressing Left or Right at the start or end of a text field, such
+  as a file name you are renaming in the explorer, added box characters. The
+  webview typed the arrow key's hidden Apple code point as text. Every field in
+  Oleafly now drops those code points (#445).
+- After a research project was created, New project did nothing until Oleafly
+  restarted. Setup tried to add the project's first research task while
+  research tasks were still turned off, which they are on a fresh install.
+  When that failed, the hidden setup dialog stayed open and blocked the next
+  one. A research project now skips that task while research tasks are off, and
+  setup always closes once the project opens.
+- A latexmk project that includes files from five or more folders, such as
+  `\include{Chapter1/chapter1}`, builds the first time. The first build used to
+  stop at the fifth folder with "I can't write on file `Chapter5/chapter5.aux'",
+  and only a second build worked. Oleafly now makes those folders in the build
+  folder before latexmk starts, in the app and in `oleafly build`.
+- Headings with a short title, such as `\section[Short]{Full title}`, show up
+  in the document outline and `oleafly context`, fold in the editor, and are
+  checked by Preflight and `oleafly check` (#425).
+- On Windows, a Calepin code chunk with any non-ASCII text, such as
+  `print("café")`, failed with a Python UnicodeEncodeError, and Quarto
+  couldn't start a Python whose folder name has an accent or other non-ASCII
+  character. Python wrote to them in the Windows code page; Oleafly now has it
+  use UTF-8.
+- On Windows, Quarto couldn't start the Python in a project's `.venv` and
+  failed with "Failed to spawn … File not found", because Oleafly passed the
+  path in the `\\?\` form.
+- After you changed a Quarto document's `format:` from a PDF format to a web
+  page, the preview kept the old PDF until you reopened the project. It now
+  shows the page as soon as it's built.
+- An HTML export of a Quarto document that also declares another format
+  carried an "Other Formats" link to a file that doesn't exist.
+- The "needs LaTeX" and missing-character hints for Quarto suggested
+  `pdf-engine: tectonic` without saying it only runs when code is allowed in
+  the project, so following them with code off ended in another error.
+- `oleafly watch` reported a watcher error when a build wrote and renamed a
+  temporary file inside the project. A file that disappears while the watcher
+  scans no longer counts as an error.
+- A long list, such as the template packs list, could crash the window with
+  a React error when its rows kept changing size while it measured them. It
+  now stops measuring after a few passes.
+
+### Security
+
+- Oleafly now bundles SQLite 3.54. Older SQLite could hand back stale memory
+  when it opened a database next to a crafted `-wal` file
+  (RUSTSEC-2026-0459), and online import opens databases the app didn't
+  write, such as a browser's cookie store, which can come with a `-wal`
+  file.
+
+## [0.4.11] - 2026-11-07
+
+### Thanks
+
+- Matt Van Horn ([@mvanhorn](https://github.com/mvanhorn)): catching that tlmgr
+  can refuse an install and still exit with a success code (#401).
+- Teng Qin ([@palmtenor](https://github.com/palmtenor)): reported the clash
+  between documents in one folder (#389), wrote the first fix and its tests
+  (#395), and asked for a PDF in the project folder that stays up to date
+  (#418).
+- Jack Wu ([@a-green-hand-jack](https://github.com/a-green-hand-jack)): asked
+  for Antigravity CLI as a built-in agent and worked out the catalog entry it
+  needs (#402).
+- zemelua ([@zemelua](https://github.com/zemelua)): traced the Typst failure on
+  Windows to the file address Oleafly sends Tinymist, and proved it with a
+  standalone run of the server (#414).
+- Angelk90 ([@Angelk90](https://github.com/Angelk90)): tried the Intel build
+  and reported Korean text missing from a PDF, a dead-end "latexmk was not
+  found" error, a log you couldn't clear and no way to use iTerm, which led to
+  the install, compile and export fixes in this release (#372).
+- Masum ([@masumeee](https://github.com/masumeee)): asked for a way to turn
+  off thinking for local models (#381).
+- guangle cao ([@cgl-sd](https://github.com/cgl-sd)): reported that OpenCode
+  failed as a custom provider and that agents at the end of the picker were out
+  of reach, and asked for buttons to turn every model on or off (#385).
+- Minyang Bao ([@CherryYang05](https://github.com/CherryYang05)): asked for a
+  separate font for Chinese, Japanese and Korean text, and for downloaded font
+  packs that work by name (#392, #393).
+- MaverickJohn026 ([@MaverickJohn026](https://github.com/MaverickJohn026)):
+  asked for download mirrors you can choose, and reported the managed TinyTeX
+  refusing every package install (#396, #397).
+- Marlon Luís de Col ([@marlondecol](https://github.com/marlondecol)): asked to
+  use a TeX distribution installed in any folder (#416).
+
+### Added
+
+- The Save button in the PDF preview now opens a menu with a one-line "Sync PDF
+  on compiles" toggle. With it on, a PDF named after your project title is
+  refreshed in the project folder after each successful compile, whatever the
+  source file is called. It's a normal project file, so cloud sync and
+  checkpoints pick it up. If you rename the project, sync moves to a new file
+  and the old one stays as it is. Oleafly won't overwrite a file it didn't make,
+  fast compiles leave the PDF alone, and a shared project keeps this copy on
+  your computer (#418).
+- Save a PDF from any checkpoint without restoring the project. Open a
+  checkpoint's files and choose Save PDF (#418).
+- Antigravity CLI is now a built-in agent. Oleafly runs `agy acp` from your own
+  install, and you sign in with your Google account through `agy acp --login`.
+  Pick its Gemini model, thinking level and mode in the assistant. It needs agy
+  1.5.0 or newer. With an older agy, Oleafly tells you to run `agy update`
+  instead of failing to start. Research tasks stay off for it until a test run
+  passes (#402).
+- The Tools can use a connected CLI agent. Image to LaTeX, Image to Typst, the
+  equation tools and scanned PDFs now list Claude Code, Codex and other
+  connected agents, so they run on your own sign-in with no API key. Claude Code
+  runs with its tools off and other agents in a read-only mode, and an agent
+  with no such mode isn't listed (#306).
+- Without an API key, Paper Review, inline edits, Fix with AI, template
+  generation and the citation scan's ranking now use the CLI agent picked as
+  the model for Tools. Ask AI, Generators and the selection menu hand off to
+  the assistant you're using, and Oleafly's assistant passes them to a
+  connected CLI agent when it has no provider (#306).
+- The compile log has a Clear button, in the main window and the preview
+  window (#372).
+- Settings > Terminal can open folders in an external terminal: Terminal or
+  iTerm on macOS, Windows Terminal, PowerShell or Command Prompt on Windows, and
+  your desktop's terminal on Linux. The built-in terminal stays the default
+  (#372).
+- TinyTeX downloads can be cancelled, pick up where they stopped, and try a
+  second source when GitHub fails. Settings > Engines shows which TeX
+  distribution compiles, with an Update button when the managed TinyTeX is older
+  than the one this version expects.
+- Settings > Downloads has a Sources tab. By default downloads come from
+  Oleafly's mirror and fall back to the original host. You can pick Original
+  hosts instead, or put your own mirror in front of both, such as a university
+  or lab copy. This covers TinyTeX, Typst and Tinymist, font packs and the
+  Tectonic bundle, in the app and in `oleafly`. Every file is still checked
+  against the checksum the app ships with, so a mirror can make a download
+  faster but can't change it. The same tab sets the TeX package repository
+  that tlmgr uses. The TinyTeX Oleafly installs uses the nearest CTAN mirror
+  unless you set one (#396).
+- TeX installed in a folder Oleafly doesn't look in can be used for compiles.
+  In Settings > Engines > LaTeX, click Choose a TeX folder under Manage TeX
+  distributions and pick the folder with latexmk in it or the TeX Live year
+  folder above it (#416).
+- Local models can skip thinking. For an Ollama or Lemonade model that thinks
+  before it answers, the effort menu next to the model picker now has None. Pick
+  it and the model answers without the thinking step, which is much faster on
+  simple requests. Ollama models that always think, such as Qwen3 Thinking,
+  don't offer None, since they would think anyway. A Lemonade provider added
+  before this version needs one press of Refresh on its model list in
+  Settings > AI (#381).
+- Each provider's model list has Enable all and Disable all buttons. Turn off
+  a long list in one click, then switch back on the few models you use (#385).
+- A CJK font setting in Settings > Appearance > Editor sets the font for
+  Chinese, Japanese and Korean characters. Latin text stays in the Editor font,
+  so a coding font and PingFang SC or Microsoft YaHei work side by side. On
+  macOS, PingFang now shows in the font lists (#392).
+- Downloaded Lato, PT Sans and PT Serif now work by name. Typst projects find
+  them the way they find the Typst font packs. For LaTeX, Add to project in
+  Settings > Downloads copies a font into the project's fonts folder with a
+  small .fontspec file, so `\setmainfont{PT Serif}` works without options, and
+  the project still compiles on other computers (#393).
+
+### Fixed
+
+- A ready CLI agent no longer shows "Run claude auth login in your terminal,
+  then reconnect" under Next step. That line was fixed text, so signing in could
+  never clear it (#306).
+- The agent check now spots a signed-out Claude Code, which it used to call
+  ready because Claude Code opens a session before it checks the login (#306).
+- Format document, go to definition, rename and the other Typst language
+  features work on Windows. Oleafly passed the project folder to Tinymist in
+  Windows' `\\?\` long-path form, which Tinymist can't read, so it crashed at
+  startup. The fix covers folders on network shares and mapped drives too, and
+  TexLab gets the same corrected addresses (#414).
+- Errors and warnings from Tinymist now show up when the project's folder path
+  has characters such as `&`, `+` or `@` in it. They reached Oleafly on every
+  platform and were dropped.
+- Typst errors and warnings follow your typing on Windows. Oleafly named the
+  main document to Tinymist in the `\\?\` path form, which Tinymist took for a
+  different file from the one open in the editor. It checked the saved copy
+  instead, so a new error showed up only after the file was saved, and
+  sometimes not at all.
+- Typst errors that are already in a file show up when you open the project.
+  If the project changed while Tinymist was still starting, Oleafly forgot it
+  had asked for them and stayed waiting until your next edit.
+- When a language server stops, the app log keeps the end of what it printed,
+  so a crash report shows the reason.
+- Fenced code in Markdown stays a code block in the visual editor. Typing in
+  a block, or saving a file the editor had to rewrite, turned the fence into
+  lines of inline code, which dropped the language and broke Mermaid diagrams.
+  Blocks now open as code blocks, keep their whole info string and blank lines,
+  and start from ``` as you type. Tab indents inside a block.
+- Package installs work again on the TinyTeX that Oleafly manages. Its tlmgr
+  falls behind the live repository within weeks of each release and then refuses
+  every install, so Oleafly now updates tlmgr and repeats the install. On a
+  system TeX Live or your own TinyTeX, the error keeps tlmgr's message and tells
+  you to run `tlmgr update --self`, even when tlmgr exits with a success code
+  (#397).
+- A compile that loses text now tells you. TeX skips characters its font can't
+  show and still reports success, so a Chinese, Japanese or Korean document
+  could come out with its text gone. You now get a notice, the compile log lists
+  the missing characters, and it gives a setup for each script using fonts
+  already in the built-in engine. A project using CJKutf8 or CJK, which only
+  work on pdfLaTeX, is offered that switch. `oleaflyc build` prints the same
+  warning.
+- A remote research run that had only just started could show as lost. The
+  status check read the run's process file twice, and the file could appear
+  between the two reads. It now reads the file once.
+- Choosing pdfLaTeX, XeLaTeX or another latexmk compiler with no TeX installed
+  now offers to install TinyTeX right there, when you switch and when you
+  compile, instead of ending in an English-only error (#372).
+- MiKTeX without Perl, a TeX install without latexmk, and a missing compiler or
+  Biber are detected and named, with what to install. TeX and Perl are also found
+  on your login shell's PATH and, on Windows, through the registry.
+- Compiling again after a failed latexmk run really runs it again. It used to do
+  nothing and lose the PDF and log, and after a package install it showed the
+  old error.
+- Missing font metrics, .fd, .bst and babel language files and TikZ libraries
+  now get the install offer too. On Debian, Ubuntu and Fedora TeX Live, Oleafly
+  no longer offers installs that can't work and points to apt or dnf instead.
+  When the TeX Live repository moves to a new year, installs use the archive for
+  your release.
+- upLaTeX and pLaTeX on TinyTeX can install Japanese support from the error.
+- On the built-in engine, `[T1]{fontenc}` documents keep their text, Times,
+  Helvetica, Palatino and similar fonts use TeX Gyre instead of Latin Modern,
+  `\pdfoutput=1` works, and a bundled font asked for by family name gets its
+  file name in the error.
+- First compiles download packages in bulk, and the time limit follows download
+  progress instead of stopping at five minutes. A mirror failure falls back to
+  the upstream bundle even with a warm cache, and offline compiles say which
+  package needs a download.
+- minted, glossaries, nomencl and makeindex output, a shipped .bbl, and .bib
+  edits on the built-in engine now reach the PDF. A main file in a subfolder
+  finds the files beside it.
+- Markdown to PDF picks fonts for the scripts in your document, accepts SVG,
+  GIF, WebP and other images, uses the bibliography you declared, and no longer
+  fails a good compile because a log line contains "error".
+- LaTeX exports keep their figures, Beamer frames become separate PowerPoint
+  slides, EPUB shows math, and Markdown exports keep the title and author. When
+  pandoc drops content, the export says so. Typst exports keep text inside
+  layout elements and images in LaTeX, and PNG and SVG export works on Typst
+  0.11.
+- Export as PDF saves the PDF on screen and warns when it is stale. Export page
+  as PNG uses the current page.
+- Typst warns when characters show as placeholder boxes. Font pack downloads
+  have timeouts and a second source, and a half-finished pack never joins a
+  compile.
+- Quarto no longer deletes a hand-written .tex, .typ or .log beside a notebook,
+  and a notebook in a subfolder writes its output beside it. PDF output works on
+  older TeX Live, and a missing Python, R or Jupyter says what to install.
+- On Windows, TinyTeX installs on profiles with non-ASCII names, XeLaTeX finds
+  its fonts, and installs retry when antivirus holds a file. On Linux, TinyTeX
+  checks for Perl before the download, and TeX tools no longer inherit the
+  AppImage's libraries.
+- AI and MCP compiles return the reason when a compile is queued or fails, and a
+  stuck figure compile can be stopped.
+- Compile and export errors, including LaTeX error explanations, are
+  translated.
+- Papers kept side by side in one folder no longer clash (#389). A LaTeX file
+  with its own `\documentclass` now counts as a separate document, along with
+  the files it pulls in through `\input`, `\include` or `\subfile`. If
+  `manuscript.tex` sits next to `manuscript_v1.tex` or a `latexdiff` output,
+  its labels stop showing "defined 3 times", and theorems, glossary entries and
+  macros behave the same way. Go to definition, find references, rename,
+  completion, Preflight and `oleafly check` now stay inside the document you are
+  working in, and the agent's project map judges each unresolved reference by
+  its own document. A `\ref` to a label that only another document defines shows
+  as undefined, which is what the compile says too.
+  Files no document includes yet can still see every label, and a project with
+  one document works as it did.
+- `\input{intro.v2}` finds `intro.v2.tex`, and `\input{intro}` no longer reports
+  two matches when `intro.md` sits beside `intro.tex`.
+- `\lstinline{code}` written with braces no longer shows an unclosed command
+  error, and labels or includes after it on the same line are read again.
+- Renaming a macro that is redefined no longer writes the new name twice into
+  the same spot.
+- Renaming `\newtheorem{theorem}` or `\def\d` now changes the name, not the
+  command around it, which used to turn `\newtheorem` into `\newlemma`.
+- A rename can no longer overwrite a whole theorem environment with the new
+  name while the language server is running.
+- Renaming an environment or theorem now changes `\end{...}`, every
+  `\renewenvironment` and `\RenewDocumentEnvironment` of that name, and a
+  shared counter such as `\newtheorem{lem}[thm]{L}` along with it, from
+  whichever of those places you start. Before, the rename left some of them
+  behind and the document stopped compiling.
+- `\vpageref`, `\vrefrange`, `\fullref`, `\Cpageref` and `\Cpagerefrange` now
+  count as references, so renaming the label updates them. Spell check and the
+  word count also skip the keys of `\fullref`, `\vrefrange` and
+  `\vpagerefrange`.
+- With the language server running, a theorem you use without a label no longer
+  shows as defined twice, and Go to definition jumps straight to its
+  `\newtheorem`.
+- A `\label` or macro definition inside a comment or verbatim text no longer
+  shows up as real when the language server is running.
+- Grammar and spell checks no longer skip the rest of a line after
+  `\lstinline*code*`.
+- The outline now shows headings with the macros of the open document, not those
+  of another revision in the folder.
+- Include links, figures, the word count, the project map and `oleaflyc` now look
+  for a file in the same order as the compile: the folder LaTeX runs in, then the
+  project root. Before, a file of the same name next to the main document could
+  open or count in place of the one that was compiled.
+- `\input` shown in verbatim text no longer counts as an include, so the word
+  count, the project map and file links leave that file out.
+- `\input{café}` now finds a file whose name is stored in the other Unicode form,
+  which macOS can do. Preflight no longer says it is missing, and the word count
+  includes it.
+- The word count now includes a file named from the project root inside a
+  subfolder, such as `\input{chapters/two}` in `chapters/one.tex`. Before, those
+  words were left out.
+- Compile tagged and verify works on Windows. LuaLaTeX got the build folder in
+  Windows' `\\?\` form, wrote the `.aux` through it and couldn't read it back,
+  so every tagged compile stopped at `\end{document}` and said the PDF changed
+  while Oleafly was reading it.
+- A tagged compile that stops on a missing file, such as `tagpdf-base.sty` on
+  TinyTeX, now offers to install it as a normal compile does, and runs the
+  tagged compile again afterwards. This works in Tectonic projects too, since a
+  tagged compile always uses the system LuaLaTeX.
+- pdfLaTeX, XeLaTeX and LuaLaTeX compile with TinyTeX when your Windows user
+  folder has a name such as `Jörg` or `张三`. latexmk got a garbled build folder
+  and stopped with "Problem making path". It now gets the folder's short name,
+  and a drive without short names gets a clear message instead.
+- A CLI agent whose check finds it signed out now shows Signed out instead of
+  Ready, and a CLI agent that starts no longer lists "Install it using the
+  agent's instructions" as its next step.
+- When no TeX distribution is found, the engine picker names only the ones for
+  your system, instead of MacTeX on Windows or MiKTeX on macOS.
+- Opening a folder with a single document Oleafly isn't sure about now says the
+  folder has one document, not more than one.
+- `oleafly check --json` names the project folder without Windows' `\\?\`
+  prefix.
+- biblatex projects compile on ARM64 Linux. ARM builds shipped a placeholder that
+  always failed in place of Biber, so any biblatex project on the default engine
+  stopped with no PDF. They now include a working Biber 2.17.
+- The ARM64 Linux app and command line tool start on Debian 12 and Ubuntu 22.04.
+  They used to install there and then stop at launch with `GLIBC_2.39 not found`.
+- The Linux `.deb` and `.rpm` install next to your distribution's Pandoc. They
+  used to refuse to install, or stop Pandoc from installing, because both claimed
+  `/usr/bin/pandoc`. Oleafly's Tectonic, Pandoc and Typst now live in
+  `/usr/libexec/oleafly`.
+- Typst compiles in the x86_64 AppImage. Packaging damaged the bundled Typst, so
+  it crashed as soon as it started.
+- When Biber fails, the compile log says why. It used to show a general failure
+  with the reason buried in the raw output. It now names a missing system library
+  and suggests `\usepackage[backend=bibtex]{biblatex}` as a way to build without
+  Biber. The `.rpm` also recommends the two libraries Biber needs on Fedora.
+- Accessible export no longer breaks the build on the bundled engine. The
+  `\DocumentMetadata` line it adds now sits inside a version check, so LaTeX
+  older than November 2025 skips it and builds the document untagged. Before,
+  the bundled engine stopped with an error, and TeX Live 2025 as first
+  released wrote a PDF that claimed PDF/UA-2 with no tags. Preflight now says
+  when a build skipped tagging and which LaTeX it ran.
+- The managed TinyTeX install works on Windows again. Since 0.4.9 it stopped
+  after the download with "TinyTeX archive member manifest does not match the
+  reviewed release", although the downloaded archive was complete and
+  correct. The check now reads member names exactly as the archive stores
+  them.
+- On Linux, the AppImage shows the Oleafly icon in the taskbar, dock and window
+  list. On X11 desktops such as Cinnamon, the window icon was too large, so GTK
+  dropped it. Wayland desktops such as GNOME only take an app's icon from the
+  applications menu, so the AppImage now adds itself to that menu when it
+  starts, unless an installed package or another tool already has. If you
+  delete that entry, it stays deleted. The icon you pick under App icon in
+  Settings > Appearance now changes the taskbar and menu icon on Linux too.
+- On Linux, text in the PDF preview no longer gets orange and blue edges when
+  the desktop uses subpixel font smoothing, such as Rgba antialiasing in
+  Cinnamon. It made the text look as if it had no antialiasing. The preview now
+  draws PDF text in grayscale whatever the desktop setting.
+- OpenCode Go works as a custom provider. OpenCode Go refuses any request
+  that has no session ID, so the tool check failed for every model on it and
+  marked the model Blocked, even with a valid key. Oleafly now sends each
+  chat's ID to OpenCode Zen and Go, and to no other provider. OpenCode models
+  that need their reasoning sent back, like DeepSeek, Kimi and GLM, now get
+  it, and models blocked this way get checked again (#385).
+- The agent picker scrolls with a mouse wheel. When the assistant panel was
+  too narrow for every agent, the ones past the edge, like a custom agent at
+  the end, could only be reached with a trackpad. The selected agent now
+  scrolls into view too (#385).
+
+### Security
+
+- Compiling with the bundled Tectonic engine could run code from the project,
+  even with shell-escape off. Tectonic ran any `tectonic-biber` file it found in
+  the project folder, and a document could reach Perl inside Biber through its
+  bibliography settings. Tectonic now starts outside the project, and the Biber
+  that Oleafly ships treats those settings as plain text. Biber also stops
+  reading `biber.conf` during a compile.
+
+## [0.4.10] - 2026-11-02
+
+### Added
+
+- Oleafly has a build for Intel Macs. Download the `x64` DMG from the release
+  page. It comes with the same Tectonic, Biber, Pandoc, Typst and Tinymist as
+  the Apple Silicon build, and other Typst versions, TexLab, Quarto and
+  Calepin download for Intel Macs too.
+- The Quarto article, Quarto slides and Calepin report templates have
+  previews in the template gallery.
+- The common custom AI providers (Qwen, Kimi, Zhipu, SiliconFlow and
+  Volcengine Ark), Brave Search, Tavily and Mathpix show their own logos in
+  Settings.
+- Settings > Appearance > Editor has a Stay in Visual mode switch (#366).
+  Turn it on, and jumping from the outline, a reference or a problem no
+  longer drops you into Code while you work in Visual mode. LaTeX and Typst
+  files open in Visual mode, and in a Markdown file the Visual editor scrolls
+  to the heading or paragraph. The switch is off by default, so jumps still
+  switch to Code unless you change it.
+
+### Changed
+
+- Release notes are open from the start, in the update window and in What's
+  new. Every section of every release shows in full, however many changes it
+  has. Before, a long section such as Fixed showed only a count until you
+  clicked it, and What's new closed the releases you already had.
+- Cloud sync's service cards put the logo above the name and description.
+  After you disconnect, Last connected shows the service and the account in a
+  badge.
+- The Projects summary in Cloud sync counts a project as synced once it has
+  uploaded, and says how many are not in your storage yet. The second
+  "Syncing your projects" line is gone, because Sync now already shows a
+  spinner.
+- Storage usage and the Recycle Bin show their layout while they load, so the
+  page doesn't jump when the numbers arrive.
+- Citation search lists the sources that need no key first.
+- The Grant permissions and Check again buttons for Cua Driver sit under the
+  command instead of beside it.
+- Zen Mode's label stays on one line in the layout menu.
+- The compile menu greys out Calepin until it is installed, with an
+  Install Calepin item that opens its settings.
+
+### Fixed
+
+- Calepin failed to install on macOS and Linux with "failed its integrity
+  check". Its archives need 65 MiB of memory to unpack, and Oleafly allowed
+  64 MiB.
+- When Quarto can't run a document's Python code because Jupyter is missing,
+  the log shows it as an error with the fix: install Jupyter, or turn code
+  off. Quarto's setup hints now appear in your language.
+- An image file that can't be decoded shows a message instead of a broken
+  image.
+- When Retry on a crashed panel crashes again, the panel offers to reload
+  Oleafly.
+- Oleafly no longer reports an image in a hidden folder, such as
+  `#image(".typ-img/example.png")`, as missing when the file is there (#374).
+  The file list still leaves hidden and generated folders out, but when a
+  document names an image inside one, Oleafly looks for it on disk.
+  `oleafly context` no longer lists it as missing either.
+
+## [0.4.9] - 2026-10-31
+
+### Added
+
+- The interface speaks Vietnamese. Choose Tiếng Việt under
+  Settings > General > Language, or leave the language on System default and
+  Oleafly follows your computer. The collaboration server, the browser
+  project page, the sign-in pages it serves and the file manager's
+  Open with Oleafly action are translated as well.
+- Cloud sync works with Google Drive and S3-compatible storage as well as
+  Dropbox (#317). Choose one under Settings > Data storage > Cloud sync.
+  Google Drive keeps your projects in an Oleafly folder in My Drive. Files you
+  delete go to Google Drive's trash, and Oleafly checks Drive for changes from
+  your other computers once a minute. For S3 you enter the endpoint, the
+  bucket and your keys. Amazon S3, Google Cloud Storage with HMAC keys and
+  MinIO all work. Before it connects, Oleafly tries a few writes in the
+  bucket. A service that ignores conditional writes is turned down, because
+  without them two computers syncing at once could overwrite each other. When
+  two computers change the same file at the same moment, the one that syncs
+  second keeps both versions.
+- Storage usage has a bar of everything in the Oleafly data folder, split by
+  what takes the space. Below it, each part has its size: documents and code,
+  images, PDFs, Git history, build cache, the TeX distribution, tools Oleafly
+  downloaded such as Typst and Quarto, AI agents, research tasks, checkpoints
+  and the rest.
+- Cut, Copy, Paste and Select all in the editor's right-click menu (#319).
+  Formatting, inserting, and import and export each moved into a submenu, so
+  the menu is much shorter. In Markdown files, type `/table` or `/equation`
+  to insert one, as LaTeX and Typst files already allowed. The Ask AI popup
+  also takes your own request next to the preset actions.
+- Oleafly's MCP server is in the MCP Registry as `io.github.Oleafly/oleafly`.
+  Each release carries `oleafly.mcpb`, which installs it in Claude Desktop
+  when you open it. It runs the `oleafly` command the app installs, so you
+  need the app with Settings > Integrations > Oleafly MCP turned on.
+- A CLI agent that is still starting has a Cancel button.
+- Suggesting mode for shared projects. Switch the editor from Editing to
+  Suggesting and your edits become tracked changes: added text is
+  highlighted, and deleted text stays visible, struck through. Owners and
+  editors accept or reject each suggestion, or every suggestion in a file at
+  once, and whoever suggested a change can withdraw it. The Comments pane
+  lists suggestions next to the comments, and you can reply to one like a
+  comment.
+  AI edits and inserted citations made while suggesting become suggestions
+  too. A compile or export with suggestions waiting tells you how many. One
+  suggested deletion can be up to 20,000 characters. Delete more than that at
+  once and the text comes back, with a note that says why.
+- Reviewer and Commenter roles for shared projects. A reviewer comments and
+  suggests changes, and every edit they make is a suggestion. A commenter
+  reads and comments. Both can use the chat. You can give these roles to
+  people you add, to guests and to the project's link. The server checks
+  every change a reviewer or commenter sends, so an edit their role doesn't
+  allow never reaches anyone.
+- A chat for each shared project, in a Chat tab next to Comments. Everyone
+  but viewers can post, people can delete their own messages, and the owner can
+  clear the chat.
+- History for shared projects, in the collaboration pane. It lists changes by
+  time and person. Open any version to read it, compare two versions, restore
+  one file or the whole project, or give a version a name such as "Sent to
+  the reviewers". Owners and editors restore and name versions. Restoring the
+  whole project brings back every file's text and the files deleted since.
+  Renamed files keep their new names, figures and files added later stay as
+  they are, and suggestions made after that version are dropped. A restore is
+  a new change, so the text it replaces stays in the history.
+- Add server now offers the Oleafly server as a one-click choice above the
+  address field. Any other server's address still works as before.
+- Co-authors can open a shared project in their browser when the
+  collaboration server has browser access turned on. Without installing
+  Oleafly, they can edit as their role allows, comment, handle suggestions,
+  chat and read the latest PDF, and the project's web page gets an **Open in
+  browser** button. Whoever runs the server turns it on with
+  `OLEAFLY_WEB=true`, and the published server image already includes the
+  browser app.
+- After a successful compile of a shared project's main document, an owner's
+  or editor's app uploads the PDF and its SyncTeX file to the server, at most
+  once a minute, so people reading the project in a browser see the newest
+  PDF and who compiled it. The uploaded SyncTeX file names files only by
+  their place in the project. A build that read files you keep out of the
+  shared project isn't uploaded.
+- In the browser, click a word in the compiled PDF to open the source line
+  it came from, or press Show in PDF (Ctrl+Shift+J, or Cmd+Shift+J on a Mac)
+  to find the line you're on in the PDF. It works with the PDF and SyncTeX
+  file the app uploads, whichever computer compiled them.
+- Oleafly Server's `OLEAFLY_WEB_CONNECT_SRC` lists the other sites the
+  browser app may connect to, by default `https://mirrors.oleafly.com`.
+- Oleafly Server can let anyone sign up. With `OLEAFLY_OPEN_SIGNUP=true`,
+  anyone who signs in with one of the server's sign-in options gets an
+  account, and each account gets 100 MB of storage, 50 shared projects and
+  300 uploads an hour. `OLEAFLY_ACCOUNT_STORAGE_MB`,
+  `OLEAFLY_MAX_PROJECTS_PER_ACCOUNT` and `OLEAFLY_UPLOADS_PER_HOUR` change
+  those limits, and also work without open sign-up. Compiled PDFs count
+  toward storage but not toward uploads.
+- Quarto and Calepin engines. Quarto turns `.qmd` and `.Rmd` documents into a
+  PDF, a web page or slides, and Calepin runs the code in a Typst document
+  and puts the results in the PDF. Oleafly uses the copy on your computer, or
+  downloads a pinned, checksum-verified one from Settings > Engines when you
+  ask. Code runs with your own R, Python or Julia, and only after you allow
+  code for that project in the Compile menu. Until then Quarto shows the code
+  without running it, and Calepin shows the results from its last run. New
+  templates: Quarto article, Quarto slides and Calepin report. Quarto's
+  working folders (`.quarto` and a document's `_files` folder) stay out of
+  cloud sync, shared projects and checkpoints. Calepin's `.calepin` folder is
+  shared and synced like any other, so co-authors who haven't allowed code
+  still see its stored results.
+- When a Typst document has Chinese, Japanese or Korean text that no font on
+  this computer can show, Oleafly says so and offers to download the free
+  font pack that covers it.
+- **Add custom provider** in Settings > AI has presets for Qwen (DashScope),
+  Kimi (Moonshot), Zhipu GLM, SiliconFlow and Volcengine Ark. Pick one and it
+  fills in the name and base URL, so you only add your API key.
+- **App icon**, a section below Theme customization in Settings > Appearance,
+  offers eleven icons for the Dock or taskbar while Oleafly is open: classic,
+  pastel, blue, light, prism, iridescent, ocean, mint, aurora, sunset and
+  coral. Classic, the green quill, is still the default. The quill next to the
+  Oleafly name and the one on the startup screen take on the colours of the
+  icon you pick.
+- Template authors can give their own Typst functions a form. Describe the
+  arguments in `[tool.oleafly]` in a package's `typst.toml`, or in
+  `oleafly-forms.toml` at the project root, and Visual mode shows each call as
+  a card with labelled fields. Inside a paragraph, the call is a chip that
+  opens the same fields. Changing a field rewrites only that argument. A field
+  can hold text, Typst markup, a choice from a list, a number or an on/off
+  switch. Mistakes in `oleafly-forms.toml`, or in the `typst.toml` of a
+  package vendored into the project, show as markers when you open the file.
+
+### Changed
+
+- Document settings reads Typst strings the way Typst does: an unknown escape
+  such as `\q`, or a `\u{..}` that names no character, stays as written.
+- CLI agents are no longer marked beta.
+- Errors from CLI agents, such as a disconnect, a timeout, a missing Node.js
+  or a refused file request, now show in your interface language instead of
+  English, with the agent's own last output kept as it was.
+- DeepSeek thinks during assistant runs again. Oleafly now keeps each reply's
+  reasoning and sends it back, which DeepSeek requires once tools are in use,
+  and the effort menu offers Off, Low, High and Max for DeepSeek models.
+  Chats saved before this change keep thinking off for tool runs.
+- Cost estimates, budgets and research task spending limits count DeepSeek's
+  peak rates, which are double the off-peak rates on weekdays from 01:00 to
+  04:00 and 06:00 to 10:00 UTC.
+- Agents started from the Dock, Finder or Start menu get the proxy settings,
+  API keys and endpoints you set in your shell profile, such as
+  `HTTPS_PROXY`, `ANTHROPIC_BASE_URL` or `DEEPSEEK_API_KEY`. A value Oleafly
+  already has wins, keys are hidden in transcripts and errors, and traffic to
+  Oleafly's own tool servers skips the proxy. Research tasks get the proxy
+  settings but not the keys.
+- Installing an agent bridge uses the registry, proxy and certificate
+  settings from your `.npmrc`. An unreachable registry fails within about a
+  minute and the message names it, and large bridges get 15 minutes to
+  download.
+- Claude Code's bridge is now 0.95.0.
+- "Let agents use my Oleafly API keys" can send Claude Code through a
+  DeepSeek or Z.ai key, using their Anthropic-compatible endpoints. Codex is
+  only offered your OpenAI key, the only kind it accepts.
+- Codex can use your own Codex CLI when it is at least as new as the one its
+  bridge bundles, and starts in the mode you last picked.
+- Oleafly loads less code when it starts. Settings, the tour guide, the
+  diagram composer and most dialogs load the first time you open them. PDF
+  page rendering loads when something first needs it, and KaTeX when you
+  first open a LaTeX or Markdown file. Once you've finished the tours, the
+  library screen loads about 2 MB less. Mermaid diagrams in chat use the
+  app's KaTeX instead of bundling an older copy. Cloud sync only loads its
+  background code on a computer connected to Dropbox, Google Drive or an S3
+  bucket, or once you open Settings.
+- GitLab, Codeberg, Gitea and Forgejo accounts show their real logos, GitLab's
+  and Codeberg's in their own colours: in the add-account choices, in
+  Settings, in the remote menu, in the publish dialog and beside each
+  repository. The publish dialog's account picker moved to
+  the bottom left, beside the button.
+- In Settings, each Git hosting account keeps its actions on the right and
+  signs out with an icon button. The server name shows only when it differs
+  from the badge.
+- Live collaboration is no longer an experiment and is always on. Settings >
+  Collaboration is there from the start, and the switch under Settings >
+  Experimentation is gone.
+- With Oleafly in Chinese, DeepSeek is the suggested AI provider. It comes
+  first in the provider list and is preselected until you set up a provider.
+- Desktop apps is now called Computer Use. Its tab in Settings > Integrations
+  has a cursor icon and comes after Oleafly MCP, and the app picker shows
+  each app's icon.
+- Computer Use doesn't ask before each action anymore. Agents still reach
+  only the apps and websites you list, and when you turn Computer Use on,
+  Oleafly first tells you that actions will run without asking. To approve
+  each click, keystroke, page change and script, turn on Ask before each
+  action in Settings > Integrations > Computer Use. If Computer Use was
+  already on when you updated, Ask before each action stays on until you turn
+  it off.
+- Choosing Full access in the chat's approval menu applies right away,
+  without a confirmation dialog.
+
+### Fixed
+
+- Scrolling the new project gallery after downloading a template from a pack
+  no longer crashes the app (#359). If a dialog or panel does run into an
+  error, only that part closes now and the details go to the log. Before, the
+  whole window switched to the crash screen.
+- PubMed ID lookups and PubMed literature search keep working when PubMed's
+  summary service is down. Oleafly then gets the records from NCBI's
+  citation exporter. Before, Add citation and `oleaflyc cite` said PubMed had
+  no record for a real paper, and search showed no PubMed results.
+- Computer Use works with Cua Driver 0.38, the version its installer gives
+  you now. Oleafly refused to start every 0.38 driver, saying it wasn't
+  running with Oleafly's limits, because 0.38 words that check's answer
+  differently.
+- Computer Use can find the windows of the apps you allowed again. Cua
+  Driver 0.38 refuses to list every app or window, so agents saw nothing and
+  were told the app wasn't allowed. Oleafly now finds the allowed apps that
+  run and asks for their windows one app at a time.
+- Computer Use only opens apps on your list. Cua Driver 0.38 opens any app
+  it's asked to, so Oleafly now checks the app first.
+- Clicks and typing in an allowed app work again. Cua Driver 0.38 refuses
+  them unless the call names the app's process, and agents usually name only
+  the window or element they saw, so you could approve an action and then
+  watch it fail. Oleafly now adds the process the driver reported for that
+  window.
+- Websites in Computer Use work with Cua Driver 0.38. The driver now acts
+  in a tab only after it binds the browser's window, and agents had no way
+  to do that, so every page change was refused. Oleafly now connects to the
+  browser it opened, fills in the tab on later calls and passes the page's
+  text to the agent. A site that isn't on your list is turned down before
+  you're asked.
+- An agent on a model that reads only text, such as GLM-5.3, no longer
+  fails when a tool returns a picture, for example a Computer Use
+  screenshot. The provider turned the whole request down. Now the picture is
+  left out and the model works from the text.
+- More code editors can't be added to Computer Use, because they run code
+  or commands without asking you: Sublime Text, BBEdit, Nova, Xcode,
+  Antigravity, Kiro, MacVim and Emacs.
+- Computer Use's setup is clearer. Settings asks for the macOS permissions
+  only once Cua Driver is installed and new enough, says when Cua Driver
+  hasn't checked them yet instead of "couldn't read", and shows the grant
+  command to copy when no project is open. After you run a step in the
+  terminal, Settings opens on Computer Use again, and the command in the
+  terminal's confirmation wraps instead of running off the edge. A Cua Driver
+  start that stops at its own permissions prompt says so.
+- The Oleafly icon no longer looks bigger than other apps' icons in the Dock
+  and Finder on macOS 15 and earlier. The bundled icon now leaves the margin
+  macOS expects around an app icon.
+- Deleting a file or folder in the file tree asks first again, and so do
+  restoring an earlier chat checkpoint and replacing an equation or diagram
+  file. The question never showed up in the app, so all of these went ahead
+  without asking. That included the permanent delete on a system with no
+  trash.
+- CLI agents and research tasks keep your NO_PROXY list when you set only one
+  spelling of it. On Linux and macOS the other spelling held only the local
+  addresses, and agents that read it sent internal hosts through your proxy.
+- In Typst document settings, clearing two values of one `#set` rule, or
+  clearing one and setting another, could leave a broken rule such as
+  `#set par(` without its closing parenthesis. Clearing a value on the line
+  after a `//` comment, or in a rule written with its commas first, could
+  break the rule too.
+- In a Typst table cell, one bracket without its pair turned every bracket in
+  the cell into plain text, and a cell that ended in `\` broke the table. A
+  `$` without its pair, as in a price like `$5`, a `//` or `/*`, or a lone
+  backtick broke the table too, and did the same to a figure caption. Now
+  only what has no pair is escaped. No borders also works when the table's
+  `stroke` value comes after a comment.
+- In a Visual mode table cell, Ctrl+Z (Cmd+Z on macOS) undid the document
+  instead of your typing in the cell, and Ctrl+B or Ctrl+I added bold or
+  italic markup somewhere else in the text.
+- Vendor packages skipped a package whose name has capital letters or other
+  letters Typst allows, such as `@local/AcmeReport:1.0.0`.
+- Custom providers that need no API key, such as a local Lemonade, LM Studio
+  or llama.cpp server, stopped working after the first save. Oleafly lost the
+  "no key needed" setting when it saved, so every request failed with "No API
+  key is set". It now keeps the setting and repairs providers saved by
+  earlier versions.
+- With a key-less custom provider selected, the assistant showed "Connect a
+  provider", and picking one of its models in the chat hid the message box.
+- Adding a custom provider now fetches its model list first and tells you
+  what went wrong if that fails, for example that the server isn't running or
+  the key was refused. An address entered without /v1, like
+  `http://localhost:13305`, is saved as `http://localhost:13305/v1` when that
+  is where the models are. You can still add a provider that lists no models
+  and type the model names yourself.
+- The custom provider dialog turns down a base URL that has your key or a `?`
+  in it, and tells you to put the key in the API key field (#344).
+- When a custom provider had no models, requests went to another provider you
+  had set up, which could be a cloud one, without any sign. Now the assistant
+  says the provider needs a model.
+- A model that took a while to load on its first request, or a server that
+  was briefly unreachable, got marked as unable to use tools until you
+  checked it again. Now only the model's actual answer decides that. Local
+  and custom servers get two minutes to answer the check, and models that
+  were blocked this way get checked again.
+- A model that failed the tool check is still used for requests that need no
+  tools. Before, Oleafly refused those too (#344).
+- When you changed a custom provider's address, the dialog said the saved key
+  would be sent to the new one, but Oleafly removed it. The dialog now says
+  the key stays behind: enter it again, or leave it blank for a server that
+  needs no key.
+- Custom providers now appear in the inline edit model picker. Research tasks
+  and the Tools converters work with custom providers that need no key, and
+  Image to LaTeX works offline with one running on your computer.
+- If a local server sends an error partway through a reply, Oleafly shows
+  that error instead of "The connection closed".
+- The single API key from early versions is no longer sent to a custom
+  provider.
+- A base URL pasted with /chat/completions or /models on the end is trimmed.
+- Some local models, such as Bonsai-4B on Lemonade, write a tool call into
+  the reply as plain text, like `{"name": "ping", "arguments": {}} </tool_call>`.
+  Oleafly showed that text as the answer, and the tool check said the model
+  couldn't use tools. It now runs a call written this way when the call names
+  a tool Oleafly offered and has valid JSON arguments. Any other reply stays
+  text. A reply that starts like a tool call appears once it is finished
+  instead of word by word.
+- DeepSeek Harness couldn't open a conversation and said "The agent
+  disconnected." It prints a log line on its output while a session starts,
+  and Oleafly closed the connection at the first line that wasn't a protocol
+  message. Oleafly now skips such lines and shows them with the agent's other
+  output if something goes wrong.
+- DeepSeek Harness is found in its usual install folder on macOS and Windows
+  when `dsh` isn't on your PATH, and a missing or rejected DeepSeek key now
+  shows its sign-in steps.
+- Pressing Enter or New conversation while an agent was starting launched a
+  second copy and left the first one running. Messages sent during a start
+  now wait for it.
+- Hermes with no model provider set up said only "Internal error". Oleafly
+  shows Hermes's own message and its setup steps. Picking a model no longer
+  removes Oleafly's research tools from Hermes, a conversation from another
+  Hermes profile says so when you reopen it, and Settings shows the installed
+  Hermes version even when GitHub is slow or unreachable.
+- Pi gave a blank reply when its model provider failed. Oleafly now shows
+  the provider's error, and any agent that ends a turn without replying says
+  so. Pi no longer shows two pickers with the same choices, and an older
+  `pi-acp` on your PATH isn't used.
+- Claude Code disconnected when it asked to write a file larger than about
+  half a megabyte. The permission card now opens without the preview.
+- Reopening a conversation that never got a message failed with Claude Code
+  and DeepSeek Harness. It now starts again.
+- After reconnecting, Codex went back to its default mode and model, and
+  Claude Code to its default effort. Oleafly now restores the model, mode
+  and effort the conversation had, and remembers the model you pick.
+- Codex asked you to sign in when the real problem was its `config.toml` or
+  a rejected key from another provider. Oleafly now shows Codex's own error
+  or names the provider and its key variable. Failed Codex turns no longer
+  look like normal replies.
+- Claude Code users with their own API endpoint were told to sign in to
+  Anthropic, and the account line read "Signed in with Not logged in".
+- A CLI agent that crashed while starting, for example on a network
+  timeout, asked you to sign in when its error output happened to contain a
+  word like "OAuth" or "unauthorized", as file paths in a stack trace often
+  do. Oleafly now shows the crash, and asks you to sign in only when the
+  agent itself says so.
+- Permission requests expired after two minutes. They now wait for you, and
+  a request for a file outside the project is refused with a note naming it.
+- A failed start left an empty conversation in History.
+- Hermes couldn't reach Oleafly's research tools behind an HTTP proxy, and a
+  stalled tool server could hold up a start for minutes.
+- Agent errors on Windows set to a language without UTF-8 output came out
+  garbled, Node.js warnings could hide the real error, and a timed-out start
+  dropped the agent's last output.
+- Some agent errors, such as asking you to trust the folder, showed as raw
+  codes.
+- On DeepSeek, a reply cut short when DeepSeek ran out of capacity now
+  retries or shows an error, and long tool calls are no longer cut off at
+  about 8,000 tokens. DeepSeek Flash is treated as reading images.
+- When the assistant's request times out, the provider has a server error,
+  the request is turned down or the reply comes back empty, the error now
+  tells you what to try next. This works with every provider (#338).
+- When Tectonic crashed while looking for a font that isn't installed, the
+  build failed with nothing in the error list, and only the last line of the
+  log said the compiler had crashed. Tectonic 0.17 does this on some
+  documents instead of reporting the missing font. The error list now names
+  the font and the line Tectonic had reached, and suggests installing the
+  font or switching to XeLaTeX or LuaLaTeX. Other compiler crashes show an error
+  too, in the app and from the `oleafly` command.
+- The assistant saw only the start of a long command's output, without the
+  exit code, and missed the error at the end. It now gets the exit code and
+  the start and end of the output, and an error printed after a long log is
+  kept.
+- Open files in a library project reload when a terminal, an agent or
+  another app changes them, as files in an opened folder already did. If you
+  have unsaved edits, a bar above the editor lets you compare both versions,
+  keep yours, or reload. When a save stops because the file changed on disk,
+  you get the same bar instead of a separate message (#339).
+- Some PDFs showed pages with images or text missing, or with colours a
+  little off, because Oleafly didn't ship the extra files the PDF viewer
+  needs for them. It now includes the standard fonts for PDFs that don't
+  embed their own, decoders for the JPEG 2000 and JBIG2 images common in
+  scans, the character maps some Chinese, Japanese and Korean fonts rely on,
+  and the CMYK colour profile. The preview, presentation mode, PDF to
+  LaTeX and PDFs you attach in the assistant all use them.
+- On macOS and Windows, when `\input` spelled a file's name with other
+  capitals than the file has, such as `\input{Chapters/Intro}` for
+  `chapters/intro.tex`, Show in PDF and clicks in the PDF did nothing for
+  that file, and its compile errors weren't marked in the editor. Oleafly now
+  falls back to a match that ignores case when only one file fits.
+- A Typst equation preview that failed for a reason outside the equation,
+  such as a render that timed out during a long compile, kept showing that
+  error until you changed the equation. It now tries again the next time the
+  equation is drawn.
+- App font size in Settings > Appearance now also sizes the editor's search
+  bar buttons, the cards that open when you point at a label or command, and
+  the Visual mode table's toolbar and dialogs. Their text used to stay the
+  same size.
+- In the Linux AppImage, the programs a build starts, such as a TeX Live
+  installed on your system or Pandoc, still inherited the AppImage's
+  library paths, which Git and the terminal stopped doing in 0.4.8. They now
+  start without them.
+- If getting Pandoc ready for a Markdown build failed after you had already
+  switched to another project, that project's preview showed the Pandoc
+  error instead of its own build.
+- Disconnecting cloud sync during a long sync and then connecting another
+  account within a few minutes could let the old sync keep going. It could
+  bring back files you had deleted and add conflict copies, which the new
+  account then uploaded, and an error from it could mark the new account as
+  disconnected. Connecting now stops a running sync first, and a sync stops
+  when the account changes.
+- Clicking Apply again in a research task's details while its changes were
+  being applied started a second apply. It now applies once.
+
+### Security
+
+- Updated zip, the library that reads and writes ZIP files, from 4.6.1 to
+  9.1.3. Oleafly unpacks ZIP files you import and ones it downloads, such as
+  TinyTeX, language servers, agent bridges and projects from an online LaTeX
+  service. The update fixes several GitHub security advisories in zip. One is
+  critical: zip could read an archive differently from other ZIP tools.
+  Another, rated high, is about where a symbolic link in an archive points.
+  The updater, tauri-plugin-updater, moved from 2.11.0 to 2.14.1 so it uses
+  the new zip as well.
+- Math in the assistant's replies now uses only KaTeX 0.18.7, the version the
+  rest of the app uses. A Markdown math package still brought in KaTeX
+  0.16.47, which has a security advisory (GHSA-238p-pmpm-9mq7).
+- Updated zstd, the compression library behind file history and the file
+  snapshots taken during agent turns, from 0.13.3 to 0.14.3. It fixes four
+  security advisories in how zstd handles memory (RUSTSEC-2026-0391,
+  RUSTSEC-2026-0398, RUSTSEC-2026-0403 and RUSTSEC-2026-0410).
+- Updated pulldown-cmark, the Markdown parser behind spelling and grammar in
+  `oleafly lint`, from 0.13.4 to 0.13.5 (#348). It fixes a security advisory
+  where a small Markdown file with crafted wiki links could use up all
+  memory (RUSTSEC-2026-0414).
+- Saving an MCP server that runs a program on this computer asks first, in a
+  system dialog that shows the command and names any environment variables
+  it sets. It asks again when you change the program, its arguments or its
+  environment. If you say no, the server isn't saved (#336).
+- Each Oleafly window can only use the app commands it needs, and web pages
+  shown inside Oleafly can use none. Exports, imports, checkpoint archives,
+  skills, templates and other files outside a project only work with a file
+  or folder you picked in a file dialog, or on Linux one you just dropped on
+  the window. Saved connector keys, such as an alphaXiv key, no longer reach
+  the app window (#336).
+- With code off, Quarto reads all of a document's settings before it builds:
+  every YAML block, `_quarto.yml`, `_metadata.yml` and any metadata files
+  they name. If anything there could run a program, such as a Lua filter, a
+  pre- or post-render script, an unusual PDF engine, an engine option like
+  `-shell-escape` or a shortcode Quarto doesn't ship, Oleafly doesn't build
+  and asks you to allow code. Inline R anywhere in the document or the files
+  it includes counts as code too. Included files and metadata files must be
+  inside the project.
+- Oleafly Server checks comments and chat messages from reviewers and
+  commenters whatever app they use, not only in the browser. They can add
+  comments, replies and messages and change or delete their own, but they
+  can't delete other people's or clear the chat.
+- On a server that runs over https without a path prefix, the browser app's
+  session cookie is now `__Host-oleafly_web`, so a site on another subdomain
+  can't slip in a session of its own. If you already used the browser app on
+  such a server, you sign in again once. Behind a path prefix, a browser that
+  sends two different session cookies is treated as signed out.
+- A browser app session closes its open connection the moment it expires,
+  and the page asks you to sign in again.
+
+## [0.4.8] - 2026-10-25
+
+### Added
+
+- The `oleafly` command. It builds, checks and inspects your projects from a
+  terminal with the same compilers, settings and folders as the app, and
+  every command can print one JSON result with stable error and exit codes
+  for scripts and coding agents. Commands cover builds and watching, the
+  project's map (`oleafly context`), word counts, exports and conversions,
+  citations and bibliography cleanup, Typst versions, templates, the app's
+  checkpoints and settings. Turn it on under Settings > General > Terminal
+  command. On Windows, Install copies it into your user folder and adds it to
+  your PATH. If an `oleafly` that Oleafly didn't make is already there,
+  Replace it puts this copy in its place once you confirm. Oleafly's own
+  terminal and the agents it starts have it on their PATH.
+- `oleafly mcp`, an MCP server for Claude Code, Claude Desktop, Codex, Cursor
+  and Gemini CLI. It needs no URL, token or Node.js. With the app open it
+  passes calls to the app, with your approval rules; on its own it offers
+  read tools and compiling. `oleafly mcp config --client NAME` prints or
+  writes the setup. The bundled `oleafly-cli` skill teaches agents the
+  commands.
+- `oleafly check` runs Preflight from a terminal or CI, and `oleafly lint`
+  runs the LaTeX, BibTeX, spelling and grammar checks. Both print people's
+  text, JSON or SARIF for code scanning, and `--exit-code` fails a CI job on
+  findings.
+- `oleafly auth`, `oleafly remote` and `oleafly server`. Sign in to an
+  online LaTeX service, download projects, and keep a folder in two-way sync
+  through the service's Git bridge, with the same merge as the app and a
+  marked-up latexdiff PDF of your changes. Sign the command line in to an
+  Oleafly server as its own device to manage sharing and members and to read
+  and write comments. Sign-ins live in the encrypted store the app uses.
+- `oleafly ask` and `oleafly agent run` run the Oleafly agent on a project
+  without opening the app. The agent can always read; `--allow` adds writing,
+  commands or network access. Changes go to a review folder first, and
+  `oleafly agent apply` writes them into the project.
+- Research tasks are experimental in this release and off for everyone.
+  Settings > Experimentation has the switch, with a warning next to it: runs
+  can stall, fail or leave changes you have to sort out by hand, so turn them
+  on at your own risk. Turning it on adds the Research tab and the Research
+  section in Settings. While it is off, Files has no Task outputs, the
+  assistant and outside agents get no task tools, and nothing moves to the
+  background helper; turning it off again stops every running task. The
+  assistant, the `oleafly` command and CLI agents do not depend on the
+  switch.
+- Research tasks that keep going after you quit. Mark a task Keep running
+  when Oleafly is closed, and a small helper takes it over when you quit,
+  experiment runs included. Approvals wait for you with a notification, and
+  the app takes the task back when you open it. Settings > Research >
+  Background tasks turns this off, can start the helper when you sign in,
+  and shows, stops and logs it. Task details show In background or Moving
+  back, and Show earlier activity loads what a task did before it moved.
+  `oleafly daemon run`, `status` and `stop` work with the helper from a
+  terminal.
+- Research task briefs: a goal, success criteria, scope, a main metric and a
+  budget for time, cost and runs. With Review the plan first, the agent
+  writes `plan.md` and waits for your approval. Each task keeps a research
+  record (plan, ledger, sources, hand-off and report) that comes back with its
+  review and applies without a preview, long jobs run as runs
+  with logs and metrics, and the Progress tab shows runs, the ledger and the
+  budget. When a task finishes, Oleafly checks that the project builds, new
+  references resolve, cited numbers match their runs and new figures are
+  used. Tasks can start at a set time, and Resume continues where a task
+  stopped.
+- Remote compute for research tasks. Add SSH machines and Slurm clusters, or
+  Cua Spaces, under Settings > Research > Compute, and send a task's runs
+  there. Oleafly checks host keys, and Forget host key works for machines
+  from your SSH config too. It reads your SSH config without changing it and
+  never stores passwords or keys. Runs choose a profile: Analysis by
+  default, or Training with GPUs and longer time limits.
+- A Windows sandbox for research tasks, in beta and off by default. Commands
+  run in an AppContainer that reaches only the task's files and the folders
+  you allow. With it on, CLI agents can run as tasks on Windows too.
+- Desktop apps. Agents can use the desktop programs and websites you allow,
+  such as a journal's submission form or a statistics package, through Cua
+  Driver, which you install yourself. Oleafly asks before each action unless
+  you allow that kind of action for the chat, session or task, and your own
+  signed-in browser and scripts always ask. Common browsers, terminals, code
+  editors and password managers can't be added as apps. For a browser, add
+  the websites instead. Set it up under Settings > Integrations > Desktop
+  apps.
+- Web search and page reading in the assistant. Turn on Web in the composer.
+  Recent Claude and OpenAI models use their provider's search; other models
+  search with a Brave, Tavily or Serper key you add in Settings.
+- Effort for the built-in assistant and CLI agents, from no reasoning to the
+  model's maximum, and a usage meter that shows the context used, tokens and
+  cost of the conversation, with your provider's remaining credit where it
+  reports one.
+- Files, PDFs and images in the assistant, by attaching them, pasting or
+  dragging them into the composer (#305). PDFs send their text (up to 100
+  pages) and page images where the model reads images.
+- CLI agents: saved conversations with dates, search, rename and delete,
+  exported as Markdown or JSON (#142); Hermes (#140), also on a remote
+  machine; routing an agent's model calls through a key you pick; sign-in
+  from Oleafly's terminal; the shared composer with attachments, effort and
+  usage; text you select in the editor goes with your next message as a
+  quote; and version 2 of the Agent Client Protocol, as an experiment.
+- Git hosting beyond GitHub (#296). Sign in to GitLab, Gitea, Forgejo,
+  Codeberg and servers you run yourself, with an access token or, on
+  github.com, a code in your browser. Publish to any connected account, link
+  a project to any repository by its address, import from an account or clone
+  by address, and use your organization's certificate authority. Push and
+  pull explain SSH and credential problems in plain words.
+- A model for Tools (#306). Image to LaTeX, equation images and scanned PDFs
+  can use any model you've set up, a local Ollama model by default, or
+  Mathpix with your own keys. A hosted choice says where your files go, and
+  long scans show the page count and estimated cost before they start.
+- Terminal settings: the shell (PowerShell 7, Windows PowerShell, Command
+  Prompt, Git Bash, WSL or a custom path on Windows), scrollback, copy on
+  select, what Shift+Enter sends and Option as Meta on macOS. Find in the
+  terminal (Ctrl+Shift+F on Windows and Linux, so Ctrl+F still reaches the
+  shell), a dot on a hidden tab when its program rings the bell, tab titles
+  from programs, Open in terminal from the file tree, dragging files in to
+  type their paths, and shortcuts for new, close, next and previous terminal.
+- Dropping a file from the Files panel into a document now inserts a link to
+  it, written the way that language writes links: `[name](<path>)` in
+  Markdown, `#link("path")[name]` in Typst and `\href{path}{name}` in LaTeX,
+  relative to the open document. Dropping into an existing `\input{…}` or
+  `](…)` still inserts just the path. (#315)
+- Ctrl+Space completes project files inside Markdown and Typst links and in
+  LaTeX `\href{`. The Files panel has **Copy link** and **Insert link**, and
+  the command palette has **Insert link to file**. (#315)
+- Cmd+click (Ctrl+click on Windows and Linux) on a link to a project file
+  opens that file in Oleafly, in Visual mode and in LaTeX, Typst and Markdown
+  source. (#316)
+
+### Changed
+
+- The handles between the sidebar, the editor and the preview show their
+  grip only while you point at them or drag them.
+
+- With an Anthropic key, the default model is now Claude Opus 5.5, and the
+  model list has Claude Sonnet 5.5, Claude Haiku 5.5 and Claude Fable 5.1.
+  Opus 5.5 costs $4 per million input tokens and $20 per million output
+  tokens. Opus 5 costs $5 and $25.
+- The other providers' model lists follow their current lineups too. OpenAI
+  starts on GPT-6.1 Sol, with GPT-6 Astra and GPT-6 Luna. Google starts on
+  Gemini 3.8 Flash and adds Gemini 4 Argon. DeepSeek starts on DeepSeek
+  Flash, xAI on Grok 4.7 and OpenRouter on GPT-6 Luna. Z.AI lists GLM-5.3 and
+  GLM-5.3 Flash, the two models the GLM Coding Plan serves, and Mistral adds
+  Mistral Medium.
+- Models their providers retired are gone from the lists: Magistral on
+  Mistral, the older GLM models, and Llama 3.3 70B on Groq, which Groq shut
+  down for free and developer accounts. A model you already picked stays
+  selected, on any provider.
+- Usage and budget estimates price the new models. Context size, image
+  support and prices in the model list come from a fresh copy of the
+  models.dev data.
+- Cloud sync asks Dropbox for the four permissions it uses and no others, and
+  the docs list them. (#317)
+- The default LaTeX engine is now set on each computer and no longer syncs, so
+  a computer without a TeX installation keeps Tectonic. (#317)
+- Cloud sync leaves out `.venv` and `__pycache__` folders. A build file you
+  track in Git, such as a log of results, is now backed up. (#317)
+
+- The assistant's composer grows with your message and keeps a draft per
+  chat, with your earlier messages a key press away (#304). Editing an
+  earlier message starts a new chat from there and keeps the old one in
+  History.
+- Oleafly's terminal sends keys to the shell. Ctrl+C, Ctrl+R, Ctrl+W and
+  the other shell keys reach the program running in it, while Toggle
+  terminal, the command palette, Settings and the terminal tab shortcuts
+  still work. Closing a busy terminal, the project or the app asks first.
+- Terminals pace large output, so a long compile log keeps the window
+  responsive, and tabs you aren't looking at keep all of their output.
+- Research tasks ask before each command when you set them to, and the
+  requests wait in the Research tab for up to a day.
+- Tools no longer depend on the assistant's provider, and the editor
+  toolbar's image button uses the model for Tools. If you haven't picked one
+  and no local model can read the image, it still uses the assistant's model,
+  as before.
+- Updates and both Windows installers, the `.exe` and the `.msi`, stop the
+  background helper before they replace Oleafly.
+- A few `oleafly` changes that scripts may notice. Lines that started with
+  `note:` now start with `warning:`, and each warning in `--json` output has
+  a code. A failed build now keeps the last good PDF instead of deleting it,
+  so check the exit code or `ok`. Markdown builds need Pandoc 2.19 or later; the
+  copy that comes with Oleafly is newer. A main document with `&`, `%`, `#` or `$` in its name is
+  refused, as the app refuses it. In `--json` output, `build.log` holds the
+  last 16 KiB of the log unless you pass `--log full`. In a folder the app
+  opened in place, builds go to the app's build folder for it
+  (`~/.oleafly/linked/<id>/build`) instead of `.oleafly/build` inside the
+  folder, and `oleafly project info` shows that folder.
+- Forks that use their own GitHub OAuth app set its client ID with
+  `OLEAFLY_DESKTOP_GITHUB_CLIENT_ID` at build time. The old
+  `VITE_GITHUB_CLIENT_ID` still works.
+- The model picker opens at the model you're using. Each provider's current
+  models come first, under their proper names: GLM-5.3 rather than glm-5.3.
+- In a narrow assistant panel, the approval mode shows as its icon, with the
+  mode's name in the tooltip, instead of a label cut off after a few letters.
+- The Web button gets a dot when the model can't search the web without a
+  search key, and the notice under the reply has an Add a search key button
+  that opens Settings.
+
+### Removed
+
+- The in-app browser and its settings. Desktop apps lets agents use the
+  websites you allow in your own browser, the assistant can search and read
+  pages, and links open in your default browser. Cookie copy for online LaTeX
+  sign-in stays.
+
+### Fixed
+
+- Paper review stopped with an error on Claude Opus 5 and the newer Claude
+  models, because they reject the temperature setting it sent. Citation
+  suggestions on those models fell back to keyword scores for the same
+  reason, without saying so. OpenAI's GPT-5 and GPT-6 models refuse the
+  setting as well. Oleafly now leaves it out for every model that rejects or
+  ignores it, Gemini 3 and later included.
+- On DeepSeek, the assistant could stop with an error after its first tool
+  call. DeepSeek's thinking mode expects the reasoning from every earlier turn
+  to be sent back, and Oleafly doesn't keep it. Assistant runs on DeepSeek now
+  switch thinking off.
+- Long assistant chats and research tasks stopped with "agent message count
+  exceeded its safety limit" after 128 messages. At that point Oleafly should
+  summarize the older messages and carry on, but the request for the summary
+  contained all of them and hit the same limit. The summary now covers the
+  newest messages that fit.
+- Oleafly treated many models that read images as text-only, among them
+  Claude Opus 5 and every newer Claude, GPT-6, Grok 4, Mistral Large and
+  DeepSeek Flash. The assistant never got the rendered PDF pages and figure
+  previews it asks for to check its work, and Refine with AI and Image to
+  LaTeX were unavailable. Oleafly now also checks the model details from the
+  provider's list, so any model listed with image input gets images.
+- PDF to LaTeX transcribed the wrong pages of a scanned PDF when you picked
+  a page range.
+- Preflight's checks for fonts that aren't embedded in the PDF and for files
+  attached to it never found anything. Both work now, in the app and in
+  `oleafly check`, and the attachment check also finds files attached to a
+  page, as `\attachfile` adds them.
+- Importing a Git repository left out the files it marks `export-ignore`,
+  and the next commit deleted them from the repository. Tracked files the
+  import leaves out on purpose, such as `.DS_Store`, no longer turn into
+  deletions when you stage everything. A repository that changed during an
+  import could also get its files from one commit and its history from
+  another.
+- Copying your sign-in from a browser didn't sign you in to an online LaTeX
+  service. It now does, without opening a window.
+- When you linked a project to an online LaTeX service, Oleafly kept a copy
+  of each file the online version replaced, and stopping the sync deleted
+  those copies. They're now saved in Oleafly's data folder, and Oleafly
+  tells you where.
+- The sync copy of a project linked to an online LaTeX service grew with
+  every sync. It's now tidied after a sync, at most once a day.
+- Deleting a project for good from the Recycle Bin left its assistant chats
+  on disk and in chat search. They're now deleted with it.
+- Switching to another project while the assistant was replying could lose
+  the part of the reply it had already written. Oleafly now keeps it.
+- The assistant's reply ran its sentences together where it stopped to use a
+  tool, as in "first.Got it". Each step now starts a new paragraph.
+- A diff of a file that gained a lot of text, such as a section a task or an
+  agent wrote, showed the whole file as removed and then added. Diffs now
+  show only the lines that changed.
+- A citation added by its DOI went into the bibliography as one long line,
+  and its page range used a dash that LaTeX fonts can't print. It's now one
+  field per line, with `--` between the pages.
+- A PNG with a transparent background, like an equation or a page exported
+  as an image, reached the model with that background turned black, and the
+  model made up what it couldn't read. Images in the chat and in Image to
+  LaTeX now go to the model on white. The file you attached isn't changed.
+- Spelling flagged Eq, Fig and Sec before a reference, and the word
+  selectable. The app and `oleafly lint` accept them now.
+- On macOS and Linux, each Show in folder left a finished process behind
+  until you quit Oleafly. It now goes away as soon as it finishes.
+- Review in Files > Task outputs did nothing. It now opens the task in the
+  Research tab.
+- Task details showed only a long task's first 100 entries, with newer ones
+  appended after an unmarked gap. They now open on the newest activity, and
+  Load more shows older entries.
+- A CLI agent conversation could hang while starting on Linux when an
+  environment variable wasn't valid UTF-8.
+- Clicking a word in the PDF selects that word in the source, even when it
+  appears more than once on the line. Before, Oleafly picked the first one.
+  (#314)
+- LaTeX jumps between the PDF and the source land on the right word and line.
+  The first word of a source line no longer jumps to the line above, a
+  paragraph written as one long line highlights the typeset line the cursor
+  is on, LuaLaTeX headings stay in their chapter file, accents typed as TeX
+  commands match, and rotated pages work. On 26,000 test clicks, exact words
+  went from 95.7% to 99.9%, and right lines from the source went from 28% to
+  99.9%. (#314)
+- Typst jumps work word to word too. From the source, the highlight is on the
+  line with the word under the cursor instead of the start of its paragraph,
+  and a click in the PDF selects the word clicked.
+- Links to project files stay relative paths however you make them: pasted
+  from the preview, typed in the link field, dragged in or copied with Copy
+  Link. Before, Windows saved them as `http://tauri.localhost/…`, macOS and
+  Linux dropped them, and clicking one in Visual mode opened a dead browser
+  page. Links already saved the old way open the right file in the preview.
+  (#316)
+- Images whose names have spaces or non-Latin letters keep readable paths
+  after an edit in Visual mode, and two images on their own lines no longer
+  merge onto one line. (#316)
+- In the Linux AppImage, Git push, pull and fetch failed on recent
+  distributions such as CachyOS and Arch with a missing nghttp2 symbol, and
+  Python didn't start from the built-in terminal. Programs Oleafly starts no
+  longer inherit the AppImage's library paths.
+- Cloud sync fixes (#317):
+  - Large files never finished uploading on slow connections.
+  - Renaming a file while its new name couldn't upload, for example with
+    Dropbox full, deleted the old name on your other computers.
+  - When files disappeared from a project's record in Dropbox, for example
+    after a restore, Oleafly deleted them on this computer too. It now pauses
+    and asks, with **Put them back in Dropbox** and **Delete here too**.
+  - A `project.json` from another computer that this version can't open no
+    longer replaces the one here.
+  - When a conflict copy couldn't upload, the other computer's version was
+    replaced anyway. Conflict copies are now named after the computer that
+    wrote that version.
+  - Editing the same AI persona on two computers made every computer drop
+    all personas. Personas now merge one at a time.
+  - A `project.json` this version can't read no longer makes excluded
+    folders upload.
+  - An upload whose reply got lost, or that Dropbox turned away for too many
+    writes, started over from the beginning or stopped the sync.
+  - Turning off sync on this computer now stops a sync that's running.
+    Disconnecting tells you when Dropbox couldn't be reached to end
+    Oleafly's access, and the browser says you're connected only once
+    connecting has finished.
+  - A damaged sync record no longer stops sync for good, a file another
+    program has open on Windows is tried again within minutes, and the first
+    backup of a large project no longer holds up saving.
+  - A project trusted to run shell commands asks again once files arrive
+    from Dropbox, as after a Git pull, and sync waits while a Git command is
+    changing the project's files.
+
+## [0.4.7] - 2026-10-18
+
+### Thanks
+
+Many thanks to the people who tested early builds, told us what broke and
+checked our fixes. 💚
+
+- Saran Bodda ([@ssbodda-powern](https://github.com/ssbodda-powern)): live
+  collaboration testing, import and sync for online LaTeX accounts, Zen mode
+  (#255), settings export (#278), search scrolling (#270) and figure warnings
+  (#269).
+- Wahid Mounir ([@wahidmounir](https://github.com/wahidmounir)): the original
+  request for real-time collaboration (#98).
+- [@Fxde42](https://github.com/Fxde42): templates of your own (#285).
+- [@Fravoj3](https://github.com/Fravoj3): typing performance on large projects
+  (#248) and drag and drop on Linux (#247).
+- [@wangtao11987](https://github.com/wangtao11987): PDF jump accuracy (#234).
+- [@multics](https://github.com/multics): IEEE template author groups (#170),
+  the first code contribution from outside the project.
+
+<details>
+<summary>Details</summary>
+
+- Saran Bodda tested live collaboration before release and asked for the
+  online account import and sync that ship in this release. Their report of a
+  sync error in the release candidate traced it to the service's Git bridge
+  using `main` instead of `master` for many projects. Saran also reported the
+  issues behind settings export and import (#278), centered search matches
+  (#270) and the figure and alt text warnings (#269). In 0.4.6, their reports
+  led to Zen mode (#255), the Mac Settings shortcut (#256), editor fonts and
+  line height (#257), sharper PDFs on high-resolution screens (#258) and a
+  working default compiler setting (#259).
+- Wahid Mounir asked for local-first real-time collaboration in August (#98),
+  which ships in this release as an experiment. Wahid also contributed the
+  Arabic README (#93), asked for pluggable research agents (#84) and automatic
+  AI model lists (#82), suggested SwiftLaTeX for Visual mode (#97) and a
+  layout with saved workspace preferences (#177), and reported issues with
+  undo after compiling (#101), the diagram composer (#108) and Gemini (#81).
+- Fxde42 asked to import templates from a computer or an online account
+  (#285), now available as Templates of your own.
+- Fravoj3 verified the 0.4.5 typing performance fix (#248) on a 249,623-word
+  project and found that hiding the PDF preview removed the lag that remained
+  at that size. Fravoj3 also verified the Linux drag and drop fix (#247) and
+  asked for paths to update when files move, added in 0.4.6 (#254).
+- wangtao11987 reported PDF jump positions (#234), fixed in 0.4.4.
+- multics fixed the author groups in the IEEE Research Paper template (#170)
+  in 0.4.4.
+
+</details>
+
+### Added
+
+- Live collaboration, as an experiment. Turn it on under
+  Settings > Experimentation, share a project to an Oleafly Server, and edit
+  it with your coauthors in real time. You see each person's cursor and
+  selection and who's online. The People and Activity pane shows what changed
+  while you were away, and clicking someone's avatar jumps to the line they're
+  on. Edits made offline merge when you reconnect, and if they overlap with
+  someone else's, Oleafly shows you both and asks before it applies anything.
+  AI edits, citations, Zotero, renames, deletes (with Restore), figures and
+  changes made outside Oleafly all travel. When two people replace the same
+  figure at once, both versions are kept. The main file, compiler, spelling
+  language and Typst options are shared, so everyone compiles the same way.
+  External commands (shell escape) never travel. Each person can turn them on
+  for their own computer after a warning. Sign in with GitHub, any OpenID
+  Connect provider, an email link, or a code when the browser can't get back
+  to the app. Guests invited by email see only the projects they were invited
+  to.
+
+  ![Oleafly with a LaTeX research paper open: the file tree, outline and structure on the left, the source with five coauthors' cursors and highlighted comments, and the compiled PDF](https://cdn.oleafly.com/images/changelog/0.4.7/live-collaboration.png)
+
+- Comments on shared projects. Select text in a LaTeX, Typst or Markdown file
+  and comment on it, then reply, mention someone, resolve or reopen. A
+  coauthor you mention gets one email about a minute later and can turn those
+  emails off.
+
+  ![The Comments pane in Oleafly with threads, mentions and replies on a LaTeX file, next to the source and the compiled PDF](https://cdn.oleafly.com/images/changelog/0.4.7/comments.png)
+
+- Oleafly Server, which your lab runs itself. It's a single Rust binary that
+  uses SQLite, keeps files on disk or in any S3-compatible store, and sends
+  email over SMTP if you set that up. People sign in with GitHub or any OpenID
+  Connect provider, so a university's single sign-on works. Admins get a
+  console window in Oleafly for people, access rules, projects, settings,
+  email, the security log and connection checks. Every device signs its
+  changes, and the server builds each snapshot from that signed history
+  instead of trusting uploads. Sign-in by email only appears once the server
+  has reached its mail server, and an admin can't turn it on before that. The
+  [server guide](https://github.com/Oleafly/oleafly-server) covers setup and
+  backups.
+
+  ![Oleafly Server admin console showing people, access rules and the security log](https://cdn.oleafly.com/images/changelog/0.4.7/server-admin-console.png)
+
+- Cloud sync with Dropbox. Connect your Dropbox under Settings > Data
+  storage > Cloud sync to back up your Library projects and app settings and
+  use them on your other computers. Each project has its own switch, and there
+  are Download all and Sync now buttons. Every download is checked against its
+  record before it replaces a file, and a file you have open with unsaved
+  changes is never overwritten. When two computers edit the same file, both
+  versions are kept, each named after the computer that wrote it. Deleting
+  most of a project at once puts it on hold until you confirm, and files
+  deleted on another computer go to the Trash here. On a new computer, Oleafly
+  asks once whether to keep this computer's settings or the synced ones. AI
+  chats, passwords and keys stay on your computer, and Git history and
+  checkpoints don't sync yet. Projects opened from a folder outside the
+  Library aren't synced.
+
+  ![Oleafly Cloud sync settings with the Dropbox card and a list of what syncs](https://cdn.oleafly.com/images/changelog/0.4.7/cloud-sync.png)
+
+- Preflight warns when a citation key is defined more than once.
+- Templates of your own. Import template, in the New Project gallery and in
+  Settings > Downloads > Templates, adds one from a ZIP, a folder, a page in
+  an online LaTeX template gallery, or one of the projects in your online
+  LaTeX account. Save as template, in a library project's menu and in the
+  toolbar's Export menu, keeps a project's files as a template, and the
+  import dialog has a checkbox to keep an imported project as a template too.
+  They all show up under Custom in the gallery. Every file comes along as it
+  was, licence, class files, fonts and images included, nothing is rewritten,
+  and each project you make from a template is its own copy. A template made
+  for one LaTeX compiler, such as pdfLaTeX, starts new projects with that
+  compiler. A gallery page keeps its author and licence and uses its first
+  page as the preview. Importing one needs your online account's sign-in,
+  and like the gallery's own button it leaves a copy in that account's
+  projects. Settings > Downloads > Templates lists your templates, AI
+  generated ones included, and deletes them. Projects made from a deleted
+  template keep their files.
+- Template packs can be browsed before you download them. Settings >
+  Downloads > Templates now shows each pack with a few page previews, and
+  opening a pack shows every template in it with a preview of its first
+  page, its engine and its licence. Open any template for a larger preview
+  and its details, then download the whole pack or just that template, and
+  start a new project from it straight away. Long packs load only the
+  previews on screen, and the New Project gallery does the same, so a pack
+  with hundreds of templates opens and scrolls quickly. When templates in a
+  pack ship the same font or other large file, it downloads once and they
+  share it.
+
+  ![Settings > Downloads > Templates with the Conference preprint styles pack open and a preview of each template's first page](https://cdn.oleafly.com/images/changelog/0.4.7/template-packs.png)
+
+- Open in Oleafly links. The Open in Oleafly button on oleafly.com/templates
+  opens that template in the app, whether Oleafly is running or not: you land
+  on its preview in Settings > Downloads > Templates, and Get and create
+  project downloads it and starts a new project from it. A link never
+  downloads anything by itself. Only `oleafly://template/<pack>/<template>`
+  links are accepted, and the rest are ignored.
+- Import projects straight from your online LaTeX account. Import a project
+  has a new card for it: sign in once in the window that opens, and it closes
+  by itself when you're in. Your projects then appear as books or a list, with
+  search and a filter for yours and shared ones. Pick one or many and they
+  come over with their files, compiler and main file, ready to compile here.
+  Import moves your picks into their own view that shows each project's
+  progress, and Done closes it. Projects you already imported can't be
+  picked again.
+  A university's own server works too. The sign-in is kept encrypted on your
+  computer, and Settings > Integrations shows it and signs you out. The
+  assistant can list and import these projects for you as well.
+
+  ![Oleafly Import a project dialog with options for local files, arXiv, GitHub and an online LaTeX account](https://cdn.oleafly.com/images/changelog/0.4.7/import-online-account.png)
+
+- Keep an imported project in sync with its online copy. With a Git token
+  from your online account, the sync button in the toolbar sends your changes
+  up and brings your co-authors' changes down, on its own every few minutes
+  or when you click Sync now. Edits to different places merge by themselves.
+  When the same lines changed on both sides, nothing changes until you pick
+  which version to keep for each file. Linking never deletes a file, and
+  Oleafly's own project files are never uploaded.
+- Select several projects in the library at once. Command-click (Ctrl-click
+  on Windows and Linux) selects a project instead of opening it, and dragging
+  across empty space selects every project the box touches. A trash button
+  next to Import then moves the selection to the Recycle Bin once you
+  confirm. Folders you opened in place only leave Oleafly, and their files
+  stay where they are. Esc or a click on empty space clears the selection.
+- Export your settings to a file and import them on another computer, or hand
+  one file to a whole class so everyone's Oleafly looks and works the same.
+  Settings > General has an Application Settings card under Terminal command.
+  Export saves a readable JSON file laid out like the Settings window, from
+  General through each Appearance tab to Shortcuts, and View settings JSON
+  shows that file, read-only, as you change things. Font sizes, themes,
+  colors, shortcuts, custom words, AI instructions and personas all come
+  along. API keys, accounts, integrations and agents never do. Import checks
+  every value first: a switch has to be true or false (1 and 0, or "on" and
+  "off", work too), a size has to fall in the range the setting allows, and a
+  color has to look like #2563eb. If anything is off, nothing changes and the
+  card lists what to fix. A good file replaces only the settings it lists, all
+  at once. Shortcuts you never changed are saved as "default", so a file made
+  on a Mac works on Windows and Linux.
+- Typst font packs. Settings > Downloads has five free packs for Typst:
+  Chinese, Japanese and Korean, classic text, modern sans and serif, code, and
+  icons and emoji. Once a pack is downloaded, every Typst project can use its
+  fonts, unless the project turns system fonts off. When a compile warns about
+  a missing font that a pack has, the warning offers to download it and compile
+  again. Every file is checked against its published checksum. Tested against
+  all 838 templates on Typst Universe: 238 of the 505 that were missing fonts
+  now have none missing. Chinese text in templates that ask for fonts that
+  can't be shared, such as SimSun, now falls back to the pack's CJK fonts.
+- Settings > Appearance > Editor has a Cursor height option. Text keeps the
+  cursor as tall as the letters, and Line stretches it to the full height of
+  the line.
+- upLaTeX and pLaTeX for Japanese documents. Pick them under Compiler in the
+  compile menu, or leave it on Auto: `jsarticle`, `jsbook` and `jsreport`
+  compile with pLaTeX, or with upLaTeX when they pass the `uplatex` option,
+  and `jlreq` and the `uj` classes compile with upLaTeX. Both run on a system
+  TeX with the Japanese packages, and if those are missing the compile says
+  how to add them. The `oleaflyc` command line tool picks the same compiler.
+- Cursor blinking replaces the Non-blinking cursor switch. Blink turns the
+  cursor on and off, Smooth and Phase fade it in and out, Expand shrinks and
+  grows it, and Off keeps it solid. Smooth, Phase and Expand come to rest,
+  visible, after about ten seconds without typing. A solid cursor you chose
+  before becomes Off.
+- Highlight current line, in the same place, turns off the tint on the line
+  the cursor is in. A long paragraph is one line in the source, so with
+  wrapping on, the tint could cover most of the editor.
+
+### Changed
+
+- AI deny rules in `~/.oleafly/approvals.toml` now refuse their tool in every
+  approval mode, Full access included. That covers app tools, MCP tools, the
+  command gate and helper agents. Allow rules still apply only in Custom mode.
+- Oleafly saves every open file before it compiles.
+- The README now leads with live collaboration, cloud sync, importing from an
+  online LaTeX account and AI agents, and has new screenshots. Its new hero
+  image is the live collaboration screenshot above.
+- On Auto, Chinese documents that use the `ctex` classes, the `ctex` package
+  or `xeCJK` compile with XeLaTeX instead of pdfLaTeX, and documents that use
+  LuaTeX-ja (the `ltjs` classes or `luatexja`) compile with LuaLaTeX.
+- Code blocks have a copy button in their top right corner that shows when
+  you point at the block. That covers the assistant's answers, release notes,
+  the MCP setup snippets, the citation for Oleafly, the add-citation preview,
+  the table generator, template sources and agent definitions. The separate
+  Copy buttons next to some of them are gone.
+- Appearance > Files keeps Hide files from file tree folded until you open it,
+  and the Zen mode settings now come before it.
+- The Finder Quick Action and the file manager menus repair themselves once
+  when Settings finds them out of date or pointing to a copy of Oleafly that
+  moved. If that doesn't work, the row shows the same message and Repair
+  button as before. A menu that opens another installed copy is left for you
+  to decide.
+
+### Fixed
+
+- On a Mac with Safari 16.4 through 18.3, Oleafly stayed on "Loading Oleafly
+  Parsers" and never opened. The PDF preview uses pdf.js, which needs a
+  JavaScript feature that WebKit only added in Safari 18.4. On older versions
+  pdf.js failed before the app had even started. Oleafly now fills in that
+  feature itself before any other code runs.
+- Searching jumps to a match that is off screen and puts it in the middle of
+  the editor, so the next match no longer lands at the bottom edge (#270). A
+  match that is already in view stays where it is.
+- A figure found through `\graphicspath` no longer shows "asset target ...
+  could not be resolved" (#269), and neither does an `\includesvg` file found
+  through `\svgpath`. A figure in a chapter is also looked up from the main
+  document's folder, where LaTeX runs.
+- The editor asks for alt text on `\includegraphics` only when the document
+  turns on PDF tagging (#269), through `\DocumentMetadata` with
+  `tagging=on`, a test phase or a PDF/UA standard. Without tagging, LaTeX
+  does nothing with alt text. The Accessibility check in Preflight still
+  lists images without it.
+- Clicking in the editor while it was not focused could select everything
+  between the old cursor and the click. It happened when the cursor had
+  scrolled out of view and you came back from a toolbar menu, the AI panel,
+  the PDF or the file tree: the editor jumped to the old cursor as it took
+  focus, after it had already noted where you clicked. It now takes focus
+  without moving, and the click just places the cursor.
+- A latexmk project in a folder with a colon in its name compiled without its
+  bibliography. macOS stores a slash typed in Finder as a colon, so a folder
+  named "Thesis 2024/25" was enough. BibTeX stopped with "I couldn't open
+  database file" and every citation stayed undefined. It now finds the `.bib`
+  and `.bst` files, and so does the `oleaflyc` command line tool.
+- The built-in engine no longer crashes on documents that use
+  `fontawesome5`, a common package in CVs and slides, or anything else that
+  asks XeTeX for a glyph name. Tectonic 0.16.9 freed memory it did not own
+  there, and the process was killed partway through the compile. The
+  built-in engine is now Tectonic 0.17.0, which fixes it and still compiles
+  offline from the files earlier versions downloaded. If any compiler
+  crashes again, the compile log now ends with a line that says so,
+  instead of stopping mid-line with no reason.
+- Citation changes to the file open in the editor are no longer lost.
+  Adding a citation, importing references or citing Oleafly while the `.bib`
+  file was open saved the new entries, but the editor kept the old text, and
+  the next keystroke wrote it back over them. In a Typst or Markdown project,
+  adding a citation while the main document was open also dropped the
+  bibliography line it added there. The editor now shows these changes as
+  they happen.
+- Apply to document under Accessible export in Preflight, and Citation style
+  in References for a Typst project, changed the file open in the editor
+  without updating the editor, so the next keystroke undid the change. The
+  editor now shows the new text right away.
+- On macOS, the PDF viewer could freeze its window when WebKit started a
+  garbage collection at the wrong moment. It no longer does, and a window that
+  stops answering for 30 seconds while idle now reloads and reopens its
+  project and file.
+- On macOS and Linux, a placeholder long enough to wrap is no longer cut off
+  in the assistant's message box.
+
+## [0.4.6] - 2026-10-09
+
+### Added
+
+- Settings > Appearance > Editor now has Theme in light mode and Theme in
+  dark mode, and the editor switches with the app. A theme you picked before
+  is used for both. Two light themes are new: Paper, a warm off-white, and
+  One Light.
+- Settings > Appearance > Editor > Editor colors changes any color of an
+  editor theme, with a live preview in LaTeX, Typst and Markdown. Colors are
+  grouped by role (headings, commands, citations and references, math,
+  comments and more), and a role means the same thing in all three
+  languages. Changes are kept for each theme, and theme export and import
+  carry them.
+- Zen mode hides the toolbar, sidebar, assistant, terminal and the editor's
+  tabs and formatting bar so only your writing is left, with the editor at
+  full width. Turn it on with Ctrl+Cmd+Shift+F (Shift+F11 on Windows and
+  Linux), from the layout menu or the command palette, or on macOS from the
+  View menu. Leave it with the same shortcut or by pressing Escape twice. It
+  can go full screen, and it can open the PDF beside the editor when you
+  compile. Those two options are under Settings > Appearance > Project, and
+  the shortcut can be changed in Settings > Keyboard Shortcuts. The Compile
+  button and a small status pill sit in the top right corner, over the PDF
+  when it's open, and the button shows when the pointer comes near. When a
+  compile fails, the pill reads Compile failed, and clicking it shows or
+  hides the log.
+- Cite straight from your Zotero library while you write. With Zotero 7 or
+  newer open on the same computer, and "Allow other applications on this
+  computer to communicate with Zotero" turned on in Zotero's Advanced
+  settings, type `@` and part of an author, a title word, a year or a key.
+  Your whole library shows up next to the project's own references. Picking a
+  paper inserts the citation the way the document already cites, and adds
+  only that entry to the project's `.bib`, along with the bibliography line
+  if the project has none. This works in LaTeX, Typst and Markdown, and Add
+  citation lists your Zotero library first. Keys come from Better BibTeX when
+  it's installed, otherwise from Zotero's Citation Key field or the Extra
+  field, and Oleafly makes one when an item has none. A cited key
+  that's missing from the `.bib` offers Add from Zotero, and an entry that
+  changed in Zotero offers Update from Zotero. An entry you edited by hand is
+  only replaced when you tick it. Search keeps working from the last sync
+  while Zotero is closed, and `.bib` entries never include the paths of the
+  PDFs on your computer. Settings > Integrations > Zotero tests the
+  connection and picks which libraries to search.
+- Zotero doesn't have to be open if you connect your zotero.org account in
+  Settings > Integrations > Zotero. Group libraries come along too. The
+  command palette has Add missing citations from Zotero, Update .bib entries
+  from Zotero and Sync Zotero library. Add missing citations checks every
+  cited key that isn't in the `.bib`, adds the ones Zotero has, and points
+  out keys that cite a paper already in your bibliography. In a project with
+  more than one `.bib` file, Oleafly asks once which file gets new
+  references and remembers it.
+- The first time you cite from Zotero in a paper that lists its references
+  by hand, Oleafly offers to move that list into the `.bib`, so every
+  reference shares one numbered list. The Academic Article, Elsevier Article
+  and Thesis / Report templates now start with a `references.bib`.
+- Renaming or moving a file now updates the paths that point to it (#254):
+  `\input`, `\include`, `\includegraphics`, `\bibliography` and similar
+  commands in LaTeX, `#include`, `image()` and `bibliography()` in Typst, and
+  links and images in Markdown. With the cursor on a path, press F2 or
+  choose Rename file from the editor's right-click menu. You can also use
+  Rename in the file tree, or drag the file to a new folder. The Rename file
+  dialog takes a full path, so it can move the file too, and it creates
+  folders that don't exist yet. Settings > Appearance > Editor sets whether
+  Oleafly asks first, always updates the paths or leaves them alone.
+- Cmd+= and Cmd+- zoom the whole app, the editor and PDF included, and
+  Cmd+0 sets it back to 100% (Ctrl on Windows and Linux). The level goes
+  from 80 to 200%, and the command palette has Zoom In, Zoom Out and Reset
+  Zoom. Every Oleafly window follows the same level, which is remembered and
+  can also be picked in Settings > Appearance > App. The keys can be
+  changed in Settings > Keyboard Shortcuts. Inside the PDF they zoom the app
+  too, so the PDF itself zooms with its toolbar, a pinch or Ctrl+scroll, and
+  the PDF zoom shortcuts setting is gone.
+- Settings > Appearance > Editor has a Use the app font switch. With it on,
+  the editor uses the App font and App font size.
+- Cmd+Option+P (Ctrl+Alt+P on Windows and Linux) shows or hides the PDF
+  beside the editor, the way Cmd+B does for the sidebar. It works in Zen mode
+  too, so a PDF opened by compiling can be put away without leaving Zen. It's
+  in the command palette, and the key can be changed in Settings > Keyboard
+  Shortcuts.
+- Cmd+, opens Settings on macOS, and Ctrl+, does the same on Windows and
+  Linux, including from the detached PDF window. On macOS the Oleafly menu
+  also has a Settings item. You can change the shortcut in Settings >
+  Keyboard Shortcuts. The Settings button's tooltip, the command palette and
+  the shortcut list (Cmd+/) show the current one (#256).
+- The editor font and the app font can be any font installed on your
+  computer. Each name in the list is drawn in its own font, the editor's list
+  puts monospaced fonts first, and you can type to search either list or to
+  use a name it doesn't show. Symbol fonts such as Wingdings are left out,
+  since they would turn every letter into a picture, and a saved font that
+  isn't installed gets a note under the setting. Line height has a Custom
+  choice for an exact value from 1 to 3. New Cursor width and Cursor color
+  settings make the editor cursor 1, 2 or 3 pixels wide and give it your own
+  color, one for light editor themes and one for dark ones. Letter spacing
+  adds room between characters, and the editor font size takes any value
+  from 6 to 100 pixels instead of stopping at 20 (#257).
+
+### Changed
+
+- The Settings window is wider, and it narrows with the app window down to a
+  minimum. The accent colors sit beside their label when there's room.
+  Color pickers are smaller, the size of a switch's knob, and the terminal
+  colors use the same picker. Selected items in menus, lists and settings
+  show a filled check in the accent color. Radio choices keep their dot.
+  Things that are installed, downloaded or connected get a green check
+  instead, and status labels such as Ready and Connected drop their check
+  icon.
+- Expandable cards, such as the agents and AI providers in Settings, the
+  tour guides, and Recent chats in the assistant, keep their icon on the
+  left and put the arrow on the right.
+- In Preflight, the Show what the reader sees button is now called Screen
+  Reader.
+- The counts beside the sidebar section titles and Recent chats now use the
+  accent color.
+- The Export menu shows a different icon for each file type: ZIP, PDF, PNG,
+  Word, HTML, Markdown, Typst, LaTeX and plain text.
+- Syntax colors now follow the roles in Editor colors, so a few things look
+  different. In
+  LaTeX, section commands and their titles use the heading color, citation
+  keys and environment names take the color of their command, and math is
+  one color. Markdown citations such as `[@key]` and `@key` are highlighted,
+  and bracketed citations no longer look like links.
+- The home screen's Grid background has wider squares that fade out toward
+  the edges.
+- Every sidebar view now remembers its scroll position, expanded folders and
+  open sections for each project.
+- Dragging a scrollbar quickly through a long document, the file tree, the
+  outline or the Source Control list no longer flashes blank or
+  unhighlighted areas on macOS and Linux. These views draw their own thin
+  scrollbar, so the content and the scroll position always move together,
+  and long lists react faster to hovering and right-clicking.
+- Only content you'd want to copy can be selected now: your documents, the
+  PDF, logs, chat messages and the text in Settings and dialogs. Toolbars,
+  icons, labels, placeholders and the list of settings on the left no longer
+  highlight when you drag across them. Cmd+A (Ctrl+A on Windows and Linux)
+  selects the content of the view you're in, such as the whole PDF or
+  the whole log, instead of the whole window, and clicking anywhere else
+  clears the selection.
+- Large compile logs open right away and scroll without blank areas. A log
+  of 100,000 lines opens in about a tenth of a second instead of more than
+  two, and Select All followed by Copy copies the whole log.
+- The PDF preview keeps your place when a recompile replaces the PDF, stays
+  filled while you zoom, and redraws far fewer pages while you drag the
+  divider next to it. The detached preview window now behaves the same way.
+  Going from the editor alone back to a layout with the PDF shows it right
+  away, at the same spot, instead of loading it again.
+- The home page, the project list and the command palette open faster. A
+  streaming reply, from the built-in assistant or from an agent such as
+  Claude Code or Codex, now redraws only the message that's coming in.
+  Visual mode, Checkpoints history and the sidebar also do less work while
+  you type.
+- Closing a project now frees the memory its spell checking and document
+  analysis were using, so memory no longer climbs each time you open and
+  close a project. Opening a project reads its files in one batch instead of
+  one at a time.
+
+### Fixed
+
+- Pressing Compile or Cmd+Enter right after opening a project could do
+  nothing if you had already edited the document. The compile that runs
+  when a project opens gave up because of the edit, and it took your
+  request with it. Your compile now always runs.
+- Searching a long list, such as the model picker, now shows the results
+  from the top. Before, the list kept its old scroll position, so the best
+  match could be out of view. Each Settings section also opens at the top
+  instead of where you left the previous one.
+- Reset to defaults in Settings > Appearance now also clears Theme
+  customization, so a primary color set there no longer survives the reset.
+- With a zotero.org account connected, Settings no longer shows the steps for
+  finding an API key.
+- The default compile engine in Settings > Engines never applied (#259).
+  Projects from the New project dialog, imports (ZIP, folder, arXiv and
+  GitHub) and converted documents all started on the built-in Tectonic
+  engine, which downloads packages the first time it needs them. New,
+  imported and converted projects now start on the engine you picked, and
+  an opened folder without an engine of its own
+  follows it once you trust the folder. An imported project that pins
+  pdfLaTeX, XeLaTeX or LuaLaTeX keeps that compiler on latexmk.
+- After a click on the PDF, its keyboard shortcuts worked once and then
+  stopped: re-rendering a page removed the text that had focus. Clicking
+  the page margins or the gray background didn't give the PDF focus at
+  all. The preview now takes focus from a click anywhere in it and keeps it
+  through re-renders.
+- App font size now scales every piece of interface text. Section titles in
+  the sidebar, count badges and other small labels used to stay the same
+  size whatever it was set to.
+- The search field in the sidebar no longer draws a bright border when it has
+  focus. A light background tint shows it instead.
+- Project cards keep the engine and the Updated date on one line each, cut
+  short with an ellipsis instead of wrapping. They use the full width and
+  only make room for the info button while it shows.
+- The file tree no longer gets wider every time you resize the window or the
+  PDF preview leaves full screen. It keeps the width you gave it.
+- The App font setting in Appearance now changes the font of the whole
+  interface, including toasts and the PDF, presentation, browser and update
+  windows. Before, it had no visible effect.
+- Theme customization shows the default colors of the light palette while
+  the app is dark, and of the dark palette while it is light. The swatches
+  of the mode you weren't using were blank.
+- On Macs with a Safari version older than 26.2, the PDF preview drew the
+  text of most documents in a stand-in font instead of the fonts embedded in
+  the PDF. Letters came out widely spaced, ligatures such as "ffi" broke
+  apart, and fonts like Libre Caslon or Playfair Display looked like Times.
+  The preview uses newer JavaScript features that those versions lack, and it
+  now brings its own copies of them, so the preview matches the PDF again.
+- The PDF preview looked soft at high zoom and when fitted to the width of
+  a wide window, because pages were drawn at no more than about five
+  megapixels (#258). The part of the page you're looking at is now drawn
+  again at full sharpness, and the preview redraws when the window moves to
+  a screen with a different pixel density.
+- The math preview in visual mode stayed on top of dialogs that opened over
+  the editor.
+- On macOS, a shortcut recorded with Option, such as Ctrl+Option+T, was
+  saved as the character Option types and couldn't be used for a menu item.
+  Shortcuts with Option now record and match the key you press.
+- The outline showed raw LaTeX in some section titles, such as colour
+  commands, font switches and `\nameref`, listed headings found inside macro
+  definitions, and left out headings made with your own macros that wrap
+  `\section`.
+- Citations to an entry added to the `.bib` while that file wasn't open in
+  the editor, for example by the assistant or from Zotero, stayed flagged as
+  undefined until you typed in the document.
+- After you had worked with about 64 different LaTeX packages in one
+  session, across all the projects you opened, completions and hover help
+  for any package you used after that never appeared until you restarted
+  Oleafly. They now load for every project.
+
+## [0.4.5] - 2026-10-05
+
+### Changed
+
+- On Linux, the main window stacked the desktop's title bar and a separate
+  menu strip on top of Oleafly's own toolbar. It now looks like it does on
+  Windows: the toolbar sits at the top with minimize, maximize and close
+  buttons, you drag it to move the window, and you double-click it to
+  maximize. Any edge or corner resizes the window, and the corners are
+  slightly rounded unless the window is maximized, full screen or snapped to
+  one side. Shortcuts like Ctrl+` for the terminal now go through Oleafly
+  directly, and Ctrl+T, Ctrl+L, Ctrl+W and Ctrl+R still work while a web page
+  in the browser panel has focus.
+- Picking system LaTeX in the engine dialog also allows external commands
+  when the project needs them, instead of asking again with a separate
+  checkbox. The dialog says so before you click. Trusting a folder still
+  doesn't allow them.
+- The engine dialog opens on its own when the first compile after opening a
+  project hits a gap in the built-in engine, and "Switch to pdfLaTeX and
+  recompile" now shows the preview.
+- "Choose engine" now sits to the left of Compile.
+- The Layout menu showed the same icon for five of its seven layouts. Each
+  layout now has its own icon that shows which panes it opens: the editor,
+  the preview and the AI assistant.
+
+### Fixed
+
+- Since 0.4.3, typing could lag with the PDF preview open, worst on Linux
+  (#248). Letters kept appearing after you stopped, and holding Backspace
+  deleted past where you let go. Each keystroke made the window lay out the
+  whole preview again and redraw the toolbars, file tree and preview. Typing
+  with the preview open is now faster than in 0.4.2.
+- On macOS and Linux, a page full of spelling or grammar underlines was slow
+  to redraw. The underlines now draw about four times faster, so scrolling,
+  hiding the sidebar or switching layouts no longer stalls in a document with
+  many flagged words.
+- A project that compiles with system LaTeX had no way to allow shell
+  commands, so documents using minted, PythonTeX or `\write18` couldn't
+  compile. The error pointed to an "Allow LaTeX shell commands" setting that
+  didn't exist. When a compile is blocked, or the failed compile shows the
+  project needs shell commands, a banner above the editor now offers "Allow
+  external commands".
+- On Linux, dropping a file from the file manager onto the Files panel
+  replaced the whole window with a preview of that file, and the window
+  wouldn't close for a while after (#247). Files and folders dropped on the
+  Files panel are now copied into the folder under the pointer. A drop
+  anywhere else is ignored instead of opening the file.
+- On Linux, the Oleafly package had no description, so Ubuntu's App Center
+  showed "(none)" before installing, and the app landed under "Other" in app
+  menus. The package now has a proper description and sits under Office with
+  search keywords. It also ships AppStream metadata, so software centres show
+  the icon, developer, license, screenshots and current version once Oleafly
+  is installed. The window icon is sharp now instead of a scaled-up 32 pixel
+  image.
+- On Linux, the window could go blank and stop responding if it reloaded
+  while the PDF preview was still drawing a freshly compiled PDF. WebKitGTK
+  crashed in the code the preview used to unpack compressed PDF data. The
+  preview now unpacks it another way on Linux, and if a window's page ever
+  crashes Oleafly reloads it instead of leaving the window blank.
+- On Linux, the browser window showed each web page halfway down, under an
+  empty band, with the bottom of the page cut off. Pages now start right
+  under the toolbar and fill the window as you resize it.
+- On Linux, dropping an image from the file manager into the editor, a PDF
+  onto PDF import, or a document onto a converter did nothing. They now take
+  the dropped file, as they do on macOS and Windows.
+- When system LaTeX was already selected, the engine dialog showed a disabled
+  "Already selected" button and nothing else to do. It now offers Recompile.
+- On Windows PCs without Microsoft's Visual C++ runtime, Typst projects
+  didn't compile and the LaTeX language server (TexLab) didn't start. Both
+  need a runtime file that Windows doesn't include, so Oleafly now installs it
+  next to the app.
+- Drawing a circle by dragging up and to the left no longer makes it jump
+  sideways when you let go.
+- A LaTeX run that produced no pages now says "No pages of output." in the
+  log instead of "undefined".
+- When an EPS image can't be converted and the log quotes its name with
+  straight quotes, the compile hint now names the file.
+- A BibTeX log with an entry error followed by a command error now reports
+  both, each at its own line. The command error used to borrow the entry
+  error's message, and the real one was lost.
+- Typst preflight no longer skips the rest of a line after a link written
+  right after a word, such as `xhttps://example.com`. Typst treats that as a
+  link too.
+- One file Oleafly couldn't read stopped project intelligence (the outline,
+  references and go-to-definition) for the whole project. That file is now
+  reported on its own and the rest keeps working. Analysis also no longer
+  waits forever when the background worker sends back a mismatched answer.
+- Code completion kept only the suggestions before a malformed one from the
+  language server. It now skips just the bad item.
+- In Typst projects, a string ending in an escaped backslash such as
+  `"C:\\"` no longer shows a false unclosed-string error. References, labels
+  and images inside raw text are no longer treated as real ones, and a `//`
+  inside a string no longer hides the rest of the line.
+- Completing a LaTeX command whose optional default holds `\`, `$` or braces
+  now inserts the default exactly as written. The linter no longer reports a
+  missing body for a definition whose default contains a `]` inside braces,
+  and its `\)` and `\]` messages now appear in your interface language.
+- Pressing Enter on an empty last item of a nested list near the end of a
+  document no longer throws an error in the Visual editor.
+- Converting LaTeX math to Typst now handles `\hspace*`, a mismatched
+  `\end{...}` no longer repeats a row, and `\left`/`\right` with word
+  delimiters keeps the words apart.
+- Files ending in `.dockerfile` get Dockerfile highlighting, and Markdown
+  footnote references such as `[^note]` are no longer spell-checked.
+- Rename now reports a write failure when none of the language server's
+  edits could be saved, instead of "Nothing to rename.", and the default new
+  name leaves out a trailing period.
+- arXiv links wrapped in LaTeX braces no longer produce ids with stray `}`
+  or `,`, so papers you already cite are not suggested again. Hayagriva
+  author lists written as a bare `-` followed by an indented entry are read.
+- The assistant no longer loses the first part of its reasoning. Text that
+  arrived in the first moments of each thinking phase used to be dropped.
+- If the connection to the AI provider dropped and the assistant retried,
+  the reply and reasoning it streamed after the retry could disappear. They
+  now stay in the chat.
+- New file and New folder from the file tree's right-click menu no longer
+  close the name box before you can type.
+- Opening a project whose PDF is restored from the last session no longer
+  labels that successful compile "Failed".
+- When converting a LaTeX project to Typst, the first `\input` or
+  `\include` on a line of text is now checked, so a missing file named there
+  is reported.
+
+## [0.4.4] - 2026-10-03
+
+### Added
+
+- The project search on the home screen understands GitHub's search syntax.
+  Type `engine:typst`, `is:bookmarked`, `-kind:image`, `created:>@today-1w`
+  or `sort:name-asc`, combine terms with AND, OR and parentheses, and list
+  alternatives with commas, as in `engine:typst,markdown`. A dropdown
+  suggests qualifiers, values, AND, OR and Exclude as you type, values are
+  highlighted, and a mistake gets an amber tint and a short note. The
+  Advanced filters panel edits the same text, so both always agree, and it
+  gains a Sort by menu.
+- Import your whole Zotero library from a project's References panel.
+  Connect Zotero in Settings > Integrations with your user ID and an API key.
+  Oleafly checks the key with Zotero before saving it, then brings in up to
+  5,000 items as BibTeX. References already in the bibliography are skipped,
+  as with file imports.
+- alphaXiv connects as an MCP server. Paste an API key from alphaXiv's
+  Settings > API Keys and the assistant can search papers, read them and use
+  your alphaXiv library, asking you before each call. A key alphaXiv refuses
+  is not saved.
+- Settings has a search box. Type a word such as "theme", "Zotero" or
+  "spelling" and the list narrows to the sections and settings that match.
+  Pick one to jump to it.
+- The Explorer shows Git status next to changed files, with the same letters
+  as Source Control (M, U, D and so on). File names keep their normal
+  colour, and a folder that holds changes gets a dot.
+- Settings > AI Assistant > Skills has a search box. It filters your skills
+  and the Domain shelf together, and the shelf can be narrowed to one domain.
+- When a model in Plan mode answers without a plan, a note says so.
+- Each CLI agent in Settings > AI Assistant > CLI agents has a Program row. It
+  shows the program Oleafly found and where, and you can choose another file
+  or type its location (#84). Test starts the agent in an empty folder before
+  anything is saved, and if it fails it says why in one sentence with one
+  thing to try next. The assistant's setup card now has a Set up button that
+  opens the right agent in Settings.
+- After an agent or the Oleafly assistant changes files, a line under its
+  reply says how many. Review shows each change, Undo puts a file back and
+  Redo brings the change back. For this, Oleafly keeps a copy of the project
+  from before each turn in its own data folder, never in your project (#84).
+  Build output such as `.aux` and `.log` files is listed apart and left out
+  of Undo all.
+- Permission requests from CLI agents show the change the agent wants to
+  make before you allow it.
+- The CLI agent home has research starting points: Literature sweep, Related
+  work, Citation audit, Manuscript review, Reproducibility audit, Figure
+  audit, Git review and Reference cleanup. They fill in the message and wait
+  for you to send it. A skill you pick is sent with its instructions, so
+  agents without Oleafly's tools, such as Pi, can use it.
+- Export a CLI agent conversation as Markdown or JSON from the history menu.
+  Conversations also record the Git commit they started from.
+- When Git isn't installed, Source Control says so and explains how to get it
+  on your system instead of showing buttons that fail. On a Mac without
+  Apple's developer tools, checking for Git no longer makes macOS offer to
+  install them.
+- Each Reset button in Settings shows a small dot when something it would
+  reset is not at its default.
+- File paths and web addresses in the project terminal are links. Hover one to
+  see where it points, and Cmd-click it (Ctrl-click on Windows and Linux) to
+  open it. A source file opens at the line and column the output names, such
+  as a LaTeX or Typst error, a Python traceback or a grep result. PDFs and
+  images open in their viewer, and web addresses open in the browser. Only
+  paths to files inside the project become links.
+- Settings > Engines > Typst lists Typst 0.11 to 0.15. Oleafly downloads the
+  version you pick and checks it against a published checksum, and a Typst
+  already installed on your computer shows up there too. Each project can pin
+  its own version from the Compile menu. When a project pins a version this
+  computer doesn't have, the compile area offers to download it instead of
+  compiling with a different one. The language server follows the project's
+  version, and `oleaflyc` respects the pin. Settings can also build a project
+  with a newer Typst and list the errors and warnings that would change before
+  you switch.
+- Browse Typst Universe from the Typst toolbar, insert an import, and see a
+  hint when a package has a newer release. A project can keep its packages in
+  a `typst-packages` folder so it compiles offline and on other computers.
+  Offline mode now covers Typst.
+- A project's `fonts` folder reaches Typst and the language server, and system
+  fonts can be turned off. The font picker in Document settings lists every
+  font Typst can find and where it comes from. Build variants set `sys.inputs`
+  values from the Compile menu, and a reproducible build gives the same PDF
+  every time.
+- With Auto compile on, a Typst project keeps one Typst process running and
+  refreshes the PDF as you type.
+- Typst projects can export EPUB, pages as PNG or SVG, and the document as
+  HTML, and export preparation offers PDF/A and PDF/UA. With Typst 0.13 or
+  newer, Word, HTML, Markdown and EPUB exports go through Typst's own HTML
+  output, so equations and references survive.
+- Go to PDF and clicking in the PDF jump between Typst source and the page, as
+  they do for LaTeX, in projects on Typst 0.13 or newer.
+- Visual mode works in Typst files: headings, emphasis, lists, rendered math,
+  images, editable tables, reference chips and footnotes, with the source
+  shown where the cursor is.
+- Typst files get folding, sticky headings and breadcrumbs. Math pairs with
+  `$`, lists continue on Enter, and `/` opens snippets. Completion covers
+  functions, file paths, labels, packages and bibliography styles. Rename, Go
+  to definition, signature help and Format document (typstyle) come from the
+  language server. Settings > Appearance > Editor has a Typst group for format
+  on save, the formatter's line width and indent, parameter name hints in
+  function calls, and Typst lint checks.
+- Typst has the insertion tools LaTeX has: a figure dialog that also edits
+  existing figures, pasting or dropping images, tables, citations, labels and
+  cross-references, equations of every kind, and symbols with their Typst
+  names. Tables imported from CSV, TSV, Excel or JSON can stay linked to their
+  data file. Image to Typst on the toolbar turns a picture of notes, equations
+  or a table into Typst with an on-device model.
+- Typst math previews while you type, the Equation tool has a Typst mode, and
+  LaTeX math pasted into a Typst file can be converted with "Paste as Typst
+  math".
+- Typst compile errors show in the editor with the exact span, the source line
+  and Typst's hints. Common errors come with a plain explanation.
+- Preflight checks Typst sources too: unresolved references and citations,
+  missing alt text, document metadata, missing images, privacy and blind
+  review.
+- The editor toolbar has Packages, Document insights and Document settings for
+  each engine where they make sense. For LaTeX, Packages searches CTAN, shows
+  whether a package is already loaded or installed, and adds the `\usepackage`
+  line to the preamble. Document insights lists the figures, tables,
+  equations, labels, citations and TODOs of a LaTeX, Typst or Markdown
+  document and copies its submission metadata. Document settings changes
+  paper size, margins, font, language, line spacing and numbering by editing
+  the LaTeX preamble, the Typst `#set` rules or the Markdown front matter.
+- Present slides from any compiled PDF, with an optional presenter view that
+  shows the next slide, a timer and speaker notes.
+- Convert a LaTeX project into a new Typst project. A report lists what needs
+  attention and how the first compile went.
+- The diagram composer starts by asking what the diagram is for: TikZ for
+  LaTeX, a fletcher diagram for Typst, or a Mermaid flowchart for Markdown.
+  All three share the canvas, and the code panel and the drawing stay in step
+  in both directions. Code the canvas can't draw is kept as written, and a
+  notes button says what it is. Typst diagrams preview with the project's own
+  Typst, and Mermaid with the app's Mermaid renderer. "Draw a diagram" on a
+  document's toolbar skips the question and uses the document's language, and
+  Markdown documents now have that button too. Diagram projects come in all
+  three languages, and the composer imports `.tikz`, `.tex`, `.typ`, `.mmd`
+  and `.md` files. Mermaid diagrams inserted into Markdown also show up in the
+  compiled PDF.
+- Ten Typst converters on the Tools page, five new Typst templates, a
+  bibliography style picker and Hayagriva support for Cite Oleafly.
+- The assistant can preview and insert CeTZ figures in Typst projects, and
+  several bundled skills now cover Typst.
+- `oleaflyc` follows a project's Typst settings: the pinned version, vendored
+  packages, font folders, system fonts, inputs, variants (with `--variant`)
+  and reproducible builds. `oleaflyc doctor` lists them, and Typst errors in
+  the terminal now include Typst's hints.
+- Editor tabs have a right-click menu that closes the tab, the others, every
+  tab to the left or right, or all of them. A middle click closes a tab.
+  Files the assistant opens carry a small sparkle mark, and one button in the
+  tab bar closes all of them. The command palette has Close all editor tabs
+  and Close files the assistant opened.
+
+### Changed
+
+- Oleafly now ships Typst 0.15.1 and the Tinymist 0.15.8 language server.
+- The compile menu shows only the options that do something for the project's
+  engine. Typst and Markdown projects no longer list the syntax check, the
+  fast compile mode or "stop on first error", and latexmk projects no longer
+  list the fast mode.
+- External agents connected over MCP see the project's engine in
+  `get_status`. The figure tools write CeTZ or fletcher in Typst projects
+  instead of LaTeX, and refuse to run in Markdown projects.
+- `oleaflyc build` and `oleaflyc watch` print a note when a flag such as
+  `--fast` or `--offline` has no effect for the project's engine.
+- When you edit during an automatic compile, Oleafly stops that compile and
+  starts again with your latest text, so the PDF catches up sooner. It never
+  stops a compile you or an agent started, one that is downloading packages or
+  nearly done, or two in a row.
+- Focus shows as a border colour or a background tint everywhere. No control
+  draws a focus ring any more, and Settings toggle rows, which showed no
+  focus at all, now do.
+- The home toolbar and dock are flat, with a plain border and no shadow.
+- Every side panel header (Explorer, Search, Source Control, Preflight,
+  References, Research workspace and MCP activity) uses the same icon and
+  title size. A title that doesn't fit ends in an ellipsis, and the icon
+  keeps its size.
+- Toasts are wider, with the close button inside on the right.
+- A new project gets a random cover colour from the palette when you don't
+  pick one, instead of always the same blue.
+- Dialogs share one look: the same backdrop, panel and corners. In light
+  mode a few dialogs that used a grey panel are now white, and every dialog
+  covers the floating assistant and quick-action buttons.
+- Status pills, spinners, settings rows, empty states and section headings
+  look the same on every screen. Spinners stop when the system asks for
+  reduced motion.
+- File sizes use one format everywhere, with the unit translated in every
+  language, and times such as "5 minutes ago" are counted the same way in
+  every panel.
+- The figure picker and `\includegraphics` completion no longer offer GIF,
+  WebP or BMP images, which LaTeX can't include.
+- The agent list in New research task shows each CLI agent's own logo
+  instead of a terminal icon.
+- On macOS, the app menu has Hide, Hide Others and Show All, and a new Window
+  menu has Minimize, Toggle Full Screen and Bring All to Front, so Cmd+H,
+  Option+Cmd+H, Cmd+M and Ctrl+Cmd+F work. Cmd+H and Cmd+M can no longer be
+  assigned to app shortcuts on macOS.
+- On Linux, Toggle Browser now defaults to Ctrl+Alt+B, because Ctrl+Shift+B
+  makes a blockquote in the visual editor. If you still had the old default,
+  it moves to the new one, and a shortcut you chose yourself stays.
+- On Windows, release builds no longer reload the app on F5 or Ctrl+R, print
+  it on Ctrl+P, or open the built-in find bar. Pages in the browser window
+  keep those keys.
+- Integration tabs and Citation Search sources show each service's own logo.
+- In the spelling dictionary list, download sizes and the installed check sit
+  at the right edge of each row.
+- Notes in General settings have an info icon.
+- The assistant's literature search uses the OpenAlex API key and contact
+  email saved in Settings.
+- Without a Serper key, Citation Search leaves Google Scholar out instead of
+  listing it as a failed source.
+- Paths inside your home folder show as `~/…` in Settings, version history,
+  engine and agent details, and in chat.
+- File paths in Settings, such as CLI agent programs, Storage and engine
+  locations, are blurred until you hover over them or tab to them, so a
+  screenshot of Settings doesn't show where your files live.
+- Each skill has one switch. With a project open, All projects and This
+  project at the top of the list choose what the switches change. A skill set
+  differently for the project says so and has a Reset.
+- The welcome screen's New project and Open a folder cards have pictures, like
+  the cards in Start a new piece of work, and so does each source in Import a
+  project. The pictures are ready before a dialog opens instead of popping in.
+- The bottom of the Settings sidebar has Discord, X, GitHub, Docs and Release
+  notes buttons, with a divider between each, and Cite Oleafly is now the last
+  section of Help & About. Release notes opens What's new.
+- The Float the assistant button has a picture-in-picture icon, so it no
+  longer looks like Hide.
+- Pinned headings at the top of the code editor are a little taller and line
+  up with the line numbers below them.
+- The PNG export items read "Export as PNG" and "Export page as PNG", and the
+  template button reads "Generate a template".
+- Settings > Dictionary lists every rule the academic profile keeps off,
+  instead of scrolling them in a small box.
+- The selected Settings section has a border instead of a shadow, and the
+  empty states in Source Control show their icon above the text.
+- What's new folds long release notes: older releases start closed, and big
+  sections of the newest show a count you can open.
+- A project Oleafly creates or imports now starts with one Git commit of its
+  files, called "Create project", so the Git panel shows real differences
+  from the start. Git hooks and commit signing never run for it, and it is
+  skipped for projects over 100 MB or with files that usually hold passwords
+  or keys, such as `.env`.
+- Oleafly now finds CLI agents installed with npm, pnpm, Scoop, winget and
+  similar tools on Windows, on any drive, and sees programs installed after it
+  started. Pi also works in folders with spaces in their names on Windows.
+- Agent setup no longer tells you a program is missing from your PATH. It
+  says what Oleafly found and why it can't use it, such as a PowerShell
+  script where a `.cmd` or `.exe` is needed.
+- Project cards show what the project is (Document, for example) on the
+  cover and its engine under the card, and they say LaTeX instead of naming
+  the LaTeX engine. The engine filter does the same: `engine:latex` finds
+  LaTeX projects, and `engine:tectonic` still works.
+- Undo and Redo on the editor toolbar are greyed out when there is nothing to
+  undo or redo.
+
+### Fixed
+
+- Clicking the PDF of a LaTeX project with `\include` or `\input` chapters
+  could open `main.tex` instead of the chapter, most often on the last page of
+  a chapter. Clicks inside a paragraph often landed on its heading or another
+  sentence, and clicking a table of contents entry jumped into whichever file
+  was open. A click now opens the line under the pointer in the file it came
+  from, and Go to PDF also finds lines in the middle of a paragraph (#234).
+- Files the assistant wrote opened as tabs at the far left of the tab bar
+  instead of after the tabs already open.
+- On a narrow window, the LaTeX toolbar hid buttons without offering the More
+  menu, and the Typst toolbar cut its buttons off. Every editor toolbar now
+  moves the buttons that do not fit into More, at any width.
+- Typst projects could refuse to compile with "Syntax check found errors"
+  because the check before compiling ran the LaTeX checker on Typst source.
+  The check now runs only for LaTeX.
+- A table imported from CSV or Excel into a Typst document did not compile.
+  The table now compiles, keeps its caption, takes a label you can cite with
+  `@`, and uses the same top, middle and bottom rules as the LaTeX version.
+  Cell text that Typst would read as markup is escaped.
+- Cmd+/ (Ctrl+/) did nothing in Typst files. It now comments and uncomments
+  lines with `//`.
+- Typst files never showed the banner for changes made on disk, or the notice
+  that a file is read-only.
+- Exporting a Typst equation as SVG came out wrong, because the math went
+  through a TeX renderer that cannot read Typst. Typst now draws the equation
+  itself, and PNG export is available too.
+- Spell check in Typst files gave up at a stray `"` inside a caption or table
+  cell and skipped the rest of the file. It also never looked at captions,
+  table cells or template fields such as `abstract:`, and it flagged code
+  written after `#context`. All of that is fixed, `\u{e9}` now reads as é,
+  and grammar checks the same text that spelling does.
+- Word counts for Typst files counted code and comments, cut lines at `%`
+  and found no headings, figures or equations. They now follow Typst's rules.
+- Adding a citation to a Typst project whose bibliography is a Hayagriva
+  `.yml` file, or a list of files, wrote it to a different `.bib` file. It
+  now goes into the bibliography the document declares, converted to
+  Hayagriva when needed, and keys in Hayagriva files complete and resolve.
+- Markdown projects never offered EPUB or PowerPoint export, because the
+  Export menu showed EPUB only for a LaTeX book, report or memoir class and
+  PowerPoint only for Beamer. Markdown now offers both.
+- Clicking inside the Advanced filters panel while one of its menus is open
+  now closes only that menu, so you can set several filters in a row.
+- On macOS, Cmd+A in the editor selected only the lines on screen, so
+  deleting or copying after it left the rest of the file behind. Cmd+A and
+  Edit > Select All now select the whole file, and in the terminal they
+  select the terminal's text.
+- On macOS, the editor ignored typing and shortcuts after the app opened and
+  after leaving full screen, until you clicked in the window. The same
+  happened in a newly opened preview or browser window.
+- On Windows, typing after switching back to Oleafly with Alt+Tab or the
+  taskbar did nothing until you clicked in the window.
+- On macOS, Cmd+Z and Shift+Cmd+Z did nothing in text fields on the home
+  screen, during a tour, and in the preview and browser windows.
+- Edit > Undo and Redo, clicked while another Oleafly window was in front,
+  undid the last change in the paper.
+- Changing the app language put the terminal, browser and Open Folder
+  shortcuts back to their defaults until the next launch.
+- On macOS and Linux, the terminal, browser and Open Folder shortcuts still
+  worked during a tour.
+- Files dropped on a page in the browser window were ignored.
+- The browser window couldn't be moved: its tab strip was not allowed to
+  drag the window. It now drags from any empty part of the strip.
+- With Settings open, the command palette and search opened behind it.
+- In the browser window on macOS and Linux, Cmd+L, Cmd+T, Cmd+W and Cmd+R
+  (Ctrl on Linux) did nothing while a page had focus. File and View now have
+  New Tab, Open Location, Close Tab and Reload Page, active while a browser
+  window is in front.
+- On macOS and Linux, a terminal, browser or Open Folder shortcut on a key
+  the menu can't use, such as an Option-layer character, was saved but did
+  nothing, and the old shortcut stopped working too. The recorder now says
+  the key can't be used.
+- While recording a shortcut in Settings, pressing the current terminal,
+  browser, Open Folder or Quit shortcut ran it instead of recording it.
+- On Windows, Ctrl+Shift+B in the visual editor opened the browser instead of
+  making a blockquote.
+- On Windows, file names in confirmations and dialogs showed the whole path.
+- Searching the project could show results for an older query, or keep
+  showing results after the search box was cleared.
+- Font and template downloads could show "undefined" as their progress label
+  while a skill was downloading.
+- The Tasks and Linked folders tabs in Research workspace ran past the panel
+  in a narrow sidebar. They now share the width and shorten a long label with
+  an ellipsis, like the References tabs.
+- The tabs in Settings > Integrations made the whole Settings pane scroll
+  sideways when they didn't fit. They now scroll on their own, like the tabs
+  in Appearance, AI and MCP.
+- Refresh in a provider's model list sometimes seemed to do nothing. It stays
+  locked for 30 seconds after each check, and hovering it now says so and
+  counts down. A quick check also shows at least one full turn of the icon.
+- Every item in the model picker and other searchable lists showed a
+  not-allowed cursor. Only items you can't pick show it now.
+- Clicking a colour circle in Theme customization seemed to do nothing,
+  because its picker opened behind the Settings window. The circle now opens
+  the system colour picker.
+- The alphaXiv integration could not work. Its key link led to a missing page
+  and its tools called addresses alphaXiv does not serve.
+- Zotero credentials were saved but never used.
+- The OpenAlex card showed Connected only when an email was saved, not a key,
+  and its rate limits link opened the help home page.
+- Opening Chat history left the editor's pinned headings bright on top of the
+  dimmed window. The dialog now covers the whole window, and the Find widget
+  no longer hides behind pinned headings either.
+- The math preview showed a scrollbar under equations that fit. It now sizes
+  to the equation, and shrinks one that is too big for the space.
+- The divider above the terminal turned into a thick dark bar on hover,
+  because the window backdrop showed through it. It is a thin line with a
+  light tint.
+- Hovering the Outline or Structure header in the sidebar left a strip at the
+  top unhighlighted, where the resize handle sat.
+- Cmd+Enter (Ctrl+Enter on Windows and Linux) compiles without also inserting
+  a blank line or a line break in the editor.
+- Word, HTML, EPUB and PowerPoint exports keep citations and list the
+  references from the bibliography the document names. `\eqref` shows the
+  equation number from the last compile instead of `[label]`.
+- Importing Markdown into a LaTeX project turns `[@key]` citations into
+  `\citep` and `\citet` and copies the bibliography into the project, so
+  References is no longer empty. The Markdown to LaTeX converter in Tools does
+  the same.
+- A Typst file and a LaTeX file in the same project no longer share labels, so
+  a label used in both no longer shows as "defined 2 times", and renaming one
+  doesn't rename the other.
+- The math preview renders equations that contain `\label`, `\nonumber` or
+  `\notag`, and shows `\ref` and `\eqref` as placeholders instead of an
+  error.
+- On macOS, Biber from TeX Live or Oleafly's own TinyTeX failed to start with
+  recent Xcode tools, so pdfLaTeX projects with a bibliography didn't compile.
+  Oleafly now runs the copy of Biber built for your Mac's processor.
+- The plan approval card no longer covers the end of the assistant's reply.
+- On Linux, the terminal could fail with "Unable to spawn /bin/zsh" when
+  zsh wasn't installed and Oleafly was started without `$SHELL` set, as some
+  desktop launchers do. The terminal and agent commands now use the first
+  shell that exists: `$SHELL`, then your account's shell, then `/bin/sh`.
+- On Windows, installing an agent bridge failed with `EISDIR: illegal
+  operation on a directory, lstat 'D:'` on current Node.js versions, and a
+  bridge that did install could not start (#84).
+- On macOS, agents installed in folders only your shell knows about, such as
+  `~/.local/bin` or an nvm folder, were missed when Oleafly was opened from
+  the Dock or Finder.
+- One very large edit from an agent, such as a whole `.bib` file, no longer
+  ends the conversation.
+- The agent picker no longer pushes the assistant panel sideways when the
+  panel is narrow and the agent has a long name.
+- On macOS, Oleafly no longer shrinks into the top-left quarter of the
+  screen in full screen after the Mac wakes from sleep, which happened
+  mostly with a Retina external display (#169). macOS now keeps the page the
+  size of the main, preview and update windows. If it still ends up the
+  wrong size, Oleafly puts it back when the window is focused, resized or
+  moves to a display with a different scale, and writes a line to the app
+  log.
+- Recording a shortcut no longer saves a character typed with AltGr, such
+  as @ from AltGr+Q on a German keyboard, or on macOS with Option. Once
+  saved, such a key made every @ you typed run the command. Shift with a
+  letter or Space is no longer accepted as an editor key either, since it only
+  types text. If you saved one of these keys before, reset that shortcut.
+- Resetting Appearance now turns Math preview back on right away. Before, it
+  stayed off until you restarted Oleafly.
+- The IEEE Research Paper template placed its two author groups off center and
+  printed a literal [1] after each name. Both groups now sit in one centered
+  column with proper equal-contribution marks.
+
+### Security
+
+- Publish to GitHub no longer commits and pushes files that look like keys or
+  passwords, such as `.env`, `*.pem`, SSH private keys or `credentials.json`.
+  They stay in the project folder, and the dialog names them. If a file with
+  such a name is already in the project's Git history, Oleafly asks before it
+  creates anything on GitHub. Templates like `.env.example`, public keys and
+  Keynote `.key` files are still published.
+- A window can only start or control its own agents, terminals and language
+  servers, and windows no longer hold permissions they never used.
+
+## [0.4.3] - 2026-09-27
+
+### Added
+
+- The update window shows what changed in every version since the one you
+  have, newest first, and loads older releases as you scroll. It says when
+  each release came out, such as yesterday or 3 weeks ago, and hovering the
+  date shows the exact time. Links in the notes open in your browser, and code
+  snippets have a copy button.
+- Help & About > What's new opens the full changelog inside Oleafly. It marks
+  the version you are on and says whether you are up to date.
+- Open any folder on your computer as a project and work on it where it
+  is (#114). Use Open folder in the library, Cmd/Ctrl+Shift+O, the command
+  palette, or File > Open Folder and Open Recent on macOS. Oleafly keeps
+  builds, settings, checkpoints and chats in its own data folder, so nothing
+  is added to your folder unless you ask for it.
+- Oleafly works out which file is the main document of a folder you open.
+  It reads `% !TeX root` lines, `.latexmkrc`, `typst.toml` and the files
+  themselves. With one clear candidate the folder opens straight into the
+  editor. With several it asks which one and remembers your answer. A folder
+  without one opens anyway, and you can pick Set as main in the file tree
+  later.
+- A folder you open is restricted until you trust it. Git, the terminal,
+  agents and shell escape stay off, and a banner offers to trust the folder
+  or the folder it sits in.
+- You can open folders from outside the app. On macOS, drop a folder on the
+  Dock icon or use Open in Oleafly in Finder. It is in the Services menu
+  right away and under Quick Actions once you turn it on there. On Windows,
+  right-click a folder, or the empty space inside one, and choose Open with
+  Oleafly (under Show more options on Windows 11). On Linux, Dolphin and
+  Nemo get an entry, and Settings can add one for Nautilus. In a terminal,
+  `oleafly open <folder>` or `oleafly .` opens the folder. Settings > System
+  integration turns each of these on or off.
+- The library lists opened folders next to your projects, marked External.
+  A card says when its folder is missing, disconnected or can't be read, and
+  Locate helps you find it again. Copy into library makes a copy you own,
+  and Remove from Oleafly leaves the files where they are. Advanced filters
+  has a Location filter for projects in Oleafly or external ones.
+- A read-only folder opens for reading and compiling. Editing is switched
+  off, and a change that can't be saved says so in one sentence instead of
+  showing the system's error.
+
+### Changed
+
+- On Linux the app's program is now `oleafly-desktop`, and `oleafly` is the
+  command-line tool. The .deb and .rpm packages install both. With those
+  packages, typing `oleafly` on its own still opens the app, so existing
+  launchers keep working, and so does the restart after this update.
+- The update window follows your accent colour and theme, drops the
+  separate hero banner, and keeps everything on one scrolling page. If an
+  update fails, Try again retries it from the window.
+- Notifications only appear for something you just did, and only once.
+  Work that runs on its own, such as outline and index updates, the checks
+  after you import a project, auto compile, language servers, downloads,
+  checkpoints and proofreading, no longer pops up messages. Actions whose
+  result you can already see, such as copying a citation, renaming or
+  importing a project, or pasting an image, no longer confirm it with a
+  message, and the copy buttons in the equation and reference tools say
+  Copied instead. A message that repeats updates in place instead of
+  stacking, and no more than four show at a time. A failed autosave or
+  checkpoint still warns you, once per project. When an automatic compile
+  fails for a reason you can fix, the preview shows the fix as a button, or
+  the toolbar does when the preview is hidden.
+- Setting up the language service is no longer a pop-up. Project info shows
+  a Set up button, and a dot on its toolbar button tells you setup is
+  waiting.
+- The offer to install a project's pinned TeX packages now appears when a
+  compile fails for lack of them, instead of every time the project opens.
+- When a compile cannot download the TeX packages a document needs, for
+  example while you are offline, the preview says so, and Oleafly compiles
+  again by itself once the connection comes back. It used to show an error
+  with a Compile again button and wait for you to press it.
+- Spelling and grammar checks now start at `\begin{document}`. Words in the
+  preamble, where a document sets up its packages and macros, are no longer
+  flagged.
+- The library is sorted by activity: the last time you opened a project or
+  the last time its files changed, whichever is newer. The separate Recent
+  row is gone.
+
+### Fixed
+
+- Spell check works for languages other than English. Words with accented
+  or other non-English letters, such as Czech "papíru" or German "Größe", were
+  split at those letters, and each piece was marked as a mistake. Choosing a
+  suggestion then mangled the word. Dictionaries whose suggestions are slow to
+  compute, such as Czech, French or Greek, no longer stop with "Offline
+  proofreading timed out"; suggestions that take longer now load when you
+  open the card (#203).
+- Grammar checking only runs on English documents. With a Czech or German
+  spelling dictionary it used to flag correct text, such as the Czech word
+  "a", as grammar mistakes. Settings and Project info now say so.
+- Changing a project's spell-check language in Project info takes effect at
+  once. Removing a downloaded dictionary switches the projects that used it
+  back to your app language, and a project whose dictionary is missing shows
+  "Not checked" instead of retrying in the background.
+- Words written with LaTeX accents, such as `Kate\v{r}ina`, are checked as
+  whole words. File paths and options in commands such as `\includesvg` and
+  `\svgsetup` are no longer spell-checked.
+- A file changed on disk by an agent, the terminal or another editor is no
+  longer overwritten by the copy open in Oleafly. You are asked to reload it
+  or keep your version. Open files are saved before an agent starts and
+  reloaded when it finishes.
+- Switching between files keeps each file's undo history, cursor and scroll
+  position, and a change made to the open file by an agent or git no longer
+  moves the cursor to the top.
+- Files with Windows line endings (CRLF) keep them when saved. Files saved in
+  an older encoding, such as Windows-1250, say why they cannot be opened
+  instead of doing nothing.
+- Typing during a git pull or restore no longer undoes the pulled changes.
+- Compile errors in files included with `\input{folder/file}` point at that
+  file, and wrapped warnings about undefined references and citations keep
+  their line numbers. Clicking in the PDF finds the right file when two files
+  share a name.
+- Typst labels and references with accented or non-Latin names, such as
+  `<úvod>`, are recognised. Markdown heading links follow Pandoc's rules for
+  headings with accents or the same title.
+- Editing in Markdown Visual mode no longer rewrites the rest of the file.
+  Comments, citations and footnotes you did not touch are saved as they were.
+- Word counts include Chinese, Japanese, Cyrillic, Greek and other scripts,
+  and Project info agrees with the word count window. File paths and
+  options inside commands no longer count as words.
+- Adding a word to the dictionary keeps Hindi vowel signs and Persian
+  joiners. Typing `'` or `"` in LaTeX no longer inserts a second quote, and
+  citation keys for new entries spell accented names with plain letters
+  (Novák becomes `novak`).
+- Going to a line in a long document, from the outline, a search result,
+  a compile error or the PDF, now puts that line in the middle of the
+  editor. It used to land up to a few rows off, and in a long book the line
+  numbers next to it could end up shifted from their lines.
+- The Mermaid to LaTeX converter now produces an image for every diagram
+  it cannot turn into TikZ. Class, state, ER, requirement, mindmap, kanban,
+  block and journey diagrams, and flowcharts with subgraphs, used to fail
+  with a canvas error. The images are sharper too, about 2,000 pixels on the
+  long side, and labels keep their bold, italics, colours, subscripts and
+  superscripts.
+- A compile that stops on a broken image now says which image and what is
+  wrong with it, such as an empty or cut-off file or a web page saved with a
+  .pdf name, and how to fix it. Before, Tectonic could stop with only a
+  libpng error and no file name. This works in the app and in the `oleafly`
+  command-line tool.
+- Old copies of Biber no longer pile up after an update. Each Biber version
+  unpacks into its own folder, and a copy that no Biber on your computer
+  uses any more is removed after 7 days. That cleanup runs in the
+  background when Oleafly starts, never during a compile.
+- The Windows installer carries the Oleafly icon. The downloaded
+  `-setup.exe` used to show the generic installer icon in Explorer, in the
+  browser download list and on the permission prompt, because the icon for
+  the installer is configured separately from the one for the app itself and
+  had never been set. The installed app and the `.msi` were always correct.
+  The installer's file details now also name the publisher, the copyright and
+  the Oleafly website, and those show up in Add or remove programs.
+- `%novalidate` now quiets the project diagnostics as well as the LaTeX
+  checks. In 0.4.2 an environment opened inside a `%begin novalidate`
+  region, or anywhere in a file marked `%novalidate`, was still reported as
+  unclosed a moment after the editor had accepted it.
+- The end of an assistant reply no longer goes missing. The last few words
+  could reach the chat after the app had already marked the turn finished,
+  which left a turn that said it had worked through its steps and showed no
+  answer.
+- Opening Settings > Skills no longer freezes the app for a few seconds on
+  Windows. Working out which of your agents can share your skills ran on the
+  thread that draws the window.
+- Git commands that print a great deal, such as a diff of a large tracked
+  file, keep the first 64 MiB of output instead of failing outright.
+  Commands that go through every file of a large project, such as staging,
+  committing, switching branches, merging and stashing, now get ten minutes
+  before Oleafly gives up on them, up from two, because antivirus software
+  that scans every file can make them slow without anything being wrong.
+- A biblatex bibliography no longer makes the first compile wait for Biber
+  to unpack itself again. Biber expands to about 250 MB the first time it
+  runs, which takes 10 to 20 seconds, and it used to do that in the system
+  temp folder, so it started over whenever that folder was cleaned, which on
+  Linux usually means every restart. It now unpacks once into Oleafly's data
+  folder and reuses it.
+- Update checks and downloads use the proxy set in Windows or macOS settings,
+  so updates work on networks that require one. If the Windows installer
+  cannot be started, the update window now shows the error. Before, Oleafly
+  restarted as if it had updated and came back on the old version.
+- If an update fails to download or install from Settings or About, the
+  error and the Try again button stay on screen. A progress update that
+  arrived late used to switch the checker back to "Installing…" with a full
+  bar and hide the error.
+- Compiling while a project's document engine is still loading now waits
+  and compiles as soon as the engine is ready. It used to stop with
+  "Compile is disabled until the document engine is loaded."
+- The compile log no longer shows the same LaTeX or package error twice,
+  and Tectonic's own output, which is added to the end of a failed
+  compile's log, is no longer counted as more errors. `! LaTeX Error`
+  messages now carry their line number, and an error printed straight after
+  an Info line is no longer merged into it and lost.
+- Error marks in the editor and Go to PDF pick the right file when two
+  files share a name or macOS stores a file name with decomposed accents.
+  Clicking PDF text that comes from a file outside the project no longer
+  jumps to an unrelated line in the file you have open.
+- Clicking a word in the PDF selects the whole word in the source in Hindi,
+  Thai, Hebrew with vowel points, Persian, and text with decomposed
+  accents. It used to select part of the word, or part of an earlier one.
+- Find and replace with Preserve case on keeps the replacement as you typed
+  it when the match has no upper or lower case, such as Chinese, Hebrew or
+  a number. It used to lowercase it. Replace no longer just moves to the
+  next match in text with decomposed accents or ligatures, and `\n` and
+  `\t` in the replacement insert a line break and a tab instead of the
+  typed characters.
+- In Emacs mode, `C-x C-l` lowercases the selected region. It used to
+  uppercase it, like `C-x C-u`.
+- The inline suggestion completes reference and citation keys that contain
+  `:`, `-` or accented letters, such as `fig:results-plot` or `úvod`.
+  Before, it looked only at the part after the last such character and
+  suggested the wrong key or nothing.
+- Citation completion and bibliography summaries show names and titles
+  written with LaTeX accents as letters, such as Novák instead of
+  `Nov{\'a}k`, and searching for "novak" finds them. `@string`, `@preamble`
+  and `@comment` are no longer offered as citation keys.
+- Commands named with non-English letters, such as `\výsledek`, which
+  XeLaTeX and LuaLaTeX allow, are no longer reported as malformed. The
+  outline, the index and completion read the whole name.
+- The outline and the breadcrumb show section titles written with LaTeX
+  accents as letters, so `\'Uvod` reads Úvod and `Stra\ss e` reads Straße.
+  The breadcrumb also shows `\&` and `\%` as & and %.
+- `\input`, `\includegraphics` and Typst image paths typed with accents
+  find files whose names macOS stores with decomposed accents. Completion
+  of labels, citation keys and heading links works for keys with combining
+  marks, such as Hindi or Hebrew ones.
+- In Typst, a URL such as `https://typst.app` is no longer read as the
+  start of a `//` comment. The rest of the line used to turn grey, skip
+  spell check and hide any label on it. Escaped characters such as `\$` and
+  `\@` show as plain text instead of starting maths or a reference.
+- Spell check in Markdown skips Pandoc attributes, such as the
+  `{.underline}` the toolbar adds, heading ids like `{#sec:intro}`,
+  `{width=80%}` and `::: {.note}` fences. E-mail addresses with accented
+  letters are skipped in every format, and Markdown link and image paths
+  written with `%20`-style escapes point at the right file.
+- English spell check no longer marks `students'` as a mistake because of
+  the apostrophe at the end, or a word in TeX quotes such as
+  ``` ``word'' ```. Words typed with a curly apostrophe, such as don’t or
+  Italian dell’anno, are accepted.
+- Pasting from Word or a web page into a LaTeX file keeps non-breaking
+  spaces as `~`, as in Czech `v~místě` or French `«~oui~»`. They used to
+  become plain spaces. Empty filler paragraphs are dropped.
+- Images you paste or drop in get file names and figure labels spelled with
+  plain letters, so `údolí hora.png` is saved as `udoli-hora.png`, and
+  `řeka.png` gets the label `fig:reka` instead of `fig:eka`. An image named
+  in a script with no Latin spelling, such as Cyrillic or Chinese, gets a
+  name with the date and time.
+- A figure pasted in Markdown Visual mode is saved as a Markdown image,
+  `![caption](path)`. It used to be written into the file as HTML.
+- In Markdown Visual mode, the tooltip on a misspelled word and the labels
+  read by screen readers use the interface language. They were always in
+  English.
+- When you import a document as a Markdown or Typst project, the notice
+  after the conversion names that format. It always said LaTeX, whatever
+  you chose.
+- In Settings > Downloads, a font or template pack that is downloading
+  keeps its progress when you close and reopen Settings, and a second
+  download cannot start until it finishes. A failed download or removal
+  says what failed in a plain sentence instead of showing the raw error.
+- Clicking twice no longer runs an action twice. Create project and Refine
+  with AI in PDF import, Fork in the Library, and saving a diagram as a new
+  project could each make two projects. Clearing the Recycle Bin or
+  deleting all projects in Settings could start again after you closed and
+  reopened Settings.
+- In the assistant's research results, Open source only appears when the
+  result has a link to open. It used to appear on every result and show an
+  error when there was no link.
+- Compiling from a file with `% !TeX root = thesis.tex` failed with "The
+  main document changed". It now builds the file the comment names.
+- Markdown to PDF on Windows no longer leaves a `media-...` folder in the
+  project when the Windows temp folder has a shortened name, such as
+  `C:\Users\JOHNSM~1\AppData\Local\Temp`.
+- Listing projects, drawing thumbnails and exporting no longer create an
+  empty `.oleafly/build` folder in projects that were never compiled. One
+  unreadable subfolder no longer empties the file tree.
+- Opening Oleafly while it is already running brings the open window
+  forward instead of starting a second copy.
+- If the interface crashes, you can still close the window.
+
+### Security
+
+- Updated prosemirror-view, the editing library behind Markdown Visual
+  mode, from 1.42.2 to 1.42.3. It fixes a security advisory about crafted
+  HTML pasted into the editor (GHSA-c8x8-7fp4-3x9w).
+- The GitHub token is only sent to github.com. Git used to offer it to any
+  HTTPS host a repository pointed at.
+- Linking a GitHub repository no longer replaces an existing remote without
+  asking, and Oleafly no longer creates a repository inside another one.
+- Background Git reads no longer run programs that a repository's own
+  configuration names, and the LaTeX language server no longer runs a
+  project's `.latexmkrc` when it starts.
+
+## [0.4.2] - 2026-09-20
+
+### Added
+
+- Source Control brings everyday Git work into one panel: staged and unstaged
+  files, file and bulk actions, commit title and description fields, amend,
+  push and sync choices, stash and apply, branch and remote actions, a commit
+  graph that can restore the project files to any earlier version, and merge
+  conflict resolution. Saved checkpoints remain in Versioning.
+- Explorer stacks the file tree, Outline, and Structure into collapsible,
+  vertically resizable sections. Each tree can expand or collapse in one
+  click, and the layout is remembered between visits.
+- The LaTeX editor closes sized math delimiters as you type them. A `(` after
+  `\left` brings its `\right)`, and the `\bigl`, `\Bigl`, `\biggl`,
+  `\Biggl` and symmetric `\big` families behave the same way. Autocomplete
+  offers the named delimiters too, so picking `\left\langle` writes
+  `\right\rangle` with it. `\middle` and `\bigm` stay unpaired, because a
+  separator has no partner, and so does a lone `\big|`. Backspace on an empty
+  pair clears both sides. Typing the closing glyph steps over the closer the
+  editor wrote, an inner `(a+b)` keeps its own parenthesis, and spelling out
+  `\right)` yourself replaces the pending closer instead of doubling it.
+- Environments that take arguments now complete with them, so
+  `\begin{alignat}` arrives as `\begin{alignat}{2}`. The same goes for
+  `array`, `tabularx`, `minipage`, `thebibliography`, `list`, `picture` and
+  several others.
+- Visual mode for LaTeX now runs inside the source editor. Headings, math,
+  footnotes, theorem-like environments, coloured text, lists, quotes,
+  citations, figures and tables render in place, and the markup for whatever
+  the cursor is in comes back as source so you can edit it there. The `.tex`
+  file is the only copy, so line numbers, folding, find and replace,
+  spelling, grammar and compile diagnostics keep working, and every toolbar
+  action writes plain LaTeX in either mode.
+- The preamble collapses into a bar at the top of the document that expands
+  in place, `\end{document}` becomes an end-of-document bar, and a breadcrumb
+  above the editor names the file and the sections around the cursor. Click a
+  crumb to jump to that heading.
+- Tables render as a grid. Select a cell and a toolbar appears above it for
+  rows, columns, alignment, border styles including booktabs, captions,
+  labels, header rows and merged cells.
+- The math preview shows the rendered equation the cursor is in, in both
+  modes. It can be hidden until you leave the equation, or switched off in
+  Settings > Appearance > Editor.
+- Paste formatted text or an image into either mode. Rich text becomes
+  LaTeX; an image is saved into the project and inserted as a figure.
+- Insert figure opens a dialog to choose or import an image and set its
+  width, caption and label, and the edit button on a rendered image reopens
+  it to swap the file or change the width.
+- BibTeX files now edit like the rest of the project. Typing `@` at the start
+  of a line offers the entry types and writes the whole entry out, a line per
+  required field, with the caret in the key. Field names complete from the
+  fields that entry type takes. The checks run while you type rather than
+  waiting for the project index, so a missing required field, an unknown
+  entry type, a repeated field or a year that is not four digits shows up
+  straight away. `\bibliographystyle{` completes the usual styles, including
+  `plain`, `unsrt`, `plainnat`, `IEEEtran` and the REVTeX families.
+- Generated or hand-tuned source can opt out of the syntax check.
+  `%novalidate` alone on a comment line silences the LaTeX check for the
+  file, and `%begin novalidate` with `%end novalidate` silences a region: the
+  text inside is not read, so an environment opened in there is never
+  reported as unclosed. `.bib` files use `%%novalidate` for the same thing.
+  Compile errors, spelling and grammar checking are untouched.
+- The source editor can run Emacs keybindings as well as Vim. Settings >
+  Appearance > Editor now offers Default, Vim or Emacs. In Emacs mode `C-s`
+  and `C-r` open the search panel, `C-x C-s` saves, `C-a` and `C-e` move to
+  the ends of the visual line, and `C-k` kills to the end of it.
+- Editor appearance also has tab size (2, 4 or 8), line height (compact,
+  normal or wide), and a switch for wrapping long lines.
+- Case change, duplicate line or selection, delete line, add cursor above or
+  below, go to line and toggle comment now have default keys. The case,
+  duplicate and delete commands are in the command palette too.
+- Settings > Shortcuts > Editor lets you remap those editor keys. Record a new
+  chord, clear one with Backspace, reset a row, or reset the section. A chord
+  an application shortcut already owns, or one the operating system reserves,
+  is refused with the reason. The shortcut reference lists whatever you set.
+- Spell checking in more than sixty languages. Five packs still ship with the
+  app; picking any other language downloads it once, checks it against its
+  published checksum, and keeps it so it works offline afterwards.
+- A spell-check language per project. Set it in the Project info panel to
+  override the app-wide dictionary for one project. The choice is stored with
+  the project and survives reopening.
+- A Dictionaries tab under Settings > Downloads: what you have downloaded,
+  how much space it uses, and a way to remove it.
+- The interface is available in nineteen more languages: German, French,
+  Spanish, Italian, Dutch, Brazilian Portuguese, Polish, Russian, Ukrainian,
+  Turkish, Czech, Danish, Swedish, Norwegian Bokmål, Finnish, Romanian,
+  Japanese, Korean and Traditional Chinese. Pick one under Settings > General,
+  or leave the setting on the system language. Plural forms follow each
+  language's own rules, and the installer speaks the same languages.
+- Join our Discord at the bottom of the Settings sidebar, and a Discord row in
+  Help & About and the About window that shows how many community members are
+  online. The count is fetched only while those two views are open, and never
+  in offline mode.
+- Markdown files have a Both view beside Code and Visual. Stacked puts the
+  preview below the source, Split puts it alongside, and each project
+  remembers the arrangement and where the divider sits.
+- Projects reopen the way you left them: the view, sidebar and split sizes,
+  whether the assistant is open, the detached preview's size and position, and
+  your place in the PDF.
+
+### Changed
+
+- Community in Help & About is now Discord and X, and it sits above the
+  citation card. Questions, bug reports and ideas go to Discord, so the GitHub
+  Discussions and Issues rows are gone. Report a crash still opens a GitHub
+  issue prefilled with the recent log.
+- Vim mode now takes priority over regular editor shortcuts, shows whether the
+  editor is in Normal or Insert mode, keeps Tab available for moving focus in
+  Normal mode, and supports `:w` for saving.
+- Source editor lines and Outline entries have more room to breathe. Panel
+  notices now use the same understated icon and in-app tooltip treatment as
+  the rest of the workspace.
+- Checking for local agents now shows progress immediately, keeps the current
+  list in place during a refresh, and explains empty or failed checks. The
+  citation fallback dialog is also wider, so BibTeX is easier to read.
+- The spelling dictionary list groups languages by name and shows which are
+  ready and which still need a download.
+- The tour picker lists Getting started and Your workspace only. The Research
+  workspace, Settings, AI Assistant and Diagram Composer tours are switched
+  off for now.
+- Focus rings and outlines are gone from every control in the app. Focus and
+  selection show as a background tint or a border colour instead.
+- The visual editors for LaTeX and Markdown are no longer an experiment, and
+  their switch in Settings is gone. New projects still open in Source, and a
+  project you left in Visual stays there.
+- The toolbar keeps Source, Split and PDF centered, clear of the macOS window
+  buttons and the Windows caption buttons, and shortens the project name
+  before it runs into them. As the window narrows, actions move into a More
+  actions menu one at a time, while Terminal and the assistant stay put.
+- The detached preview window has its own Recompile button, compiles your
+  unsaved edits, and keeps the logs and PDF controls until you close or dock
+  it.
+- Switching projects closes the terminal.
+- Explorer, Outline and Structure take less room and flicker less. Hidden
+  actions no longer reserve space in the section headers, the empty Outline
+  message stays inside its pane, and Structure keeps showing the current tree
+  while it refreshes in the background, with no loading message or
+  notifications.
+
+### Fixed
+
+- Files Oleafly manages are read-only in the editor: `project.json` at the
+  project root and anything under `.git` or `.oleafly`. A notice above the
+  text says why. Editing `project.json` used to leave a file that could not be
+  saved, so going Home or opening another project stopped at "one or more
+  files could not be saved" with no file named and no way past it. When a save
+  still fails on the way out, the dialog now names each file with the reason,
+  brings the first one to the front, and offers Stay or Discard changes and
+  leave. The quit dialog lists the same files.
+
+- Picking a brace delimiter from autocomplete wrote invalid LaTeX. `\left\{`
+  came out as `\left{`, and the backslash went missing from every `\bigl\{`
+  and `\Biggl\{` suggestion as well.
+- ISBN lookups keep working when OpenLibrary's books endpoint is unavailable,
+  by reading the edition record and a search hit instead. Author names from
+  OpenLibrary now land in BibTeX as written, so `Ian Goodfellow` no longer
+  becomes `Ian, G.`.
+- Ctrl-/ in the source editor used to toggle the comment and open the
+  shortcut reference at once. It now only toggles the comment; anywhere else
+  it still opens the reference.
+- The toolbar no longer overlaps itself in small windows or with larger
+  interface text, and preview controls that move into the menu no longer cover
+  the Logs button. A detached preview keeps its controls while it starts up.
+- Zooming a scrolled PDF no longer re-renders every page on each step. Pages
+  stretch while the zoom changes and sharpen once it settles, so a pinch stays
+  smooth.
+- Visual table edits preserve cell text when Tab adds a row and keep line
+  breaks inside LaTeX command arguments.
+- Applying a stash reloads changed files even if Git cannot restore an
+  untracked file. The error remains visible.
+- A delayed spelling-language response no longer changes the language of
+  another project opened while the request was pending.
+- Visual table cells keep Japanese and Chinese IME composition active until
+  the text is confirmed.
+- Editor shortcut recording detects equivalent Ctrl bindings on Windows and
+  accepts function keys without Ctrl or Meta.
+- Figure previews resolve differently capitalized paths when the project
+  filesystem supports them.
+
+## [0.4.1] - 2026-09-12
+
+### Added
+
+- Tools now includes a reference workspace for building citations and full
+  bibliographies. It formats APA, MLA, Chicago, IEEE, Harvard, Vancouver, AMA,
+  and ACS styles on the device, accepts structured details or BibTeX, compares
+  styles side by side, validates entries, and saves `.bib` files without
+  creating a project. DOI, arXiv, ISBN, and PubMed metadata lookups use their
+  public catalogs when online; manual editing and formatting remain available
+  offline. Find Citations brings the existing multi-index search and document
+  scan into the same section.
+- Two-pane tools now have a draggable, keyboard-accessible divider. Each tool
+  remembers its desktop layout, while narrow windows continue to stack the
+  panes for easier reading.
+- The interface is available in Simplified Chinese. Settings > General gets a
+  Language setting (System default, English, 简体中文). Changing it applies
+  right away in every window, including the native menu and dialogs, with no
+  restart. Document content, spellcheck and proofreading settings are
+  unaffected.
+- Tools now opens as a full page, with 22 converters grouped alongside the
+  existing research and writing tools. Each converter is also available from
+  the command palette. Ad hoc conversions show the result immediately, with
+  copy or download actions and a project option only where the result can be
+  edited as a document.
+- Local converters now cover LaTeX, Typst, Markdown, HTML, Word, spreadsheets,
+  PDFs, images, equations, Mermaid diagrams, and saved arXiv source archives.
+  Pandoc ships with the desktop app, while image and scanned-PDF transcription
+  uses a vision model in Ollama. Entering an arXiv ID is the one converter path
+  that needs a network connection; a saved source archive works offline. The
+  detected main LaTeX file is shown with syntax highlighting.
+- Typing `$`, `\(` or `\[` in the source editor inserts the closing
+  delimiter. Typing `$` again at the end of a formula steps over it, brackets
+  pair inside inline math, and an empty `$$` becomes display math. Completing
+  an environment inserts the matching `\end`, a list starts with `\item`, and
+  figure and table skeletons are offered. Enter at the end of an unclosed
+  `\begin` line closes the environment. Enter on an item continues the list,
+  including description labels and nested lists, and Shift+Enter gives a plain
+  newline. Two toggles in Settings control the math and environment behaviour
+  under the existing auto-close switch.
+- Grammar diagnostics show Harper's own message and rule name. The card lists
+  its actions as icon rows: Ignore in this project, Ignore everywhere, Ignore
+  for now, and Turn off rule for grammar findings. Rules that misfire on
+  academic LaTeX are off by default. Settings lists the disabled rules and the
+  project's suppressions and lets you turn any rule back on.
+- Every accessibility finding in Preflight cites the standard it is measured
+  against: PDF/UA-1, PDF/UA-2, Matterhorn and WCAG 2.2. The compiled PDF is
+  checked for the XMP title, DisplayDocTitle, the Suspects flag, untagged
+  content, link descriptions and a PDF/UA claim the file does not meet. The
+  Accessibility card reports how many machine-checkable PDF/UA-1 rules it
+  verified and says this is a subset check, not a conformance statement.
+  Accessible export preparation is offered only when the LaTeX Project's
+  tagging data says the document class and packages can be tagged.
+- When a compile fails on the built-in engine, the diagnostic names the cause:
+  a class that forces hyperref's pdftex driver, an EPS image, a style file the
+  bundle does not carry, or a package download that failed. The driver and
+  EPS cases offer a switch to pdfLaTeX on system TeX with a recompile, the
+  missing package offers that switch followed by the install, and the failed
+  download offers a retry.
+- The package list in Settings shows packages installed in your personal TeX
+  tree next to the system ones.
+- Settings, Help & About shows a ready-to-copy BibTeX entry for citing Oleafly
+  in a paper, with a copy button. The README carries the same entry in every
+  language, and CITATION.cff is current, so GitHub's Cite this repository
+  button matches.
+- A conversion registry now drives the Import and Export menus. Word, Markdown, HTML, and
+  Typst files can be imported as LaTeX, Markdown, or Typst projects; LaTeX and Markdown
+  projects export to Typst; Typst projects export to Word, HTML, Markdown, and LaTeX. The
+  full route table is generated into docs/conversion-matrix.md with
+  `pnpm gen:conversion-matrix`.
+- HTML exports carry MathML equations, and Preflight now suggests exporting an HTML copy
+  when a document contains math, since screen readers need MathML to read equations
+  reliably.
+- Equations can be saved as SVG or PNG images from the editor context menu and the
+  equation tool. MathJax renders them locally; no content leaves the machine.
+- Spreadsheets import as tables. A CSV, TSV, or XLSX file becomes a booktabs LaTeX table
+  or a Typst table, with every LaTeX- or Typst-special character escaped, inserted at the
+  cursor or copied to the clipboard. Closing during a read leaves the picker ready
+  when reopened, and a successful clipboard retry clears the previous error.
+- The reference library gained a cleaner. Preview citation-key changes and DOI
+  duplicates whose fields can all be preserved. Similar titles and conflicting
+  metadata stay in the library for review. Applying updates supported citations
+  and bibliography links, checks that the saved files still match the preview,
+  and backs up the originals before writing. Comments and BibTeX string definitions
+  are preserved; large previews show the first 500 lines of each version. Nested
+  source files are supported on Windows as well as macOS and Linux.
+- Add citation recognizes ISBNs (looked up on OpenLibrary) and PubMed ids (NCBI), alongside
+  DOIs, arXiv ids, and title searches. An arXiv paper's LaTeX source can be imported as a
+  new project from its id.
+- Statistics calculators for p-values, sample sizes, and confidence intervals are in the
+  Tools panel, computed locally. Proportion intervals use Wilson's method, so zero
+  successes still produce a useful interval. Editing inputs clears the previous result.
+- Statistics, Symbols, Writing Generators, table import, and reference cleanup
+  use the LaTeX Preview layout, with separate input and preview panes. Statistics
+  can copy a labeled result report. Symbols previews the selected command and
+  keeps the project open for insertion at the cursor.
+- Writing generators for abstracts, summaries, paraphrasing, and thesis outlines hand a
+  grounded prompt to the assistant, which reads the open document and is told not to add
+  claims the draft does not contain. Review the prompt and add instructions before
+  generating. Opening the tool keeps the project and editor selection available;
+  provider setup opens above the tool when needed.
+- Settings, Citation Search has a field for an OpenAlex API key. OpenAlex made keys
+  mandatory in February 2026; without one, searches still work but from a small shared
+  daily pool.
+
+### Fixed
+
+- Grammar checking no longer stays off for the rest of a session after Harper
+  fails on one sentence. The checker is rebuilt on the next pass and the
+  failure is written to the console once. The BoringWords rule is switched
+  off and removed from Settings until Harper fixes the crash it causes on
+  common words such as "very". The toast about a partial proofreading pass is
+  gone; the Project info panel still shows what each pass found.
+- Table import reads only the spreadsheet chosen in the app's own file dialog,
+  and creating a project from a conversion no longer blocks other requests
+  while large files are written.
+- Saved arXiv sources that contain one gzip-compressed TeX file now open in the
+  converter instead of being rejected as a damaged tar archive.
+- Importing a reference library, or inserting a citation into a project
+  without a bibliography, shows the new `.bib` file in the file tree and the
+  Citations panel right away instead of after reopening the project.
+- Bibliography files declared with `\addbibresource` or `\bibliography`
+  resolve the way TeX and Biber resolve them, and a declaration that points at
+  a missing file is reported on that line.
+- A stale bibliography no longer disables the pinned Biber. The compile reruns
+  Biber whenever the engine did not write the `.bbl` itself, and Biber's own
+  messages, including a `.bib` file it could not find, appear in the compile
+  log and the diagnostics.
+- Pasting LaTeX no longer paints a document-wide "Not in dictionary"
+  underline. Readability rules that trip on masked markup are off, findings
+  that cross masked markup are dropped, and Ignore always does something.
+- On a TeX Live one release behind the package repository, package searches
+  read the local database first and say when a remote lookup needs a newer
+  TeX Live. Installs into a system tree you cannot write to fall back to your
+  personal tree, and a failed install shows the installer's own message.
+- The CLI bridge confirmation dialog appears above Settings and shows npm's
+  error text when an install fails.
+- System TeX compiles run with TeX Live's restricted shell escape, so
+  templates that convert EPS figures compile without granting full shell
+  access.
+- Imports keep the selected file and show errors in the dialog so failed attempts can
+  be retried. The library's Import menu also accepts arXiv links.
+- Document exports save pending edits first and stop if the open project changes.
+  Export destinations inside the source project are rejected to protect its files.
+
+## [0.4.0] - 2026-09-07
+
+Before updating from 0.3.13, save your work and close any open projects. The
+safer update workflow in this release takes effect after 0.4.0 is installed.
+
+### Added
+
+- An agentic assistant that can inspect project files, make edits, run approved
+  commands, and delegate work to subagents. Approval modes control which actions
+  need your consent.
+- Plan mode lets you review and revise a plan before the assistant starts work.
+  Step status stays visible during the run, followed by a completion summary.
+- Saved Checkpoints capture changed project files after a successful compile,
+  in the background and separately from Git. The Versioning window brings Git
+  History and Saved Checkpoints together, with file inspection, restore, labels,
+  deletion, storage details, and password-encrypted history export and import.
+- A project terminal that starts when the project opens, with up to ten shell
+  sessions. Tabs can be renamed, coloured, and closed individually or in groups.
+- Model capability badges and trust states, plus a first-use tool check. Models
+  that cannot use tools remain available for ordinary chat.
+- Ollama status in Settings, with an action to start it when it is installed
+  but not running.
+- System appearance mode follows the computer's light or dark setting. The
+  appearance control uses the same choices throughout the app.
+- Separate title and description fields for Git commits, with clearer guidance
+  for connecting a remote or GitHub repository.
+
+- Settings, AI Assistant now has an editor for approvals.toml, the file
+  behind the Custom approval mode, with TOML highlighting, a plain
+  explanation of the format, the open project's id, and validation on
+  save. The tools list under Instructions is a table grouped by area
+  that says what each tool does and when it asks first.
+- A rendered figure now shows up in the chat. Every preview_figure,
+  load_image and verify_pdf_pages call keeps its image on the tool card,
+  and the final figure of a reply sits above the folded steps with a
+  Figure / TikZ toggle, Copy code, and Save to project, which writes the
+  source (or the image) under figures/ without overwriting an existing
+  file.
+- The chat composer highlights a `/skill-id` that matches an installed skill
+  and an `@path` that matches a project file or folder, and typing `@` opens a
+  fast picker over the project tree. A mentioned file travels with the
+  message as an attachment and a mentioned folder sends its listing, so the
+  assistant does not have to read them first. Both show as chips in the
+  transcript, which now keeps what you typed rather than the directive line.
+- Markdown files in any project get the Markdown toolbar with Code and Visual
+  modes, whatever engine the project compiles with.
+- Visual mode inserts real links, images and tables: the link and image
+  buttons ask for a URL or file, and the table button builds a table with a
+  header row.
+- A Markdown tab under Settings › Engines shows whether pandoc is installed
+  and can fetch it ahead of the first compile.
+- The editor settings button sits pinned at the right end of the file tab bar.
+
+- Terminal color palettes: One Dark, One Light, Dracula, Catppuccin Mocha and
+  Latte, Tokyo Night, Nord, GitHub Dark, Solarized Dark and Light, plus a
+  "Match app theme" default that follows light and dark mode.
+- Settings shortcuts where they are needed: a gear on the terminal tab strip,
+  the editor toolbar, the PDF preview toolbar and the assistant header, each
+  opening the matching settings page directly.
+
+- A bundled research skill pack for the AI assistant: an Oleafly research
+  loop that plans a project's literature, authoring, figures, review, and
+  submission work, plus vendored literature-search, writing, statistics, and
+  slide skills from Scientific Agent Skills (MIT, K-Dense Inc.). See
+  [Skills](docs/Skills.md).
+- Type `/skill-id` in the chat composer to run a skill directly for that
+  message. Every skill appears in the slash menu, on or off.
+- `read_skill_file` and `show_location` tools, so a skill can point past its
+  own instructions to a reference file it ships with, or to a spot in your
+  project and its compiled PDF.
+- A domain shelf of extra skills under Settings › AI › Skills, installed on
+  demand from `cdn.oleafly.com` and cached for offline use.
+- Skills can be turned on for a single project as well as device-wide.
+- Skills written in Oleafly can be shared with other coding agents on the
+  same computer (Claude Code, Codex, Cursor, Gemini) through a linked skills
+  folder, from a switch in Settings.
+- Skills over MCP: `list_skills`, `load_skill`, and `read_skill_file` are
+  available to any connected external client, not only the built-in
+  assistant.
+
+- A Research workspace tab in the left rail, in beta. Describe a piece of work,
+  choose the agent and model that should do it, and start from a blank task or
+  from Literature review, Evidence audit, Analysis, Manuscript revision or
+  Response to reviewers. Each task runs on its own copy of the project, so
+  nothing reaches your manuscript until you have read the result. A queued task
+  can be edited, cancelled, retried or deleted.
+- Opening a research task shows the run in order under Activity, with messages,
+  reasoning and each tool call beside its result. Review lists a diff per
+  changed file with a checkbox on each, so you apply the ones you want and
+  discard the rest. Files still waiting appear under Task outputs in the Source
+  Tree with a Review button.
+- Linked folders. Point a project at a dataset, a reading folder or an analysis
+  folder that lives elsewhere on disk and it stays where it is. Each link takes
+  a label and a role of References, Data, Analysis or Manuscript. Links are read
+  only, so Oleafly never writes to them, and the assistant can list, search and
+  read them.
+- The assistant can run on a coding agent already installed on your computer
+  instead of your own model keys, through that agent's account. A switch in its
+  header chooses between them, and the CLI Agent side is in beta. Fourteen
+  agents are in the catalog, including Claude Code, Codex CLI, Gemini CLI,
+  Cursor and OpenCode.
+- Settings, AI has an Agents tab. Each agent says whether its command line tool
+  is present, shows the path and version found, gives the command to sign in,
+  and installs what it needs in one click. You can also search the agent
+  registry or paste a definition for one Oleafly does not ship.
+- Typing @ in the chat composer lists your models and installed agents as well
+  as files. Mentioning one hands that part of the work to it, and its card
+  carries the whole answer and opens its own transcript.
+- A usage report behind the chart button in the assistant header. Pick a date
+  range, filter by project, agent, provider, model and session, and read daily
+  token use, tables per project and model, and session rows with a cost
+  estimate. The report exports to CSV, and subscription or local providers
+  count as plan use rather than API list price.
+- A per project spend limit under Settings, AI. The card shows what has been
+  spent so far, warns at 80 percent, and pauses runs once the limit is reached.
+- The Draw tab reads the TikZ in the file. Drawings created by Oleafly remain
+  editable, including those saved in 0.3.13. Imported or hand-written files
+  that Draw cannot preserve get a partial, read-only canvas preview; Code
+  remains available for editing the full source.
+- Typst files get the same formatting toolbar LaTeX and Markdown have, with
+  bold, italic, headings, lists, links, images, math and search.
+- An in app browser, off by default under Settings, Experimentation. Turning it
+  on adds the browser and lets the assistant click and type in it. You can
+  choose the search engine and home page, and import cookies from a browser you
+  are already signed in to.
+- Chat history is searchable by title and message text.
+- Reset to defaults, per settings section, so one area can be restored without
+  touching the rest.
+
+### Changed
+
+- New projects initialize a Git repository in the background by default, with
+  a local commit identity ready to use. This can be turned off in Settings;
+  commits remain under your control.
+- Project source reads, document statistics, and assistant context retrieval
+  use fewer calls to the native backend. Bibliography indexing does less work
+  up front, and word diffs handle large changes more efficiently.
+- Split diffs have a visible, draggable divider. PDF preview opens at fit to
+  width, and the editor's fold gutter takes less space.
+- Dock buttons and the References panel use shared layout controls. The toolbar
+  shows the active appearance setting.
+- Newly discovered skills are enabled when first found.
+
+- Typing a slash word that matches no command or skill no longer shows an
+  empty "No matching commands" menu; the text is sent as written.
+- The terminal renders Nerd Font icons and emoji correctly: Powerlevel10k,
+  Starship, eza and similar tools line up, whichever Nerd Font is installed.
+  Shells start with truecolor and a UTF-8 locale advertised, and busy output is
+  drawn on the GPU when available.
+
+- No limit on how many skills can be turned on at once.
+- `load_skill` now returns a skill's absolute folder path and its file list
+  along with its instructions, so a skill can point the assistant at its own
+  reference files and scripts instead of describing them in prose.
+- A message steered into a running turn stays in the conversation as its own
+  "Steered" entry, and the reply to it starts a new message instead of running
+  into whatever came before, so the next turn sees it too.
+- The Figure button is gone. Ask for a diagram in the ordinary chat instead and
+  the assistant draws it, looks at the render, and inserts it at your cursor.
+  This works in any LaTeX project whose engine can compile a figure by itself.
+
+- New project asks how the work begins before anything else, with three cards:
+  a research project, a manuscript you already have, or a template. Choosing a
+  research project previews the files and the first task before writing
+  anything. Importing has its own dialog, with local sources kept apart from
+  GitHub.
+- Tool calls and reasoning in the chat are plain rows rather than boxes, with
+  the output under a left rail and an Approved or Rejected badge once you have
+  decided. Research task activity uses the same rows.
+- Skills turned on for the device are available to research tasks and to agents
+  connected over MCP, unless a project turns them off.
+- The MCP import button says what it reads, the server definitions already on
+  this machine, and an empty server list explains how to add one.
+
+### Removed
+
+- The six built-in one-paragraph skills research-authoring, research-review,
+  research-citation, research-publish, conduct-research, and ai-figure.
+  What they covered is now part of the assistant's always-on research rules
+  and the bundled skill pack, not a skill you had to remember to turn on.
+
+- Version labels in Git History. They lived in a file Oleafly maintained beside
+  the repository and took an exclusive lock to write. The tab is a plain commit
+  list now, with the commit subject as the title.
+
+### Fixed
+
+- Updated text-editing and URL-decoding dependencies to address two security
+  advisories involving untrusted attributes and malformed URLs.
+- Updates finish downloading and verifying before the main window saves your
+  files. Installation waits for active work to stop and saves to finish, including
+  on Windows, where the installer can exit the app immediately. Failed saves
+  prevent installation; stalled downloads stop with an error and a release link.
+  If installation fails, interrupted research tasks can be retried and CLI
+  agents remain available after shutdown finishes. The built-in assistant also
+  accepts new requests after a failed update. Background shutdown has its own
+  time limit, so it does not use up the time reserved for saving.
+- Concurrent update checks share their result instead of reporting a pending
+  check as “up to date”. Test and development builds skip automatic checks.
+- A large paste into a busy terminal no longer blocks the app. Pending input is
+  bounded and ordered, and shutdown keeps draining output on macOS, Windows,
+  and Linux, including when a paste is still being written. Oversized pastes
+  explain the 4 MiB limit before sending any text to the shell.
+- Windows terminals can start while hidden and close without waiting for a
+  cursor-position reply from the interface.
+- Drawings generated by 0.2.6 remain editable. Their source is upgraded only
+  when you edit them; customized source stays in a read-only preview.
+- Assistant command timeouts still apply when a command closes its output streams
+  before it finishes.
+- Files in unsupported text encodings are kept out of editable buffers. Opening
+  a legacy bibliography can no longer replace accented characters and autosave
+  the damaged text; the message explains how to prepare a UTF-8 copy. Citation
+  imports stop when an existing bibliography or document cannot be read.
+- Checkpoints preserve decomposed Unicode filenames used on macOS. Unreadable
+  files, unsupported paths, and incomplete captures produce a notice instead of
+  a checkpoint that silently omits them. If a file disappears during capture,
+  Oleafly retries the complete capture once. Normal cancellation stays quiet.
+- Terminal output is retained while its pane is hidden, and the terminal waits
+  for a visible pane before initializing its display.
+- Windows caption buttons remain visible at narrow window widths.
+- Math-preview errors stay inside the preview instead of disrupting the editor.
+- Tooltips open on keyboard focus and describe the control they belong to.
+- The appearance picker handles clicks reliably, including clicks without
+  pointer events. Model refresh stops spinning once it has finished.
+- An expired CLI-agent login now shows sign-in guidance.
+- Closing or leaving the assistant flushes its pending chat save.
+
+- Steer now on a queued message waits until the run has actually started.
+  A quick click used to fail with "The running turn could not be steered"
+  and the message went out as a separate turn once the run ended.
+- Source control lists every file inside a new folder, nested folders
+  included, instead of one folder row with an empty diff. Staging and the
+  diff view work per file, the way they do for files at the top level.
+- Approving a shell command in the chat no longer opens a second system
+  dialog asking the same question. The card in the chat is the approval;
+  project deny rules and the one time run token still apply.
+- Inserting a link, image or table in Visual mode no longer writes Markdown
+  syntax into the source behind the visual document, which produced run-on
+  text like "Column 1Column 2Column 3link text".
+- The Project Info button is hidden on Markdown files that are not the
+  project's compiled document.
+
+- The terminal tab strip no longer stays dark when the app is in light mode.
+- Long project names on library covers wrap and end with an ellipsis instead of
+  being clipped.
+- Compile log entries only show an expand chevron when there is an excerpt to
+  reveal, and the "Open" link no longer disappears when an entry is collapsed.
+
+- "Steer now" stays disabled, instead of silently doing nothing, until the
+  run it would steer has actually started.
+- While a steer request is in flight, its chip says "Waiting for a safe
+  point in the run" instead of sitting there with no feedback.
+- Steering a message into a turn that had already finished no longer shows an
+  error toast for something that worked fine: it is sent as the next turn
+  instead, and the queued message says so.
+- A "Steered" chip left behind by a stopped or failed run is cleared instead
+  of lingering as if the message had gone through.
+
+- Editing a custom provider's base URL no longer demands the API key back
+  first. The saved key stays in place, and the dialog notes when it will be
+  sent to the new address.
+
+- Leaving a project for the library no longer freezes the app on Windows.
+  Closing the project shut its shell down on the thread that draws the window.
+- The library no longer freezes while a project is busy. Listing projects waited
+  on each project's lock with no time limit, so one project saving a checkpoint
+  stopped every later action, on unrelated projects too.
+- The PDF builds when a project opens even when no editor tab holds the main
+  document. In a preview only layout, and after clicking any other file in the
+  Source Tree in split view, the preview used to sit on "Waiting to compile the
+  current revision" and never move.
+- The Getting started tour can be finished. The template step swallowed every
+  click on the template grid, leaving Skip as the only way on, and its tooltip
+  sat on top of the templates it had just asked you to choose from.
+- A dialog that has just closed no longer swallows the next click. After you
+  created a project the chooser left an invisible layer over the workspace, so
+  the first click at the editor, the tree or the toolbar went nowhere.
+- A guide shown over a dialog is usable. Its Next, Back and Skip buttons did
+  nothing while the card sat over the dialog it was describing.
+- Opening a hand written .tikz file no longer rewrites it on the way in.
+- Keystrokes typed while a terminal is still opening are held and sent once the
+  shell is live. On Windows this also fixes a terminal that started with no
+  prompt at all.
+- Dragging the terminal divider to the bottom of the window and back up reopens
+  the terminal, instead of leaving a tall empty panel with no way back.
+- Reading settings, seeding the starter personas, exporting a PDF and setting a
+  project colour no longer pause the window while they run.
+- Reopening a chat with a long reply, or switching theme with one open, no
+  longer locks the interface for a second or more.
+- A Mermaid diagram whose labels contain a line break renders instead of showing
+  "Unable to render diagram."
+- Saving one provider in Settings, AI keeps the keys of providers that changed
+  while the page was open. If the settings cannot be read, the key you typed
+  stays in the box and nothing is written.
+- The accent colour picked in Appearance survives a switch between light and
+  dark.
+- Starting a terminal or assistant process no longer leaves a project briefly
+  locked after an operation has finished.
+
+
+## [0.3.13] - 2026-08-29
+
+### Fixed
+
+- Undo and redo survive a compile on Windows. Clicking Compile took keyboard
+  focus out of the editor, and the button disabling itself for the build then
+  dropped that focus entirely, so Ctrl+Z reached nothing afterwards. Buttons in
+  the LaTeX and Markdown toolbars took focus the same way and no longer do.
+
+## [0.3.12] - 2026-08-25
+
+### Fixed
+
+- TinyTeX setup accepts the safe directory and symlink permissions in the
+  pinned release archives. On Windows it also finds TeX Live's `tlmgr.bat`, so
+  a finished download no longer falls back into the resume loop.
+
+## [0.3.11] - 2026-08-24
+
+### Added
+
+- Gemini thought summaries stream into the reasoning panel while a response is
+  active, then render as readable Markdown when the response is complete.
+
+### Changed
+
+- Supported AI model catalogs, defaults, and pricing metadata have been
+  refreshed across OpenAI, Google, Anthropic, Z.AI, Groq, DeepSeek, xAI,
+  Perplexity, and Ollama. Locally installed Ollama models are no longer hidden
+  by the bundled allow-list.
+- AI tool results and reasoning details use clearer, structured rendering in
+  the chat transcript.
+
+### Fixed
+
+- Gemini 3 tool loops preserve each function call's encrypted thought
+  signature and replay it on the exact response part required by Google's API,
+  preventing follow-up requests from failing with a 400 error.
+- Non-streaming Gemini completions exclude private thought summaries from the
+  visible answer.
+- Native project tools unwrap their MCP response envelope before returning
+  content to the model, reducing duplicated JSON and wasted context.
+- Local and loopback AI endpoints receive the longer local-model timeout even
+  when they use authentication, while remote endpoints retain the cloud
+  timeout. The frontend no longer ends a healthy silent local-model run after
+  90 seconds.
+- Provider capacity errors use a concise, actionable message in both streamed
+  and non-streamed failure paths.
+
+## [0.3.10] - 2026-08-24
+
+### Added
+
+- First-run setup now lets people choose an accent color and light or dark
+  appearance before starting the product tour. Fresh profiles start in dark
+  mode unless a preference has already been saved.
+- Help & About now brings update checks, documentation, GitHub Discussions,
+  issue reporting, social updates, and the project star link together in one
+  place.
+- The Recycle Bin can be cleared in one confirmed action.
+- AI settings includes a Skills tab that previews the upcoming feature.
+
+### Changed
+
+- The empty library uses the current Oleafly icon and product description, with
+  clear actions to create a new project or import an existing one. Redundant
+  library header controls stay hidden until a project exists.
+- Product tours have clearer copy and more reliable placement in small windows.
+  Template browsing remains scrollable during onboarding, project and AI tours
+  stay separate, and Command or Control plus Enter advances the current step.
+- PDF preview guidance now covers the screen reader, search, zoom, dark mode,
+  source sync, page controls, and export tools.
+- The Diagram Composer tour focuses the canvas and compiled preview, removes a
+  repeated interaction step, and uses a clearer file-import icon.
+
+### Fixed
+
+- Tour controls no longer clip outside the window in assistant-only layouts or
+  smaller template and settings views.
+- Required template steps can be skipped, and tour spotlights now cover the
+  complete compile control and compiled diagram preview.
+- Mascot blinking changes only the eyes, so the image no longer jumps or
+  flickers. The mascot also blinks in Help & About.
+- The About summary no longer overlaps the app icon in narrow settings windows.
+
+## [0.3.9] - 2026-08-23
+
+### Added
+
+- The project library adds a header search and can switch between book covers
+  and a compact list. It remembers the selected layout, exposes Grid or List
+  as an explicit default in Project settings, and keeps hover previews
+  available in both. List rows can also open the compiled PDF in a modal
+  without leaving the library, show where a project was forked from, and keep
+  favorite controls visible. Advanced filters cover engine, project kind,
+  favorites, PDF availability, and creation or modification date.
+- Data Storage settings report the actual size of the Oleafly data folder,
+  including project, file, image, PDF, Git history, build cache, and app-data
+  aggregates. Deleted projects now move to a Recycle Bin there, where they can
+  be restored or explicitly deleted forever. Oleafly never clears it
+  automatically. A separate danger zone can move every active project there at
+  once. GitHub setup guidance is hidden after an account is connected.
+
+### Changed
+
+- The README downloads badge now refreshes every 30 minutes instead of every
+  six hours.
+
+### Fixed
+
+- Source control now shows the repository's real current branch, including
+  custom branch names, and new projects honor Git's configured default branch.
+  When Git has no valid preference, new projects start on `main`.
+- LaTeX outline titles render escaped characters such as `\&` as readable text
+  and expand simple project-defined title macros instead of exposing raw LaTeX.
+  Outline entries also use a slightly larger font.
+- Advanced project filters close when focus moves elsewhere while remaining
+  open during select-menu interactions.
+- Oleafly Tools search now has an explicit accessible name and reliable
+  cross-platform automation.
+- WYSIWYG list formatting interactions are more reliable in Linux webviews.
+
+## [0.3.8] - 2026-08-22
+
+### Added
+
+- The document outline is back above Structure. It follows `\input` and
+  `\include`, tracks the active heading, and keeps the project-wide Structure
+  map close by without mixing the two views together.
+- Sticky scroll keeps the current LaTeX sections and environments at the top of
+  the source editor. It can be turned off from the Editor appearance settings.
+- Project info brings document and selection counts together with proofreading
+  status. For documents split across files, the totals follow the same source
+  graph as the outline.
+- Appearance settings are grouped into App, Editor, PDF Preview, and Project
+  tabs. The PDF tab includes default dark mode and PDF zoom shortcuts. The
+  preview toolbar adds a text-first screen reader view that preserves tagged
+  headings and reading order when the document provides them.
+- Project settings can hide generated files and folders from the file tree
+  using editable name and glob patterns.
+- Project cards in the library have a visible actions menu, so details, export,
+  color, fork, and delete actions no longer depend on right-clicking.
+
+### Changed
+
+- The line-number column uses less space while the sidebar is open.
+- Proofreading shows every retained finding and refreshes large result sets
+  without repeatedly rescanning the document.
+- Project import separates local and cloud sources. GitHub entries identify
+  private repositories and can be opened in the browser without importing.
+- Compiler resources, language servers, fonts, and deadline data try Oleafly's
+  verified download mirrors first, then fall back to their upstream sources.
+- Compile logs follow new output only while the view is already at the bottom,
+  and toolbar controls respond to the space available instead of moving into an
+  overflow menu too early.
+- Experimental tools that are turned off are also hidden from the omnibar.
+- Screen reader pages use the preview's main scroll area, grow to fit their
+  extracted text, and reset to the rendered PDF when the active project changes.
+
+### Fixed
+
+- Proofreading no longer freezes the app when a large set of findings changes.
+- Structure no longer repeats headings or bibliography files when local and
+  language-service results describe the same item.
+- Compiler-choice and confirmation dialogs remain clickable during compilation.
+  Quitting also stops waiting after five seconds if pending saves cannot finish.
+- The Settings sidebar scrolls when the window is too short to show every
+  section.
+
+## [0.3.7] - 2026-08-19
+
+### Added
+
+- **Preflight now covers publication submission, not only resumes and
+  accessibility.** Six independent checks inspect compile and layout quality,
+  publication requirements, ATS extraction, accessibility, references and
+  assets, and privacy for blind review. Publication rules use separate profiles
+  for general submissions, arXiv, IEEE, ACM, journals, and theses. Findings are
+  marked verified, advisory, or manual so a heuristic is never presented as a
+  proven failure. The reader view now opens from the panel header in a page-by-
+  page modal.
+- **Project import accepts ZIP, folders, Markdown, Word, and linked GitHub
+  repositories from one menu.** Markdown and Word files are converted with
+  Pandoc's full Markdown syntax, including attributes and fenced divisions,
+  before the new LaTeX project opens. Reference libraries can be imported from
+  Zotero RDF, EndNote XML, RIS, or BibTeX in the References panel.
+- **AI personas and searchable model selection.** Research Writer, Document
+  Editor, and Critical Reviewer provide useful starting points. The active
+  persona is visible in the composer and replaces the default instructions for
+  that run. Long model lists can be searched without stretching the menu.
+- **Version history has a Git timeline and editable labels.** Commit IDs can be
+  copied, labeled versions have their own view, and removing a label leaves the
+  underlying commit untouched.
+
+### Changed
+
+- **First-party OpenAI requests use the Responses API.** Tool calls replay the
+  provider's reasoning and function-call items without server-side storage.
+  OpenAI-compatible custom providers keep their declared wire format.
+- **OpenAI model discovery uses a maintained compatibility catalog.** Oleafly
+  intersects the provider's live model list with its shipped registry, which
+  keeps audio, embedding, image-only, and other incompatible endpoints out of
+  chat while still allowing a user to add a model ID explicitly.
+- Project controls, import menus, chat history, Git history, scrollbars, and
+  narrow AI composer layouts have been tightened for the desktop interface.
+- **Saving a file with no changes is now a no-op.** A clean buffer is no
+  longer rewritten to disk, which stops pointless library-thumbnail
+  refreshes and empty automatic history commits that every compile-on-open
+  used to cause. Successful compiles also record a fingerprint of what they
+  were built from (engine, main document, source hashes) as groundwork for
+  skipping unchanged recompiles in a later release.
+
+### Fixed
+
+- **Quitting can no longer lose your last edits.** Closing the window, Cmd+Q,
+  and Restart now wait for every unsaved file to reach disk before the app
+  exits, exactly like switching or closing a project. If a save fails, the app
+  stays open, shows what went wrong, and leaves the choice between Stay and
+  Quit anyway to you. The quit confirmation for a running TinyTeX install now
+  comes after this save step, so confirming it can't throw away unsaved work.
+  The separate PDF preview window still closes freely.
+- **Creating a file with a taken name now says so — on every platform.**
+  Creating a file or folder whose name is already in use gets the same
+  conflict dialog as rename, with a suggested "name (2)" alternative. Names
+  that differ only by capitalization count as taken too, because they compile
+  on Linux and then break the project on macOS and Windows. Creating never
+  replaces an existing file. Previously a duplicate name failed with no
+  visible message at all.
+- **Agent runs stay pinned to their project.** A run that outlives a project
+  switch can no longer touch the newly opened project: every tool call is
+  checked against the project the run started in and refused with a clear
+  error instead of executing there. Read-only project tools (read file, list
+  files, search) also run directly in the backend now, using the same native
+  handlers as the MCP server, so they answer without a webview round trip and
+  keep working while the window is busy.
+- **Long OpenAI agent runs no longer stop at the old 100,000-character safety
+  guard.** The aggregate budget now matches the documented per-tool limits and
+  retains the provider items needed for later tool turns.
+
+## [0.3.6] - 2026-08-09
+
+### Security
+
+- **Provider API keys no longer reach the editor process.** Every AI call now
+  runs in the Rust backend, which reads the credential itself. The app window
+  is told only that a key exists. Previously each configured key was handed to
+  the same process that parses untrusted LaTeX, BibTeX, and PDF files, so a
+  single injection there could have exposed every provider key at once.
+
+### Added
+
+- **MCP answers project tools without the app window.** Reading, writing,
+  searching, listing, creating, renaming, and deleting project files are served
+  directly by the backend, so an external MCP client is no longer blocked when
+  the window is busy. Tools that genuinely need the interface, such as figure
+  preview and PDF vision checks, still run in the app.
+- **Overleaf-style compiler choice.** The compile options menu now offers
+  pdfLaTeX, XeLaTeX, and LuaLaTeX alongside Tectonic and Auto. An explicit
+  choice pins the compiler in `project.json` and overrides source detection,
+  exactly like Overleaf's Compiler setting. Auto keeps the existing behavior:
+  the magic comment or font packages decide, with pdfLaTeX as the default.
+- **Editor preferences.** Settings gains three toggles: Auto-complete
+  (suggestions while typing, with Ctrl+Space always available), Auto-close
+  brackets, and Non-blinking cursor. All three apply instantly without
+  reopening the editor.
+- **Inline suggestion.** The rest of the most likely completion now appears in
+  dim text after the cursor, accepted with Tab and dismissed with Escape. The
+  candidate comes from the completion sources the editor already runs, so
+  there is no model call, no network, and no delay. While the completion popup
+  is open the preview mirrors the highlighted option and Tab stays with the
+  popup, so the two surfaces can never disagree. Turn it off under Settings,
+  Inline suggestion.
+
+## [0.3.5] - 2026-08-06
+
+### Added
+
+- **Import from Overleaf.** The Library and the template chooser now import an
+  Overleaf ZIP export or a plain folder as a new project. The main document is
+  inferred automatically: a `% !TeX root` magic comment wins, otherwise
+  `\documentclass` and `\begin{document}` scoring picks the entry, and a lone
+  `.tex` file is used as is. Extraction is hardened with path, size, and depth
+  limits, junk files are filtered, and a single wrapping folder is unwrapped.
+  Full issue: https://github.com/Oleafly/Oleafly/issues/42
+- **latexmk engine for full Overleaf parity.** Projects can compile through a
+  system TeX distribution (MacTeX, TeX Live, MiKTeX, or TinyTeX) driven by
+  `latexmk`, which orchestrates Biber, makeindex/makeglossaries, pythontex,
+  shell-escape, and multi-pass builds the way Overleaf does. The TeX flavor is
+  chosen from the source (`% !TeX program` comment, fontspec detection,
+  pdfLaTeX default) and shell-escape is enabled only when the document needs
+  it. Imported LaTeX projects pick latexmk automatically when a system TeX is
+  detected; everything else stays on the bundled Tectonic engine.
+- **Engine choice that explains itself.** Opening a project scans the whole
+  tree for Tectonic gaps (minted, glossaries, pythontex, shell-escape,
+  biblatex, pdfTeX-only classes) and a failed compile that matches a known gap
+  opens a three-option engine picker: use system TeX, download TinyTeX, or
+  keep Tectonic. Errors that originate in a publisher class or style file are
+  recognized as engine gaps too. The per-project choice lives in the compile
+  options menu, and Settings gains a default engine for new projects plus a
+  panel listing detected TeX distributions.
+- **Seamless TinyTeX install.** The on-demand TinyTeX download is pinned to a
+  fixed upstream release (v2026.08) so every install of a given Oleafly build
+  gets the same TeX Live snapshot. The installer checks free disk space first,
+  shows phased progress for download, unpack, and packages, resumes
+  interrupted downloads across app launches, pauses a running compile and
+  re-queues it, and intercepts window close and Cmd+Q with a clear
+  confirmation while an install is running.
+- **Missing packages install themselves.** When a latexmk compile fails on a
+  missing `.sty` or `.cls`, Oleafly names the packages and offers a one-click
+  install through tlmgr, then recompiles automatically.
+- **Reproducible projects.** `project.json` now carries the compile engine and
+  a TeX pin (distribution plus tlmgr package versions) so collaborators open
+  the same setup. Coauthors are prompted to install missing pinned packages
+  with one click, a differing distribution gets a one-time heads-up, and every
+  successful compile writes a provenance record under `.oleafly/builds/`.
+
+### Fixed
+
+- **biblatex / Biber for Overleaf and journal imports.** LaTeX compiles now put a
+  pinned Biber 2.17 (`tectonic-biber`, matched to Tectonic 0.16’s biblatex 3.17)
+  on the compile child’s `PATH`, recover with an explicit Biber + re-typeset when
+  a `.bcf` is left without a usable `.bbl`, and surface clear mode A (missing)
+  vs mode B (version skew) notes in the log. Opening a project also scans for
+  Overleaf-style requirements (biblatex, minted, glossaries, shell-escape, fonts).
+  Full issue: https://github.com/Oleafly/Oleafly/issues/40
+- **PDF export no longer fails on macOS permission quirks.** After a
+  successful save, a failure to fsync the destination's parent folder (common
+  on macOS for folders like Desktop or Downloads) is treated as non-fatal
+  instead of flipping the export result to an error, and export failures now
+  surface a clearer diagnostic in the preview pane.
+
+## [0.3.4] - 2026-08-04
+
+### Fixed
+
+- Home project right-click menu showed dark text on a dark background in light
+  mode, making the menu hard to read. The menu and the “Change book color”
+  submenu now use themed popover colors.
+  Full issue: https://github.com/Oleafly/Oleafly/issues/37
+
+## [0.3.3] - 2026-08-02
+
+### Changed
+
+- The LaTeX completion catalogs are now generated from the packages
+  themselves. `scripts/latex-corpus-build.mjs` reads each package's own source
+  from a TeX Live installation, so every entry traces back to the package that
+  declares it, and regenerating against a newer TeX Live picks up new packages
+  with no manual curation. Coverage grows from 247 catalogs and 26,264
+  commands to **6,274 catalogs and 424,053 commands**, including 686 document
+  classes.
+- Deprecated-but-working commands are no longer marked as discouraged. A
+  package declares them exactly like any other command, so nothing in the
+  source distinguishes them.
+- Pushing a release tag now builds a complete, verified draft and stops there.
+  Publishing updates the auto-update feed that installed clients follow, so it
+  is a separate, deliberate step rather than an automatic consequence of
+  tagging.
+
+### Added
+
+- A contributor licence agreement (`CONTRIBUTING_CLA.md`). Contributors keep
+  their copyright and grant the maintainer the right to relicense.
+
+### Fixed
+
+- The end-to-end suite can no longer report success while silently skipping
+  work. A spec file that never runs now fails the suite, every run ends with a
+  manifest of what executed, and individually skipped tests are listed by name.
+  Two flaky large-document specs were also fixed: they hung whenever the app
+  window lost focus, and asserted editor geometry before it had settled.
+
+
+## [0.3.2] - 2026-08-01
+
+### Fixed
+
+- Restored the visible, interactive Source editor in packaged desktop builds.
+  Startup splash styles are now external so Tauri's CSP rewriting does not
+  block CodeMirror's runtime stylesheet; the editor also measures during its
+  first layout and fold/search icons have bounded geometry.
+
+## [0.3.1] - 2026-08-01
+
+### Added
+
+- A themed splash screen while the app starts. It resolves the stored theme
+  before the first paint, so light-theme users no longer see a dark flash, and
+  it names the stage it is on rather than showing an empty window.
+- Document citation scan: a "From document" mode in Citation Search splits the
+  manuscript into paragraphs, searches arXiv, Semantic Scholar, Crossref,
+  PubMed, and OpenAlex (Google Scholar via an optional Serper key), hides
+  papers already in the bibliography, scores candidates 0–100 with FOR/AGAINST
+  reasoning from your configured AI provider (citation-count heuristics when
+  no provider is set), and adds picks straight to the library or `.bib`.
+- Friendly / Fire paper review: a Review tab that streams a structured
+  manuscript review in a supportive-mentor or hardened Reviewer #2 voice.
+- Package-aware LaTeX intelligence: completions for 2,800+ package and 600+
+  class names with CTAN descriptions, per-package commands, environments,
+  options, and key=value arguments for the packages a project actually uses,
+  plus `@` math shortcuts, glossary intelligence, and structured compile-log
+  parsing with nested-file error attribution.
+- `% !TEX root` magic comments now set the effective main document across
+  compile, SyncTeX, export, and project intelligence, with a toolbar
+  indicator and a warning when the target is missing.
+- Editor UX density: equation previews when hovering references whose label
+  sits in math, `\includegraphics` thumbnails on hover, reference numbers
+  from the last compile in hovers and completions, Enter continues `\item`
+  lists, shortcuts to close or surround with environments, and a
+  mask-accurate word count that skips math and code.
+- New "Experimentation" settings section (under Advanced) for beta features,
+  with a callout noting they are experimental and not fully tested.
+
+### Changed
+
+- The Visual/Code editor toggle is now gated behind a "Visual editor"
+  experimental setting (off by default). When off, documents open in the code
+  editor only; diagrams keep their own canvas toggle.
+- The Oleafly Tools gallery, the individual LaTeX tools (PDF import,
+  equations, tables, BibTeX, lab and literature search, deadlines), and their
+  slash commands are gated behind a "LaTeX tools" experimental setting
+  (off by default).
+- Reordered the top omnibar commands to Create, Open Diagram Composer, theme,
+  then settings.
+- Windows now runs in a frameless window. The native OS menu bar and title bar
+  are removed, and custom minimize / maximize-restore / close controls — with a
+  divider separating them from app controls — are rendered in the toolbar and in
+  every fullscreen tool surface (library, editor, PDF/equation/biblatex/table/
+  search/deadlines tools, and the diagram composer). macOS and Linux keep their
+  native menu bar and title bar unchanged.
+
+## [0.3.0] - 2026-07-30
+
+### Added
+
+- Added project-aware editor intelligence for LaTeX, Markdown, Typst, and
+  BibTeX, with engine-specific syntax highlighting, recoverable parsing,
+  diagnostics, completion, navigation, and symbol information.
+- Added full LaTeX source support for `.tex`, `.ltx`, `.latex`, `.sty`, and
+  `.cls` files, including command and environment completion, argument
+  snippets, delimiter and environment checks, package and document-class
+  suggestions, and project-defined macros.
+- Added project-defined LaTeX command support for classic `\newcommand` and
+  `\newenvironment` forms, modern xparse declarations, optional arguments,
+  delimited arguments, and completion snippets that preserve each definition's
+  argument shape.
+- Added live project-wide reference checking for LaTeX, Markdown, and Typst,
+  including duplicate and unresolved targets, includes and imports, links,
+  assets, Markdown anchors, and broad LaTeX forms such as `\eqref`,
+  `\pageref`, `\autoref`, `\cref`, `\nameref`, and range references.
+- Added definition and reference navigation across files from Source and
+  Visual mode, with keyboard navigation, context-menu actions, hover details,
+  exact source ranges, and project-revision-aware results.
+- Added citation checking and completion for LaTeX, Pandoc Markdown, Typst,
+  and BibTeX, including multi-key citations, duplicate-key diagnostics,
+  recoverable malformed-entry parsing, bibliography metadata, and a Visual
+  citation picker.
+- Added Local and Project structure views for document headings, sections,
+  labels, commands, environments, includes, bibliography entries, and other
+  engine-specific symbols, with filtering and direct navigation to source.
+- Added live inline and display math previews in LaTeX and Markdown Source and
+  Visual mode, rendered with KaTeX while keeping the original expression
+  directly editable.
+- Added an integrated PDF workspace for LaTeX, Markdown, and Typst with page
+  navigation, zoom and fit modes, continuous scrolling, text selection,
+  document search, an outline, links, download and save actions, and a
+  detachable preview window.
+- Added forward and inverse SyncTeX navigation between source and the
+  integrated PDF, including cross-file jumps for included documents.
+- Added useful SyncTeX navigation while the visible PDF is stale. Oleafly maps
+  unchanged lines exactly and modified regions to the nearest unchanged source
+  anchor, while retaining revision and displayed-output guards.
+- Added live English grammar checking with Harper in Source and Visual mode
+  for LaTeX and Markdown and in Source mode for Typst, with American, British,
+  Australian, Canadian, and Indian English dialects.
+- Added offline Hunspell spellchecking with suggestions for American English,
+  British English, Australian English, German, and French.
+- Added global and per-project dictionaries with add, remove, ignore,
+  un-ignore, searchable project groups, locale selection, availability
+  reporting, and immediate diagnostic refresh after dictionary changes.
+- Added source-aware prose extraction for LaTeX, Markdown, and Typst so
+  grammar and spelling ignore commands, code, comments, URLs, citations, math,
+  and other non-prose syntax without shifting diagnostic positions.
+- Added native language-service integration for TexLab 5.26.0 and Tinymist
+  0.15.2, including semantic tokens, diagnostics, completion, hover,
+  definitions, references, document symbols, and workspace symbols where the
+  server supports them.
+- Added a consent-based TexLab setup flow and a verified, bundled Tinymist
+  resource for supported macOS, Windows, and Linux release targets.
+- Added visible analysis states for starting, ready, partial, unavailable,
+  unsupported, failed, stale, and not-yet-run capabilities, with actionable
+  retry or setup actions where appropriate.
+- Added an executable editor-support contract, multi-engine fixture project,
+  language-server smoke tools, release checks, and performance budgets for the
+  editor, proofreaders, project index, PDF viewer, and native services.
+- Added book-scale regression and performance coverage built around a
+  compilable 6,200-line manuscript with mostly unique prose, ten families of
+  mathematics, chapters, cross-references, citations, theorems, tables, lists,
+  footnotes, and proofreading findings. Native tests keep the Source Tree,
+  editor, and rendered PDF open while exercising distant scrolling, slow
+  typing, multiline paste, undo, redo, completion, recompilation, and SyncTeX.
+- Added Citation Search, a desktop research tool that queries arXiv, Semantic
+  Scholar, Crossref, PubMed, and OpenAlex in parallel, combines duplicate
+  records, exports BibTeX, and saves citations.
+- Added source information, availability states, publication year and open
+  access filters, recent research topics, and a clear USPTO migration state
+  to Citation Search.
+- Added Citation Search under the Integrations section in Settings, with an
+  optional Semantic Scholar API key and locally bundled brand icons.
+- Added command palette and search omnibar aliases for every Oleafly tool,
+  including `/citations-search`, `/pdf-to-latex`, `/lab-search`, and
+  `/conference-deadlines`.
+- Added country flags, country filtering, and live OpenAlex institution
+  records to Lab Search.
+
+### Changed
+
+- Rebuilt editor analysis around revisioned project snapshots and dedicated
+  workers. File edits, creates, renames, moves, and deletes now invalidate only
+  affected results, while stale asynchronous responses are rejected before
+  they can update the editor or sidebar.
+- Unified lexical analysis, project intelligence, and native language-server
+  results into one diagnostics and completion pipeline. Local analysis remains
+  useful while an optional native service is starting or unavailable.
+- Moved grammar checking, spellchecking, and project indexing off the main
+  thread, with cancellation, request generations, bounded result sizes, and
+  full-source processing rather than silent character or issue cutoffs.
+- Made syntax highlighting immediate while expensive semantic-token,
+  proofreading, and inline-preview refreshes wait for active scrolling or
+  typing to settle.
+- Reworked editor diagnostics as a single stable presentation layer shared by
+  syntax, compilation, language-service, reference, citation, spelling, and
+  grammar findings. Diagnostic gutters and cards no longer alter source-line
+  geometry.
+- Kept Source and Visual editors mounted at valid panel dimensions when
+  switching modes, preserving history, selection, focus, measured line
+  heights, and scroll position without rebuilding the editor.
+- Preserved unsupported or custom LaTeX constructs in Visual mode as
+  source-owned inline and block content, with clearer editing affordances and
+  lossless round-tripping back to Source mode.
+- Reworked compilation startup into a single staged preview state covering
+  language service, language analysis, compilation, and PDF rendering. The
+  latest successful PDF remains visible while a newer revision is pending or
+  fails.
+- Made PDF freshness content-aware. If an edit is removed with Undo or
+  Backspace and the complete source set again matches the compiled inputs,
+  Oleafly immediately restores the preview to current without recompiling.
+- Refined the stale-preview badge to use a neutral surface in light and dark
+  themes with a compact status dot, clearer contrast, and no translucent
+  document icon.
+- Moved language-service, compiler, and proofreading notices to the standard
+  Sonner notification system and removed competing custom notification
+  surfaces.
+- Improved PDF controls for compact windows and single-page documents,
+  including responsive overflow handling and hiding controls that have no
+  effect when only one page exists.
+- Made the project intelligence, references, structure, and dictionary
+  interfaces responsive, keyboard accessible, and explicit about loading,
+  current-revision, empty, partial, and unavailable states.
+- Replaced zero-value reference hover cards with no popover, so symbols without
+  references no longer open an empty “0 references” panel.
+- Standardized editor popovers, badges, and suggestion surfaces on primary and
+  neutral theme colors, including a consistent dark surface for reference
+  details.
+- Split and lazy-loaded heavy editor, PDF, language-service, proofreading, and
+  dictionary code paths, and tightened the production JavaScript bundle
+  budget without delaying the initial workspace render.
+- Isolated auto-compile observation from the main application layout so a
+  book-sized keystroke reschedules compilation without rerendering the toolbar,
+  panel tree, editor shell, and PDF preview. Word count is likewise computed
+  only when its popover is opened.
+- Updated release packaging and CI to validate the language-server manifest,
+  dictionary pairs, third-party notices, frontend bundle budget, and
+  target-specific Tinymist resource before distribution.
+- Redesigned Oleafly Tools as a larger responsive gallery with colored icons,
+  command badges, neutral card borders, and full-width Convert, Validate,
+  Tables, and Research sections with headings aligned above each card group.
+- Rebuilt Lab Search with a larger search interface, structured institution
+  cards, a consistent blue institution icon, colored metrics, and direct
+  links to institution websites, ROR, and OpenAlex.
+- Redesigned Conference Deadlines with a focused page header, summary
+  metrics, improved filters, readable countdown panels, and responsive cards
+  without colored top borders.
+- Increased the visual scale and information hierarchy of Citation Search,
+  including checked source badges, a scrollable database information panel,
+  and responsive desktop and mobile layouts.
+- Revised public interface copy throughout the app for a concise,
+  institutional tone and simpler punctuation.
+- Deepened the editor selection colour in every theme. Selection now mixes the
+  accent into the editor surface instead of washing it over with alpha, which
+  desaturated toward grey on dark backgrounds.
+- Ask AI selection presets (Paraphrase, Improve Writing, Fix Grammar & Style,
+  Expand & Elaborate, Find References) now run as inline edits with a
+  strikethrough/insert diff to accept or reject, instead of opening a chat and
+  switching away from the editor.
+- Restyled the inline AI accept/reject/retry controls as a compact icon group
+  behind the animated AI outline, with the keyboard shortcuts still active but
+  no longer printed on the buttons.
+
+### Fixed
+
+- Fixed projects intermittently opening to a blank workspace while native
+  language services initialized, retried, or replaced a previous project
+  session.
+- Fixed repeated project opens and mode switches leaking native
+  language-service sessions until the session limit was reached. Sessions now
+  close, serialize, and reconnect against the active project lifecycle.
+- Fixed the “Language service unavailable” state persisting during normal
+  startup and improved retry behavior after a missing, declined, interrupted,
+  or failed native service setup.
+- Fixed a project opening without automatically compiling its current main
+  document and aligned first-open compilation with the active document engine
+  and project revision.
+- Fixed redundant compiler, language-service, and proofreading notifications
+  appearing above the central compilation state.
+- Fixed the manual “Compile now” action flashing for a frame during automatic
+  compilation and other transient preview-state changes.
+- Fixed compilation progress replacing the PDF workspace with an oversized
+  card, excessive accent color, or inconsistent icons. Progress now uses the
+  application primary color and completed steps use a clear success state.
+- Fixed Source and Visual project reopens scrolling the browser document
+  instead of the editor, pulling the workspace under the title bar, hiding the
+  top toolbar, or leaving the application shell displaced.
+- Fixed Visual mode reopening to a blank screen after returning to the home
+  view, including focus and selection restoration that previously scrolled
+  document-level containers.
+- Fixed editor-to-PDF and PDF-to-editor navigation scrolling the entire
+  project layout when selecting a table, reference, diagnostic, or SyncTeX
+  target.
+- Fixed the application toolbar being covered by resizable editor and preview
+  panels and hardened panel sizing against zero-height, oversized, and
+  off-screen workspace states.
+- Fixed fast editor scrolling exposing large blank gaps, detached line
+  numbers, temporary font-size changes, duplicated scrollbars, or source lines
+  that appeared only after scrolling stopped.
+- Fixed Source-mode Undo and Redo redundantly invalidating the document
+  version and rebuilding language, completion, proofreading, and editor-tool
+  compartments after CodeMirror had already applied the history transaction.
+  Large-book history operations now preserve line geometry and remain inside
+  the editor action latency budget.
+- Fixed proofing, semantic tokens, diagnostics, and inline previews rebuilding
+  decorations during kinetic scrolling and destabilizing CodeMirror's
+  virtualized height map.
+- Fixed display-math previews becoming block widgets that changed line
+  geometry, shifted the cursor line upward while typing, disappeared during
+  edits, or restored the editor to a different scroll position.
+- Fixed live math previews rendering a wider loading placeholder before KaTeX
+  output, rescanning entire large documents, or retaining stale widget state
+  after a virtualized remount.
+- Fixed diagnostic hover cards overlapping source text, painting duplicate
+  tooltips, escaping panel bounds, or contributing height to the document.
+- Fixed LaTeX backslash completion disappearing after the language-service and
+  project-completion layers were enabled.
+- Fixed broad reference and citation forms being omitted from live fallback
+  completion and diagnostics while the project index or native service was
+  still starting.
+- Fixed proofreading for Typst being reported as unsupported and added
+  offset-preserving Typst prose masking for grammar and spelling.
+- Fixed dictionary changes, dialect changes, and ignored-word edits leaving
+  stale proofreading decorations in Source or Visual mode.
+- Fixed Visual-mode raw LaTeX leaking into prose styling, receiving unrelated
+  rounded backgrounds, or losing preserved constructs during round trips.
+- Fixed stale compile and PDF-load responses replacing a newer accepted PDF,
+  and fixed detached preview windows accepting output from the wrong
+  generation or main document.
+- Fixed a stale badge remaining after the document was restored byte-for-byte
+  to the exact source set that produced the displayed PDF.
+- Fixed SyncTeX being disabled for every stale preview, even when a safe exact
+  or nearest-unchanged mapping was available.
+- Fixed cross-file SyncTeX jumps resolving the wrong file when projects
+  contained similarly named paths, and added displayed-checkpoint guards so
+  an older PDF cannot use a newer compile's mapping.
+- Fixed PDF search, outline, selection, page count, and loading state races
+  when switching projects, recompiling rapidly, or opening a detached preview.
+- Fixed the page-layout toggle appearing in the PDF toolbar when the document
+  contains only one page.
+- Fixed malformed LaTeX, Markdown, Typst, and BibTeX files collapsing into
+  empty “no issues” results instead of retaining partial structure and useful
+  diagnostics around the damaged source.
+- Fixed compiler and language-service failures presenting as a successful
+  empty preview or analysis state.
+- Fixed several jsdom geometry assumptions, dictionary end-to-end selectors,
+  stale test mocks, lint regressions, and bundle-budget expectations uncovered
+  by the expanded editor test suite.
+- Fixed command palette searches beginning with `/` so registered tool
+  aliases resolve directly.
+- Replaced publication year number steppers with validated year selectors,
+  including safe fallbacks and prevention of invalid ranges.
+- Fixed tool navigation while a project is open by preserving the requested
+  destination until the project closes.
+- Fixed bundled deadline timestamps that displayed as raw seed metadata
+  instead of readable dates.
+- Fixed crowded tool headers on narrow screens by hiding redundant
+  subtitles when space is limited.
+- Fixed the template-gallery tour step drawing its pointer arrow into empty
+  space when the window is wide enough that the tooltip sits beside the
+  dialog instead of above it.
+- Fixed the tour footer overflowing its tooltip on long tours (Diagram,
+  Settings). Every tour keeps one dot per step and slides a fixed seven-slot
+  window over them, so the row's width never changes as the step advances.
+- The Diagram tour's "Compiled preview" step now compiles the starter
+  drawing so the preview pane shows a real render instead of an empty
+  placeholder.
+- Fixed Enter confirming a destructive dialog regardless of which button had
+  focus. Initial focus is Cancel, so pressing Enter to back out of deleting a
+  project performed the deletion. The shortcut is now limited to
+  non-destructive confirmations.
+- Fixed a completed compile being discarded when the source was edited while it
+  ran. Editing during a compile marks the result stale, which the preview
+  already labels, rather than throwing away a finished PDF with nothing
+  requeued.
+- Fixed "Stop compilation" being unreachable: the compile options menu was
+  disabled while compiling, which is the only state in which that item applies.
+- Fixed the whole application being scrollable behind `body { overflow:
+  hidden }`. The editor theme sized CodeMirror's body-level tooltip host to a
+  full viewport, doubling the document height, which let tour steps and focus
+  reveals shift the entire window and snap it back.
+- Fixed tour steps scrolling the app for targets that were already on screen.
+- Fixed the line under the cursor showing a different selection colour from the
+  rest of a multi-line selection; the active-line highlight now yields while
+  text is selected.
+- Fixed the PDF preview replacing a rendered page with the multi-stage startup
+  panel on every recompile, and showing that panel before a rotation. Rotation
+  now reports progress on its own control.
+
+### Security
+
+- Pinned every supported TexLab and Tinymist archive, executable, target,
+  runtime argument, initialization option, byte length, and SHA-256 digest in
+  one fail-closed manifest shared by development, CI, packaging, and runtime.
+- Hardened language-server downloads and extraction against unsafe redirects,
+  unapproved hosts, path traversal, absolute paths, links, reparse points,
+  duplicate archive entries, unexpected members, tampered files, and
+  time-of-check/time-of-use path replacement.
+- Installed verified native services atomically into versioned app-local-data
+  paths, with containment and file-type checks repeated before launch and
+  repair of corrupt regular-file installs.
+- Disabled native language-server build and PDF export side effects during
+  document analysis, bounded concurrent sessions and message sizes, and tied
+  process ownership to the active project lifecycle.
+- Kept TexLab out of application bundles pending explicit redistribution
+  approval; setup requires informed user consent and identifies the pinned
+  version, license, source, purpose, and local destination.
+- Bundled Tinymist only as its immutable, checksum-pinned upstream archive and
+  included the corresponding Apache 2.0 license and attribution in each
+  supported release.
+- Kept grammar and spelling local and offline. Harper, Hunspell, dictionaries,
+  ignored words, and document prose run in application workers without sending
+  manuscript text to a remote proofreading service.
+- Added CSP-compatible WebAssembly loading for local proofreaders and hardened
+  PDF link and action handling so unsupported or unsafe targets cannot execute
+  through the integrated viewer.
+- Refused language-server configuration from the webview that selects an
+  executable, its arguments or its environment. The JSON-RPC bridge forwards
+  arbitrary methods, and `workspace/didChangeConfiguration` could otherwise
+  point a language server at any binary and have it spawned.
+
+## [0.2.8] - 2026-07-26
+
+### Added
+
+- Added live API key validation: pasting a key checks it against the provider
+  and fetches its current model list before saving.
+- Added per-provider model management: toggle models on or off, add models by
+  id, delete with confirmation, and restore a provider's built-in models.
+- Added custom providers: connect any OpenAI-compatible endpoint by base URL,
+  including local servers such as Ollama and LM Studio, with inline field
+  validation.
+- Added Google Gemini and Perplexity as built-in providers, and the official
+  Z.AI logo.
+- Added provider logos throughout: beside each model in the model dropdown,
+  in the closed selector, and on provider cards.
+- Added personas: named, colored instruction presets managed in Settings and
+  switched from the chat's Prompts menu, with a create shortcut that deep
+  links into Settings.
+- Added a default chat model setting; the chat panel switches models
+  per conversation without changing the default.
+- Added a guided tour for the new AI settings and refreshed the AI chat tour,
+  with a redesigned tooltip: step progress dots, an animated spotlight that
+  glides between targets, and confetti when a tour completes.
+- Added keyboard navigation to all tours: Cmd or Ctrl with the arrow keys
+  moves between steps, Escape or Skip asks before quitting, and the
+  shortcuts are shown on the buttons.
+- Added an accent color picker to the welcome screen.
+- Redesigned Generate a template with AI: example prompts, a model picker
+  for the run, staged progress with a live compiled preview, editable
+  details, Regenerate, save or unsave to the library, and Use this template
+  jumping straight into project creation.
+- Added an AI Generated category and card badge in the template gallery,
+  generation from the empty search state, and a manager in Settings,
+  Downloads to view and delete saved AI templates.
+- Added Enter to confirm and Escape to cancel in confirmation dialogs, with
+  the shortcuts shown on the buttons; Cmd+Enter creates a project from the
+  wizard and submits the AI dialogs.
+
+### Changed
+
+- Reorganized AI settings into Providers and keys, Instructions, and Personas
+  tabs; the tools catalog and PDF capture toggle now live under Instructions.
+- Reorganized more settings into tabs: Downloads (Fonts and Templates),
+  Data Storage (Local store and Cloud sync), Dictionary, Keyboard
+  Shortcuts, and the MCP connect snippets per client, now including a
+  Codex CLI config.
+- Notifications moved to the bottom right and are rendered by sonner with
+  close buttons.
+- Connected providers all show a green Connected badge; the redundant
+  Activate button is gone and the default model lives under Instructions.
+- The Diagram Composer hint floats as a centered island with the canvas
+  controls in a pill cluster, and standalone text labels adapt to the
+  canvas theme.
+- Advanced settings sections are visible by default.
+- Chat drafts survive layout switches, and a streaming reply keeps running
+  when the panel closes, reattaching when you come back to that chat.
+- Reasoning and tool call sections in chat start collapsed.
+- The app launches maximized.
+- macOS releases are code-signed and notarized.
+
+### Fixed
+
+- Fixed dialogs and dropdowns opening behind the Settings window.
+- Fixed the voice button overflowing the chat toolbar on narrow panels.
+- Fixed generated LaTeX templates referencing colors without loading xcolor,
+  and surfaced a clear warning when a generated draft fails to compile.
+- Fixed saved AI templates missing their preview in the gallery and the
+  project wizard.
+
+## [0.2.7] - 2026-07-24
+
+### Added
+
+- Added a Zotero integration tab (API key + user ID) alongside GitHub and
+  alphaXiv, under a new Settings → Integrations section that replaces the
+  old GitHub-only settings page.
+- Added a hover "more actions" menu on file tree rows, reusing the same
+  actions as the existing right-click context menu.
+- Added fork provenance: a fork/commit icon on project cards and a "Forked
+  from" field in Project details for projects created via duplicate.
+- Added an auto-fit-to-height preview the first time a project's PDF loads.
+- Added a "None" background pattern option, keeping Dots as the default.
+- Added a rendered table preview to the LaTeX Table Generator alongside the
+  raw code.
+- Added export history entries for DOCX/HTML/Markdown/text/PPTX/EPUB
+  exports, matching what PDF exports already recorded.
+- Added a "Learn" link (oleafly.com/learn) alongside Documentation in the
+  Help menu and Settings → Help & About.
+
+### Changed
+
+- Restructured Settings' GitHub page into an Integrations section with
+  separate GitHub/alphaXiv/Zotero tabs, and moved the per-project repository
+  controls (now redundant with the Git panel and Publish dialog) out of
+  global Settings.
+- Made the local Git panel usable without a GitHub connection: status,
+  diffs, staging, commits, and discard/restore all work purely locally now;
+  only Push/Pull require a connected remote.
+- Replaced the diagram project's permanent code/canvas split view with a
+  single Code/Canvas toggle in the editor toolbar, matching the existing
+  Code/Visual pattern for other project kinds.
+- Widened the default diagram connector stroke and the project grid/filters
+  layout on large screens.
+- Updated the app's tagline to "A local-first workspace for research
+  papers, technical documents, and resumes" throughout the UI and package
+  metadata, reflecting the research tooling added this cycle (alphaXiv,
+  Zotero, conference deadlines, academic lab search).
+- Renamed Settings' "Offline & Downloads" section to "Downloads" and moved
+  "Enable tour guides" to the bottom of General settings; reordered
+  Appearance settings so Accent color follows Background pattern.
+- Renamed "Copy version & system info" to "Copy Info" in Settings → Help &
+  About.
+
+### Fixed
+
+- Fixed diagram projects losing their LaTeX document wrapper on every
+  canvas edit, which was the actual cause of recurring "missing preamble"
+  compile failures.
+- Fixed diagram connector arrows rendering hidden behind grey group
+  containers, and loaded `lmodern` in compiled diagrams so fonts better
+  match the canvas preview.
+- Used a clean curved connector for the positional-encoding node in the
+  default diagram template instead of a short zigzagging orthogonal route.
+- Fixed document exports (DOCX/HTML/etc.) failing silently against a stale
+  system Pandoc install instead of auto-downloading a supported version.
+- Fixed a crash where Harper's WebAssembly spellchecker couldn't initialize
+  under the app's content security policy (#17).
+- Fixed resize-panel layout errors crashing the whole app instead of
+  falling back locally (#16).
+- Fixed the ATS check missing common heading variants for Projects,
+  Education, and Skills sections.
+- Fixed the template gallery tour tooltip blocking template clicks, and
+  replaced native title tooltips on tour buttons with the app's own
+  Tooltip component.
+- Fixed a race where the PDF preview's one-time auto-fit-to-height could
+  fire after the user had already zoomed, silently overwriting their zoom
+  level.
+- Fixed the PDF preview being unable to scroll fully left at high zoom
+  (single- and two-page layouts): centered flex/grid content only granted
+  scroll room on one side once it overflowed its container.
+- Fixed the sidebar Help menu's "Documentation" link pointing at Overleaf's
+  docs instead of Oleafly's.
+- Fixed Pandoc auto-download failing on every platform ("invalid pandoc
+  executable member"): the extracted-binary size guard was capped at 100MB,
+  smaller than the real pandoc binary everywhere (macOS ~180MB, Linux
+  ~155-165MB, Windows ~220MB).
+
+## [0.2.6] - 2026-07-24
+
+### Added
+
+- Renamed the LaTeX Tools gallery to Oleafly Tools and moved the Conference
+  Deadlines board into it as a full page instead of a separate dock modal,
+  with matching search-omnibar commands ("Open Oleafly Tools", "Open
+  Conference Deadlines") and slash-command typeahead suggestions.
+- Added example BibTeX snippets (a valid entry, a missing required field,
+  duplicate citation keys) to the BibTeX Validator to show what it checks.
+- Renamed the app from OpenLeaf to Oleafly across the UI, packages, Rust
+  crate, environment variables, and data directory.
+- Added a PDF-to-LaTeX import pipeline: upload a PDF or DOCX (via a bundled
+  Pandoc conversion) and convert it into an editable LaTeX project, with
+  two-column detection, heading classification, math symbol mapping, header
+  and footer stripping, figure and image extraction, and an optional AI
+  refine pass.
+- Added template packs: an installable catalog of community/curated project
+  templates, a custom-template save flow, and an AI template generator, all
+  reachable from the new project gallery.
+- Added a Conference Deadlines board (backed by the community ccf-deadlines
+  dataset) with countdowns, filters, and curated extra venues.
+- Added a LaTeX Tools gallery: a BibTeX validator, a visual table generator,
+  an equation preview, an academic lab search, and the PDF-to-LaTeX
+  converter, unified under one searchable picker.
+- Reworked the Diagram Composer into a standalone scratch-project page with
+  multi-destination save/download, AI-assisted template generation, and TikZ
+  file import.
+- Redesigned the home screen around a dock/modal navigation model: a
+  floating HomeDock, collapsible sidebar, dashboard glass background, and
+  full-page views for each tool.
+- Added research connector tools available to the AI assistant: alphaXiv,
+  OpenAlex literature search, citation verification, and project library
+  search, with encrypted per-connector API key storage.
+- Added a foundational WYSIWYG editor for LaTeX and Markdown projects: a
+  Code/Visual toggle backed by a lossless LaTeX AST parser and serializer,
+  a symbol picker, unified undo/redo between Code and Visual modes,
+  continuous autosave, and a locked/dashed fallback rendering for LaTeX
+  constructs the rich editor doesn't yet understand.
+- Added an editor syntax theme picker (Linear, GitHub Dark, Dracula, Nord,
+  Tokyo Night, Rose Pine, Catppuccin, One Dark) independent of the app's
+  light/dark mode.
+- Added an "AI Only" layout preset that hides the editor and PDF preview
+  entirely.
+
+### Changed
+
+- Applied the app's editor syntax theme to the BibTeX Validator, LaTeX Table
+  Generator, PDF-to-LaTeX source viewer, and Equation Preview, including real
+  CodeMirror syntax highlighting (not just background/foreground colors) for
+  the Equation Preview and BibTeX Validator input panels.
+- Reordered the home dock so New Project is the first action, gave tool
+  gallery cards a primary-color hover outline, and gave the BibTeX
+  Validator, LaTeX Table Generator, and Lab Search pages the same icon-and-
+  subtitle header as Equation Preview.
+- Project lists in the search omnibar and Library now show a bookmark
+  indicator, sort by most recently updated, and label dates as "Updated"
+  instead of a bare date.
+- Polished the Deadlines page: consistent border radius on filters, a blue
+  hover state on the Website link, and a wider, centered search bar.
+- Made the Equation Preview's Inline mode visually distinct from Display
+  mode by rendering it within example sentence text, and removed a stale
+  "render" status bar since equations already render live.
+- Tectonic now continues past compile errors and reports all of them
+  instead of stopping at the first, matching how Overleaf surfaces errors.
+- Compile errors now show as red gutter markers at the actual source line,
+  plus collapsible per-error cards in the Logs panel with a "go to code
+  location" button, instead of one long raw log dump.
+- Redesigned the editor toolbar: an overflow menu for narrow windows,
+  reordered controls, a SyncTeX button, and the project's cover color shown
+  as a dot next to the title.
+- Redesigned home project cards: bigger covers, hover-reveal bookmarks with
+  a count and filter, and the project kind/date moved below the cover.
+- Redesigned the crash screen as a two-column layout with a stack trace
+  panel.
+- Redesigned the History modal, added a resizable sidebar, a floating
+  find/replace panel, a selection-based AI action menu, and more citation
+  import formats.
+
+### Fixed
+
+- Fixed the project bookmark button's background pill staying permanently
+  visible on bookmarked projects instead of only showing on cover hover.
+- Fixed compile-error line numbers not being extracted from Tectonic's V2
+  CLI output, which broke the editor's gutter markers and "go to code
+  location" button.
+- Fixed the AI prompt textarea not auto-growing when its value is set
+  programmatically (prefilled prompts, compile-fix handoff).
+- Fixed a regression where lazy-loaded modals could briefly swallow clicks
+  on the first project open of a session.
+- Fixed the home screen's dot-grid background occasionally rendering as a
+  solid bar at the top.
+
+### Security
+
+- Bounded several regular expressions used in citation, preflight, and
+  LaTeX parsing to close denial-of-service (ReDoS) patterns flagged by
+  CodeQL.
+- Hardened HTML tag stripping in the Zotero RDF and EndNote XML citation
+  importers, and fixed incomplete backslash escaping in the LaTeX table
+  generator.
+- Added explicit least-privilege `permissions` to CI workflows.
+
+## [0.2.5] - 2026-07-20
+
+### Added
+
+- Added progressive, persisted onboarding for Home and project creation, the
+  project workspace, Settings, AI Assistant, and Diagram Composer, with
+  per-tour controls, accessible focus management, real required interactions,
+  and manual restarts.
+- Added customizable application shortcuts in Settings, a searchable shortcut
+  reference, and conflict and reserved-key protection while preserving native
+  editor and macOS clipboard commands.
+- Added project metadata search and advanced filters for engine, kind, dates,
+  cover color, bookmarks, preview availability, paths, IDs, and export history,
+  plus project details and export-history dialogs.
+- Added automatic local-port selection and restart handling for the MCP server,
+  with clearer bearer-token controls and durable authenticated client
+  configuration.
+- Added self-contained E2E sidecar preparation that detects the Rust host, validates pinned Typst and Tectonic versions, and installs missing binaries before the app starts.
+- Introduced a Rust `DocumentEngine` abstraction that gives LaTeX, Typst, and Markdown one supervised compile contract with normalized artifacts, diagnostics, executable provenance, and capabilities.
+- Added first-class Typst projects with editor support, parsing and indexing, templates, AI context, preflight integration, and PDF compilation.
+- Added Markdown projects through managed Pandoc with bundled Tectonic, citeproc bibliography support, document conversion exports, templates, indexing, AI context, and PDF compilation.
+- Added pinned, checksum-verified Typst, Pandoc, and Tectonic acquisition with exact archive-member extraction and cross-platform release smoke infrastructure.
+
+### Changed
+
+- Reduced startup payloads by loading Harper as WebAssembly on demand, consolidating PDF rendering onto one worker, and deferring editor, preview, and AI surfaces until they are opened.
+- Added enforced production bundle budgets for JavaScript, CSS, Harper WebAssembly, and PDF worker count.
+- Verified 151 native macOS E2E scenarios with zero retries/skips and recorded
+  final production bundle measurements.
+- Improved keyboard, focus, labeling, and semantic control behavior across dialogs, menus, project cards, search, preflight, tooltips, and editor surfaces.
+- Positioned 0.2.5 explicitly as an unsigned developer beta and documented updater failure behavior and manual rollback.
+- Limited supported release targets to macOS Apple Silicon, Windows x64, and Linux x64, removing unsupported macOS downloader and CI paths.
+- Aligned public and private documentation with authenticated encrypted local storage for AI, GitHub, and MCP credentials, including its same-user threat-model limitation.
+- Generalized templates, AI tools and prompts, preflight coverage, formatting, citations, exports, SyncTeX, figures, and UI controls around typed engine capability flags.
+- Strengthened project trust boundaries with transactional creation, persisted-engine validation, exact export authorization, safer archive extraction, and fail-closed capability loading.
+- Improved release trust through consistent AGPL documentation, dependency auditing, accessibility fixes, PDF lifecycle cleanup, bounded caches and logs, serialized chat persistence, and supervised process-tree termination.
+- Preserved cross-platform behavior with managed compiler discovery and installation, native Windows atomic chat replacement, and platform-specific process cleanup.
+
+### Fixed
+
+- Restored PDF rendering on Windows WebViews that do not yet provide
+  `Uint8Array.prototype.toHex`, including the worker used by native preview and
+  diagram rasterization.
+- Prevented command palette, omnibar, compile, SyncTeX, and shortcut-reference
+  accelerators from firing while a tour is active, while keeping text editing,
+  clipboard chords, macOS Option characters, and Windows AltGr usable in the
+  required project-name field.
+- Fixed tour navigation across skipped or late-mounted targets, template-dialog
+  back navigation, cover-color selection feedback, Settings and AI tooltip
+  placement, stale backdrops, missing-target recovery, and active-target blur.
+- Preserved MCP bearer tokens across enable and restart, avoided publishing
+  phantom running state after startup failure, and serialized rapid server
+  actions.
+- Preserved the native macOS Edit menu and Command-Q accelerator so undo, redo,
+  cut, copy, paste, select all, and quit continue to work in WKWebView and
+  CodeMirror.
+- Fixed modal and popover layer cleanup after project details, export history,
+  tours, and nested filter controls close.
+- Fixed diagram edge edits clearing selection and hiding the style pane; dotted
+  lines, arrow direction, routing, and connection-side anchors now carry through
+  to generated TikZ.
+- Fixed a race where chat submitted immediately after saving custom AI
+  instructions could use the previous persisted prompt.
+
+- Added native E2E coverage that verifies source edits, full replacements, and reversions change the compiled PDF, with extraction failures reported instead of accepted as blank output.
+- Serialized encrypted-secret transactions across threads and processes, made first-run key creation atomic, eliminated shared temporary paths, and surfaced corrupted GitHub and MCP secret storage instead of treating it as missing credentials.
+- Removed repeated OS authorization prompts for AI providers by moving AI credentials into an authenticated encrypted owner-only local store.
+- Made interrupted E2E runs release their process tree, port, socket, and shared runner lock, with bounded TERM-to-KILL escalation.
+- Reused checksum-validated sidecar archives without executing untrusted existing binaries or downloading trusted assets again.
+- Removed pipefail-sensitive version probes and tightened E2E recovery, error-boundary, palette, and settings selector coverage.
+- Verified and replaced native E2E sidecars before execution, closed runner ownership races, and limited cleanup to the process tree started by each run.
+- Restored stable settings automation coverage for editor font and default project layout controls.
+- Applied the PDF worker compatibility layer to one-shot page rasterization, preventing diagram and image previews from hanging in older native WebViews.
+- Prevented overlapping desktop E2E runners from sharing and terminating the same app bridge by acquiring an atomic process-owned runner lock before sidecar setup or process cleanup, then removing only the bridge socket whose filesystem identity belongs to that run.
+- Bound delayed streaming chat snapshots to their originating chat so opening or starting another conversation cannot redirect a pending save.
+- Normalized bare AI-generated TikZ commands into complete `tikzpicture` environments before isolated preview and document insertion.
+- Preserved streamed model reasoning in tool-call continuation requests so reasoning providers can reliably process real tool results.
+- Made template creation and appearance-settings E2E flows wait for visible application readiness before performing real user interactions.
+- Made the Vim persistence journey establish its initial state through the command palette when WebView preferences survive an interrupted run.
+- Kept compile failures visible in the preview status before any successful compile and made the real error-recovery journey restore its document after failed assertions.
+- Reused validated PDF page text when rendering selectable layers, preventing a second pdf.js worker stream from leaving text selection and inverse SyncTeX blank after a successful canvas render.
+- Refreshed capability-gated command palette entries after engine metadata or the active source file changes.
+- Replaced modal E2E shortcuts through hidden DOM state with independent keyboard and focus-restoration flows available to users.
+- Restored an accessible Home label on the editor control that returns to the project library.
+- Prevented the file tree from returning an unstable empty Zustand snapshot while engine metadata loads, which crashed the project editor with a maximum update-depth error.
+- Added checksum-pinned Typst acquisition for ARM Linux development hosts.
+- Corrected the managed Windows Pandoc archive member to `pandoc-3.9.0.2/pandoc.exe` and added exact ZIP extraction regressions for valid, basename-only, wrong-version, and unsafe paths.
+- Rejected symlinked or reparse-point project build directories before artifact cleanup, compiler execution, or output writes.
+- Replaced Typst code-string masking with a linear lexical scan that remains bounded on marker-heavy lines.
+- Deferred the initial preview compile until document engine metadata is loaded.
+- Restored PDF pinch and Ctrl-wheel zoom after compiled output first appears.
+- Limited editor bold and italic shortcuts to source files owned by the project engine.
+- Restored the checksum-pinned Pandoc and Tectonic pipeline on ARM Linux.
+- Kept the last successful PDF visible while recompiling and after compiler failures.
+- Prevented delayed main-document updates from overwriting a newly opened project's engine state.
+- Prevented the advanced-settings toggle from resetting the selected settings section.
+- Limited Typst string masking to code expressions, preserving references in paired quotes, measurement quotes, and markup after code.
+- Added Markdown-aware spell and grammar masking for code, links, URLs, and math while preserving percent prose.
+- Restricted AI figure mode to LaTeX-capable projects.
+- Restored accessible-source preparation before a PDF has been compiled.
+- Removed contradictory compiled-PDF guidance from unsupported reference checks.
+- Made stale build-artifact cleanup tolerant of transient file locks without hashing normal successful output or accepting unverifiable stale output.
+- Moved compiler command preparation and Markdown dependency discovery off the asynchronous executor after compile request coalescing.
+- Made bounded compiler-log truncation safe at multibyte UTF-8 boundaries.
+- Fixed inline Typst raw highlighting and limited heading highlighting to line starts.
+- Excluded email domains from Typst references and corrected Markdown heading spans and Setext detection.
+- Indexed `.ltx` and `.latex` sources alongside `.tex` files.
+- Limited LaTeX insertion commands and the LaTeX toolbar to active engine source files.
+- Unified app and template modal coordination so only the top dialog handles Escape, backdrop input, focus containment, and restoration.
+- Repositioned visible tooltips when their labels change.
+- Released compile intent after failed Pandoc setup and invalidated pending compile results on reset.
+- Deferred source preflight until engine metadata is loaded.
+- Persisted AI token usage to the originating project when a run finishes after a project switch.
+- Serialized chat mutations and durable saves per project, including cache-miss races and repeated Windows file replacement.
+- Preserved combined chat messages and token usage when synchronous edits arrive before an earlier save promise resolves.
+- Avoided probing the managed Pandoc binary twice.
+- Kept exact-path export reveal authorization reusable within the session and raised its bounded capacity.
+
+## [0.2.4] - 2026-07-14
+
+### Added
+
+- MCP server: expose the built-in agent tools to external MCP clients with token
+  auth and in-app approvals, a read-only mode, and three approval policies
+  (confirm everything, auto-approve edits, or trust the connection). See
+  [docs/mcp.md](docs/mcp.md).
+- Automatic Git commits: every successful compile snapshots the project, and
+  edits commit on their own after a short quiet period, under generated
+  "Update: `<files>`" messages. Automatic commits pause while the Source
+  Control panel is open, so manual staging is never disturbed.
+- Agentic AI assistant: the chat panel plans multi-step work as a live todo
+  checklist, keeps sticky per-project memory across chats and restarts, and
+  shows a running input/output token count with a rough cost estimate as it
+  streams.
+- PDF vision check: the assistant can rasterize chosen PDF pages and inspect the
+  rendered layout with a vision model (`verify_pdf_pages`), gated by a new
+  "Allow PDF page capture" setting.
+- Floating assistant: pop the assistant out of the rail into a draggable,
+  resizable card over the editor, and dock it back. One shared conversation
+  whether floated or docked.
+- Inline AI edit: rewrite a selection in place from a prompt (Cmd/Ctrl+L) with a
+  red/green preview, and hand off into the full chat agent when the change grows.
+- Diagram editor: canvas zoom controls, a shape inspector, and inserting a
+  drawing as editable TikZ (with a figure PNG) in the document.
+
+### Fixed
+
+- Recover from a wedged pdf.js worker in the PDF preview: retry on a fresh
+  worker, probe the text pipe, and fall back to main-thread rendering, so text
+  selection and inverse SyncTeX keep working late in a long editing session.
+- Windows and Linux parity: process spawns no longer flash a console window,
+  and asset downloads, path handling, file-manager reveal, the updater,
+  secret-file permissions, and keyboard-shortcut labels behave correctly off
+  macOS.
+
+## [0.2.3] - 2026-07-11
+
+### Changed
+
+- **License changed from Apache-2.0 to AGPL-3.0-or-later.** Oleafly stays free
+  and open source; the AGPL's network copyleft means anyone who distributes or
+  hosts a modified version must share their source under the same license.
+- **The frontend is now a pnpm workspace.** Feature engines moved into nine
+  `@openleaf/*` packages (latex, ai-core, registry, editor, preview, diagram,
+  preflight, ai-tools, templates) behind injected ports, and the app shell's
+  rail tabs, palette/omnibar commands, and AI toolsets are now registered
+  through a contribution registry instead of hard-wired lists. No user-facing
+  behavior changed; see docs/architecture.md.
+
+### Fixed
+
+- The AI assistant's `toggle_theme` tool now actually switches the theme (its
+  event had no listener before).
+- Reasoning models over the Z.AI and DeepSeek providers no longer have their
+  replies aborted mid-thought: their reasoning stream was dropped by the strict
+  OpenAI provider, which starved the stall watchdog.
+- The thinking indicator now shows for the whole AI run instead of appearing
+  only after the first token, and a reply interrupted by closing the panel
+  leaves a visible notice instead of vanishing.
+- Renaming a file from the tree's context menu no longer closes its input box
+  before you can type (the menu's closing focus jump committed the old name).
+- Edits made within a second of closing or reloading the app are no longer
+  lost; pending autosaves flush on the way out.
+- The diagram composer and AI figure preview no longer freeze after a
+  successful compile: PDF rasterization reuses one render worker with a
+  watchdog instead of spawning a fresh one per preview (which could wedge).
+- Requesting a recompile while a compile is already running now queues one
+  rerun instead of being silently dropped, and stacked-up stale compile
+  requests are skipped instead of running one after another.
+- Forward SyncTeX jumps land reliably right after a recompile (the jump now
+  retries while the preview's page registry rebuilds).
+- A compile that hangs (for example on a stalled package download) is now
+  killed after five minutes and reported, instead of blocking every following
+  compile forever.
+- Font files opened from the tree show a binary-file notice instead of a
+  broken text editor, and settings deep-links open the requested section.
+
+### Added
+
+- **Library hover previews** - hovering a compiled project's book slides in a
+  page-1 preview of its PDF, so you can tell documents apart at a glance. A
+  bookmark-only filter sits beside the search box, and an appearance setting
+  turns hover previews off.
+- **Auto-compile on open** - opening a project whose layout shows the PDF pane
+  compiles it immediately, so the preview is fresh without pressing anything.
+- **Live reasoning view** - thinking models stream their reasoning into an
+  auto-expanding card that collapses to "Thought for Ns" when the answer
+  starts, and each reasoning phase interleaves with the tool calls it led to.
+- **Copy button on chat bubbles** - hover any message to copy it.
+- **Draw with AI (figures)** - turn a prompt or a selected paragraph into a
+  publication-quality figure. The assistant drafts TikZ, compiles just the figure
+  in isolation, and (on vision-capable models) looks at the rendered result to fix
+  overlaps and spacing before inserting editable LaTeX at your cursor plus a
+  `figures/<name>.png` copy. Text-only models refine from the compile log while you
+  review the figure in the approval card. Open it from the spark icon in the AI
+  panel, the omnibar ("Generate a figure with AI"), or right-click "Generate figure
+  from selection".
+- **Insert diagram (visual editor + code)** - a full-height composer beside the
+  compile button (and in the omnibar) with a **Draw** tab (a React Flow visual
+  editor: drag shapes, connect arrows, style colors, snap-to-grid, undo/redo) that
+  generates clean TikZ live, and a **Code** tab (LaTeX-highlighted editor with a
+  TikZ snippet toolbar). Compile to a live preview, then insert as vector code or a
+  saved PNG (with scale and transparent-background options). Drawn diagrams
+  round-trip: the saved `figures/<name>.tikz` embeds the model, so **Load** re-opens
+  it fully editable. No AI required, works offline.
+- **Image files render in the editor** - opening a `.png`, `.jpg`, `.svg`, etc.
+  now shows the actual image instead of loading its bytes into the text editor.
+- **AI run timeout** - a chat/figure run that gets no response from the provider
+  for 90 seconds now aborts itself with a clear message instead of spinning
+  forever, and the "thinking" indicator surfaces a model's reasoning phase.
+- **Command omnibar** - the search bar (Cmd/Ctrl+Shift+F, from anywhere) is now a
+  Raycast-style palette: it finds your projects first, searches inside documents,
+  and runs commands. Slash commands scope it: `/create` opens the template
+  gallery, `/projects` searches projects, `/docs` searches document text, `/refs`
+  opens references, `/theme` toggles the theme, and `/settings` opens settings.
+  New projects can be created from anywhere, including inside a project.
+- **Appearance preferences** - set a global app font size that scales the whole
+  interface, pick the app and editor fonts (VS Code style), choose which view a
+  project opens in (split, editor, or PDF), and whether the file tree shows on
+  open.
+- **Template name hints** - the project-name field suggests a fitting placeholder
+  per template (an IEEE paper hints "Attention Is All You Need", a resume hints a
+  person's name, and so on).
+- **PDF compile progress** - the preview shows an animated progress readout while
+  the first compile runs.
+- **Template gallery** - creating a project now opens a browsable gallery,
+  organized by category (CVs & Resumes, Journals & Conferences, Theses & Reports,
+  Books, Presentations, Posters, Letters), with search, an ATS-friendly filter,
+  and a page-1 preview of every template. Choose a template, then name the project
+  and pick a cover color. The starter set includes clean ATS-friendly resumes, a
+  polished software engineer resume, a Modern resume in the Lato typeface, and a
+  photo-and-sidebar design resume; a full worked IEEE paper, ACM and Elsevier
+  journal articles, and a minimalist academic article; a thesis/report, a book, a
+  Beamer deck, a research poster, a homework assignment, a two-column newsletter, a
+  monthly calendar, a bibliography starter, and a formal letter, covering the full
+  range of categories you would find in an online template gallery.
+- Templates now ship as editable on-disk source files (a bundled resource folder
+  per template with a manifest), so the catalog can grow without code changes.
+- **On-demand fonts.** Richer templates use premium open-source fonts (Lato, PT
+  Sans, PT Serif) that are downloaded only when needed, keeping the installer
+  small. When you create such a template, the fonts are fetched (with progress)
+  and copied into the project's `fonts/` folder, so the document stays
+  self-contained, portable, and compiles offline. A new Settings, Offline &
+  Downloads section lets you pre-download fonts or remove them to free space.
+
+- **More export formats, matched to the document.** Export now offers plain text
+  alongside Word, HTML, and Markdown, and shows format options that fit the
+  document: presentations (Beamer) can export to PowerPoint (`.pptx`), with each
+  frame becoming a slide, and books, reports, and theses can export to EPUB
+  (`.epub`) with a table of contents. HTML export is now a single self-contained
+  file with math rendered as MathML.
+
+### Changed
+
+- The PDF preview's fullscreen now preserves your current view: in split view it
+  fullscreens the whole window (editor and PDF, scrollable), and PDF-only view
+  still gets the immersive presentation mode.
+- A project's cover color is now saved to its `project.json` on disk, so it
+  travels with the project across machines instead of living only in the browser.
+- The preview toolbar's zoom buttons use magnifier icons.
+- The full end-to-end test suite now runs in CI on macOS, Linux, and Windows
+  against the real app, and the repository gained dependency, security-audit,
+  and license gates (Dependabot, CodeQL, cargo-deny).
+
+## [0.2.2] - 2026-07-10
+
+### Added
+
+- **Source tree: folders and drag & drop** - create a file or folder inside a
+  folder (right-click the folder, or select it and use the New buttons), nest
+  folders to any depth, and drag files and folders in and out of folders to
+  reorganize. Moving an open file keeps its tab and unsaved changes.
+- **PDF page navigation** - the preview toolbar now shows the current page and
+  total (like "6 of 100"), with previous and next buttons and a jump-to-page
+  box, next to the zoom controls, so you can move through long documents without
+  scrolling.
+- **PDF view layouts** - a view toggle in the preview toolbar switches between
+  single-page and two-page (spread) continuous scroll, like a desktop PDF
+  reader.
+- **Pinch to zoom the PDF** - a trackpad pinch zooms the preview in and out
+  (only over the PDF area), alongside the existing zoom buttons.
+- **Smooth large documents** - the PDF preview is virtualized: it only renders
+  the pages near the viewport (with a hard cap, evicting the farthest), so a
+  hundreds-of-pages thesis or book scrolls smoothly with bounded memory.
+- **Auto-citation** - add a reference by pasting a DOI, arXiv id, or URL (fetched
+  directly), or by typing a paper title to search Crossref and pick a result.
+  Oleafly appends a correctly-keyed BibTeX entry to your project's .bib
+  (deduplicated by DOI, so the same paper is never added twice) and inserts the
+  \cite at your cursor. Open it from the command palette ("Add citation") or the
+  citation button in the editor toolbar. Only the identifier or title is sent, to
+  doi.org, arXiv, or Crossref, and it respects offline mode.
+- **Duplicate bibliography detection** - the References check now flags two `.bib`
+  entries that share a DOI (the same paper under two keys), and a References
+  button was added to the sidebar rail to reopen the find-references results.
+
+- **Code intelligence (project index)** - Oleafly now builds a live index of the
+  whole project (sections, `\label`s, `\ref`/`\cite`s, `.bib` entries, `\newcommand`
+  macros, theorems, glossary entries, and the `\input` graph). It powers:
+  go-to-definition (F12 or Cmd/Ctrl-click) that jumps from a `\ref`, `\cite`, or
+  macro use to its definition across files; find-references (Shift-F12) that lists
+  every use in a side panel; and rename-refactor (F2) that renames a label,
+  citation key, or macro and updates every use project-wide, with a collision
+  check. The AI assistant also gains a project_map tool so it can reason about the
+  whole document, not just the open file. The index rebuilds from an in-memory
+  cache as you type, so it stays fresh without slowing editing. Hovering a
+  reference shows what it points to, and Cmd/Ctrl-hover underlines it as a link.
+- **VSCode-style find and replace** - `⌘F` now opens a compact widget with icon
+  toggles for case, whole-word, and regex, a live match count, prev/next and
+  select-all, and a collapsible replace row.
+- **Code folding** - click the gutter arrow to collapse a `\begin...\end`
+  environment or a section that folds until the next same-or-higher-level section.
+  fold and unfold at the cursor with `Ctrl ⇧ [` / `Ctrl ⇧ ]`.
+
+- **Preflight: ATS and accessibility checks** - a new Preflight panel (shield
+  icon in the sidebar). It opens instantly and, like a page-speed report, lets
+  you pick which checks to run: ATS readiness (for resumes) and Accessibility
+  (for research and published PDFs), pre-selected to match your document. Run on
+  demand and it reads your source and compiled PDF and reports how ready the
+  document is: an ATS-readiness score and an accessibility score, flagging issues
+  like two-column layouts, missing image alt text, icons that hide contact info,
+  garbled ligatures, and missing PDF language or title, plus a "what the reader
+  sees" plain-text preview of the compiled PDF. Source-level issues also appear
+  as inline squiggles in the editor. Checks are a readiness aid, not a formal
+  accessibility certification.
+- **Preflight: what a parser extracted** - for resumes, Preflight now simulates
+  what an Applicant Tracking System pulls from your compiled PDF: the name,
+  email, phone, and links it captured, and which standard sections (Experience,
+  Education, Skills, and so on) it could detect, so you can see at a glance if a
+  parser would miss your contact details or work history.
+- **Preflight: output accessibility verdict** - after compiling, Preflight gives
+  a clear answer on whether the PDF is Section 508 / PDF-UA ready. When a tagged
+  PDF is present it audits the tag tree (figure alt text, table headers, heading
+  nesting); on untagged output it says so plainly instead of leaving you
+  guessing. Findings are now grouped into Source and Compiled output.
+- **Preflight: prepare for accessible export** - one click rewrites your
+  document into a form a tagging engine can turn into a Section 508 / PDF-UA
+  ready PDF: it adds the required \DocumentMetadata first line, unicode-math,
+  and alt-text placeholders, and warns about packages that break tagging. It
+  shows every change before you apply it, so nothing happens without your
+  say-so. Compile the prepared source with LuaLaTeX (TeX Live 2025 or newer),
+  then let Preflight verify the tagged output.
+- **Optional LuaLaTeX engine for tagged export** - a new Settings, LaTeX Engine
+  section. Oleafly uses a LuaLaTeX / TeX Live you already have, or installs
+  TinyTeX (about 100 MB) on demand, in your home folder with no admin rights,
+  and lets you delete it to free space. A built-in package manager (tlmgr) adds
+  or removes LaTeX packages, with each package tagged for tagging compatibility.
+  With an engine present, Preflight can compile a tagged PDF and verify it in one
+  step. The default Tectonic engine is unchanged for everyone who does not need
+  tagging.
+
+### Fixed
+
+- **Editor clipboard on macOS** - Cmd+C / Cmd+V / Cmd+X / Cmd+A work in the
+  editor again. The custom application menu had replaced the default one and
+  dropped the native Edit menu whose predefined items bind those shortcuts.
+- **Precise inverse SyncTeX** - Cmd/Ctrl-clicking a word in the PDF now places
+  the cursor on that exact word in the source, instead of the start of the line
+  (which often landed on a `\begin`/`\end`).
+- **Editor and settings polish** - removed the redundant filename row under the
+  editor toolbar (the open tab already shows it); in Settings, Help & About the
+  Documentation link opens the docs site and License opens the LICENSE file.
+- **Copy a folder** - "Make a copy" now recursively copies a folder and its
+  contents; it previously only worked on files (and silently failed on folders).
+- **Editor tabs: activation and order** - clicking a file (in the source tree or
+  its tab) now makes it the active view; with a git diff open, the file used to
+  open behind the diff and never activate. File and diff tabs also share one
+  strip in the order they were opened, instead of files-left / diffs-right, and
+  re-opening a tab keeps its position.
+
+## [0.2.1]
+
+### Added
+
+- **Dedicated update window** - when a new version is available, Oleafly opens
+  its own branded, frameless window (instead of a native OS dialog) showing the
+  changelog for the new version, with a one-click Update now that downloads,
+  installs, and restarts.
+- **Streamlined macOS menu** - the menu bar now shows a single Oleafly menu
+  with About Oleafly, Check for Updates, and Quit.
+- **Update-check indicator** - the About panel now flags when an automatic
+  update check has failed, so an otherwise-silent failure is visible.
+
+### Changed
+
+- **Release notes come from the changelog** - the update window and the GitHub
+  release now lead with what actually changed (drawn from this file), with
+  install help as a link rather than the headline.
+
+## [0.2.0]
+
+### Added
+
+- **Diff-preview approval for agent edits** - when the assistant proposes a
+  `write_file`, `replace_in_file`, or `create_file` change, the approval prompt
+  now shows a real red/green diff of exactly what will change instead of a
+  one-line summary. Approve or reject decisions leave a persistent trace in the
+  chat (an Approved / Rejected badge on the tool step).
+- **Custom AI instructions** - Settings → AI Assistant has a field for your own
+  system prompt. It is sandboxed inside our prompt as untrusted preferences, so
+  it tunes the assistant's behaviour without being able to override safety, the
+  available tools, or reveal the built-in prompt.
+- **Inline project rename** - click the project title in the top bar to rename
+  it in place, with Save (Enter) and Cancel (Esc); clicking away cancels.
+- **Developer context menu** - during `tauri dev`, right-clicking anywhere
+  offers Refresh App and Inspect. It is stripped from production builds.
+
+### Changed
+
+- **Release notes render as markdown** - the in-app update prompt now formats
+  release notes (headings, lists, links, code) instead of showing raw markdown.
+- **Friendlier AI assistant** - the assistant now has a warmer personality, asks
+  clarifying questions, and never uses em dashes.
+- **AI provider settings collapse** - each provider is an accordion, and the
+  active provider badge sits on the right.
+- **Compile opens split view** - compiling while the PDF pane is closed now
+  switches to split view so the result is visible.
+- **Renamed panels** - "File Tree" is now "Source Tree" and "Editor View" is now
+  "Source View".
+- **No em dashes** - removed em dashes from all user-facing copy and AI output.
+
+## [0.1.1]
+
+### Fixed
+
+- **Inverse SyncTeX across multiple files** - Cmd/Ctrl-clicking the PDF opens the
+  correct source file (an `\input` child) before jumping to the line.
+
+## [0.1.0]
+
+### Security
+
+- **Path traversal fixed** - file commands now reject absolute paths and
+  validate project ids, so a crafted path or id can no longer read, write, or
+  delete files outside a project directory. Added symlink-escape defense.
+- **Reduced webview privileges** - removed the unused `shell:allow-execute` and
+  `shell:allow-spawn` capabilities; the LaTeX compiler runs Rust-side and never
+  needed them.
+- **Content Security Policy** - added a restrictive CSP (`script-src 'self'`,
+  `object-src 'none'`) as defense-in-depth against script injection.
+- **GitHub token hardening** - the token is no longer embedded in git remote
+  URLs (where it could appear in `ps`/reflogs); it's now supplied to `git` via
+  an environment-backed credential helper.
+- **GitHub token never enters the webview** - the authenticated GitHub REST
+  calls (current user, list/create repos) now run in the Rust core, which reads
+  the token from disk; `get_config` no longer returns the token to the
+  frontend (only a `github_connected` flag). A webview/XSS compromise can no
+  longer read or exfiltrate the token.
+- **Config written securely** - `config.json` (GitHub token, AI keys) is now
+  written atomically at mode `0600` from creation, closing the brief
+  world-readable window left by the previous write-then-chmod approach.
+- **Hardened shell-out & parsing** - the pandoc export passes `--` before the
+  document path so a crafted filename can't be read as a flag; several
+  `unwrap()`s on untrusted input (git porcelain, SyncTeX/`f64` sorts) are now
+  panic-safe.
+
+### Added
+
+- **AI edit approval** - when the assistant wants to write, replace, delete, or
+  rename a file, it now pauses and asks for your approval inline (approve /
+  reject) before touching disk. Non-destructive tools (read, compile, search)
+  still run automatically.
+- **Chat attachments** - attach images or files to a message to the AI from the
+  composer (images need a vision-capable model). Only lightweight metadata is
+  stored in history; the bytes never touch the localStorage quota.
+- **Error & success toasts** - user-triggered actions (export, download,
+  create/fork/delete project, save PDF) now surface failures as a visible
+  toast instead of only writing to `~/.openleaf/app.log`. Lightweight,
+  dependency-free (`notifyError` logs *and* toasts).
+- **In-app auto-updates** - Oleafly checks for new releases on launch (and via
+  About → Check for updates), then downloads, signature-verifies, installs, and
+  restarts. Releases now ship signed updater artifacts and a `latest.json` feed.
+  See `docs/updates.md`.
+- **Frontend lint gate** - Biome runs in CI (`pnpm lint`), blocking on
+  correctness errors while surfacing an accessibility/style backlog as
+  non-blocking warnings.
+- Continuous integration (frontend build + Rust tests) on every PR; the Rust
+  job now blocks on `cargo fmt --check` and `cargo clippy -D warnings`, and the
+  frontend job runs the Biome lint gate.
+
+### Fixed
+
+- **Offline compile crashing with "unexpected argument '--only-cached'"** - the
+  offline-mode flag was placed before Tectonic's `compile` subcommand instead of
+  after it. Fixed and covered by tests.
+- **GitHub push failing with "Repository not found"** on machines that already
+  have a cached `github.com` credential (macOS keychain or a global git
+  credential helper). Git consulted that stale/other-account credential before
+  our token; auth failed and GitHub masked it as a 404. Push/pull now reset the
+  credential-helper chain so only Oleafly's token is used.
+
+### Changed
+
+- **License changed from MIT to Apache-2.0**, © Prajwal Murthy and
+  contributors. Still permissive (free for commercial and open-source use) but
+  with stronger, explicit attribution (a `NOTICE` file redistributors must
+  keep) and a patent grant. Harper is added to the credits.
+- **Faster PDF preview** - compiled PDFs now transfer over IPC as raw bytes
+  instead of base64 (drops the ~33% size inflation and a main-thread decode on
+  every compile).
+- **Smoother large documents** - the grammar/spell pass is skipped above a
+  generous size threshold so a book-length file no longer janks the editor.
+- Cross-platform release pipeline producing downloadable installers for macOS
+  Apple Silicon, Windows x64, and Linux x64.
+- Contributor docs: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`,
+  issue/PR templates.
+- Regression tests for path sandboxing (`resolve_within`, `validate_project_id`).
+
+## [0.1.0]
+
+- Initial release: local-first LaTeX & resume authoring with Tectonic
+  compilation, SyncTeX, Git integration, GitHub sync, and bring-your-own-key AI
+  assistance.
+
+[Unreleased]: https://github.com/Oleafly/Oleafly/compare/v0.4.12...HEAD
+[0.4.12]: https://github.com/Oleafly/Oleafly/compare/v0.4.11...v0.4.12
+[0.4.11]: https://github.com/Oleafly/Oleafly/compare/v0.4.10...v0.4.11
+[0.4.10]: https://github.com/Oleafly/Oleafly/compare/v0.4.9...v0.4.10
+[0.4.9]: https://github.com/Oleafly/Oleafly/compare/v0.4.8...v0.4.9
+[0.4.8]: https://github.com/Oleafly/Oleafly/compare/v0.4.7...v0.4.8
+[0.4.7]: https://github.com/Oleafly/Oleafly/compare/v0.4.6...v0.4.7
+[0.4.6]: https://github.com/Oleafly/Oleafly/compare/v0.4.5...v0.4.6
+[0.4.5]: https://github.com/Oleafly/Oleafly/compare/v0.4.4...v0.4.5
+[0.4.4]: https://github.com/Oleafly/Oleafly/compare/v0.4.3...v0.4.4
+[0.4.3]: https://github.com/Oleafly/Oleafly/compare/v0.4.2...v0.4.3
+[0.4.2]: https://github.com/Oleafly/Oleafly/compare/v0.4.1...v0.4.2
+[0.4.1]: https://github.com/Oleafly/Oleafly/compare/v0.4.0...v0.4.1
+[0.4.0]: https://github.com/Oleafly/Oleafly/compare/v0.3.13...v0.4.0
+[0.3.13]: https://github.com/Oleafly/Oleafly/compare/v0.3.12...v0.3.13
+[0.3.12]: https://github.com/Oleafly/Oleafly/compare/v0.3.11...v0.3.12
+[0.3.11]: https://github.com/Oleafly/Oleafly/compare/v0.3.10...v0.3.11
+[0.3.10]: https://github.com/Oleafly/Oleafly/compare/v0.3.9...v0.3.10
+[0.3.9]: https://github.com/Oleafly/Oleafly/compare/v0.3.8...v0.3.9
+[0.3.8]: https://github.com/Oleafly/Oleafly/compare/v0.3.7...v0.3.8
+[0.3.7]: https://github.com/Oleafly/Oleafly/compare/v0.3.6...v0.3.7
+[0.3.6]: https://github.com/Oleafly/Oleafly/compare/v0.3.5...v0.3.6
+[0.3.5]: https://github.com/Oleafly/Oleafly/compare/v0.3.4...v0.3.5
+[0.3.4]: https://github.com/Oleafly/Oleafly/compare/v0.3.3...v0.3.4
+[0.3.3]: https://github.com/Oleafly/Oleafly/compare/v0.3.2...v0.3.3
+[0.3.2]: https://github.com/Oleafly/Oleafly/compare/v0.3.1...v0.3.2
+[0.3.1]: https://github.com/Oleafly/Oleafly/compare/v0.3.0...v0.3.1
+[0.3.0]: https://github.com/Oleafly/Oleafly/compare/v0.2.8...v0.3.0
+[0.2.8]: https://github.com/Oleafly/Oleafly/compare/v0.2.7...v0.2.8
+[0.2.7]: https://github.com/Oleafly/Oleafly/compare/v0.2.6...v0.2.7
+[0.2.6]: https://github.com/Oleafly/Oleafly/compare/v0.2.5...v0.2.6
+[0.2.5]: https://github.com/Oleafly/Oleafly/compare/v0.2.3...v0.2.5
+[0.2.3]: https://github.com/Oleafly/Oleafly/compare/v0.2.2...v0.2.3
+[0.2.2]: https://github.com/Oleafly/Oleafly/compare/v0.2.1...v0.2.2
+[0.2.1]: https://github.com/Oleafly/Oleafly/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/Oleafly/Oleafly/compare/v0.1.1...v0.2.0
+[0.1.1]: https://github.com/Oleafly/Oleafly/releases/tag/v0.1.1
+[0.1.0]: https://github.com/Oleafly/Oleafly/releases/tag/v0.1.0

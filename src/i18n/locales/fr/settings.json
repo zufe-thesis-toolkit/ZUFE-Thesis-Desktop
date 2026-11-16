@@ -1,0 +1,2700 @@
+{
+  "ai": {
+    "agents": {
+      "bridgePathLabel": "Exécutable",
+      "bridgeSourceLabel": "Source",
+      "bridgeTitle": "Pont ACP",
+      "bridgeUnresolved": "Aucun exécutable de pont n'a encore été résolu.",
+      "checkAgain": "Vérifier à nouveau",
+      "checkFailedTitle": "Impossible de vérifier les agents installés",
+      "checkInstalled": "Vérifier les agents installés",
+      "checkingAction": "Vérification",
+      "checkingDescription": "Cela peut prendre un moment pendant qu'Oleafly examine les outils en ligne de commande de cet ordinateur.",
+      "checkingInstalled": "Vérification des agents installés",
+      "checkingTitle": "Recherche d'agents en ligne de commande",
+      "cliPathLabel": "Détecté dans",
+      "cliTitle": "Outil en ligne de commande",
+      "copySignInCommand": "Copier la commande de connexion",
+      "emptyDescription": "Installez un agent en ligne de commande pris en charge, puis vérifiez à nouveau.",
+      "emptyTitle": "Aucun agent en ligne de commande trouvé",
+      "custom": {
+        "description": "Collez une définition d'agent pour enregistrer un agent qu'Oleafly ne fournit pas.",
+        "hint": "Collez une définition d'agent avec un paquet npm ou uv épinglé, un binaire vérifié ou un exécutable installé. Ne mettez ni mots de passe ni clés API dans ce JSON.",
+        "label": "Enregistrer un agent personnalisé",
+        "submit": "Enregistrer la définition",
+        "title": "Ajouter un agent personnalisé",
+        "useExample": "Utiliser l'exemple"
+      },
+      "install": {
+        "confirm": "Installer",
+        "description": "Oleafly télécharge ce paquet épinglé dans son propre dossier d'agents. L'agent s'exécute ensuite avec votre compte CLI quand vous démarrez une conversation.",
+        "installing": "Installation",
+        "location": "Dossier des agents Oleafly, {{id}}/{{version}}",
+        "locationLabel": "Installé dans",
+        "packageLabel": "Paquet",
+        "title": "Installer le pont {{name}} {{version}}"
+      },
+      "installBridge": "Installer le pont",
+      "installBridgeNextStep": "Installez le pont ACP, puis connectez-vous depuis l'outil en ligne de commande.",
+      "intro": "Les agents CLI tels que Claude Code, Codex et Gemini CLI se connectent via l'Agent Client Protocol (ACP). Certains ont besoin d'un pont, un petit adaptateur qu'Oleafly installe pour pouvoir leur parler. Chaque agent gère ses propres modèles, outils et connexion, et les réglages des fournisseurs d'API restent séparés. Utilisez le compte CLI officiel pour vous connecter : Oleafly n'importe pas de jetons de compte et n'estime pas les quotas d'abonnement.",
+      "nextStepTitle": "Étape suivante",
+      "notReported": "Non signalé",
+      "notice": {
+        "installed": "{{name}} est installé. Connectez-vous via sa CLI avant de démarrer une conversation.",
+        "registered": "{{name}} est enregistré. L'enregistrement ne l'installe ni ne le lance.",
+        "removed": "Définition d'agent retirée. Les fichiers installés et les conversations enregistrées restent disponibles.",
+        "terminalOpen": "Le terminal du projet est ouvert. Lancez la commande de connexion indiquée pour votre agent, puis reconnectez la conversation."
+      },
+      "openSignInTerminal": "Ouvrir le terminal de connexion",
+      "openTerminal": "Ouvrir le terminal",
+      "platformLabel": "Plateforme",
+      "refreshingStatus": "Actualisation de l'état des agents. La liste actuelle reste en place.",
+      "registry": {
+        "description": "Cherchez dans le registre ACP des agents CLI publiés par d'autres équipes.",
+        "hideDistribution": "Masquer la distribution",
+        "register": "Enregistrer l'agent",
+        "registered": "Enregistré",
+        "reviewHint": "Les entrées du registre décrivent des logiciels tels que leurs éditeurs les présentent. Examinez la distribution avant de l'enregistrer ou de l'installer.",
+        "search": "Rechercher",
+        "searchLabel": "Trouver un agent CLI",
+        "searchPlaceholder": "Rechercher des agents CLI",
+        "searching": "Recherche",
+        "showDistribution": "Afficher la distribution",
+        "title": "Trouver d'autres agents"
+      },
+      "sectionLabel": "Agents CLI",
+      "signInCommandLabel": "Commande de connexion",
+      "versionLabel": "Version",
+      "updateBridge": "Mettre à jour le pont",
+      "program": {
+        "label": "Programme",
+        "bridgeLabel": "Programme {{cli}}",
+        "notFound": "Introuvable sur cet ordinateur",
+        "bridgeDefault": "Le pont utilise sa propre copie.",
+        "source": {
+          "auto": "Trouvé automatiquement",
+          "override": "Choisi par vous",
+          "managed": "Installé par Oleafly"
+        },
+        "choose": "Choisir…",
+        "test": "Tester",
+        "testing": "Test en cours",
+        "saving": "Enregistrement",
+        "useAutomatic": "Utiliser la détection automatique",
+        "useAnyway": "Utiliser quand même",
+        "inputLabel": "Emplacement du programme {{name}}",
+        "pathPlaceholder": "Par exemple, {{example}}",
+        "saved": "Enregistré. Oleafly utilisera ce programme.",
+        "skippedTitle": "Fichiers ignorés par Oleafly",
+        "skippedReason": {
+          "notFound": "Introuvable",
+          "isDirectory": "Dossier",
+          "notExecutable": "Impossible à lancer",
+          "unsupportedScript": "Type de script non pris en charge",
+          "guiProgram": "Application de bureau",
+          "interpreter": "Shell ou environnement d'exécution",
+          "networkPath": "Emplacement réseau"
+        },
+        "check": {
+          "ready": "{{name}} {{version}} a démarré et a répondu.",
+          "readyNoVersion": "{{name}} a démarré et a répondu.",
+          "notFound": "Aucun fichier à l'emplacement {{path}}.",
+          "isDirectory": "{{path}} est un dossier. Choisissez le fichier du programme qu'il contient.",
+          "powershellScript": "Les scripts PowerShell ne peuvent pas être lancés. Choisissez {{command}}.cmd ou {{command}}.exe.",
+          "unsupportedScript": "Oleafly ne peut pas lancer {{file}} directement. Choisissez {{command}}.exe.",
+          "notExecutable": "{{path}} n'est pas un programme qu'Oleafly peut lancer.",
+          "guiProgram": "{{path}} est une application de bureau. Choisissez le programme en ligne de commande.",
+          "interpreter": "{{path}} est un shell ou un environnement d'exécution de scripts. Choisissez le programme {{name}} lui-même.",
+          "networkPath": "{{path}} se trouve sur un emplacement réseau. Choisissez un programme sur cet ordinateur.",
+          "cliMissing": "Oleafly n'a pas pu exécuter {{cli}}. Choisissez le programme {{cli}}.",
+          "bridgeMissing": "Le pont pour {{name}} n'est pas encore installé.",
+          "nodeMissing": "{{name}} a besoin de Node.js, et Oleafly ne l'a pas trouvé.",
+          "nodeTooOld": "{{name}} a besoin d'une version plus récente de Node.js.",
+          "startFailed": "{{name}} n'a pas pu être lancé.",
+          "timeout": "{{name}} a démarré mais n'a pas répondu à temps.",
+          "exited": "{{name}} s'est arrêté avant de répondre.",
+          "notAcp": "{{name}} a démarré, mais Oleafly n'a pas compris sa réponse.",
+          "needsSignIn": "{{name}} fonctionne. Connectez-vous avant de démarrer une conversation.",
+          "sessionFailed": "{{name}} a démarré, mais n'a pas pu ouvrir de conversation."
+        },
+        "getNode": "Obtenir Node.js",
+        "copyDetails": "Copier les détails",
+        "signIn": "Se connecter",
+        "afterSignIn": "Terminez la connexion dans le terminal, puis testez de nouveau le programme."
+      },
+      "experimental": {
+        "title": "Expérimental",
+        "description": "Ces options utilisent des parties en brouillon de l'Agent Client Protocol. Elles peuvent changer ou cesser de fonctionner.",
+        "v2": "Utiliser ACP v2 quand c'est possible",
+        "v2Description": "Les agents qui prennent en charge le brouillon de la version 2 l'utilisent. Les autres restent en version 1.",
+        "providers": "Laisser les agents utiliser mes clés API Oleafly",
+        "providersDescription": "Un agent capable de rediriger ses appels de modèle utilise la clé que vous choisissez sur sa carte. La clé n'est transmise qu'au processus de cet agent."
+      },
+      "inactivity": {
+        "label": "Arrêter un agent silencieux après",
+        "description": "Quand un agent n'envoie rien pendant cette durée, Oleafly l'arrête. Vous pouvez vous reconnecter.",
+        "minutes_one": "{{count}} minute",
+        "minutes_many": "{{count}} minutes",
+        "minutes_other": "{{count}} minutes"
+      },
+      "protocolLabel": "Protocole",
+      "remembered": {
+        "title": "Choix mémorisés",
+        "effort": "Effort : {{name}}",
+        "mode": "Mode : {{name}}",
+        "forget": "Oublier",
+        "none": "Les nouvelles conversations utilisent les valeurs par défaut de l'agent."
+      },
+      "providers": {
+        "label": "Utiliser ma clé API Oleafly",
+        "off": "Désactivé (l'agent se connecte lui-même)",
+        "note": "Oleafly envoie la clé à cet agent au début d'une conversation et la garde hors des transcriptions.",
+        "unavailable": "Ajoutez une clé API dans Paramètres, Assistant IA, Fournisseurs et clés pour l'utiliser ici."
+      },
+      "hermes": {
+        "title": "Profil Hermes de ce projet",
+        "default": "Profil par défaut (partagé)",
+        "project": "Profil du projet",
+        "remote": "Distant via SSH",
+        "profileName": "Profil {{name}}",
+        "memory": "Mémoire du projet",
+        "memoryDescription": "Hermes retient des informations d'une conversation à l'autre dans ce projet.",
+        "toolGateway": "Tool Gateway",
+        "toolGatewayDescription": "Utiliser les outils hébergés de recherche web, d'image, de voix et de navigateur de votre abonnement Nous.",
+        "status": {
+          "ready": "Passerelle en marche",
+          "starting": "Passerelle en démarrage",
+          "stopped": "Passerelle arrêtée",
+          "unknown": "État de la passerelle inconnu",
+          "outdated": "Mettez Hermes à jour pour vérifier la passerelle"
+        },
+        "refresh": "Vérifier de nouveau",
+        "keepsRunning": "Déconnecter Oleafly n'arrête jamais la passerelle.",
+        "host": "Hôte",
+        "port": "Port",
+        "folder": "Dossier du projet sur cette machine",
+        "command": "Commande Hermes",
+        "remoteProfile": "Profil (facultatif)",
+        "test": "Tester la connexion",
+        "testOk": "Connecté : {{version}}",
+        "save": "Enregistrer",
+        "sshNote": "Oleafly se connecte uniquement avec vos clés SSH.",
+        "folderHint": "Le chemin complet sur cette machine, par exemple /home/ada/paper.",
+        "needsValid": "Tester la connexion et Enregistrer exigent des valeurs valides pour : {{fields}}.",
+        "unsavedEdit": "Pas encore enregistré. Enregistrez pour utiliser ces modifications.",
+        "unsavedMode": "Pas encore enregistré. Tant que vous n'enregistrez pas, ce projet continue d'utiliser : {{mode}}.",
+        "errors": {
+          "hostRequired": "Saisissez le nom d'hôte ou utilisateur@hôte.",
+          "hostInvalid": "Utilisez uniquement des lettres, des chiffres, des points, des tirets et @, et ne commencez pas par un tiret.",
+          "port": "Utilisez un port de 1 à 65535.",
+          "folderRequired": "Saisissez le chemin complet du dossier du projet sur cette machine.",
+          "folderInvalid": "Utilisez le chemin complet, en commençant par /.",
+          "command": "Utilisez hermes, ou son chemin complet commençant par /.",
+          "profile": "Utilisez des lettres minuscules, des chiffres, des tirets et des tirets bas."
+        }
+      }
+    },
+    "approvals": {
+      "file": {
+        "description": "Le fichier se trouve dans ~/.oleafly/approvals.toml et s'applique à tous les projets de cet appareil. Les règles deny bloquent un outil dans tous les modes d'autorisation. Les règles allow ne prennent effet qu'en mode Personnalisé.",
+        "discard": "Abandonner les modifications",
+        "emptyFile": "Le fichier est encore vide.",
+        "help": {
+          "comments": "Les commentaires commençant par # sont conservés quand vous enregistrez ici, mais un choix « Toujours dans ce projet » sur une carte d'autorisation réécrit le fichier sans eux.",
+          "modes": "La première table, <modesTable>[\"$approval_modes\"]</modesTable>, définit le mode d'autorisation par projet : <ask>\"ask-for-approval\"</ask>, <approve>\"approve-for-me\"</approve>, <full>\"full-access\"</full> ou <custom>\"custom\"</custom>. Un projet absent de la liste utilise Autoriser à ma place.",
+          "openProject": "Le projet ouvert, {{name}}, a l'identifiant <projectId>{{id}}</projectId>.",
+          "projectIds": "Les identifiants de projet sont les noms de dossier sous ~/.oleafly/projects.",
+          "rules": "Ensuite, une table par identifiant de projet, avec une règle par outil : <allow>\"allow\"</allow> exécute l'outil sans demander, et <deny>\"deny\"</deny> le refuse. Les règles deny s'appliquent dans tous les modes, Accès complet compris. Les règles allow ne prennent effet qu'en mode Personnalisé.",
+          "toolNames": "Noms d'outils utilisables : <names>{{names}}</names> ainsi que tout outil MCP par son nom complet dans la liste Outils."
+        },
+        "helpToggle": "Comment fonctionne le fichier",
+        "insertExample": "Insérer un exemple",
+        "reload": "Recharger",
+        "saved": "Enregistré. Les règles s'appliquent au prochain appel d'outil.",
+        "saving": "Enregistrement",
+        "title": "Fichier de règles d'autorisation"
+      },
+      "project": {
+        "allowed": "Toujours autorisé",
+        "denied": "Toujours refusé",
+        "description": "Règles enregistrées pour {{name}}. Les outils refusés restent bloqués dans tous les modes d'autorisation. Les outils autorisés ne s'exécutent sans demande qu'en mode Personnalisé. Retirez une règle pour revenir à la politique de risque standard pour cet outil.",
+        "empty": "Aucune règle enregistrée. Utilisez « Toujours dans ce projet » sur une demande d'autorisation pour en ajouter une.",
+        "removeRule": "Retirer la règle pour {{tool}}",
+        "thisProject": "ce projet",
+        "title": "Autorisations des outils"
+      }
+    },
+    "budget": {
+      "clear": "Effacer le budget",
+      "inputLabel": "Budget IA en dollars américains",
+      "inputPlaceholder": "Aucun budget",
+      "limit": "Les exécutions se mettent en pause une fois le budget atteint.",
+      "save": "Enregistrer le budget",
+      "spent": "Dépense estimée à ce jour : {{amount}}. Les exécutions se mettent en pause une fois le budget atteint.",
+      "title": "Budget IA"
+    },
+    "customProvider": {
+      "addDescription": "Connectez n'importe quel point d'accès compatible OpenAI par son URL de base.",
+      "addTitle": "Ajouter un fournisseur personnalisé",
+      "baseUrlLabel": "URL de base",
+      "baseUrlNote": "La clé API enregistrée n'est pas envoyée à une nouvelle adresse. Saisissez-la de nouveau, ou laissez le champ vide si le nouveau serveur n'a pas besoin de clé.",
+      "baseUrlPlaceholder": "https://api.example.com/v1",
+      "discovery": {
+        "auth": "{{url}} a refusé la clé API.",
+        "rejected": "{{url}} n'a pas renvoyé de liste de modèles. La plupart des serveurs locaux ont besoin de /v1 à la fin de l'adresse, comme http://localhost:13305/v1.",
+        "timeout": "{{url}} a mis trop de temps à lister ses modèles.",
+        "unreachable": "Impossible de joindre {{url}}. Vérifiez que le serveur fonctionne et que l'adresse est correcte.",
+        "unreadable": "{{url}} a répondu mais n'a listé aucun modèle. Vérifiez qu'un modèle est téléchargé sur le serveur."
+      },
+      "editDescription": "Modifiez le nom ou l'URL de base.",
+      "editTitle": "Modifier le fournisseur personnalisé",
+      "errors": {
+        "addFailed": "Impossible d'ajouter ce fournisseur.",
+        "baseUrlCredentials": "Saisissez la clé dans le champ Clé API, pas dans l'URL.",
+        "baseUrlHost": "Il manque un hôte dans l'URL.",
+        "baseUrlInvalid": "Saisissez une URL complète, par ex. https://api.example.com/v1 ou http://localhost:1234/v1.",
+        "baseUrlProtocol": "Utilisez https://, ou http:// pour un serveur local.",
+        "baseUrlQuery": "Supprimez le ? et tout ce qui suit.",
+        "baseUrlRequired": "L'URL de base est obligatoire.",
+        "idFormat": "N'utilisez que des lettres minuscules, des chiffres et des tirets, par ex. acme.",
+        "idRequired": "L'identifiant est obligatoire.",
+        "idTooLong": "Utilisez 64 caractères au maximum.",
+        "nameRequired": "Le nom est obligatoire.",
+        "saveFailed": "Impossible d'enregistrer ce fournisseur."
+      },
+      "idLabel": "Identifiant",
+      "idPlaceholder": "acme",
+      "keyLabel": "Clé API (facultative)",
+      "keyLabelKeepSaved": "Clé API (laissez vide pour garder la clé enregistrée)",
+      "keyPlaceholder": "Laissez vide si aucune n'est requise",
+      "keyPlaceholderStored": "La clé enregistrée est conservée tant que vous n'en saisissez pas une autre",
+      "namePlaceholder": "Acme",
+      "presetsLabel": "Fournisseurs courants",
+      "reasoningEffortDescription": "Activez cette option si le serveur accepte le champ reasoning_effort. Le menu Effort du chat propose alors Faible, Moyen et Élevé.",
+      "reasoningEffortLabel": "Envoyer le niveau de raisonnement",
+      "saveAnyway": "Enregistrer quand même",
+      "submitAdd": "Ajouter le fournisseur",
+      "submitAddAnyway": "Ajouter sans modèles"
+    },
+    "instructions": {
+      "capabilitiesTitle": "Capacités de l'agent",
+      "customDescription": "Ajoutées à chaque requête d'IA comme style et préférences personnels. L'assistant les suit en plus de son comportement intégré. Elles ne peuvent pas passer outre ses outils ni ses règles de sécurité.",
+      "customPlaceholder": "par ex. Écrivez toujours en français soutenu. Gardez des explications courtes. Préférez le paquet enumitem pour les listes.",
+      "customTitle": "Instructions personnalisées",
+      "defaultModelDescription": "Utilisé chaque fois que vous démarrez une discussion. Vous pouvez toujours changer de modèle pour une conversation depuis le panneau de discussion.",
+      "defaultModelTitle": "Modèle de discussion par défaut",
+      "pdfCaptureDescription": "Permet à l'agent de rastériser les pages compilées (verify_pdf_pages) pour des contrôles visuels de mise en page. Désactivez cette option si vous préférez ne pas envoyer d'images de pages à votre fournisseur.",
+      "pdfCaptureLabel": "Autoriser la capture des pages PDF pour l'IA",
+      "reasoningSummariesDescription": "Les modèles qui réfléchissent avant de répondre envoient un court résumé de leur raisonnement. S'applique aux modèles Anthropic et OpenAI.",
+      "reasoningSummariesLabel": "Afficher les résumés du raisonnement",
+      "save": "Enregistrer les instructions",
+      "saved": "Enregistré",
+      "toolsHint": "Demandez-lui par exemple « corrige les erreurs LaTeX », « ajoute une section Publications » ou « recompile et vérifie le PDF ».",
+      "toolsTitle": "L'assistant prend actuellement en charge ces outils"
+    },
+    "models": {
+      "addError": {
+        "duplicate": "Ce modèle figure déjà dans la liste.",
+        "empty": "Saisissez un identifiant de modèle.",
+        "spaces": "Un identifiant de modèle ne peut pas contenir d'espaces."
+      },
+      "addPlaceholder": "Ajouter un identifiant de modèle",
+      "changeSummary": "{{added}} ajoutés, {{removed}} retirés",
+      "custom": "Personnalisé",
+      "deleteAriaLabel": "Supprimer le modèle {{model}}",
+      "deleteDialog": {
+        "description": "Retirer « {{model}} » de la liste de modèles de ce fournisseur ? Les modèles intégrés peuvent revenir via Rétablir les valeurs par défaut. Les modèles personnalisés peuvent être rajoutés par identifiant.",
+        "title": "Supprimer le modèle"
+      },
+      "deleteTooltip": "Supprimer le modèle",
+      "disableAll": "Tout désactiver",
+      "empty": "Aucun modèle pour l'instant. Ajoutez-en un ci-dessous.",
+      "enableAll": "Tout activer",
+      "enabledCount": "{{enabled}} activés sur {{total}}",
+      "invalidKey": "Clé API invalide.",
+      "metadata": {
+        "refreshFailed": "Impossible d'actualiser les données des modèles.",
+        "unknownDate": "date inconnue",
+        "updated": "Données des modèles mises à jour le {{date}}",
+        "updatedBundled": "Données des modèles mises à jour le {{date}}, fournies avec l'application",
+        "updatedFromCache": "Données des modèles mises à jour le {{date}}, issues du dernier téléchargement"
+      },
+      "noChanges": "Aucun changement",
+      "refresh": "Actualiser",
+      "refreshThrottled": "Actualisé à l'instant. Réessayez dans {{seconds}} s",
+      "restore": "Rétablir les valeurs par défaut",
+      "restoreTooltip": "Remettre les modèles intégrés de ce fournisseur",
+      "title": "Modèles",
+      "unreachable": "Impossible de joindre le fournisseur.",
+      "unreadableList": "Le fournisseur a renvoyé des modèles qu'Oleafly n'a pas su lire.",
+      "updated": "Mis à jour {{time}}"
+    },
+    "personas": {
+      "addStarter": "Ajouter le persona",
+      "addStarterFailed": "Impossible d'ajouter {{name}}. {{error}}",
+      "addStarterNamed": "Ajouter le persona {{name}}",
+      "colors": {
+        "forest": "Forêt",
+        "grape": "Raisin",
+        "ocean": "Océan",
+        "slate": "Ardoise",
+        "sunset": "Crépuscule"
+      },
+      "create": "Créer un persona",
+      "delete": "Supprimer le persona",
+      "deleteDescription": "Supprimer « {{name}} » ? Ses instructions sont retirées définitivement, et toute discussion qui l'utilise revient à vos instructions par défaut.",
+      "deleteNamed": "Supprimer le persona {{name}}",
+      "description": "Instructions réutilisables sur la façon dont l'assistant doit travailler. Choisissez-en un dans la discussion selon la tâche. Tant qu'il est actif, il remplace vos instructions par défaut.",
+      "edit": "Modifier le persona",
+      "editNamed": "Modifier le persona {{name}}",
+      "empty": "Aucun persona ajouté pour l'instant.",
+      "form": {
+        "color": "Couleur",
+        "create": "Créer",
+        "createTitle": "Créer un persona",
+        "description": "Définissez des instructions réutilisables sur la façon dont l'assistant doit travailler.",
+        "editTitle": "Modifier le persona",
+        "instructions": "Instructions",
+        "instructionsPlaceholder": "Relis mon texte pour la clarté et liste d'abord les problèmes les plus importants.",
+        "namePlaceholder": "Correcteur concis",
+        "required": "Le nom et les instructions sont obligatoires.",
+        "saveFailed": "Impossible d'enregistrer ce persona."
+      },
+      "starters": {
+        "criticalReviewer": "Repérer les faiblesses des arguments, des méthodes, des preuves et de la présentation.",
+        "documentEditor": "Corriger le style, la structure, les citations et le source LaTeX ou Typst par des changements ciblés et sûrs.",
+        "figure": "Produire des figures et des diagrammes de qualité publication avec TikZ en LaTeX ou CeTZ en Typst.",
+        "researchWriter": "Rédiger et structurer un texte scientifique sans inventer de preuves ni de citations."
+      },
+      "suggestedDescription": "Partez de l'un de ceux-ci, puis adaptez ses instructions à votre façon de travailler.",
+      "suggestedTitle": "Personas suggérés",
+      "title": "Personas"
+    },
+    "providers": {
+      "addCustom": "Ajouter un fournisseur personnalisé",
+      "badge": {
+        "connected": "Connecté",
+        "notRunning": "À l'arrêt",
+        "running": "En marche",
+        "suggested": "Suggéré"
+      },
+      "blurbs": {
+        "anthropic": "Modèles Claude - à l'aise avec le code et la rédaction.",
+        "custom": "Fournisseur personnalisé.",
+        "deepseek": "Modèles DeepSeek V4.",
+        "google": "Modèles Gemini de Google AI Studio.",
+        "groq": "Inférence très rapide sur modèles ouverts.",
+        "mistral": "Modèles Mistral et Codestral.",
+        "ollama": "Fait tourner des modèles sur votre machine. Aucune clé nécessaire - installez Ollama et récupérez un modèle.",
+        "openai": "Modèles GPT.",
+        "openrouter": "Une seule clé, l'accès aux modèles de nombreux laboratoires.",
+        "perplexity": "Modèles Sonar avec ancrage web en direct.",
+        "xai": "Modèles Grok de xAI.",
+        "zai": "Modèles GLM via un abonnement Z.AI GLM Coding Plan."
+      },
+      "deleteKeyAriaLabel": "Supprimer la clé {{provider}}",
+      "deleteKeyTooltip": "Supprimer la clé",
+      "docs": "Doc",
+      "editAriaLabel": "Modifier {{provider}}",
+      "editTooltip": "Modifier le nom ou le point d'accès",
+      "getKey": "Obtenir une clé",
+      "intro": "Connectez ci-dessous les fournisseurs que vous utilisez. Les clés sont conservées uniquement en local. Enregistrer une clé en fait le fournisseur par défaut. Vous pouvez passer d'un fournisseur ou d'un modèle configuré à l'autre depuis la liste déroulante du panneau de discussion.",
+      "keyPlaceholder": "Collez votre clé API ici",
+      "modelLabel": "Modèle",
+      "ollama": {
+        "active": "Actif",
+        "changeHost": "Changer d'hôte (avancé)",
+        "check": "Rechercher Ollama",
+        "checking": "Vérification…",
+        "disconnect": "Déconnecter",
+        "hideHost": "Masquer l'hôte",
+        "installedHint": "Ollama est installé ici. Son démarrage prend un instant.",
+        "modelPlaceholder": "Choisissez un modèle à utiliser",
+        "noModels": "Ollama tourne mais aucun modèle n'est installé. Lancez <pull>ollama pull llama3.2</pull>, puis Revérifier.",
+        "noneResponding": "Aucun Ollama ne répond sur <host>{{host}}</host>.",
+        "notChecked": "Pas encore vérifié",
+        "notDetected": "Non détecté",
+        "recheck": "Revérifier",
+        "runningModels_one": "En marche · {{count}} modèle",
+        "runningModels_many": "En marche · {{count}} modèles",
+        "runningModels_other": "En marche · {{count}} modèles",
+        "setupSteps": "1. Installez depuis <download>ollama.com <icon></icon></download> · 2. Il démarre automatiquement (ou lancez <serve>ollama serve</serve>) · 3. Récupérez un modèle, par ex. <pull>ollama pull llama3.2</pull> · 4. Revérifiez.",
+        "start": "Démarrer Ollama"
+      },
+      "removeAriaLabel": "Retirer {{provider}}",
+      "removeDialog": {
+        "description": "Retirer « {{provider}} » ? Sa clé enregistrée et sa liste de modèles sont supprimées avec lui.",
+        "title": "Retirer le fournisseur personnalisé"
+      },
+      "removeTooltip": "Retirer le fournisseur personnalisé",
+      "replaceKey": "Remplacer la clé",
+      "status": {
+        "error": "Erreur : {{message}}",
+        "errorFallback": "Impossible de valider la clé.",
+        "valid": "Clé valide. Les modèles sont prêts ci-dessous.",
+        "validating": "Vérification de la clé..."
+      }
+    },
+    "section": {
+      "agentsLoading": "Chargement des agents…",
+      "errors": {
+        "invalidKey": "Clé API invalide.",
+        "keyNotKept": "L'URL de base a été enregistrée mais pas la clé. Saisissez la clé à nouveau.",
+        "providerGone": "Ce fournisseur n'existe plus.",
+        "providerIdInUse": "Cet identifiant de fournisseur est déjà utilisé."
+      },
+      "messages": {
+        "keyRemoved": "Clé {{provider}} retirée.",
+        "keyRemovedAccessDisabled": "Clé {{provider}} retirée. L'accès à l'IA est désactivé.",
+        "keySavedCheckedOnUse": "Clé {{provider}} enregistrée. Elle sera vérifiée à la première utilisation.",
+        "keySavedModelsNotListed": "Clé {{provider}} enregistrée, mais aucun modèle n'a été listé. {{reason}}",
+        "ollamaConnected": "Ollama connecté · {{model}}",
+        "preferencesReset": "Préférences de l'Assistant IA rétablies à leurs valeurs par défaut.",
+        "providerAdded": "{{provider}} ajouté.",
+        "providerAddedAt": "{{provider}} ajouté à {{url}}.",
+        "providerAddedWithoutModels": "{{provider}} ajouté sans modèles. Ajoutez un modèle par son nom ci-dessous.",
+        "providerConnected": "{{provider}} connecté.",
+        "providerUpdated": "{{provider}} mis à jour.",
+        "providerUpdatedWithoutModels": "{{provider}} mis à jour. Sa liste de modèles n'a pas pu être actualisée."
+      },
+      "reset": {
+        "confirmWithProject": "Rétablir les préférences de l'Assistant IA à leurs valeurs par défaut, y compris la disponibilité des modèles, les compétences activées et le budget de ce projet. Le fournisseur et le modèle actifs, les clés de fournisseur, les personas, les règles d'autorisation, l'historique d'utilisation et les serveurs MCP restent inchangés.",
+        "confirmWithoutProject": "Rétablir les préférences de l'Assistant IA à leurs valeurs par défaut, y compris la disponibilité des modèles et les compétences activées. Le fournisseur et le modèle actifs, les clés de fournisseur, les personas, les règles d'autorisation, l'historique d'utilisation et les serveurs MCP restent inchangés.",
+        "sectionName": "Assistant IA"
+      },
+      "tabs": {
+        "agents": "Agents CLI",
+        "instructions": "Instructions",
+        "mcp": "MCP",
+        "personas": "Personas",
+        "providers": "Fournisseurs et clés",
+        "skills": "Compétences"
+      }
+    },
+    "skills": {
+      "addFolder": "Ajouter un dossier",
+      "addFolderDialogTitle": "Ajouter un dossier de compétences",
+      "catalog": {
+        "allDomains": "Toutes",
+        "description": "Des compétences supplémentaires pour des domaines de recherche précis. Installez-en une pour l'ajouter à votre liste ci-dessus.",
+        "domainFilterLabel": "Filtrer l'étagère par domaine",
+        "empty": "Le catalogue n'a aucune compétence supplémentaire à installer.",
+        "install": "Installer",
+        "loading": "Chargement du catalogue...",
+        "messages": {
+          "installed": "{{name}} installé.",
+          "removed": "{{name}} retiré."
+        },
+        "progress": {
+          "downloading": "Téléchargement...",
+          "downloadingPercent": "Téléchargement {{percent}} %",
+          "extracting": "Décompression...",
+          "extractingPercent": "Décompression {{percent}} %",
+          "failed": "L'installation a échoué.",
+          "finishing": "Finalisation de l'installation..."
+        },
+        "refresh": "Actualiser",
+        "source": {
+          "bundled": "Catalogue intégré",
+          "bundledOffline": "Catalogue intégré, réseau injoignable",
+          "cached": "Catalogue en cache depuis cdn.oleafly.com, dernière récupération {{when}}",
+          "cachedOffline": "Catalogue en cache depuis cdn.oleafly.com, dernière récupération {{when}}, réseau injoignable",
+          "cachedUnknown": "Catalogue en cache depuis cdn.oleafly.com, dernière récupération à une date inconnue",
+          "cachedUnknownOffline": "Catalogue en cache depuis cdn.oleafly.com, dernière récupération à une date inconnue, réseau injoignable",
+          "remote": "Catalogue depuis cdn.oleafly.com, récupéré {{when}}",
+          "remoteUnknown": "Catalogue depuis cdn.oleafly.com, récupéré à une date inconnue"
+        },
+        "title": "Étagère thématique",
+        "uninstall": "Désinstaller",
+        "update": "Mettre à jour"
+      },
+      "changedForProject": "Modifiée pour ce projet",
+      "createSkill": "Créer une compétence",
+      "description": "L'assistant ne charge les instructions complètes d'une compétence que lorsqu'il en a besoin, ou immédiatement si vous tapez /identifiant-competence dans la discussion. Une compétence activée ici l'est dans tous les projets. Pour la modifier uniquement dans le projet ouvert, passez à Ce projet.",
+      "editAria": "Modifier {{name}}",
+      "editor": {
+        "createDescription": "Créez un brouillon SKILL.md dans votre dossier de compétences Oleafly.",
+        "createTitle": "Créer une compétence",
+        "descriptionPlaceholder": "Vérifier que chaque affirmation est étayée.",
+        "editDescription": "Affinez les métadonnées et les instructions enregistrées dans SKILL.md.",
+        "editTitle": "Modifier la compétence",
+        "instructions": "Instructions",
+        "instructionsHint": "Laissez ce champ vide pour créer une trame d'instructions minimale.",
+        "instructionsPlaceholder": "Indiquez quand utiliser cette compétence et les étapes que l'assistant doit suivre.",
+        "namePlaceholder": "Vérificateur d'affirmations",
+        "requiredAll": "Le nom, la description et les instructions sont obligatoires.",
+        "requiredBasics": "Le nom et la description sont obligatoires.",
+        "submitCreate": "Créer"
+      },
+      "empty": "Aucune compétence trouvée. Ajoutez un dossier ou créez-en une.",
+      "fileCount_one": "{{count}} fichier",
+      "fileCount_many": "{{count}} fichiers",
+      "fileCount_other": "{{count}} fichiers",
+      "groups": {
+        "shelf": "Étagère thématique",
+        "user": "Vos compétences"
+      },
+      "invalidBadge": "Invalide",
+      "loadFailed": "Impossible de charger les compétences. {{message}}",
+      "loading": "Chargement des compétences...",
+      "messages": {
+        "added": "{{name}} ajouté.",
+        "created": "{{name}} créé.",
+        "editorClosed": "L'éditeur de compétences n'est plus ouvert.",
+        "removed": "{{name}} retiré.",
+        "saved": "{{name}} enregistré.",
+        "updated": "{{name}} mis à jour."
+      },
+      "missingDescription": "Cette compétence a besoin d'une description.",
+      "phases": {
+        "authoring": "Rédaction",
+        "communication": "Communication",
+        "figures": "Figures",
+        "research": "Recherche",
+        "review": "Relecture",
+        "submission": "Soumission",
+        "tooling": "Outillage"
+      },
+      "removeAria": "Retirer {{name}}",
+      "removeDialog": {
+        "description": "Retirer « {{name}} » et son dossier d'Oleafly ? Cette action est irréversible.",
+        "title": "Retirer la compétence"
+      },
+      "resetProject": "Réinitialiser",
+      "resetProjectAria": "Rétablir pour {{name}} le réglage de tous les projets",
+      "scope": {
+        "device": "Tous les projets",
+        "label": "Portée de ces réglages",
+        "project": "Ce projet"
+      },
+      "search": {
+        "ariaLabel": "Rechercher dans les compétences et l'étagère thématique",
+        "empty": "Aucune compétence ne correspond",
+        "placeholder": "Rechercher des compétences"
+      },
+      "share": {
+        "description": "Reliez vos compétences aux dossiers que les autres agents de développement de cet ordinateur lisent déjà : vous écrivez une compétence une fois et tous les agents peuvent l'utiliser.",
+        "emptyBody": "Aucun autre dossier d'agent n'a été trouvé sur cet ordinateur.",
+        "status": {
+          "linked": "{{linked}} reliés sur {{total}}",
+          "undetected": "Introuvable sur cet appareil",
+          "unsupported": "Non pris en charge sur ce système"
+        },
+        "summary": {
+          "checking": "Vérification des dossiers d'agents",
+          "linked_one": "{{linked}} agent relié sur {{count}}",
+          "linked_many": "{{linked}} agents reliés sur {{count}}",
+          "linked_other": "{{linked}} agents reliés sur {{count}}",
+          "none": "Aucun autre dossier d'agent n'a été trouvé"
+        },
+        "title": "Partager les compétences avec les autres agents de cet ordinateur"
+      },
+      "source": {
+        "added": "Ajoutée",
+        "bundled": "Intégrée",
+        "catalog": "Installée"
+      },
+      "tier": {
+        "credits": "De {{credits}}",
+        "native": "Flux de travail Oleafly",
+        "shelf": "Compétence de l'étagère thématique",
+        "shelfWithLicense": "Étagère thématique, {{license}}",
+        "user": "Votre propre compétence",
+        "vendored": "Compétence intégrée depuis une source externe"
+      },
+      "title": "Compétences",
+      "updateAction": "Mettre à jour",
+      "updateDialog": {
+        "description": "Remplacer « {{name}} » par la dernière version fournie ? Toutes les modifications locales de ses fichiers seront perdues.",
+        "title": "Mettre à jour la compétence"
+      },
+      "useInAllProjectsAria": "Utiliser {{name}} dans tous les projets",
+      "useInProjectAria": "Utiliser {{name}} dans ce projet",
+      "validateAria": "Valider {{name}}",
+      "shadowNote": "Une version Oleafly plus récente de cette compétence est disponible.",
+      "replaceAction": "Utiliser la version Oleafly",
+      "replaceTitle": "Remplacer votre copie de {{name}} ?",
+      "replaceBody": "Votre copie est déplacée dans un dossier de sauvegarde. Rien n'est supprimé.",
+      "replaced": "Votre copie se trouve dans {{path}}."
+    },
+    "tools": {
+      "tabLabel": "Outils",
+      "loading": "Chargement des paramètres des Outils…",
+      "modelTitle": "Modèle pour les Outils",
+      "modelDescription": "Image vers LaTeX, les images d'équations et les PDF numérisés utilisent ce modèle. Le choix automatique utilise Ollama, donc les images restent sur cet ordinateur. Si Ollama ne tourne pas ou n'a aucun modèle capable de lire les images, Image vers LaTeX et Image vers Typst dans l'éditeur envoient l'image au modèle de l'assistant. Vous pouvez aussi choisir un agent en ligne de commande connecté, comme Claude Code. Il utilise votre propre connexion et n'a donc pas besoin de clé API.",
+      "ocrHint": "Pour de meilleurs résultats en local, récupérez un modèle OCR dans Ollama :",
+      "mathpix": {
+        "title": "Mathpix",
+        "description": "Facultatif. Mathpix lit les équations, les tableaux et les PDF numérisés, et facture votre propre compte Mathpix pour chaque image et chaque page.",
+        "docs": "Obtenir des clés Mathpix",
+        "appIdLabel": "ID d'application",
+        "appKeyLabel": "Clé d'application",
+        "save": "Enregistrer les clés",
+        "remove": "Retirer les clés",
+        "connected": "Connecté en tant que {{appId}}",
+        "saved": "Clés Mathpix enregistrées.",
+        "removed": "Clés Mathpix retirées.",
+        "privacy": "Oleafly demande à Mathpix de ne pas conserver vos images, et supprime chaque PDF de Mathpix après avoir lu le résultat."
+      }
+    }
+  },
+  "appearance": {
+    "app": {
+      "accent": {
+        "description": "Utilisée pour les boutons, les sélections et le curseur de l'éditeur.",
+        "label": "Couleur d'accentuation",
+        "swatchAriaLabel": "Accentuation {{name}}"
+      },
+      "appIcon": {
+        "about": "Où l'icône de l'application s'affiche",
+        "aurora": "Aurore",
+        "blue": "Bleue",
+        "classic": "Classique",
+        "coral": "Corail",
+        "description": "Choisissez l'icône qu'Oleafly affiche dans le Dock ou la barre des tâches quand il est ouvert.",
+        "iridescent": "Irisé",
+        "label": "Icône de l'application",
+        "light": "Claire",
+        "mint": "Menthe",
+        "note": "Le Finder, le menu Démarrer et les lanceurs d'applications gardent l'icône par défaut.",
+        "ocean": "Océan",
+        "pastel": "Pastel",
+        "prism": "Prisme",
+        "sunset": "Coucher de soleil"
+      },
+      "bgPattern": {
+        "description": "Choisissez le motif derrière l'étagère des projets.",
+        "dots": "Points",
+        "grid": "Grille",
+        "label": "Motif de fond"
+      },
+      "dock": {
+        "bottom": "En bas",
+        "description": "Choisissez l'emplacement du dock de l'écran d'accueil.",
+        "label": "Position du dock",
+        "left": "À gauche",
+        "right": "À droite"
+      },
+      "font": {
+        "description": "Choisissez pour les menus, panneaux et boîtes de dialogue n'importe quelle police installée sur votre ordinateur.",
+        "label": "Police de l'application"
+      },
+      "fontSize": {
+        "description": "Ajustez la taille du texte des menus, panneaux et boutons.",
+        "label": "Taille de police de l'application"
+      },
+      "zoom": {
+        "description": "Agrandit ou réduit tout Oleafly, y compris l'éditeur et le PDF.",
+        "label": "Zoom",
+        "option": "{{value}} %"
+      },
+      "theme": {
+        "description": "Système suit le système d'exploitation et change en même temps que lui.",
+        "label": "Apparence"
+      }
+    },
+    "customTheme": {
+      "cleared": "Personnalisation du thème effacée.",
+      "customCss": {
+        "description": "Les déclarations facultatives ne s'appliquent qu'à l'intérieur de l'application. Les règles, les imports et les URL sont bloqués.",
+        "label": "Déclarations CSS limitées à l'application"
+      },
+      "darkRestored": "Jetons du thème sombre rétablis.",
+      "description": "Modifiez les jetons de couleur de l'application pour chaque mode. Les changements sont enregistrés en local et prennent effet immédiatement.",
+      "exportTheme": "Exporter le thème",
+      "fileTooLarge": "Le fichier de thème dépasse 128 Kio.",
+      "importFileAriaLabel": "Importer un fichier de thème",
+      "importTheme": "Importer un thème",
+      "imported": "Thème importé et appliqué.",
+      "importedSkippedMore_one": "Thème importé et appliqué. {{count}} jeton inutilisé par Oleafly a été ignoré : {{tokens}}, et d'autres encore.",
+      "importedSkippedMore_many": "Thème importé et appliqué. {{count}} jetons inutilisés par Oleafly ont été ignorés : {{tokens}}, et d'autres encore.",
+      "importedSkippedMore_other": "Thème importé et appliqué. {{count}} jetons inutilisés par Oleafly ont été ignorés : {{tokens}}, et d'autres encore.",
+      "importedSkipped_one": "Thème importé et appliqué. {{count}} jeton inutilisé par Oleafly a été ignoré : {{tokens}}.",
+      "importedSkipped_many": "Thème importé et appliqué. {{count}} jetons inutilisés par Oleafly ont été ignorés : {{tokens}}.",
+      "importedSkipped_other": "Thème importé et appliqué. {{count}} jetons inutilisés par Oleafly ont été ignorés : {{tokens}}.",
+      "lightRestored": "Jetons du thème clair rétablis.",
+      "modeDark": "Mode sombre",
+      "modeFieldsetAriaLabel": "Mode de thème à modifier",
+      "modeLight": "Mode clair",
+      "pickColorDark": "Choisir la couleur {{token}} du mode sombre",
+      "pickColorLight": "Choisir la couleur {{token}} du mode clair",
+      "radius": {
+        "description": "Utilisez une valeur telle que 8px, 0.5rem ou 1em. Laissez vide pour la valeur par défaut.",
+        "label": "Rayon des coins"
+      },
+      "resetAll": "Tout réinitialiser",
+      "resetMode": "Réinitialiser",
+      "title": "Personnalisation du thème",
+      "tokenInputDark": "Jeton {{token}} du mode sombre",
+      "tokenInputLight": "Jeton {{token}} du mode clair",
+      "tokens": {
+        "accent": "Accentuation",
+        "accentForeground": "Texte d'accentuation",
+        "background": "Fond",
+        "border": "Bordure",
+        "card": "Panneau",
+        "cardForeground": "Texte du panneau",
+        "destructive": "Danger",
+        "destructiveForeground": "Texte de danger",
+        "foreground": "Texte",
+        "input": "Bordure de champ",
+        "muted": "Atténué",
+        "mutedForeground": "Texte atténué",
+        "popover": "Fenêtre flottante",
+        "popoverForeground": "Texte de la fenêtre flottante",
+        "primary": "Principal",
+        "primaryForeground": "Texte principal",
+        "ring": "Anneau de focus",
+        "secondary": "Secondaire",
+        "secondaryForeground": "Texte secondaire",
+        "sidebar": "Barre latérale",
+        "sidebarAccent": "Accentuation de la barre latérale",
+        "sidebarAccentForeground": "Texte d'accentuation de la barre latérale",
+        "sidebarBorder": "Bordure de la barre latérale",
+        "sidebarForeground": "Texte de la barre latérale"
+      }
+    },
+    "editor": {
+      "autoCloseBrackets": {
+        "description": "Insérer automatiquement les crochets et parenthèses fermants.",
+        "label": "Fermeture automatique des parenthèses"
+      },
+      "autoCloseEnvironments": {
+        "description": "Insérer \\end quand vous appuyez sur Enter après \\begin.",
+        "label": "Fermeture automatique des environnements"
+      },
+      "autoCloseMath": {
+        "description": "Apparier $, \\( et \\[ au fil de la frappe.",
+        "label": "Fermeture automatique des maths"
+      },
+      "groupScripts": {
+        "description": "Entoure un indice ou un exposant d'accolades dès qu'il dépasse un caractère : x^10 devient x^{10}. En Typst, x^-1 devient x^(-1).",
+        "label": "Accolades autour des indices et exposants"
+      },
+      "autocomplete": {
+        "description": "Afficher les complétions de code au fil de la frappe. Ctrl+Space les ouvre toujours quand l'option est désactivée.",
+        "label": "Autocomplétion"
+      },
+      "font": {
+        "description": "Choisissez pour les fichiers source n'importe quelle police installée sur votre ordinateur.",
+        "label": "Police de l'éditeur",
+        "monospace": "Chasse fixe"
+      },
+      "cjkFont": {
+        "description": "Utilisée pour les caractères chinois, japonais et coréens absents de la Police de l'éditeur.",
+        "label": "Police CJK"
+      },
+      "useAppFont": {
+        "description": "L'éditeur suit la police et la taille de police de l'application.",
+        "disabledHint": "Désactivez Utiliser la police de l'application pour modifier ce réglage.",
+        "label": "Utiliser la police de l'application"
+      },
+      "fontSize": {
+        "description": "Définissez la taille du texte de l'éditeur de source.",
+        "label": "Taille de police de l'éditeur",
+        "custom": "Personnalisée",
+        "customLabel": "Taille de police personnalisée de l'éditeur, en pixels"
+      },
+      "ghostCompletion": {
+        "description": "Afficher la complétion probable après le curseur. Appuyez sur Tab pour l'accepter.",
+        "label": "Suggestion en ligne"
+      },
+      "stickyScroll": {
+        "description": "Garder les sections, titres et environnements en cours affichés en haut pendant le défilement.",
+        "label": "Défilement ancré"
+      },
+      "theme": {
+        "dark": {
+          "description": "Le thème de l'éditeur quand l'application est sombre.",
+          "label": "Thème en mode sombre"
+        },
+        "light": {
+          "description": "Le thème de l'éditeur quand l'application est claire.",
+          "label": "Thème en mode clair"
+        }
+      },
+      "colors": {
+        "description": "Modifiez n'importe quelle couleur d'un thème de l'éditeur. Les modifications sont conservées pour chaque thème.",
+        "editing": "Modification du thème {{theme}}",
+        "editorGroup": "Éditeur",
+        "mode": {
+          "dark": "Mode sombre",
+          "light": "Mode clair"
+        },
+        "modeAriaLabel": "Thème à personnaliser",
+        "names": {
+          "background": "Fond",
+          "command": "Commandes",
+          "comment": "Commentaires",
+          "environment": "Environnements",
+          "formatting": "Mise en forme",
+          "heading": "Titres",
+          "lineNumbers": "Numéros de ligne",
+          "link": "Liens",
+          "math": "Maths",
+          "name": "Noms et clés",
+          "reference": "Citations et références",
+          "selection": "Sélection",
+          "structure": "Préambule et imports",
+          "symbol": "Parenthèses et symboles",
+          "text": "Texte",
+          "value": "Valeurs et chaînes"
+        },
+        "pick": "Choisir une couleur pour {{color}}",
+        "previewAriaLabel": "Langage de l'aperçu",
+        "reset": "Réinitialiser",
+        "syntaxGroup": "Syntaxe",
+        "title": "Couleurs de l'éditeur",
+        "useThemeColor": "Utiliser la couleur du thème pour {{color}}"
+      },
+      "keymap": {
+        "description": "Choisissez le jeu de raccourcis utilisé par l'éditeur de source.",
+        "label": "Raccourcis clavier",
+        "options": {
+          "default": "Par défaut",
+          "emacs": "Emacs",
+          "vim": "Vim"
+        }
+      },
+      "lineHeight": {
+        "description": "Définissez l'espacement vertical entre les lignes du source.",
+        "label": "Hauteur de ligne",
+        "options": {
+          "compact": "Compacte",
+          "normal": "Normale",
+          "wide": "Large",
+          "custom": "Personnalisée"
+        },
+        "customLabel": "Hauteur de ligne personnalisée"
+      },
+      "letterSpacing": {
+        "customLabel": "Espacement des lettres personnalisé, en pixels",
+        "description": "Ajoute de l'espace entre les caractères dans l'éditeur de source. Cela laisse aussi plus de place autour du curseur.",
+        "label": "Espacement des lettres",
+        "option": "+{{value}} px",
+        "options": {
+          "normal": "Normal",
+          "custom": "Personnalisé"
+        }
+      },
+      "cursorWidth": {
+        "label": "Épaisseur du curseur",
+        "description": "Définir l'épaisseur du curseur de l'éditeur.",
+        "option": "{{width}} px"
+      },
+      "cursorHeight": {
+        "label": "Hauteur du curseur",
+        "description": "Définir la hauteur du curseur de l'éditeur. Ligne le rend aussi haut que la ligne entière.",
+        "options": {
+          "text": "Texte",
+          "line": "Ligne"
+        }
+      },
+      "cursorBlinking": {
+        "label": "Clignotement du curseur",
+        "description": "Choisir comment le curseur de l'éditeur clignote. Désactivé le garde fixe.",
+        "options": {
+          "blink": "Clignotant",
+          "smooth": "Doux",
+          "phase": "Phase",
+          "expand": "Étirement",
+          "off": "Désactivé"
+        }
+      },
+      "cursorColor": {
+        "label": "Couleur du curseur",
+        "description": "Les thèmes clairs et sombres de l'éditeur ont chacun leur propre couleur de curseur. Tant que vous n'en choisissez pas, la couleur du thème est utilisée.",
+        "light": "Clair",
+        "dark": "Sombre",
+        "pickLight": "Choisir la couleur du curseur pour les thèmes clairs de l'éditeur",
+        "pickDark": "Choisir la couleur du curseur pour les thèmes sombres de l'éditeur",
+        "useTheme": "Utiliser les couleurs du thème"
+      },
+      "lineWrap": {
+        "description": "Renvoyer les longues lignes à la ligne au lieu de défiler horizontalement.",
+        "label": "Renvoyer les longues lignes"
+      },
+      "highlightCurrentLine": {
+        "label": "Surligner la ligne actuelle",
+        "description": "Colorer le fond de la ligne où se trouve le curseur."
+      },
+      "tabSize": {
+        "description": "Espaces insérés par niveau d'indentation, et largeur d'affichage d'une tabulation.",
+        "label": "Taille de tabulation"
+      },
+      "mathPreview": {
+        "description": "Afficher l'équation composée au-dessus de celle où se trouve le curseur.",
+        "label": "Aperçu des maths"
+      },
+      "keepVisualMode": {
+        "description": "Quand vous êtes en mode Visuel, un saut depuis le plan, une référence ou un problème ouvre aussi le fichier en mode Visuel. Si l'option est désactivée, le saut passe en mode Code.",
+        "label": "Rester en mode Visuel"
+      },
+      "typst": {
+        "title": "Typst",
+        "formatOnSave": {
+          "description": "Mettre en forme les fichiers Typst avec typstyle quand vous appuyez sur ⌘S ou Ctrl+S. L'enregistrement automatique ne les modifie pas.",
+          "label": "Formater à l'enregistrement"
+        },
+        "lineWidth": {
+          "description": "typstyle renvoie à la ligne les lignes plus longues que cette valeur.",
+          "label": "Largeur de ligne du formateur"
+        },
+        "indent": {
+          "description": "Espaces par niveau d'indentation dans le code Typst formaté.",
+          "label": "Indentation du formateur"
+        },
+        "inlayHints": {
+          "description": "Afficher les noms des paramètres devant les arguments dans les appels de fonction Typst.",
+          "label": "Indications des noms de paramètres"
+        },
+        "lint": {
+          "description": "Vérifier les fichiers Typst à chaque enregistrement pour repérer les erreurs probables. Activer ou désactiver cette option redémarre le serveur de langage Typst.",
+          "label": "Vérifications lint Typst"
+        }
+      },
+      "fileMove": {
+        "label": "Quand un fichier est déplacé",
+        "description": "Mettre à jour les chemins qui pointent vers un fichier renommé ou déplacé dans les sources LaTeX, Typst et Markdown.",
+        "options": {
+          "ask": "Demander",
+          "always": "Toujours mettre à jour",
+          "never": "Ne jamais mettre à jour"
+        }
+      }
+    },
+    "files": {
+      "hidden": {
+        "addAriaLabel": "Ajouter un motif de fichier masqué",
+        "description": "Choisissez les fichiers et dossiers générés qui restent hors de l'arborescence du projet.",
+        "inputAriaLabel": "Nom de fichier ou motif à masquer",
+        "placeholder": "Ajouter un nom de fichier ou un motif",
+        "removeAriaLabel": "Retirer {{pattern}} des fichiers masqués",
+        "title": "Masquer des fichiers dans l'arborescence"
+      },
+      "homeView": {
+        "description": "Choisissez la disposition des projets dans la bibliothèque.",
+        "grid": "Grille",
+        "label": "Vue d'accueil par défaut",
+        "list": "Liste"
+      },
+      "openIn": {
+        "description": "Choisissez la disposition utilisée à l'ouverture d'un projet.",
+        "label": "Ouvrir les projets en"
+      },
+      "showTree": {
+        "description": "Ouvrir l'arborescence des fichiers source à chaque entrée dans un projet.",
+        "label": "Afficher l'arborescence à l'ouverture"
+      }
+    },
+    "fontSizeOption": "{{size}} px",
+    "fontNotInstalled": "{{font}} n'est pas installée, la police par défaut est donc utilisée.",
+    "preview": {
+      "darkMode": {
+        "description": "Inverser les couleurs du PDF par défaut. Vous pouvez toujours changer les couleurs depuis la barre d'outils de l'aperçu.",
+        "label": "Mode sombre du PDF"
+      },
+      "hoverPreview": {
+        "description": "Afficher la dernière page compilée au survol d'un projet dans la bibliothèque.",
+        "label": "Aperçu du PDF au survol"
+      }
+    },
+    "sectionName": "Apparence",
+    "tabs": {
+      "app": "Application",
+      "editor": "Éditeur",
+      "files": "Projet",
+      "pdf": "Aperçu PDF",
+      "terminal": "Terminal",
+      "notes": "Notes"
+    },
+    "terminal": {
+      "colorTheme": {
+        "ariaLabel": "Thème de couleurs du terminal",
+        "description": "Choisissez la palette de couleurs ANSI du terminal.",
+        "label": "Thème de couleurs",
+        "optionDark": "{{name}} · sombre",
+        "optionLight": "{{name}} · clair"
+      },
+      "colors": {
+        "background": "Fond",
+        "backgroundAriaLabel": "Couleur de fond du terminal",
+        "cursor": "Curseur",
+        "cursorAriaLabel": "Couleur du curseur du terminal",
+        "description": "Ajustez les couleurs de base tout en gardant la palette ANSI sélectionnée.",
+        "followingAppTheme": "Suit le thème de l'application : palette sombre en mode sombre, palette claire en mode clair. Choisissez une palette précise ci-dessus pour personnaliser ces couleurs.",
+        "foreground": "Texte",
+        "foregroundAriaLabel": "Couleur du texte du terminal",
+        "label": "Couleurs du terminal"
+      },
+      "confirmClose": {
+        "description": "Demander d'abord quand un programme tourne encore dans un terminal que vous fermez, y compris quand vous fermez le projet ou quittez.",
+        "label": "Demander avant de fermer un terminal occupé"
+      },
+      "copyOnSelect": {
+        "description": "Copier le texte du terminal dès que vous le sélectionnez.",
+        "label": "Copier à la sélection"
+      },
+      "cursorBlink": {
+        "description": "Faire clignoter le curseur du terminal.",
+        "label": "Curseur clignotant"
+      },
+      "cursorStyle": {
+        "ariaLabel": "Style du curseur du terminal",
+        "bar": "Barre",
+        "block": "Bloc",
+        "description": "Choisissez la forme du curseur du terminal.",
+        "label": "Style du curseur",
+        "underline": "Soulignement"
+      },
+      "font": {
+        "ariaLabel": "Police du terminal",
+        "description": "Choisissez la police à chasse fixe utilisée par le terminal.",
+        "label": "Police du terminal"
+      },
+      "fontSize": {
+        "description": "Définissez la taille du texte dans le terminal.",
+        "label": "Taille de police du terminal"
+      },
+      "fontWeight": {
+        "description": "Définissez la graisse du texte normal du terminal.",
+        "label": "Graisse normale"
+      },
+      "fontWeightBold": {
+        "description": "Définissez la graisse du texte gras du terminal.",
+        "label": "Graisse du gras"
+      },
+      "optionIsMeta": {
+        "description": "Envoyer les combinaisons avec la touche Option au shell comme Meta. Option ne saisit plus de caractères spéciaux.",
+        "label": "Utiliser Option comme Meta"
+      },
+      "scrollback": {
+        "ariaLabel": "Historique de défilement du terminal",
+        "description": "Le nombre de lignes que conserve chaque terminal. Plus de lignes utilisent plus de mémoire.",
+        "label": "Historique de défilement",
+        "lines_one": "{{value}} ligne",
+        "lines_many": "{{value}} lignes",
+        "lines_other": "{{value}} lignes"
+      },
+      "openWith": {
+        "ariaLabel": "Terminal pour ouvrir les dossiers et les commandes",
+        "builtin": "Terminal intégré",
+        "cmd": "Invite de commandes",
+        "description": "Utilisé pour Ouvrir dans le terminal dans l'Explorateur, et pour les commandes qu'Oleafly lance pour vous, comme la connexion d'un agent. Le panneau du terminal reste toujours le terminal intégré.",
+        "gnome-terminal": "GNOME Terminal",
+        "iterm": "iTerm",
+        "konsole": "Konsole",
+        "label": "Ouvrir les dossiers avec",
+        "mac-terminal": "Terminal",
+        "notFound": "{{name}} (introuvable)",
+        "powershell": "PowerShell",
+        "systemDefault": "Par défaut du système ({{name}})",
+        "windows-terminal": "Windows Terminal",
+        "x-terminal-emulator": "Terminal par défaut du système"
+      },
+      "shell": {
+        "ariaLabel": "Le shell du terminal",
+        "description": "Les nouveaux terminaux lancent ce shell. Les terminaux ouverts gardent le leur.",
+        "label": "Shell",
+        "notFound": "{{name}} (introuvable)",
+        "notFoundNote": "{{name}} n'est pas disponible sur cet ordinateur, les nouveaux terminaux ne peuvent donc pas démarrer. Choisissez un autre shell.",
+        "options": {
+          "auto": "Par défaut ({{name}})",
+          "cmd": "Invite de commandes",
+          "custom": "Chemin personnalisé",
+          "defaultShell": "Le shell par défaut",
+          "gitBash": "Git Bash",
+          "powershell": "Windows PowerShell",
+          "pwsh": "PowerShell 7",
+          "wsl": "WSL"
+        },
+        "path": {
+          "ariaLabel": "Chemin personnalisé du shell",
+          "description": "Le programme que lancent les nouveaux terminaux.",
+          "label": "Chemin du shell",
+          "missing": "Saisissez le chemin complet d'un shell. Les nouveaux terminaux ne peuvent pas démarrer tant que vous ne l'avez pas fait."
+        },
+        "windowsOnly": "{{name}} (Windows uniquement)",
+        "windowsOnlyNote": "{{name}} ne fonctionne que sous Windows. Les nouveaux terminaux démarrent ici {{fallback}} à la place.",
+        "windowsOnlyNoteDefault": "{{name}} ne fonctionne que sous Windows. Les nouveaux terminaux démarrent ici le shell par défaut à la place."
+      },
+      "shiftEnter": {
+        "ariaLabel": "Maj+Entrée dans le terminal",
+        "description": "Ce que Maj+Entrée envoie au programme dans le terminal. Une nouvelle ligne permet aux outils conversationnels tels que Claude Code d'ajouter une ligne à leur invite. Entrée envoie, comme la touche Entrée.",
+        "enter": "Envoyer Entrée",
+        "label": "Maj+Entrée",
+        "newline": "Insérer une nouvelle ligne"
+      },
+      "startWithProject": {
+        "description": "Démarrer le shell à l'ouverture d'un projet plutôt qu'au premier affichage du terminal.",
+        "label": "Démarrer le shell avec le projet"
+      }
+    },
+    "zen": {
+      "fullScreen": {
+        "description": "Remplit l'écran dans le mode Zen et rétablit la fenêtre à la sortie.",
+        "label": "Passer en plein écran"
+      },
+      "showPdf": {
+        "description": "Si le PDF est masqué en mode Zen, l'ouvre à côté de l'éditeur à chaque compilation.",
+        "label": "Afficher le PDF à la compilation"
+      },
+      "title": "Mode Zen"
+    }
+  },
+  "checkpoints": {
+    "afterCompile": {
+      "description": "Oleafly l'enregistre en arrière-plan, et seulement si le source a changé.",
+      "label": "Enregistrer un point de contrôle après chaque compilation réussie"
+    },
+    "config": {
+      "loadFailed": "Impossible de charger les réglages des points de contrôle.",
+      "saveFailed": "Impossible d'enregistrer les réglages des points de contrôle."
+    },
+    "description": "Un point de contrôle enregistre les fichiers source utilisés par une compilation réussie.",
+    "notifyOnFailure": {
+      "description": "Oleafly vous prévient quand un point de contrôle ne peut pas être enregistré, qu'il s'agisse de problèmes de stockage ou de fichiers qu'il n'a pas pu capturer.",
+      "label": "Afficher un avis quand un point de contrôle ne peut pas être enregistré"
+    },
+    "title": "Points de contrôle"
+  },
+  "citations": {
+    "actions": {
+      "removeApiKey": "Retirer la clé API",
+      "removeEmail": "Retirer l'adresse électronique",
+      "removeKey": "Retirer la clé",
+      "saveApiKey": "Enregistrer la clé API",
+      "saveEmail": "Enregistrer l'adresse électronique",
+      "saveKey": "Enregistrer la clé"
+    },
+    "braveSearch": {
+      "docsLink": "Brave Search API",
+      "hint": "Facultatif. Permet à l'assistant de faire des recherches sur le web quand son fournisseur n'a pas sa propre recherche.",
+      "keyLabel": "Clé Brave Search API",
+      "keyRemoveFailed": "Impossible de retirer la clé Brave Search API.",
+      "keyRemoved": "Clé Brave Search API retirée",
+      "keySaveFailed": "Impossible d'enregistrer la clé Brave Search API.",
+      "keySaved": "Clé Brave Search API enregistrée"
+    },
+    "connected": "Connecté",
+    "description": "Gérez les identifiants utilisés par les sources de recherche scientifique.",
+    "keyFree": {
+      "description": "Ces sources sont accessibles sans clé API.",
+      "title": "Sources sans identifiants"
+    },
+    "openAlex": {
+      "docsLink": "Limites de débit OpenAlex",
+      "emailLabel": "Adresse électronique de contact OpenAlex",
+      "emailPlaceholder": "you@example.com",
+      "emailRemoveFailed": "Impossible de retirer l'adresse électronique de contact OpenAlex.",
+      "emailRemoved": "Adresse électronique de contact OpenAlex retirée",
+      "emailSaveFailed": "Impossible d'enregistrer l'adresse électronique de contact OpenAlex.",
+      "emailSaved": "Adresse électronique de contact OpenAlex enregistrée",
+      "hint": "Une clé API est recommandée. OpenAlex exige une clé pour un accès régulier, tandis que les recherches sans clé se partagent un petit quota quotidien. Une adresse de contact donne aussi accès au pool courtois. Les deux restent sur cet appareil.",
+      "keyLabel": "Clé API OpenAlex",
+      "keyRemoveFailed": "Impossible de retirer la clé API OpenAlex.",
+      "keyRemoved": "Clé API OpenAlex retirée",
+      "keySaveFailed": "Impossible d'enregistrer la clé API OpenAlex.",
+      "keySaved": "Clé API OpenAlex enregistrée"
+    },
+    "semanticScholar": {
+      "docsLink": "Informations sur l'API Semantic Scholar",
+      "hint": "Une clé API est facultative. Les recherches anonymes utilisent les limites publiques de Semantic Scholar.",
+      "keyLabel": "Clé API Semantic Scholar",
+      "keyRemoveFailed": "Impossible de retirer la clé API Semantic Scholar.",
+      "keyRemoved": "Clé API Semantic Scholar retirée",
+      "keySaveFailed": "Impossible d'enregistrer la clé API Semantic Scholar.",
+      "keySaved": "Clé API Semantic Scholar enregistrée"
+    },
+    "serper": {
+      "docsLink": "API Serper",
+      "hint": "Facultatif. Active la source Google Scholar dans la Recherche de citations via Serper. Sans clé, cette source est ignorée lorsqu'elle est sélectionnée.",
+      "keyLabel": "Clé API Serper",
+      "keyRemoveFailed": "Impossible de retirer la clé API Serper.",
+      "keyRemoved": "Clé API Serper retirée",
+      "keySaveFailed": "Impossible d'enregistrer la clé API Serper.",
+      "keySaved": "Clé API Serper enregistrée"
+    },
+    "tavily": {
+      "docsLink": "Tavily API",
+      "hint": "Facultatif. Permet à l'assistant de faire des recherches sur le web quand son fournisseur n'a pas sa propre recherche.",
+      "keyLabel": "Clé Tavily API",
+      "keyRemoveFailed": "Impossible de retirer la clé Tavily API.",
+      "keyRemoved": "Clé Tavily API retirée",
+      "keySaveFailed": "Impossible d'enregistrer la clé Tavily API.",
+      "keySaved": "Clé Tavily API enregistrée"
+    },
+    "title": "Recherche de citations",
+    "webSearchOrder": "Pour la recherche web, l'assistant utilise d'abord Brave, puis Tavily, puis Serper."
+  },
+  "cite": {
+    "apa": "La même référence en APA se trouve derrière Cite this repository sur GitHub",
+    "description": "Oleafly est gratuit et open source, et il le restera tant que les gens sauront qu'il existe. S'il a aidé un article, une entrée dans votre bibliographie indique au chercheur suivant d'où vient l'outil. Copiez-la, collez-la dans votre fichier .bib et citez la clé <citeKey>oleafly</citeKey>.",
+    "title": "Citer Oleafly dans votre article"
+  },
+  "downloads": {
+    "actions": {
+      "addToProject": "Ajouter au projet",
+      "allDownloaded": "Tout est téléchargé",
+      "download": "Télécharger",
+      "downloadAll": "Tout télécharger"
+    },
+    "fontAddedToProject": "La police {{family}} a été ajoutée à ce projet. Utilisez-la par son nom, par exemple {{example}}.",
+    "fontAlreadyInProject": "La police {{family}} est déjà dans ce projet.",
+    "yourTemplates": {
+      "toggle": "Gérer vos modèles",
+      "import": "Importer un modèle",
+      "empty": "Vous n'avez encore aucun modèle à vous. Importez-en un ici, enregistrez un projet comme modèle depuis son menu, ou générez-en un dans la galerie de modèles.",
+      "aiDescription": "Modèle généré par IA",
+      "customDescription": "Votre modèle",
+      "deleteTitle": "Supprimer le modèle",
+      "deleteDescription": "Supprimer « {{name}} » de vos modèles ? Les projets que vous avez déjà créés à partir de ce modèle gardent leur propre copie.",
+      "deleted": "« {{name}} » supprimé de vos modèles",
+      "deleteFailed": "Impossible de supprimer « {{name}} »."
+    },
+    "fontPacks": {
+      "lato": {
+        "description": "Une linéale humaniste chaleureuse, utilisée par de nombreux modèles de CV modernes.",
+        "label": "Lato"
+      },
+      "ptsans": {
+        "description": "Une linéale sobre et neutre, lisible à l'écran comme à l'impression.",
+        "label": "PT Sans"
+      },
+      "ptserif": {
+        "description": "Une serif de transition raffinée, bien adaptée aux documents universitaires et professionnels.",
+        "label": "PT Serif"
+      },
+      "typst-cjk": {
+        "description": "Noto Sans et Serif CJK, Fandol et LXGW WenKai. Elles remplacent aussi SimSun, SimHei et KaiTi.",
+        "label": "Chinois, japonais et coréen"
+      },
+      "typst-icons": {
+        "description": "Font Awesome 6 et 7 Free, et Noto Color Emoji.",
+        "label": "Icônes et emoji"
+      },
+      "typst-mono": {
+        "description": "JetBrains Mono, IBM Plex Mono, Inconsolata, Fira Mono, Cascadia Code et Source Code Pro.",
+        "label": "Code"
+      },
+      "typst-sans": {
+        "description": "Source Sans, Source Serif, Noto, Fira, Roboto, Inter, Open Sans et IBM Plex.",
+        "label": "Sans et serif modernes"
+      },
+      "typst-text": {
+        "description": "TeX Gyre, Latin Modern, CMU, Liberation, DejaVu, Libertine, Libertinus et New Computer Modern Sans et Mono.",
+        "label": "Texte classique"
+      }
+    },
+    "fonts": {
+      "empty": "Aucune police téléchargeable.",
+      "engineNote": "Le moteur LuaLaTeX (pour des PDF balisés et accessibles) se gère dans la section Moteur LaTeX.",
+      "heading": "Polices",
+      "tooltip": "Certains modèles utilisent ces polices open source. Elles ne sont téléchargées qu'en cas de besoin, pour garder Oleafly léger. Quand vous créez un tel modèle, les polices sont copiées dans le projet, qui compile ainsi hors ligne. Dans les projets Typst, une police téléchargée s'utilise par son nom, sauf si le projet désactive les polices système. Pour LaTeX, ouvrez un projet et cliquez sur « Ajouter au projet » pour y copier la police."
+    },
+    "packProgress": "{{index}} sur {{total}}",
+    "progress": "{{label}} ({{index}} sur {{total}})",
+    "size": {
+      "kilobytes": "{{value}} KB",
+      "megabytes": "{{value}} MB"
+    },
+    "tabs": {
+      "fonts": "Polices",
+      "templates": "Modèles",
+      "dictionaries": "Dictionnaires",
+      "sources": "Sources"
+    },
+    "templates": {
+      "empty": "Aucun pack de modèles téléchargeable.",
+      "heading": "Modèles",
+      "tooltip": "Les packs de modèles supplémentaires sont téléchargés à la demande pour qu'Oleafly reste léger. Téléchargez un pack ici pour utiliser ses modèles hors ligne, ou retirez-le plus tard pour libérer de la place."
+    },
+    "dictionaries": {
+      "empty": "Aucune langue supplémentaire n'a encore été téléchargée.",
+      "heading": "Dictionnaires orthographiques",
+      "note": "Choisissez une langue dans la section Général pour la télécharger. Les cinq paquets inclus sont toujours disponibles et ne figurent pas ici.",
+      "tooltip": "Cinq paquets linguistiques sont fournis avec Oleafly. Toute autre langue est téléchargée à la demande quand vous la choisissez comme dictionnaire orthographique, et conservée ici pour fonctionner ensuite hors ligne. En retirer un libère l'espace et fait revenir au réglage de l'application."
+    },
+    "errors": {
+      "fontDownloadFailed": "Impossible de télécharger la police.",
+      "fontsDownloadFailed": "Impossible de télécharger les polices.",
+      "fontRemoveFailed": "Impossible de supprimer la police.",
+      "fontAddFailed": "Impossible d'ajouter la police à ce projet.",
+      "packDownloadFailed": "Impossible de télécharger le pack de modèles.",
+      "packsDownloadFailed": "Impossible de télécharger les packs de modèles.",
+      "packRemoveFailed": "Impossible de supprimer le pack de modèles.",
+      "templateDownloadFailed": "Impossible de télécharger le modèle.",
+      "packsRefreshFailed": "Impossible de rechercher de nouveaux packs."
+    },
+    "typstFonts": {
+      "heading": "Polices pour Typst",
+      "tooltip": "Des polices gratuites demandées par de nombreux modèles Typst. Une fois téléchargées, tous les projets Typst peuvent les utiliser, sauf un projet qui désactive les polices système."
+    },
+    "packs": {
+      "browse": "Parcourir",
+      "back": "Retour aux packs",
+      "count_one": "{{count}} modèle",
+      "count_many": "{{count}} modèles",
+      "count_other": "{{count}} modèles",
+      "installedCount": "{{installed}} sur {{total}} installés",
+      "downloadPack": "Télécharger le pack",
+      "refresh": "Rechercher de nouveaux packs",
+      "searchPacks": "Rechercher un pack",
+      "searchTemplates": "Rechercher un modèle",
+      "noPacks": "Aucun pack ne correspond",
+      "noTemplates": "Aucun modèle ne correspond",
+      "loading": "Chargement des modèles",
+      "loadFailed": "Impossible de charger ce pack.",
+      "retry": "Réessayer",
+      "installed": "Installé",
+      "engineFilter": "Moteur",
+      "kindFilter": "Type",
+      "languageFilter": "Langue",
+      "allEngines": "Tous les moteurs",
+      "allKinds": "Tous les types",
+      "allLanguages": "Toutes les langues",
+      "groups": {
+        "curated": "Sélection",
+        "community": "Communauté",
+        "typst": "Typst",
+        "university": "Universités"
+      },
+      "preview": {
+        "image": "Première page de {{name}}",
+        "previous": "Modèle précédent",
+        "next": "Modèle suivant",
+        "engine": "Moteur",
+        "license": "Licence",
+        "kind": "Type",
+        "languages": "Langues",
+        "country": "Pays",
+        "institution": "Établissement",
+        "originalSource": "Source d'origine",
+        "getTemplate": "Obtenir ce modèle",
+        "useTemplate": "Utiliser ce modèle",
+        "getAndCreate": "Obtenir et créer le projet"
+      }
+    },
+    "sources": {
+      "save": "Enregistrer",
+      "environment": "{{variable}} fixe ce réglage à {{value}} sur cet ordinateur. Supprimez cette variable pour choisir ici.",
+      "files": {
+        "heading": "Provenance des téléchargements",
+        "intro": "Oleafly vérifie chaque téléchargement à l'aide d'une somme de contrôle SHA-256 intégrée, si bien qu'un miroir ne peut pas vous fournir un autre fichier.",
+        "addressLabel": "Adresse du miroir",
+        "addressPlaceholder": "https://mirror.example.edu/oleafly",
+        "choices": {
+          "automatic": {
+            "name": "Miroir Oleafly en priorité",
+            "detail": "Les téléchargements viennent de {{host}}. S'il est injoignable, Oleafly utilise l'hôte d'origine."
+          },
+          "original": {
+            "name": "Hôtes d'origine",
+            "detail": "Les téléchargements viennent directement de GitHub et des hôtes propres aux autres projets. Les fichiers hébergés uniquement par Oleafly viennent toujours de son miroir."
+          },
+          "custom": {
+            "name": "Votre propre miroir",
+            "detail": "Une copie de {{host}} sur votre propre serveur, comme le miroir d'une université ou d'un laboratoire. Oleafly l'essaie en premier, puis le miroir Oleafly, puis les hôtes d'origine."
+          }
+        }
+      },
+      "repository": {
+        "heading": "Dépôt de paquets TeX",
+        "intro": "tlmgr télécharge les paquets TeX Live depuis ce dépôt quand vous en ajoutez un. Le TinyTeX installé par Oleafly l'utilise toujours. Votre propre TeX Live ne l'utilise que si vous saisissez une adresse.",
+        "addressLabel": "Adresse du dépôt",
+        "addressPlaceholder": "https://mirror.example.edu/CTAN/systems/texlive/tlnet",
+        "choices": {
+          "automatic": {
+            "name": "Miroir CTAN le plus proche",
+            "detail": "{{host}} envoie chaque requête vers un miroir CTAN proche de vous."
+          },
+          "custom": {
+            "name": "Un dépôt précis",
+            "detail": "Un miroir CTAN ou le dépôt TeX Live de votre établissement. L'adresse se termine par /systems/texlive/tlnet."
+          }
+        },
+        "miktex": "MiKTeX a son propre gestionnaire de paquets, ce réglage ne le modifie donc pas."
+      }
+    }
+  },
+  "engine": {
+    "choices": {
+      "latexmk": {
+        "detail": "Pour les projets de confiance uniquement. Utilise une distribution TeX locale qui peut lire les fichiers accessibles à votre compte. Prend en charge les jeux de paquets complets et les compilations en plusieurs passes. L'exécution de commandes sur la machine reste une autorisation distincte, par projet.",
+        "name": "latexmk (TeX du système)"
+      },
+      "tectonic": {
+        "detail": "Fourni avec Oleafly. Rapide, hors ligne, sans installation. Couvre le LaTeX simple et la plupart des paquets courants.",
+        "name": "Tectonic (intégré)"
+      }
+    },
+    "defaultEngine": {
+      "heading": "Moteur de compilation par défaut",
+      "tooltip": "S'applique aux nouveaux projets. Chaque projet épingle son propre moteur dans project.json : vos collaborateurs qui ouvrent le même projet le compilent donc de la même façon, quel que soit ce réglage."
+    },
+    "distributions": {
+      "automatic": "Automatique",
+      "automaticTooltip": "Revenir au choix automatique d'Oleafly : d'abord un TeX complet du système, puis TinyTeX.",
+      "chooseFolder": "Choisir un dossier TeX",
+      "chooseFolderHint": "Si TeX est installé à un endroit où Oleafly ne cherche pas, choisissez son dossier ici. Le dossier qui contient latexmk convient, tout comme le dossier de l'année TeX Live au-dessus, par exemple texlive/2026.",
+      "chooseFolderTitle": "Choisissez le dossier de votre installation TeX",
+      "empty": "Aucune distribution TeX détectée sur cette machine.",
+      "heading": "Gérer les distributions TeX",
+      "inUse": "Utilisée",
+      "inUseTooltip": "Les compilations latexmk s'exécutent depuis cette distribution.",
+      "rowTooltip": "Fournie avec {{tools}}. Oleafly exécute ses outils TeX depuis {{binDir}}.",
+      "rowTooltipNoTools": "Ni latexmk ni tlmgr n'a été trouvé dans cette installation. Oleafly exécute ses outils TeX depuis {{binDir}}.",
+      "tinytexChooseHint": "Les compilations continuent d'utiliser la distribution marquée Utilisée. Pour changer après l'installation, cliquez sur Utiliser pour les compilations sur TinyTeX.",
+      "tooltip": "Tout ce que le moteur latexmk peut utiliser sur cette machine. TinyTeX s'installe sans droits d'administrateur. Les installations système (MacTeX, TeX Live, MiKTeX) sont détectées automatiquement.",
+      "use": "Utiliser pour les compilations"
+    },
+    "latexmkMissing": "latexmk introuvable",
+    "latexmkNeedsPerl": "latexmk a besoin de Perl",
+    "markdown": {
+      "downloading": "Téléchargement…",
+      "heading": "Compilateur Markdown",
+      "install": "Installer pandoc",
+      "repair": "Réparer Pandoc",
+      "note": "Choisir un autre moteur PDF pour Markdown, ou un pandoc du système plutôt que celui géré par l'application, n'est pas encore possible.",
+      "status": {
+        "checking": "Recherche de pandoc…",
+        "installing": "Récupération d'une version épinglée de pandoc. Cela prend un moment à la première utilisation.",
+        "missing": "Introuvable. Oleafly peut télécharger un pandoc compatible (2.19 ou plus récent) dans son propre dossier. Rien d'autre ne change sur votre système.",
+        "ready": "Détecté. Les projets Markdown sont convertis en LaTeX avec pandoc, puis compilés avec le Tectonic intégré."
+      },
+      "tectonicDetail": "Compose le LaTeX produit par pandoc. Fourni avec Oleafly, rien à configurer.",
+      "tooltip": "Les projets Markdown sont convertis avec pandoc (Pandoc Markdown : tableaux, notes de bas de page, citations, maths) en LaTeX, puis composés en PDF par le Tectonic intégré. Pandoc est fourni avec Oleafly."
+    },
+    "packages": {
+      "ariaLabel": "Paquets LaTeX",
+      "badge": {
+        "breaks": "casse le balisage",
+        "caution": "balisage : prudence"
+      },
+      "emptySearch": "Aucun paquet trouvé. Essayez un autre nom ou mot-clé.",
+      "emptySuggested": "Aucun paquet suggéré ne correspond. Cherchez dans TeX Live pour consulter le catalogue complet.",
+      "error": {
+        "install": "Impossible d'installer {{name}}.",
+        "read": "Impossible de lire les paquets installés.",
+        "remove": "Impossible de retirer {{name}}.",
+        "withDetail": "{{message}} {{detail}}"
+      },
+      "filterAriaLabel": "Trouver des paquets LaTeX",
+      "filterPlaceholder": "Filtrer les paquets…",
+      "heading": "Paquets",
+      "includedIn": "Inclus dans {{package}}. Le retirer retire aussi les autres fichiers de ce paquet.",
+      "intro": {
+        "available": "Ces paquets concernent les projets qui utilisent latexmk (TeX du système). Tectonic a son propre lot de paquets.",
+        "systemManaged": "Ce TeX Live vient de votre distribution Linux, ajoutez donc les paquets avec {{manager}}. Oleafly ne peut pas le modifier.",
+        "systemManagedTinytex": "Ce TeX Live vient de votre distribution Linux, ajoutez donc les paquets avec {{manager}}. Pour qu'Oleafly gère les paquets, téléchargez TinyTeX ci-dessus.",
+        "unavailable": "La gestion des paquets exige TeX Live ou TinyTeX. Pour MiKTeX, utilisez la MiKTeX Console."
+      },
+      "refreshInstalled": "Actualiser les paquets installés",
+      "resultsCapped": "{{total}} résultats TeX Live. Affinez la recherche pour réduire cette liste.",
+      "results_one": "{{count}} résultat TeX Live.",
+      "results_many": "{{count}} résultats TeX Live.",
+      "results_other": "{{count}} résultats TeX Live.",
+      "search": "Rechercher dans TeX Live",
+      "searching": "Recherche…",
+      "suggested": "Paquets suggérés. Cherchez dans TeX Live pour en trouver d'autres.",
+      "tree": {
+        "both": "dans les deux arbres",
+        "system": "dans l'arbre système",
+        "user": "dans votre arbre personnel"
+      }
+    },
+    "sectionName": "Moteurs",
+    "tagging": {
+      "heading": "Export balisé et accessible",
+      "hint": {
+        "none": "Installez TinyTeX dans « Gérer les distributions TeX » ci-dessus pour activer l'export balisé.",
+        "system": "Détecté sur votre système. Rien à installer.",
+        "tinytex": "Fourni par TinyTeX (géré ci-dessus)."
+      },
+      "status": {
+        "none": "Aucun moteur de balisage installé",
+        "system": "Utilise un LuaLaTeX / TeX Live du système",
+        "tinytex": "TinyTeX installé"
+      },
+      "tooltip": "Le moteur par défaut (Tectonic) est rapide et fonctionne hors ligne, mais il ne peut pas produire de PDF balisés conformes à la Section 508 / PDF-UA. Cela demande un LuaLaTeX du système, qui peut lire les fichiers locaux accessibles à votre compte et ne devrait servir que pour des projets de confiance. Oleafly peut utiliser une distribution existante ou le TinyTeX qu'il gère."
+    },
+    "tinytex": {
+      "detail": "Un TeX Live compact qui ne demande aucun droit d'administrateur. Le téléchargement de base pèse environ 250 Mo. Les modèles de revues peuvent ajouter des paquets plus tard, jusqu'à 1 Go environ au total. L'installer à l'avance rend le LaTeX du système disponible quand vous le choisissez explicitement.",
+      "download": "Télécharger TinyTeX (~250 Mo)",
+      "resume": "Reprendre le téléchargement ({{size}} Mo effectués)",
+      "update": "Mettre à jour"
+    },
+    "typst": {
+      "detail": "Fourni avec Oleafly, il n'y a donc rien à installer. Une connexion réseau n'est nécessaire que la première fois qu'un document importe un paquet @preview.",
+      "heading": "Compilateur Typst",
+      "name": "Typst (intégré)",
+      "note": "Choisissez la version d'un projet dans le menu de compilation. Un projet garde cette version jusqu'à ce que vous la changiez.",
+      "tooltip": "Oleafly est fourni avec une version de Typst et peut en télécharger d'autres. Chaque projet compile avec la version qu'il épingle, ou avec la version par défaut s'il n'en épingle aucune.",
+      "system": {
+        "name": "Typst sur cet ordinateur",
+        "detail": "Les projets qui épinglent la version {{version}} peuvent l'utiliser pour compiler."
+      },
+      "versions": {
+        "heading": "Versions",
+        "tooltip": "Les nouveaux projets démarrent sur la version par défaut, tout comme les projets sans version épinglée.",
+        "loading": "Vérification des versions de Typst",
+        "default": "Par défaut",
+        "setDefault": "Utiliser Typst {{version}} par défaut",
+        "released": "Publiée le {{date}}",
+        "install": "Installer",
+        "installAria": "Installer Typst {{version}}",
+        "removeAria": "Supprimer Typst {{version}}",
+        "removeDefault": "C'est la version par défaut. Choisissez une autre version par défaut avant de la supprimer.",
+        "tinymist": "Tinymist {{version}}",
+        "source": {
+          "bundled": "Intégrée",
+          "downloaded": "Téléchargée",
+          "system": "Système"
+        }
+      },
+      "progress": {
+        "starting": "Démarrage",
+        "downloading": "Téléchargement {{percent}} %",
+        "verifying": "Vérification",
+        "extracting": "Décompression",
+        "done": "Finalisation"
+      },
+      "languageServer": {
+        "unused_one": "{{count}} téléchargement de serveur de langage n'est utilisé par aucune version de Typst installée.",
+        "unused_many": "{{count}} téléchargements de serveur de langage ne sont utilisés par aucune version de Typst installée.",
+        "unused_other": "{{count}} téléchargements de serveur de langage ne sont utilisés par aucune version de Typst installée.",
+        "remove": "Supprimer les téléchargements de serveur de langage inutilisés",
+        "removed_one": "{{count}} téléchargement de serveur de langage supprimé.",
+        "removed_many": "{{count}} téléchargements de serveur de langage supprimés.",
+        "removed_other": "{{count}} téléchargements de serveur de langage supprimés."
+      },
+      "error": {
+        "load": "Impossible de lire les versions de Typst.",
+        "install": "Impossible d'installer Typst {{version}}.",
+        "remove": "Impossible de supprimer Typst {{version}}.",
+        "default": "Impossible de changer la version de Typst par défaut.",
+        "removeTinymist": "Impossible de supprimer les téléchargements de serveur de langage inutilisés."
+      },
+      "upgrade": {
+        "heading": "Essayer une version plus récente",
+        "detail": "Compilez le projet ouvert avec une version installée plus récente et comparez les résultats avant de changer.",
+        "check": "Vérifier avec Typst {{version}}"
+      }
+    },
+    "notebook": {
+      "loading": "Recherche de Quarto, de Calepin et des langages sur cet ordinateur",
+      "source": {
+        "system": "Sur cet ordinateur",
+        "managed": "Téléchargé par Oleafly"
+      },
+      "active": {
+        "version": "{{tool}} {{version}}",
+        "missing": "Introuvable sur cet ordinateur.",
+        "outdated": "{{tool}} {{version}} sur cet ordinateur est trop ancien. Oleafly a besoin de {{minimum}} ou d'une version plus récente, il utilise donc la copie qu'il télécharge."
+      },
+      "managedIdle": "Copie non utilisée. Oleafly utilise d'abord celle trouvée sur cet ordinateur.",
+      "superseded": "Copie non utilisée. Oleafly utilise désormais {{tool}} {{version}}.",
+      "download": {
+        "optional": "Facultatif. Oleafly utilise déjà la copie présente sur cet ordinateur.",
+        "license": "Licence {{license}}.",
+        "action": "Télécharger {{tool}} {{version}} ({{size}})",
+        "actionNoSize": "Télécharger {{tool}} {{version}}",
+        "notOffered": "Oleafly ne peut pas télécharger {{tool}} pour cet ordinateur. Installez-le vous-même et Oleafly le trouvera."
+      },
+      "removeAria": "Supprimer {{tool}} téléchargé par Oleafly",
+      "languages": {
+        "heading": "Langages",
+        "tooltip": "Le code des documents Quarto et Calepin s'exécute avec ces programmes.",
+        "notFound": "Introuvable",
+        "note": "Oleafly exécute le code avec R, Python et Julia déjà installés sur cet ordinateur. Il ne les installe jamais lui-même."
+      },
+      "codeNote": "Le code d'un document ne s'exécute qu'après que vous avez autorisé le code pour ce projet dans le menu de compilation.",
+      "progress": {
+        "starting": "Démarrage",
+        "downloading": "Téléchargement {{percent}} %",
+        "verifying": "Vérification",
+        "extracting": "Décompression",
+        "done": "Finalisation"
+      },
+      "error": {
+        "load": "Impossible de vérifier la présence de Quarto, de Calepin et des langages.",
+        "install": "Impossible d'installer {{tool}}.",
+        "remove": "Impossible de supprimer {{tool}}."
+      }
+    },
+    "quarto": {
+      "heading": "Quarto",
+      "tooltip": "Quarto transforme les documents .qmd et .Rmd en PDF, en page web ou en diapositives. Oleafly utilise le Quarto installé sur cet ordinateur s'il en trouve un, sinon une copie qu'il télécharge.",
+      "detail": "Oleafly compile les documents .qmd et .Rmd avec cette copie.",
+      "downloadDetail": "Oleafly conserve sa propre copie dans son dossier d'application. Quarto inclut Pandoc et d'autres outils, chacun sous sa propre licence."
+    },
+    "calepin": {
+      "heading": "Calepin",
+      "tooltip": "Calepin exécute le code d'un document Typst et place les résultats dans le PDF. Oleafly utilise le Calepin installé sur cet ordinateur s'il en trouve un, sinon une copie qu'il télécharge.",
+      "detail": "Oleafly compile les documents Calepin avec cette copie.",
+      "downloadDetail": "Oleafly conserve sa propre copie dans son dossier d'application.",
+      "typstNote": "Calepin effectue le rendu avec le Typst intégré à Oleafly. Il nécessite Typst 0.15 ou une version plus récente."
+    }
+  },
+  "gitHosting": {
+    "account": {
+      "ariaLabel": "{{login}} sur {{host}}",
+      "caAdd": "Ajouter un fichier de certificat",
+      "caChange": "Changer le fichier de certificat",
+      "caFile": "Fichier de certificat : {{file}}",
+      "checking": "Vérification…",
+      "signInAgain": "Se reconnecter",
+      "signOut": "Se déconnecter",
+      "signedInAs": "Connecté en tant que {{login}}",
+      "signedOut": "Déconnecté",
+      "unreachable": "Serveur injoignable"
+    },
+    "add": {
+      "browserHint": "Vous connecte avec un code à usage unique dans votre navigateur.",
+      "caChoose": "Choisir un fichier…",
+      "caFilter": "Fichiers de certificat",
+      "caHint": "Nécessaire uniquement si le certificat du serveur provient de l'autorité propre à votre organisation.",
+      "caLabel": "Fichier de l'autorité de certification",
+      "caPickerTitle": "Choisir un fichier de certificat",
+      "caRemove": "Retirer",
+      "chooseKind": "Type de serveur",
+      "connect": "Connecter",
+      "continue": "Continuer",
+      "createToken": "Créer un jeton sur {{host}}",
+      "detecting": "Vérification du serveur…",
+      "found": "C'est un serveur {{kind}}.",
+      "kindGitea": "Gitea ou Forgejo",
+      "kindGithub": "GitHub Enterprise Server",
+      "otherServer": "Autre serveur",
+      "replaces": "La connexion remplace {{login}} sur {{host}}.",
+      "scopesGitea": "Accordez-lui l'accès en lecture et en écriture à repository et user.",
+      "scopesGithub": "Accordez-lui les portées repo et read:user.",
+      "scopesGitlab": "Accordez-lui les portées api et write_repository.",
+      "serverLabel": "Adresse du serveur",
+      "serverPlaceholder": "https://git.example.org",
+      "signInBrowser": "Se connecter avec {{host}}",
+      "title": "Ajouter un compte d'hébergement Git",
+      "tokenLabel": "Jeton d'accès",
+      "useToken": "Utiliser plutôt un jeton d'accès"
+    },
+    "addAccount": "Ajouter un compte",
+    "description": "Connectez-vous pour pousser et tirer, publier des projets et importer des dépôts. Fonctionne avec GitHub, GitLab, Gitea, Forgejo et Codeberg, ainsi qu'avec les serveurs que vous gérez vous-même.",
+    "device": {
+      "open": "Ouvrir {{host}}",
+      "opened": "Oleafly a ouvert <verificationLink>{{url}}</verificationLink> dans votre navigateur. Saisissez-y le code pour terminer la connexion.",
+      "timedOut": "Le délai de connexion est dépassé. Réessayez.",
+      "title": "Saisissez ce code sur {{host}}",
+      "waiting": "En attente de la fin de l'opération dans le navigateur…"
+    },
+    "empty": "Aucun compte pour l'instant. Les projets que vous liez par adresse continuent de pousser et de tirer avec votre propre connexion Git ou votre clé SSH.",
+    "notice": {
+      "signedIn": "Connecté à {{host}} en tant que {{login}}.",
+      "signedOut": "Déconnecté de {{host}}."
+    },
+    "title": "Hébergement Git"
+  },
+  "github": {
+    "autoInit": {
+      "description": "Les projets créés et ouverts reçoivent un dépôt Git pour que le panneau Git suive les modifications. Un nouveau projet démarre en général avec un commit de ses fichiers. Ensuite, Oleafly ne valide que lorsque vous le demandez.",
+      "label": "Initialiser Git pour chaque projet"
+    },
+    "config": {
+      "loadFailed": "Impossible de charger les réglages Git.",
+      "saveFailed": "Impossible d'enregistrer les réglages Git."
+    }
+  },
+  "integrations": {
+    "actions": {
+      "connect": "Connecter",
+      "disconnect": "Déconnecter"
+    },
+    "alphaxiv": {
+      "apiKeyHint": "Pour obtenir une clé : connectez-vous sur <siteLink>alphaxiv.org</siteLink>, ouvrez Settings > API Keys, créez une clé et collez-la ici. Oleafly l'utilise pour se connecter au <docsLink>serveur MCP</docsLink> d'alphaXiv.",
+      "apiKeyLabel": "Clé API alphaXiv",
+      "connected": "Connecté. L'assistant peut maintenant utiliser alphaXiv et vous demande votre accord à chaque fois.",
+      "connectFailed": "alphaXiv n'a pas accepté cette clé ou est injoignable. Vérifiez la clé et réessayez.",
+      "description": "Outils de recherche bibliographique et d'analyse d'articles pour l'assistant.",
+      "disconnectFailed": "Impossible de déconnecter alphaXiv. Réessayez."
+    },
+    "cookies": {
+      "confirmTitle": "Confirmer l'importation des cookies",
+      "detecting": "Recherche des profils de navigateur installés...",
+      "dialogDescription": "Choisissez un profil de navigateur installé. Oleafly ne le lit qu'après votre vérification et votre confirmation. Les cookies Chromium sont déverrouillés localement via le trousseau macOS. Oleafly n'envoie aucune valeur de cookie à un service Oleafly.",
+      "dialogTitle": "Importer les cookies du navigateur",
+      "empty": "Aucun profil de navigateur pris en charge n'a été trouvé.",
+      "errors": {
+        "chooseProfile": "Choisissez un profil de navigateur disponible."
+      },
+      "profileGroupLabel": "Profils de navigateur",
+      "profileLegend": "Profil de navigateur",
+      "review": "Vérifier l'importation",
+      "status": {
+        "available": "Disponible",
+        "comingSoon": "Bientôt disponible",
+        "noCookieStore": "Aucun stockage de cookies",
+        "notInstalled": "Non installé"
+      },
+      "tryAgain": "Réessayer",
+      "label": "Connexion du navigateur",
+      "useBrowserSignIn": "Utiliser la connexion de mon navigateur",
+      "signInDescription": "Copiez votre connexion à {{server}} depuis un navigateur de cet ordinateur, pour ne pas avoir à vous reconnecter.",
+      "site": "Site : {{domain}}",
+      "confirmCopy": "Oleafly va lire les cookies de {{domain}} dans le profil {{profile}} de {{browser}}. Ils restent dans Oleafly et ne sont envoyés qu'à {{domain}}. Vous confirmerez encore une fois dans une boîte de dialogue du système.",
+      "copyAction": "Copier la connexion",
+      "copying": "Copie en cours…",
+      "notSignedIn_one": "{{count}} cookie copié depuis {{browser}}, mais il ne vous a pas connecté. Connectez-vous directement.",
+      "notSignedIn_many": "{{count}} cookies copiés depuis {{browser}}, mais ils ne vous ont pas connecté. Connectez-vous directement.",
+      "notSignedIn_other": "{{count}} cookies copiés depuis {{browser}}, mais ils ne vous ont pas connecté. Connectez-vous directement."
+    },
+    "zotero": {
+      "apiKeyHint": "Pour obtenir une clé : connectez-vous sur <siteLink>zotero.org</siteLink>, ouvrez votre <keyLink>page de clés API</keyLink> pour créer une clé, et copiez votre identifiant utilisateur numérique sur la même page.",
+      "apiKeyLabel": "Clé API Zotero",
+      "connected": "Connecté à votre bibliothèque Zotero.",
+      "connectedAs": "Connecté en tant que {{username}}.",
+      "disconnectFailed": "Oleafly n'a pas pu supprimer la clé Zotero enregistrée. Réessayez.",
+      "userIdLabel": "Identifiant utilisateur Zotero",
+      "userIdPlaceholder": "Identifiant utilisateur",
+      "citeDescription": "Cherchez dans toute votre bibliothèque Zotero pendant que vous écrivez et n'ajoutez que ce que vous citez. Oleafly lit votre bibliothèque sans jamais la modifier.",
+      "local": {
+        "heading": "Zotero sur cet ordinateur",
+        "ready": "Connecté à Zotero {{version}}.",
+        "readyNoVersion": "Connecté à Zotero.",
+        "bbtFound": "Better BibTeX {{version}} est installé, les clés de citation viennent donc de Better BibTeX.",
+        "bbtMissing": "Better BibTeX n'est pas installé, les clés de citation viennent donc de Zotero.",
+        "notRunning": "Zotero n'est pas lancé. Ouvrez Zotero pour chercher dans votre bibliothèque, ou connectez votre compte zotero.org ci-dessous.",
+        "apiDisabled": "Dans Zotero, ouvrez Paramètres > Avancé et cochez « Autoriser d'autres applications sur cet ordinateur à communiquer avec Zotero ».",
+        "unsupported": "Cette version de Zotero ne peut pas partager sa bibliothèque. Passez à Zotero 7 ou à une version ultérieure.",
+        "unknown": "Oleafly n'a pas encore cherché Zotero."
+      },
+      "test": "Tester la connexion",
+      "syncNow": "Synchroniser maintenant",
+      "report": {
+        "zotero": "Zotero {{version}}",
+        "bbt": "Better BibTeX {{version}}",
+        "noBbt": "Better BibTeX introuvable",
+        "local": "Lu depuis Zotero sur cet ordinateur",
+        "web": "Lu depuis zotero.org",
+        "library_one": "{{name}} : {{formatted}} élément",
+        "library_many": "{{name}} : {{formatted}} éléments",
+        "library_other": "{{name}} : {{formatted}} éléments"
+      },
+      "library": {
+        "heading": "Bibliothèques où chercher",
+        "myLibrary": "Ma bibliothèque",
+        "toggle": "Chercher dans {{name}}",
+        "items_one": "{{formatted}} élément",
+        "items_many": "{{formatted}} éléments",
+        "items_other": "{{formatted}} éléments"
+      },
+      "sync": {
+        "never": "Aucune synchronisation pour l'instant.",
+        "syncing": "Synchronisation de votre bibliothèque Zotero…",
+        "progress": "Synchronisation de {{done}} éléments sur {{total}}…",
+        "status_one": "{{formatted}} élément prêt à être cité, synchronisé {{time}}.",
+        "status_many": "{{formatted}} éléments prêts à être cités, synchronisés {{time}}.",
+        "status_other": "{{formatted}} éléments prêts à être cités, synchronisés {{time}}.",
+        "fromCache": "Zotero est fermé, la recherche avec @ utilise donc la copie de la dernière synchronisation.",
+        "rateLimited": "zotero.org a demandé à Oleafly de patienter. Oleafly réessaiera après {{time}}."
+      },
+      "account": {
+        "heading": "Compte zotero.org",
+        "description": "Utilisez votre compte quand Zotero n'est pas ouvert sur cet ordinateur. Les bibliothèques de groupe sont aussi incluses."
+      }
+    },
+    "overleaf": {
+      "description": "Importez des projets depuis votre compte Overleaf ou le serveur Overleaf de votre université, et gardez-les synchronisés. Oleafly conserve la connexion et le jeton Git chiffrés sur cet ordinateur.",
+      "signedInAs": "Connecté en tant que {{email}} sur {{server}}",
+      "signedIn": "Connecté sur {{server}}",
+      "signOut": "Se déconnecter",
+      "signOutFailed": "Oleafly n'a pas pu se déconnecter d'Overleaf.",
+      "gitTitle": "Jeton Git pour la synchronisation",
+      "gitSaved": "Un jeton Git est enregistré. Les projets que vous liez restent synchronisés avec Overleaf.",
+      "gitMissing": "Aucun jeton Git pour l'instant. Créez-en un dans la section Intégration Git des paramètres de votre compte Overleaf pour synchroniser des projets.",
+      "gitOpenSettings": "Ouvrir les paramètres du compte Overleaf",
+      "gitPlanNote": "L'intégration Git nécessite un abonnement Overleaf payant ou universitaire pour le propriétaire du projet.",
+      "gitLabel": "Jeton Git Overleaf",
+      "gitSave": "Enregistrer",
+      "gitRemove": "Retirer",
+      "gitFailed": "Oleafly n'a pas pu enregistrer le jeton Git. Vérifiez que vous avez collé le jeton en entier."
+    },
+    "desktopApps": {
+      "tab": "Computer Use",
+      "title": "Computer Use",
+      "description": "Laissez les agents utiliser des applications et des sites web sur cet ordinateur grâce à Cua Driver. Ils n'accèdent qu'aux applications et aux sites web que vous indiquez ici.",
+      "docsLink": "Documentation de Cua Driver",
+      "status": {
+        "installed": "Cua Driver {{version}} est installé.",
+        "installedNoVersion": "Cua Driver est installé.",
+        "notInstalled": "Cua Driver n'est pas installé.",
+        "tooOld": "Cua Driver {{version}} est trop ancien. Oleafly a besoin de la version {{minimum}} ou plus récente.",
+        "noAppBundle": "Installez Cua Driver avec le programme d'installation officiel pour qu'il puisse conserver les autorisations macOS.",
+        "unreadableVersion": "Oleafly n'a pas pu lire la version de Cua Driver. Vérifiez qu'il fonctionne, puis vérifiez de nouveau.",
+        "path": "Trouvé dans {{path}}"
+      },
+      "install": {
+        "heading": "Installer Cua Driver",
+        "hint": "Exécutez cette commande dans un terminal, ou utilisez Exécuter dans le terminal. La commande lance l'installateur officiel de Cua, et Oleafly ne télécharge pas Cua Driver lui-même.",
+        "run": "Exécuter dans le terminal",
+        "needsProject": "Ouvrez un projet pour l'exécuter dans le terminal d'Oleafly, ou copiez la commande.",
+        "confirm": "Cette commande télécharge le programme d'installation de Cua Driver depuis cua.ai et l'exécute dans votre terminal. Continuer ?",
+        "terminalTitle": "Installer Cua Driver",
+        "checkAgain": "Vérifier de nouveau"
+      },
+      "permissions": {
+        "heading": "Autorisations macOS",
+        "granted": "Cua Driver peut utiliser Accessibilité et Enregistrement de l'écran.",
+        "needed": "Cua Driver a besoin d'Accessibilité et d'Enregistrement de l'écran. Lancez l'étape d'autorisation et suivez les instructions.",
+        "unknown": "Oleafly n'a pas pu lire les autorisations de Cua Driver.",
+        "unchecked": "Cua Driver n'a pas encore vérifié ses autorisations. Utilisez « Accorder les autorisations », puis activez Accessibilité et Enregistrement de l'écran pour CuaDriver dans Réglages Système.",
+        "grant": "Accorder les autorisations",
+        "terminalTitle": "Autorisations de Cua Driver"
+      },
+      "gnome": {
+        "heading": "Assistant GNOME",
+        "needed": "Sous GNOME, lancez une fois l'assistant de fenêtres de Cua, puis déconnectez-vous et reconnectez-vous.",
+        "active": "L'assistant de fenêtres GNOME est activé."
+      },
+      "enable": {
+        "label": "Laisser les agents utiliser les applications de bureau",
+        "description": "Les agents peuvent voir et utiliser les applications et les sites web ci-dessous."
+      },
+      "apps": {
+        "heading": "Applications autorisées",
+        "empty": "Aucune application pour l'instant. Les agents ne peuvent utiliser que les applications que vous ajoutez ici.",
+        "add": "Ajouter une application",
+        "remove": "Retirer {{name}}",
+        "missing": "Ce programme est introuvable sur cet ordinateur. Retirez-le, ou réinstallez l'application.",
+        "dialog": {
+          "title": "Ajouter une application",
+          "description": "Choisissez une application que les agents peuvent utiliser. Ils peuvent l'ouvrir, lire ses fenêtres et y agir.",
+          "search": "Rechercher des applications",
+          "loading": "Recherche d'applications…",
+          "none": "Aucune application ne correspond.",
+          "choose": "Choisir une autre application…",
+          "add": "Ajouter",
+          "added": "Déjà ajoutée.",
+          "more": "Affichage de {{shown}} sur {{total}}. Recherchez pour réduire la liste.",
+          "refresh": "Actualiser"
+        },
+        "blocked": {
+          "oleafly": "Oleafly ne peut pas se contrôler lui-même.",
+          "driver": "Cua Driver ne peut pas se contrôler lui-même.",
+          "terminal": "Les terminaux et les éditeurs de code exécutent des commandes sans l'approbation des commandes d'Oleafly.",
+          "system_settings": "Les réglages du système peuvent modifier les autorisations.",
+          "passwords": "Les gestionnaires de mots de passe restent interdits.",
+          "scripting": "Les exécuteurs de scripts peuvent tout faire sur cet ordinateur.",
+          "wrapper": "Cette entrée lance un autre programme. Choisissez plutôt ce programme.",
+          "sandboxed": "Les applications Flatpak et Snap ne sont pas encore prises en charge.",
+          "browser": "Ajoutez plutôt les sites web d'un navigateur dans Sites web autorisés."
+        }
+      },
+      "sites": {
+        "heading": "Sites web autorisés",
+        "empty": "Aucun site web pour l'instant.",
+        "add": "Ajouter un site web",
+        "placeholder": "https://www.example.org",
+        "remove": "Retirer {{origin}}",
+        "signedIn": {
+          "label": "Utiliser mon navigateur connecté",
+          "labelFor": "Utiliser mon navigateur connecté sur {{origin}}",
+          "description": "Activez « Utiliser mon navigateur connecté » pour un site afin que les agents y travaillent dans votre propre Chrome ou Edge. Quand l'option est désactivée, ils utilisent un profil de navigateur distinct."
+        }
+      },
+      "scripted": {
+        "label": "Contrôle par script",
+        "description": "Laissez les agents exécuter des scripts Cua qui font plusieurs étapes à la fois."
+      },
+      "ask": {
+        "label": "Demander avant chaque action",
+        "description": "Approuvez chaque clic, saisie, changement de page et script dans une boîte de dialogue. Vous pouvez autoriser un type d'action pour le reste d'une discussion, d'une session ou d'une tâche, sauf dans votre navigateur connecté et pour les scripts. Ajouter une application ou un site web efface ces choix."
+      },
+      "test": {
+        "action": "Tester la connexion",
+        "running": "Test en cours…",
+        "ok": "Cua Driver fonctionne avec vos limites.",
+        "problems": "Le contrôle interne de Cua Driver a aussi signalé :",
+        "failed": "Le test a échoué : {{detail}}"
+      },
+      "tool": {
+        "description": "Utiliser les applications de bureau et les sites web que vous avez autorisés dans les Paramètres.",
+        "note": "Fonctionne uniquement dans les applications et les sites web que vous avez autorisés. Les actions demandent d'abord quand « Demander avant chaque action » est activé."
+      },
+      "task": {
+        "label": "Computer Use",
+        "description": "Laisser cette tâche utiliser vos applications de bureau autorisées. Avec « Demander avant chaque action » activé, vous devez être devant l'ordinateur pour approuver les actions.",
+        "off": "Activez d'abord Computer Use dans les Paramètres.",
+        "unattended": "Les tâches qui s'exécutent selon une planification ou après la fermeture d'Oleafly ne peuvent pas utiliser les applications de bureau."
+      },
+      "spaces": {
+        "title": "Cua Spaces",
+        "description": "Connectez des bureaux et des conteneurs isolés de Cua Spaces en tant que serveur MCP.",
+        "notInstalled": "La commande cua n'est pas installée.",
+        "connect": {
+          "label": "Connecter Cua Spaces",
+          "description": "Les agents peuvent lister vos Spaces et suivre les agents qui y tournent."
+        },
+        "fullAccess": {
+          "label": "Autoriser les modifications",
+          "description": "Les agents peuvent aussi créer et supprimer des Spaces, et y exécuter des commandes."
+        },
+        "credentials": {
+          "label": "Partager les connexions de mes agents",
+          "description": "Laisser les agents qui démarrent dans un Space utiliser votre connexion Claude Code ou Codex."
+        },
+        "failed": "Oleafly n'a pas pu mettre à jour la connexion à Cua Spaces.",
+        "install": {
+          "terminalTitle": "Installer Cua",
+          "confirm": "Cette commande télécharge le programme d'installation de Cua depuis cua.ai et l'exécute dans votre terminal. Continuer ?"
+        }
+      }
+    }
+  },
+  "language": {
+    "ariaLabel": "Langue de l'interface",
+    "description": "Choisissez la langue de l'interface. Par défaut du système suit votre système d'exploitation.",
+    "label": "Langue",
+    "note": "Changer la langue de l'interface ne change ni la langue du document ni les réglages de relecture.",
+    "system": "Par défaut du système"
+  },
+  "mcp": {
+    "import": {
+      "candidateLabel": "Importer {{name}} depuis {{source}}",
+      "description": "Choisissez des serveurs parmi les outils installés sur cet ordinateur.",
+      "detecting": "Recherche de serveurs MCP...",
+      "duplicateOverwritten": "Existe déjà. Il sera remplacé.",
+      "duplicateSkipped": "Existe déjà. Il sera ignoré.",
+      "duplicates": {
+        "legend": "En cas de noms identiques",
+        "overwrite": {
+          "description": "Le remplacer par le serveur sélectionné.",
+          "label": "Remplacer l'existant"
+        },
+        "skip": {
+          "description": "Garder le serveur déjà enregistré dans Oleafly.",
+          "label": "Ignorer l'existant"
+        }
+      },
+      "emptyState": "Aucune configuration de serveur MCP n'a été trouvée.",
+      "importing": "Importation...",
+      "keys": {
+        "environment": "Environnement : {{names}}",
+        "headers": "En-têtes : {{names}}"
+      },
+      "sourceError": "{{source}} : {{message}}",
+      "submit": "Importer la sélection",
+      "summary": {
+        "commandFallback": "Commande locale",
+        "remote": "Serveur distant : {{origin}}.",
+        "remoteUnknown": "Serveur distant.",
+        "stdio_one": "Commande locale : {{command}}. {{count}} argument.",
+        "stdio_many": "Commande locale : {{command}}. {{count}} arguments.",
+        "stdio_other": "Commande locale : {{command}}. {{count}} arguments."
+      },
+      "title": "Importer des serveurs MCP"
+    },
+    "registry": {
+      "argumentsLine": "Arguments : {{args}}",
+      "description": "Cherchez dans les métadonnées publiques des serveurs. Rien n'est installé ni démarré ici. Examinez la commande ou l'URL avant de l'ajouter.",
+      "emptyQuery": "Saisissez un nom de serveur pour chercher dans le registre MCP officiel.",
+      "environmentLine": "Environnement : {{names}}",
+      "loadMore": "Charger plus",
+      "noResults": "Aucune entrée de registre correspondante n'a été renvoyée.",
+      "review": "Vérifier avant d'ajouter",
+      "searchLabel": "Rechercher dans le registre MCP officiel",
+      "searchPlaceholder": "Rechercher des noms de serveur",
+      "title": "Registre MCP officiel",
+      "unsupportedEntry": "Cette entrée ne mentionne aucun paquet ni transport distant qu'Oleafly puisse examiner.",
+      "version": "v{{version}}"
+    },
+    "section": {
+      "clients": {
+        "title": "Connectez vos applications"
+      },
+      "description": "Claude Desktop, Claude Code, Cursor et d'autres clients MCP peuvent lire, modifier et compiler le projet ouvert, avec votre autorisation pour chaque changement.",
+      "enable": {
+        "ariaLabel": "Activer le serveur MCP",
+        "description": "N'écoute que sur cet ordinateur, tant qu'Oleafly est ouvert.",
+        "label": "Activer le serveur MCP"
+      },
+      "footer": "Le serveur n'écoute que sur cet ordinateur (127.0.0.1) et exige le jeton ci-dessus. Sous les deux premières politiques, la suppression de fichiers demande toujours votre confirmation dans Oleafly. claude.ai dans le navigateur ne peut pas joindre un serveur local. Utilisez plutôt Claude Desktop.",
+      "policy": {
+        "ask": {
+          "description": "Les écritures, renommages et suppressions affichent une carte d'autorisation dans Oleafly, avec une comparaison, avant d'être appliqués.",
+          "label": "Confirmer chaque changement"
+        },
+        "autoWrites": {
+          "description": "Les écritures et les renommages s'appliquent immédiatement. Les suppressions affichent toujours une carte d'autorisation.",
+          "label": "Autoriser les modifications, confirmer les suppressions"
+        },
+        "legend": "Politique d'autorisation",
+        "trust": {
+          "description": "Les modifications de fichiers s'appliquent sans rien demander. Les commandes shell et les nouvelles tâches de recherche demandent toujours d'abord. Votre client MCP peut quand même demander de son côté.",
+          "label": "Faire confiance à cette connexion"
+        }
+      },
+      "port": {
+        "ariaLabel": "Port du serveur MCP choisi automatiquement",
+        "label": "Port",
+        "restartAriaLabel": "Redémarrer le serveur MCP et choisir un port disponible",
+        "restartTooltip": "Redémarrer le serveur MCP. Oleafly réutilise ce port s'il est disponible, sinon il en choisit un autre libre."
+      },
+      "readOnly": {
+        "ariaLabel": "Mode lecture seule",
+        "description": "Les applications externes peuvent lire et compiler mais jamais modifier de fichiers.",
+        "label": "Lecture seule"
+      },
+      "status": {
+        "restartedAt": "Redémarré sur {{url}}",
+        "runningAt": "En marche sur {{url}}"
+      },
+      "title": "Serveur MCP Oleafly",
+      "token": {
+        "copyUrl": "Copier l'URL",
+        "enableToView": "Activez le serveur pour voir le jeton.",
+        "help": "Révélez ou copiez le jeton bearer, copiez l'URL du serveur, ou régénérez le jeton pour les clients MCP connectés.",
+        "hide": "Masquer",
+        "label": "Jeton bearer",
+        "regenerate": "Régénérer",
+        "regenerateWarning": "Les clients existants auront besoin du nouveau jeton.",
+        "reveal": "Révéler"
+      }
+    },
+    "servers": {
+      "addServer": "Ajouter un serveur",
+      "browseRegistry": "Parcourir le registre",
+      "card": {
+        "editLabel": "Modifier {{name}}",
+        "enableLabel": "Activer {{name}}",
+        "noTools": "Aucun outil signalé.",
+        "removeLabel": "Retirer {{name}}",
+        "toolCount_one": "{{count}} outil",
+        "toolCount_many": "{{count}} outils",
+        "toolCount_other": "{{count}} outils",
+        "toolsLabel": "Outils de {{name}}",
+        "validate": "Valider",
+        "validateLabel": "Valider {{name}}"
+      },
+      "description": "Connectez l'Assistant IA à des commandes locales ou à des points d'accès MCP distants. Oleafly vérifie chaque serveur activé à l'ouverture de cette page, toutes les minutes et à la demande. Il affiche aussi les outils que chaque serveur fournit.",
+      "editor": {
+        "addAndValidate": "Ajouter et valider",
+        "argsHint": "Saisissez un argument par ligne.",
+        "argsLabel": "Arguments",
+        "commandLabel": "Commande",
+        "description": "Les serveurs activés sont vérifiés avant l'enregistrement de leurs réglages.",
+        "formView": "Formulaire",
+        "jsonHint": "Collez un serveur identifié par son nom, ou un bloc encadré par mcpServers.",
+        "jsonLabel": "Configuration complète",
+        "jsonView": "JSON",
+        "nameLabel": "Nom du serveur",
+        "pairs": {
+          "addHeader": "Ajouter un en-tête",
+          "addVariable": "Ajouter une variable",
+          "environmentKeyLabel": "Clé d'environnement {{index}}",
+          "environmentTitle": "Variables d'environnement",
+          "environmentValueLabel": "Valeur d'environnement {{index}}",
+          "headerKeyLabel": "Clé d'en-tête {{index}}",
+          "headerValueLabel": "Valeur d'en-tête {{index}}",
+          "headersTitle": "En-têtes de requête",
+          "removeHeaderLabel": "Retirer l'en-tête {{index}}",
+          "removeVariableLabel": "Retirer la variable {{index}}",
+          "storedValuePlaceholder": "Valeur enregistrée",
+          "valuePlaceholder": "Valeur"
+        },
+        "saveAndValidate": "Enregistrer et valider",
+        "saveChanges": "Enregistrer les modifications",
+        "titleAdd": "Ajouter un serveur MCP",
+        "titleEdit": "Modifier le serveur MCP",
+        "transportLegend": "Transport",
+        "transportRemote": "URL distante",
+        "transportStdio": "Commande locale",
+        "urlLabel": "URL distante",
+        "viewSwitchLabel": "Éditeur de configuration"
+      },
+      "empty": {
+        "description": "Ajoutez un serveur pour donner de nouveaux outils à l'assistant, ou importez ceux que vous utilisez déjà dans un autre éditeur.",
+        "title": "Aucun serveur ajouté"
+      },
+      "hideRegistry": "Masquer le registre",
+      "importButton": "Importer depuis d'autres outils",
+      "importFailure": "{{name}} : {{reason}}",
+      "importSummary": "{{imported}} importés, {{skipped}} ignorés, {{failed}} en échec.",
+      "live": {
+        "checking": "Vérification de {{name}}.",
+        "connected_one": "{{name}} connecté. {{count}} outil disponible.",
+        "connected_many": "{{name}} connecté. {{count}} outils disponibles.",
+        "connected_other": "{{name}} connecté. {{count}} outils disponibles.",
+        "disabled": "{{name}} est désactivé.",
+        "disabledLastCheckFailed": "{{name}} est désactivé. La dernière vérification a échoué.",
+        "disabledLastCheckFound_one": "{{name}} est désactivé. La dernière vérification a trouvé {{count}} outil.",
+        "disabledLastCheckFound_many": "{{name}} est désactivé. La dernière vérification a trouvé {{count}} outils.",
+        "disabledLastCheckFound_other": "{{name}} est désactivé. La dernière vérification a trouvé {{count}} outils.",
+        "failed": "La validation de {{name}} a échoué."
+      },
+      "loading": "Chargement des serveurs...",
+      "remove": {
+        "confirm": "Retirer le serveur",
+        "description": "Cela retire {{name}} d'Oleafly. Vous pourrez l'ajouter à nouveau plus tard.",
+        "descriptionFallback": "Cela retire le serveur d'Oleafly. Vous pourrez l'ajouter à nouveau plus tard.",
+        "title": "Retirer le serveur ?"
+      },
+      "status": {
+        "checking": "Vérification...",
+        "connected": "Connecté",
+        "disabled": "Désactivé",
+        "error": "Erreur"
+      },
+      "title": "Serveurs MCP de l'assistant"
+    }
+  },
+  "proofreading": {
+    "addWord": {
+      "globalAriaLabel": "Ajouter un mot ignoré partout",
+      "placeholder": "Ajouter un mot ou un terme",
+      "projectAriaLabel": "Ajouter un mot ignoré dans {{project}}",
+      "submitAriaLabel": "Ajouter le mot ignoré"
+    },
+    "clear": {
+      "confirm": "Effacer les mots",
+      "descriptionFallback": "Cela retire tous les termes de ce dictionnaire. Ils seront à nouveau vérifiés immédiatement.",
+      "descriptionGlobal": "Cela retire tous les termes du dictionnaire global. Ils seront à nouveau vérifiés immédiatement.",
+      "descriptionProject": "Cela retire tous les termes de {{project}}. Ils seront à nouveau vérifiés immédiatement.",
+      "descriptionSuppressed": "Cela retire tous les termes des observations écartées dans {{project}}. Ils seront à nouveau vérifiés immédiatement.",
+      "suppressedConfirm": "Afficher à nouveau",
+      "suppressedTitle": "Afficher à nouveau les observations écartées ?",
+      "title": "Effacer les mots ignorés ?"
+    },
+    "dismissed": {
+      "countTitle": "{{dismissed}} écartées, sur les {{limit}} que le projet peut retenir",
+      "hidden_one": "{{count}} observation de grammaire est masquée dans ce projet parce que vous avez choisi Ignorer dans ce projet. Les afficher à nouveau les souligne de nouveau.",
+      "hidden_many": "{{count}} observations de grammaire sont masquées dans ce projet parce que vous avez choisi Ignorer dans ce projet. Les afficher à nouveau les souligne de nouveau.",
+      "hidden_other": "{{count}} observations de grammaire sont masquées dans ce projet parce que vous avez choisi Ignorer dans ce projet. Les afficher à nouveau les souligne de nouveau.",
+      "none": "Rien n'est écarté. Quand vous choisissez Ignorer dans ce projet sur une observation de grammaire, elle apparaît ici.",
+      "showAgain": "Les afficher à nouveau",
+      "title": "Observations écartées",
+      "titleInProject": "Observations écartées dans {{project}}"
+    },
+    "global": {
+      "emptyDescription": "Les mots que vous ajoutez ici sont ignorés par le correcteur dans tous les projets.",
+      "scope": "S'applique à tous les projets"
+    },
+    "intro": "Ajoutez des mots à votre dictionnaire orthographique personnel. Ces mots sont conservés dans les réglages locaux et ignorés dans tous les projets. La correspondance est normalisée en Unicode et insensible à la casse.",
+    "profileRules": {
+      "description": "Désactivées par défaut car elles gênent l'écriture d'articles. Activez celles que vous voulez.",
+      "example": "Exemple : {{example}}",
+      "help": "Harper est réglé pour la discussion et le courriel. Ces règles imposent soit un style que les articles ne suivent pas, comme écrire kB et min en toutes lettres, soit elles trébuchent sur les marqueurs qui remplacent le balisage LaTeX : Oleafly les garde donc désactivées. Chacune montre ce qu'elle signalerait. Activez-la si vous voulez ces observations.",
+      "reasons": {
+        "AvoidContractions": "Demande d'écrire chaque contraction en toutes lettres.",
+        "CompoundNouns": "Réunit un nom composé écrit en deux mots.",
+        "Dashes": "Remplace un -- ou --- saisi au clavier par le vrai caractère de tiret.",
+        "DiscourseMarkers": "Signale une phrase qui s'ouvre sur un marqueur comme however sans la virgule qui suit.",
+        "EllipsisLength": "Corrige les points de suspension qui ne comptent pas trois points.",
+        "ExpandAlgorithm": "Veut algo écrit en toutes lettres.",
+        "ExpandArgument": "Veut arg écrit en toutes lettres.",
+        "ExpandCoordinate": "Veut coord écrit en toutes lettres.",
+        "ExpandMemoryShorthands": "Veut KB et MB écrits en toutes lettres.",
+        "ExpandParameter": "Veut param écrit en toutes lettres.",
+        "ExpandStandardInputAndOutput": "Veut stdin et stdout écrits en toutes lettres.",
+        "ExpandTimeShorthands": "Veut min et sec écrits en toutes lettres.",
+        "ExplainLikeImFive": "Développe un sigle en toutes lettres.",
+        "FillerWords": "Signale les mots qu'elle considère comme du remplissage.",
+        "Hedging": "Signale les formules prudentes comme I would argue that et to a certain degree.",
+        "LongSentences": "Signale toute phrase qui dépasse sa limite de longueur.",
+        "MergeWords": "Réunit un mot qu'une espace parasite a coupé en deux, comme to gether.",
+        "MoreAdjective": "Préfère le comparatif à more suivi d'un adjectif.",
+        "NoFrenchSpaces": "Supprime l'espace avant la ponctuation qu'emploie la typographie française.",
+        "NoOxfordComma": "Supprime la virgule de série.",
+        "NumericRangeEnDash": "Veut un tiret demi-cadratin entre les bornes d'un intervalle numérique.",
+        "OxfordComma": "Exige la virgule de série.",
+        "SentenceCapitalization": "Met une majuscule au premier mot d'une phrase, y compris après du balisage masqué.",
+        "Spaces": "Réduit les espaces répétées, que le masquage du texte laisse partout où du balisage a été effacé.",
+        "SplitWords": "Sépare un mot qui devrait en faire deux, comme alot.",
+        "TransposedSpace": "Déplace une espace placée du mauvais côté de la ponctuation, ce que le masquage produit souvent."
+      },
+      "title": "Règles que le profil universitaire laisse désactivées",
+      "toggleAriaLabel": "Activer {{rule}}"
+    },
+    "projects": {
+      "empty": "Ouvrez un projet pour ajouter des termes propres au projet.",
+      "emptyDescription": "Les mots ajoutés pour ce projet ne sont ignorés par le correcteur qu'ici.",
+      "terms_one": "{{used}} / {{limit}} terme",
+      "terms_many": "{{used}} / {{limit}} termes",
+      "terms_other": "{{used}} / {{limit}} termes"
+    },
+    "reset": {
+      "confirmationDescription": "Cela retire définitivement tous les mots ignorés, globaux comme par projet, et réactive toutes les règles de grammaire que vous aviez désactivées. Le profil universitaire garde ses propres règles désactivées. La relecture signalera ces mots à nouveau.",
+      "sectionName": "Dictionnaire"
+    },
+    "search": {
+      "ariaLabel": "Rechercher dans les mots ignorés",
+      "placeholder": "Rechercher dans le dictionnaire"
+    },
+    "tabs": {
+      "global": "Global",
+      "projects": "Projets"
+    },
+    "turnedOff": {
+      "description": "Les règles que vous avez désactivées et les observations que vous avez ignorées dans ce projet.",
+      "help": "Survolez un mot ou une phrase souligné dans l'éditeur : une petite carte montre ce que Harper a trouvé, avec des actions pour corriger ou ignorer. Les règles désactivées depuis cette carte et les observations ignorées dans ce projet sont listées ici, pour que vous puissiez les rétablir.",
+      "listAriaLabel": "Règles de grammaire désactivées",
+      "none": "Vous n'avez désactivé aucune règle.",
+      "restoreAriaLabel": "Réactiver la règle {{rule}}",
+      "restoreTitle": "Réactiver la règle « {{rule}} »",
+      "title": "Règles de grammaire et observations écartées"
+    },
+    "words": {
+      "emptyCompact": "Rien n'est ignoré pour l'instant.",
+      "emptyTitle": "Rien n'est ignoré pour l'instant",
+      "listAriaLabel": "Mots ignorés",
+      "noMatches": "Aucun mot ignoré ne correspond à cette recherche.",
+      "removeAriaLabel": "Ne plus ignorer {{word}}",
+      "removeTitle": "Ne plus ignorer « {{word}} »"
+    }
+  },
+  "reset": {
+    "button": "Rétablir les valeurs par défaut",
+    "changed": "Certains réglages de cette section diffèrent de leurs valeurs par défaut.",
+    "confirmDescription": "Rétablir les préférences {{sectionName}} à leurs valeurs par défaut. Les autres réglages restent inchangés.",
+    "confirmTitle": "Réinitialiser les paramètres {{sectionName}} ?",
+    "description": "Rétablir les préférences {{sectionName}} à leurs valeurs par défaut.",
+    "label": "Réinitialiser les paramètres"
+  },
+  "shellCommand": {
+    "afterSignIn": "{{directory}} sera dans votre PATH après une déconnexion puis une reconnexion. Ouvrez ensuite un nouveau terminal.",
+    "checking": "Vérification…",
+    "description": "Tapez <code>oleafly .</code> dans un terminal pour ouvrir ce dossier dans Oleafly.",
+    "install": "Installer",
+    "installing": "Installation…",
+    "loadFailed": "Impossible de vérifier la commande de terminal.",
+    "notOnPath": {
+      "file": "{{directory}} n'est pas encore dans votre PATH. Ajoutez cette ligne à {{file}}, puis ouvrez un nouveau terminal :",
+      "run": "{{directory}} n'est pas encore dans votre PATH. Exécutez ceci une fois, puis ouvrez un nouveau terminal :"
+    },
+    "removing": "Suppression…",
+    "result": {
+      "copied": "Commande copiée dans {{path}}.",
+      "linked": "{{path}} pointe maintenant vers cette copie d'Oleafly.",
+      "removed": "{{path}} a été supprimé."
+    },
+    "state": {
+      "installed": "Installée dans {{path}}.",
+      "moveApp": "Déplacez d'abord Oleafly dans le dossier Applications, puis installez la commande ici.",
+      "notInstalled": "Ajoute oleafly à {{directory}}.",
+      "occupied": "{{path}} existe déjà et n'a pas été créé par Oleafly.",
+      "outdated": "{{path}} pointe encore vers une ancienne copie d'Oleafly. Mettez-la à jour pour utiliser cette copie.",
+      "packaged": "Installée dans {{path}} par votre paquet Oleafly.",
+      "unavailable": "Cette copie d'Oleafly n'inclut pas la commande."
+    },
+    "title": "Commande de terminal",
+    "update": "Mettre à jour",
+    "newTerminal": "Ouvrez un nouveau terminal pour utiliser oleafly. Les terminaux déjà ouverts ne voient pas la modification.",
+    "replace": "Le remplacer",
+    "replaceTitle": "Remplacer la commande oleafly ?",
+    "replaceDescription": "Ensuite, la commande oleafly dans un terminal lancera cette copie d'Oleafly. Le fichier qui s'y trouve maintenant sera remplacé.",
+    "replaceConfirm": "Remplacer"
+  },
+  "shortcuts": {
+    "actions": {
+      "commandPalette": {
+        "description": "Chercher et lancer des commandes Oleafly.",
+        "label": "Palette de commandes"
+      },
+      "forwardSync": {
+        "description": "Passer du curseur de l'éditeur au PDF compilé.",
+        "label": "Aller au PDF"
+      },
+      "recompile": {
+        "description": "Compiler le projet actuel et afficher son PDF.",
+        "label": "Recompiler"
+      },
+      "searchDocuments": {
+        "description": "Rechercher dans les projets et les documents.",
+        "label": "Rechercher dans tous les documents"
+      },
+      "shortcutReference": {
+        "description": "Ouvrir la liste des raccourcis du projet.",
+        "label": "Liste des raccourcis"
+      },
+      "toggleSidebar": {
+        "description": "Afficher ou masquer la barre latérale du projet.",
+        "label": "Afficher ou masquer la barre latérale"
+      },
+      "togglePreview": {
+        "label": "Afficher ou masquer l'aperçu PDF",
+        "description": "Affiche ou masque le PDF à côté de l'éditeur, y compris en mode Zen."
+      },
+      "toggleTerminal": {
+        "description": "Afficher ou masquer le terminal du projet.",
+        "label": "Afficher ou masquer le terminal"
+      },
+      "newTerminal": {
+        "description": "Ouvrir un autre onglet de terminal.",
+        "label": "Nouveau terminal"
+      },
+      "closeTerminal": {
+        "description": "Fermer l'onglet de terminal dans lequel vous écrivez.",
+        "label": "Fermer le terminal"
+      },
+      "nextTerminal": {
+        "description": "Passer à l'onglet de terminal suivant.",
+        "label": "Terminal suivant"
+      },
+      "previousTerminal": {
+        "description": "Passer à l'onglet de terminal précédent.",
+        "label": "Terminal précédent"
+      },
+      "openFolder": {
+        "label": "Ouvrir un dossier",
+        "description": "Ouvrir un dossier de votre ordinateur comme projet."
+      },
+      "toggleZenMode": {
+        "description": "Masquer tout sauf le texte, ou tout rétablir.",
+        "label": "Activer ou désactiver le mode Zen"
+      },
+      "openSettings": {
+        "label": "Ouvrir les paramètres",
+        "description": "Ouvrir les paramètres d'Oleafly."
+      },
+      "zoomIn": {
+        "description": "Agrandit toute l'application.",
+        "label": "Zoom avant"
+      },
+      "zoomOut": {
+        "description": "Réduit toute l'application.",
+        "label": "Zoom arrière"
+      },
+      "resetZoom": {
+        "description": "Remet l'application à 100 %.",
+        "label": "Réinitialiser le zoom"
+      },
+      "notesQuickSwitcher": {
+        "description": "Trouver une note par son nom et l'ouvrir.",
+        "label": "Notes : aller à une note"
+      },
+      "notesTodayNote": {
+        "description": "Ouvrir la note du jour, ou la créer.",
+        "label": "Notes : note du jour"
+      },
+      "notesGraph": {
+        "description": "Ouvrir le graphe de toutes vos notes.",
+        "label": "Notes : graphe"
+      },
+      "notesLocalGraph": {
+        "description": "Afficher ou masquer les liens autour de la note ouverte.",
+        "label": "Notes : graphe local"
+      },
+      "notesOutline": {
+        "description": "Afficher ou masquer le plan de la note ouverte.",
+        "label": "Notes : plan"
+      },
+      "notesAskAgent": {
+        "description": "Interroger l'agent sur le texte sélectionné, ou ouvrir et fermer l'agent de la note.",
+        "label": "Notes : demander à l'agent"
+      },
+      "notesNewNote": {
+        "label": "Notes : nouvelle note",
+        "description": "Commencer une nouvelle note dans le panneau actuel."
+      },
+      "notesSearch": {
+        "label": "Notes : rechercher dans les notes",
+        "description": "Aller au champ de recherche en haut de la barre latérale Notes."
+      },
+      "notesBookmark": {
+        "label": "Notes : ajouter aux favoris",
+        "description": "Ajouter la note ouverte aux favoris, ou l'en retirer."
+      },
+      "notesCopyLink": {
+        "label": "Notes : copier le lien vers la note",
+        "description": "Copier un lien vers la note ouverte, à coller dans une autre note ou une discussion."
+      },
+      "notesProperties": {
+        "label": "Notes : afficher ou masquer les propriétés",
+        "description": "Ouvrir ou fermer les propriétés sous le titre de la note."
+      },
+      "notesQuickCapture": {
+        "description": "Ouvrir une petite fenêtre pour noter quelque chose depuis n'importe quelle application, même quand Oleafly est en arrière-plan.",
+        "label": "Notes : capture rapide"
+      },
+      "notesCopyBlockLink": {
+        "description": "Copier un lien vers le paragraphe, l'élément de liste ou le tableau où se trouve le curseur.",
+        "label": "Notes : copier le lien vers le bloc"
+      },
+      "notesBack": {
+        "description": "Revenir là où vous étiez dans cet onglet.",
+        "label": "Notes : revenir en arrière"
+      },
+      "notesForward": {
+        "description": "Avancer à nouveau après un retour en arrière.",
+        "label": "Notes : avancer"
+      }
+    },
+    "application": {
+      "editAriaLabel": "Modifier {{action}}, actuellement {{shortcut}}",
+      "heading": "Raccourcis de l'application",
+      "prompt": "Appuyez sur la nouvelle combinaison de touches",
+      "recordAriaLabel": "Enregistrement de {{action}}. Appuyez sur un raccourci.",
+      "recording": "Enregistrement",
+      "resetAriaLabel": "Réinitialiser {{action}}"
+    },
+    "builtIn": {
+      "labels": {
+        "askAiEditSelection": "Demander à l'IA de modifier la sélection",
+        "bold": "Gras",
+        "findAndReplace": "Rechercher et remplacer",
+        "findReferences": "Rechercher les références",
+        "goToDefinition": "Aller à la définition",
+        "goToDefinitionWithPointer": "Aller à la définition avec le pointeur",
+        "indentOrAcceptAutocomplete": "Indenter ou accepter l'autocomplétion",
+        "italic": "Italique",
+        "jumpToSourceFromPdf": "Aller au source depuis le PDF",
+        "redo": "Rétablir",
+        "renameSymbol": "Renommer le symbole ou le fichier dans tout le projet",
+        "slashCommandMenu": "Menu d'insertion par commande slash",
+        "triggerAutocomplete": "Déclencher l'autocomplétion",
+        "undo": "Annuler",
+        "noteBold": "Gras",
+        "noteItalic": "Italique",
+        "noteUnderline": "Souligné",
+        "noteStrike": "Barré",
+        "noteCode": "Code en ligne",
+        "noteHighlight": "Surligner avec la dernière couleur utilisée",
+        "noteSuperscript": "Exposant",
+        "noteSubscript": "Indice",
+        "noteHeadings": "Titres 1 à 6",
+        "noteText": "Convertir en texte",
+        "noteQuote": "Citation",
+        "noteCodeBlock": "Bloc de code",
+        "noteBulletList": "Liste à puces",
+        "noteNumberedList": "Liste numérotée",
+        "noteTaskList": "Liste de tâches",
+        "noteToggleTask": "Cocher ou décocher une tâche",
+        "noteIndent": "Augmenter le retrait d'un élément de liste",
+        "noteOutdent": "Réduire le retrait d'un élément de liste",
+        "noteLineBreak": "Saut de ligne dans le même paragraphe",
+        "noteFind": "Rechercher et remplacer",
+        "noteSelectAll": "Sélectionner toute la note",
+        "noteUndo": "Annuler",
+        "noteRedo": "Rétablir",
+        "noteInsertMenu": "Ouvrir le menu d'insertion en début de ligne",
+        "noteLinkMenu": "Lier à une note",
+        "noteTag": "Ajouter un tag"
+      },
+      "managed": "Géré par l'éditeur"
+    },
+    "categories": {
+      "codeIntelligence": "Intelligence du code",
+      "editor": "Éditeur",
+      "pdf": "PDF",
+      "notes": "Notes"
+    },
+    "error": {
+      "conflict": "Déjà attribué à {{action}}.",
+      "nativeKey": "Les raccourcis de menu ne prennent pas en charge cette touche. Les lettres, les chiffres et les touches de fonction fonctionnent.",
+      "reserved": "{{shortcut}} est réservé par le système d'exploitation."
+    },
+    "intro": "Personnalisez les raccourcis de l'application et consultez les combinaisons de touches propres à l'éditeur.",
+    "reserved": {
+      "closeWindow": "Fermer la fenêtre",
+      "copy": "Copier",
+      "cut": "Couper",
+      "hide": "Masquer l'app",
+      "minimize": "Réduire la fenêtre",
+      "paste": "Coller",
+      "quit": "Quitter",
+      "save": "Enregistrer",
+      "selectAll": "Tout sélectionner",
+      "systemSearch": "Recherche système",
+      "windowSwitching": "Changement de fenêtre"
+    },
+    "reset": {
+      "sectionName": "Raccourcis clavier"
+    },
+    "tabs": {
+      "application": "Application"
+    },
+    "editorKeys": {
+      "clearHint": "Appuyez sur Backspace pour laisser cette action sans raccourci.",
+      "heading": "Touches de l'éditeur",
+      "intro": "Ces touches fonctionnent dans l'éditeur de source. Les modes Vim et Emacs conservent leurs propres raccourcis.",
+      "labels": {
+        "addCursorAbove": "Ajouter un curseur au-dessus",
+        "addCursorBelow": "Ajouter un curseur en dessous",
+        "deleteLine": "Supprimer la ligne",
+        "duplicate": "Dupliquer la sélection ou la ligne",
+        "gotoLine": "Aller à la ligne",
+        "indentLess": "Désindenter",
+        "indentMore": "Indenter",
+        "lowercase": "Minuscules",
+        "selectNextOccurrence": "Sélectionner l'occurrence suivante",
+        "titleCase": "Capitales initiales",
+        "toggleComment": "Commenter ou décommenter",
+        "uppercase": "Majuscules"
+      },
+      "unbound": "Non défini"
+    },
+    "quickCapture": {
+      "label": "Capture rapide depuis n'importe où",
+      "description": "Le raccourci de capture rapide fonctionne dans toutes les applications de cet ordinateur.",
+      "ready": "Appuyez sur {{shortcut}} dans n'importe quelle application pour ouvrir la capture rapide.",
+      "taken": "Une autre application utilise déjà {{shortcut}}. Choisissez un autre raccourci pour Notes : capture rapide.",
+      "invalid": "{{shortcut}} ne peut pas fonctionner en dehors d'Oleafly. Choisissez un raccourci qui se termine par une lettre, un chiffre ou une touche de fonction.",
+      "failed": "Oleafly n'a pas pu configurer le raccourci. Désactivez puis réactivez la capture rapide pour réessayer.",
+      "wayland": "Wayland ne permet pas aux applications d'écouter les touches en dehors de leurs propres fenêtres. Pour ouvrir la capture rapide avec une touche, ajoutez dans les réglages clavier de votre système un raccourci personnalisé qui exécute cette commande :"
+    }
+  },
+  "systemIntegration": {
+    "title": "Intégration au système",
+    "description": "Ouvrez des dossiers dans Oleafly depuis votre gestionnaire de fichiers.",
+    "checking": "Vérification…",
+    "loadFailed": "Impossible de vérifier la configuration du gestionnaire de fichiers.",
+    "state": {
+      "installed": "Installé",
+      "notInstalled": "Non installé",
+      "needsAttention": "À vérifier"
+    },
+    "actions": {
+      "install": "Installer",
+      "repair": "Réparer"
+    },
+    "failed": {
+      "install": "Impossible de l'installer. Réessayez.",
+      "remove": "Impossible de le supprimer. Réessayez."
+    },
+    "packaged": "Installé avec le paquet Oleafly.",
+    "quickAction": {
+      "label": "Actions rapides du Finder",
+      "description": "Ajoute Ouvrir dans Oleafly au menu Services quand vous faites un clic droit sur un dossier dans le Finder.",
+      "menuHint": "Pas encore dans Actions rapides. Faites un clic droit sur un dossier, choisissez Actions rapides › Personnaliser et activez {{title}}."
+    },
+    "explorerMenu": {
+      "label": "Menu contextuel de l'Explorateur de fichiers",
+      "description": "Faites un clic droit sur un dossier, ou sur un espace vide à l'intérieur, et choisissez Ouvrir avec Oleafly. Sous Windows 11, l'option se trouve dans Afficher d'autres options.",
+      "toggle": "Afficher Ouvrir avec Oleafly dans l'Explorateur de fichiers"
+    },
+    "dolphin": {
+      "label": "Dolphin",
+      "description": "Ajoute Ouvrir avec Oleafly quand vous faites un clic droit sur un dossier dans Dolphin."
+    },
+    "nemo": {
+      "label": "Nemo",
+      "description": "Ajoute Ouvrir avec Oleafly quand vous faites un clic droit sur un dossier dans Nemo."
+    },
+    "nautilus": {
+      "label": "Fichiers",
+      "description": "Ajoute Ouvrir avec Oleafly au menu Scripts quand vous faites un clic droit sur un dossier dans Fichiers de GNOME."
+    },
+    "folderOpenWith": {
+      "label": "Menu Ouvrir avec pour les dossiers",
+      "description": "Affiche Oleafly dans Ouvrir avec pour les dossiers. Votre gestionnaire de fichiers par défaut ne change pas."
+    },
+    "attention": {
+      "outdated": "Cette entrée est obsolète ou macOS l'a bloquée. Réparez-la pour la rétablir.",
+      "elsewhere": "Le menu ouvre une autre copie d'Oleafly. Réparez-le pour utiliser celle-ci.",
+      "moved": "Cette entrée pointe vers une copie d'Oleafly qui a été déplacée. Réparez-la pour utiliser celle-ci.",
+      "noDefaultFileManager": "Votre système n'a pas de gestionnaire de fichiers par défaut pour les dossiers, cette entrée pourrait donc ouvrir tous les dossiers dans Oleafly. Supprimez-la."
+    }
+  },
+  "research": {
+    "background": {
+      "title": "Tâches en arrière-plan",
+      "enabled": {
+        "label": "Poursuivre les tâches après la fermeture d'Oleafly",
+        "description": "Quand vous quittez, les tâches à poursuivre passent à un petit processus d'arrière-plan. Oleafly les reprend quand vous l'ouvrez."
+      },
+      "atLogin": {
+        "label": "Lancer le processus d'arrière-plan à l'ouverture de session",
+        "description": "Reprend les tâches en arrière-plan après un redémarrage. Le processus s'arrête quand il n'a plus rien à faire.",
+        "moveApp": "Déplacez d'abord Oleafly dans votre dossier Applications.",
+        "needsBackground": "Activez d'abord les tâches en arrière-plan."
+      },
+      "status": {
+        "label": "Processus d'arrière-plan",
+        "running": "En cours",
+        "stopped": "Arrêté",
+        "notResponding": "Ne répond pas",
+        "tasks_one": "Travaille sur {{count}} tâche",
+        "tasks_many": "Travaille sur {{count}} tâches",
+        "tasks_other": "Travaille sur {{count}} tâches"
+      },
+      "stop": "Arrêter le processus",
+      "stopHint": "Ses tâches reviennent dans Oleafly et continuent de s'exécuter ici.",
+      "stopConfirm": {
+        "title": "Arrêter le processus d'arrière-plan ?",
+        "description_one": "{{count}} tâche revient dans Oleafly et continue de s'exécuter ici.",
+        "description_many": "{{count}} tâches reviennent dans Oleafly et continuent de s'exécuter ici.",
+        "description_other": "{{count}} tâches reviennent dans Oleafly et continuent de s'exécuter ici."
+      },
+      "stopFailed": "Le processus ne s'est pas arrêté. Réessayez.",
+      "openLog": "Afficher le journal",
+      "statusFailed": "L'état du processus d'arrière-plan n'a pas pu être lu.",
+      "toggleFailed": "Impossible de modifier ce réglage. Réessayez."
+    },
+    "mcpServers": {
+      "loadFailed": "La liste des serveurs MCP n'a pas pu être lue.",
+      "missing": "{{name}} (introuvable)"
+    }
+  },
+  "logs": {
+    "searchLabel": "Search logs",
+    "searchPlaceholder": "Search logs",
+    "levels": {
+      "label": "Level",
+      "all": "All",
+      "warning": "Warnings",
+      "error": "Errors"
+    },
+    "level": {
+      "info": "Info",
+      "warning": "Warning",
+      "error": "Error"
+    },
+    "actions": {
+      "export": "Export",
+      "openFolder": "Open log folder",
+      "clear": "Clear"
+    },
+    "groups": {
+      "today": "Today",
+      "yesterday": "Yesterday"
+    },
+    "newestFirst": "Newest first",
+    "privateDetails": "Private, left out when you export",
+    "copyEntry": "Copy entry",
+    "copied": "Copied",
+    "loading": "Reading the logs",
+    "loadFailed": "Couldn't read the logs.",
+    "retry": "Try again",
+    "empty": {
+      "title": "No log entries",
+      "description": "Builds and errors show up here as they happen."
+    },
+    "noMatch": {
+      "title": "No entries match \"{{query}}\"",
+      "levelTitle": "No entries at this level",
+      "description": "Try another search or level.",
+      "clearSearch": "Clear search",
+      "showAll": "Show all levels"
+    },
+    "clear": {
+      "title": "Clear all logs?",
+      "confirm": "Clear logs",
+      "description_many": "This deletes all {{count}} entries and the log file on this computer. Logs you already exported stay where you saved them.",
+      "description_one": "This deletes {{count}} entry and the log file on this computer. Logs you already exported stay where you saved them.",
+      "description_other": "This deletes all {{count}} entries and the log file on this computer. Logs you already exported stay where you saved them."
+    },
+    "toast": {
+      "exported": "Saved the logs to {{name}}.",
+      "exportFailed": "Couldn't export the logs.",
+      "clearFailed": "Couldn't clear the logs.",
+      "revealFailed": "Couldn't open the log folder."
+    },
+    "dialog": {
+      "filterName": "Zip archive"
+    },
+    "count_many": "{{count}} entries",
+    "count_one": "{{count}} entry",
+    "count_other": "{{count}} entries",
+    "filteredCount_many": "{{shown}} of {{count}} entries",
+    "filteredCount_one": "{{shown}} of {{count}} entry",
+    "filteredCount_other": "{{shown}} of {{count}} entries"
+  }
+}

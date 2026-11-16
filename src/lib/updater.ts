@@ -1,0 +1,114 @@
+import { i18n } from "@/i18n";
+import { check, type DownloadEvent, type Update } from "@tauri-apps/plugin-updater";
+import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
+import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
+import { logError } from "@/lib/log";
+import { useUpdatesStore } from "@/store/updates";
+
+const UPDATE_WINDOW_LABEL = "update";
+
+// Talks to the GitHub Releases `latest.json` (configured in tauri.conf.json),
+// verifies the download's minisign signature against the embedded public
+// key, installs, and restarts.
+//
+// The prompt is fully in-app: the startup check records its result in the
+// updates store (for the About indicator) and, when an update exists, opens
+// a dedicated frameless window (`UpdateWindow`) rather than a native OS
+// dialog.
+//
+// The updater only exists in a bundled desktop app; in the browser dev
+// server (`isTauri()` is false) every entry point is a no-op so nothing
+// throws.
+
+let inFlight: Promise<Update | null> | null = null;
+let checking: Promise<Update | null> | null = null;
+
+export async function findUpdate(): Promise<Update | null> {
+  if (!isTauri()) return null;
+  checking ??= check({ timeout: 15000 }).then((update) => update ?? null).finally(() => { checking = null; });
+  return checking;
+}
+
+export async function installUpdate(
+  update: Update,
+  onProgress?: (percent: number) => void,
+): Promise<void> {
+  let total = 0;
+  let downloaded = 0;
+  const channel = new Channel<DownloadEvent>();
+  channel.onmessage = (event) => {
+    switch (event.event) {
+      case "Started":
+        total = event.data.contentLength ?? 0;
+        onProgress?.(0);
+        break;
+      case "Progress":
+        downloaded += event.data.chunkLength;
+        if (total > 0) onProgress?.(Math.min(100, Math.round((downloaded / total) * 100)));
+        break;
+    }
+  };
+  let rid: number;
+  try {
+    rid = await invoke<number>("download_update", { rid: update.rid, onEvent: channel });
+  } finally {
+    channel.onmessage = () => {};
+  }
+  onProgress?.(100);
+  await invoke("install_update", { rid });
+}
+
+export async function runUpdateCheck({ rethrow = false }: { rethrow?: boolean } = {}): Promise<Update | null> {
+  inFlight ??= (async () => {
+    const store = useUpdatesStore.getState();
+    try {
+      const update = await findUpdate();
+      if (update) store.setAvailable(update);
+      else store.setUpToDate();
+      return update;
+    } catch (error) {
+      store.setFailed();
+      void logError("updater", error).catch(() => {});
+      throw error;
+    }
+  })().finally(() => { inFlight = null; });
+  try {
+    return await inFlight;
+  } catch (error) {
+    if (rethrow) throw error;
+    return null;
+  }
+}
+
+export async function openUpdateWindow(opts: { manual?: boolean } = {}): Promise<void> {
+  if (!isTauri()) return;
+  const existing = await WebviewWindow.getByLabel(UPDATE_WINDOW_LABEL);
+  if (existing) {
+    await existing.setFocus();
+    return;
+  }
+  const window = new WebviewWindow(UPDATE_WINDOW_LABEL, {
+    url: `index.html?view=update${opts.manual ? "&manual=1" : ""}`,
+    title: i18n.t(($) => $.shell.windows.update),
+    width: 600,
+    height: 520,
+    resizable: false,
+    center: true,
+    decorations: false,
+    // Transparent so the webview's rounded card defines the window shape
+    // (macOS draws its shadow around the opaque rounded content).
+    transparent: true,
+    focus: true,
+  });
+  void window.once("tauri://error", (event) => {
+    void logError("updater", event.payload);
+  });
+}
+
+export function checkForUpdatesOnStartup(): void {
+  if (import.meta.env.DEV || import.meta.env.VITE_E2E_HOOKS === "1") return;
+  void (async () => {
+    const update = await runUpdateCheck();
+    if (update) await openUpdateWindow();
+  })();
+}
