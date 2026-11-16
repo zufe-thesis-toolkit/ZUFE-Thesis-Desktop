@@ -45,6 +45,102 @@ function clickGlyph(container: HTMLElement, x: number, y: number) {
 }
 
 describe('compiler pages are the only text surface', () => {
+  it('puts Enter on a new line immediately, then aligns an empty line and its grip to the compiler caret', () => {
+    const { handle, container } = mount(); handle.setCompilation(mapped(handle));
+    const source = mapped(handle).sourceMap!.filter(entry => entry.blockId === 'a');
+    handle.editor.commands.setTextSelection(source.at(-1)!.to); handle.focus();
+    const input = container.querySelector<HTMLTextAreaElement>('.zufe-page-input')!;
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    const blank = handle.getProject().sections[2].content.content![1];
+    const caret = container.querySelector<HTMLElement>('.zufe-page-caret')!;
+    expect(parseFloat(caret.style.top)).toBeCloseTo((162 + 22.032) * 4 / 3);
+    const compiled = mapped(handle);
+    compiled.mappings.push(
+      { 'zufe-editor': blank.attrs!.id, role: 'start', page: 1, x: 70, y: 184.032 },
+      { 'zufe-editor': blank.attrs!.id, role: 'caret', page: 1, x: 94, y: 185.7195, height: 12, fontSize: 12 },
+      { 'zufe-editor': blank.attrs!.id, role: 'end', page: 1, x: 70, y: 206.064 },
+    );
+    handle.setCompilation(compiled);
+    const grip = container.querySelector<HTMLElement>(`.zufe-block-grip[data-block-id="${blank.attrs!.id}"]`)!;
+    expect(parseFloat(caret.style.top)).toBeCloseTo(185.7195 * 4 / 3);
+    expect(parseFloat(caret.style.top) + parseFloat(caret.style.height) / 2)
+      .toBeCloseTo(parseFloat(grip.style.top) + parseFloat(grip.style.height) / 2);
+    expect(hit(container, String(blank.attrs!.id)).textContent).toBe('');
+    expect(container.querySelector('.zufe-empty-hit')).toBeNull();
+    input.dispatchEvent(new InputEvent('beforeinput', { inputType: 'insertText', data: '继续', cancelable: true }));
+    expect(handle.getProject().sections[2].content.content![1].content![0].text).toBe('继续');
+  });
+
+  it('does not use the old suffix coordinates after Enter in the middle of a paragraph', () => {
+    const { handle, container } = mount(); handle.setCompilation(mapped(handle));
+    const source = mapped(handle).sourceMap!.filter(entry => entry.blockId === 'a');
+    handle.editor.commands.setTextSelection(source[2].from); handle.focus();
+    container.querySelector('.zufe-page-input')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    const blocks = handle.getProject().sections[2].content.content!;
+    expect(blocks.slice(0, 2).map(block => block.content![0].text)).toEqual(['第一', '段正文']);
+    expect(parseFloat(container.querySelector<HTMLElement>('.zufe-page-caret')!.style.top)).toBeCloseTo((140 + 22.032) * 4 / 3);
+  });
+
+  it('inserts into the new paragraph when Enter is pressed before an existing empty paragraph', () => {
+    const { handle, container } = mount();
+    let existingPos = -1;
+    handle.editor.state.doc.descendants((node, pos) => { if (node.attrs.id === 'b') existingPos = pos; });
+    const existing = handle.editor.state.doc.nodeAt(existingPos)!;
+    handle.editor.view.dispatch(handle.editor.state.tr.replaceWith(existingPos, existingPos + existing.nodeSize,
+      handle.editor.schema.nodes.paragraph.create({ id: 'existing-empty' })));
+    const compiled = mapped(handle); handle.setCompilation(compiled);
+    const source = compiled.sourceMap!.filter(entry => entry.blockId === 'a');
+    handle.editor.commands.setTextSelection(source.at(-1)!.to); handle.focus();
+    const input = container.querySelector('.zufe-page-input')!;
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    const blocks = handle.getProject().sections[2].content.content!;
+    expect(blocks).toHaveLength(3);
+    expect(blocks[2].attrs!.id).toBe('existing-empty');
+    expect(blocks[1].attrs!.id).not.toBe('existing-empty');
+    expect(handle.editor.state.selection.$head.parent.attrs.id).toBe(blocks[1].attrs!.id);
+    input.dispatchEvent(new InputEvent('beforeinput', { inputType: 'insertText', data: '新段落', cancelable: true }));
+    const edited = handle.getProject().sections[2].content.content!;
+    expect(edited[1].content?.[0].text).toBe('新段落');
+    expect(edited[2].content?.length ?? 0).toBe(0);
+  });
+
+  it('keeps the empty caret at the first line when an older nonempty layout arrives after deletion', () => {
+    const { handle, container } = mount();
+    const older = mapped(handle); handle.setCompilation(older);
+    // A real click at the paragraph end gives the caret backward affinity.
+    clickGlyph(container, 93, 167);
+    const source = older.sourceMap!.filter(entry => entry.blockId === 'a');
+    handle.editor.commands.setTextSelection({ from: source[0].from, to: source.at(-1)!.to });
+    const input = container.querySelector('.zufe-page-input')!;
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true, cancelable: true }));
+    const caret = container.querySelector<HTMLElement>('.zufe-page-caret')!;
+    expect(caret.hidden).toBe(false);
+    const top = caret.style.top, left = caret.style.left;
+    expect(parseFloat(top)).toBeCloseTo(140 * 4 / 3);
+    handle.setCompilation(older);
+    expect(caret.hidden).toBe(false);
+    expect(caret.style.top).toBe(top); expect(caret.style.left).toBe(left);
+    input.dispatchEvent(new InputEvent('beforeinput', { inputType: 'insertText', data: '重新输入', cancelable: true }));
+    expect(handle.getProject().sections[2].content.content![0].content?.[0].text).toBe('重新输入');
+  });
+
+  it('navigates into and out of an empty line with the arrow keys', () => {
+    const { handle, container } = mount(); handle.setCompilation(mapped(handle));
+    const source = mapped(handle).sourceMap!.filter(entry => entry.blockId === 'a');
+    handle.editor.commands.setTextSelection(source.at(-1)!.to); handle.focus();
+    const input = container.querySelector('.zufe-page-input')!;
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    const blank = handle.getProject().sections[2].content.content![1];
+    const blankPos = handle.editor.state.selection.head;
+    const compiled = mapped(handle);
+    compiled.mappings.push({ 'zufe-editor': blank.attrs!.id, role: 'caret', page: 1, x: 94, y: 190, height: 12 });
+    handle.setCompilation(compiled);
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
+    expect(handle.editor.state.selection.head).toBeLessThan(blankPos);
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+    expect(handle.editor.state.selection.head).toBe(blankPos);
+  });
+
   it('places a second-line click on its actual source character without scrolling or replacing SVG', () => {
     const { handle, container } = mount(); handle.setCompilation(mapped(handle));
     const paper = container.querySelector('.zufe-paper-render')!;

@@ -68,13 +68,20 @@ export function mountThesisEditor(container: HTMLElement, options: ThesisEditorO
     project.sections = (doc.content ?? []).map(section => ({ ...section.attrs, content: { type: 'doc', content: section.content ?? [] } })) as Section[];
     project.revision++;
     registry = buildRegistry(project); brokenReferences = findBrokenReferences(project).length;
-    updateBadges(); surface?.refreshSelection(); options.onChange?.(snapshot()); notifyState();
+    updateBadges(); options.onChange?.(snapshot()); notifyState();
   }
   editor = new Editor({
     element: host, content: editorDocument(project), editable: options.editable ?? true,
     extensions: buildExtensions([], true, { renderMath: options.renderMath, onStructureRejected: message => report(new Error(message)) }),
     onUpdate: changed,
-    onSelectionUpdate: () => { surface?.refreshSelection(); notifyState(); options.onSelection?.(state()); },
+    onSelectionUpdate: ({ transaction }) => {
+      // Document updates publish their final state after changed() synchronizes
+      // the project. Selection-only moves still update the toolbar immediately.
+      if (transaction.docChanged && !options.onSelection) return;
+      const selectionState = state();
+      if (!transaction.docChanged) options.onState?.(selectionState);
+      options.onSelection?.(selectionState);
+    },
     onTransaction: ({ transaction }) => surface?.applyTransaction(transaction, project.revision + 1),
     editorProps: {
       attributes: { 'data-zufe-editor': instanceId, 'aria-label': '论文正文模型', tabindex: '-1' },
@@ -85,7 +92,8 @@ export function mountThesisEditor(container: HTMLElement, options: ThesisEditorO
       },
     },
   });
-  surface = createPageSurface({ container, root, pages, loading, editor, getProject: snapshot,
+  surface = createPageSurface({ container, root, pages, loading, editor, getProject: () => project,
+    onInputPaint: options.onInputPaint,
     renderDatePicker: options.renderDatePicker,
     onRequest: request, onInfo: patch => dispatch({ type: 'updateInfo', patch }), onError: report,
     onImage: file => { void importImage(file).catch(report); },

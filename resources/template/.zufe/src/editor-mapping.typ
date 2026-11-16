@@ -19,10 +19,13 @@
 }
 
 // Identify the editable value, excluding fixed labels such as “题目：”.
-#let editor-value(name, body) = {
-  if sys.inputs.at("desktop-map", default: "false") == "true" {
-    metadata((zufe-value: name))
+#let editor-value(name, body, offset: 0) = {
+  if name != none and sys.inputs.at("desktop-map", default: "false") == "true" {
+    metadata((zufe-value: name, offset: offset))
     body
     metadata((zufe-value-end: true))
   } else { body }
 }
+
+// The browser's native text selection uses UTF-16, including surrogate pairs.
+#let editor-length(value) = value.codepoints().map(c => if c.to-unicode() > 65535 { 2 } else { 1 }).sum(default: 0)

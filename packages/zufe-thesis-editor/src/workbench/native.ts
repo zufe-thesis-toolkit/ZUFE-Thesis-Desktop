@@ -1,4 +1,5 @@
 export interface Compilation {
+  inputTiming?: { generateMs: number; invokeMs: number; receivedAt: number };
   revision: number; pages: string[]; diagnostics: string[];
   mappings: Record<string, unknown>[]; compilerVersion: string; compatibility: boolean;
   references: { label: string; number: string; page?: number; x?: number; y?: number }[];

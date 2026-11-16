@@ -27,46 +27,41 @@ function type() {
 }
 
 describe("interactive compilation scheduling", () => {
-  it("submits a settled edit after 35 ms instead of waiting half a second", async () => {
+  it("submits an edit in the next microtask without waiting for a typing pause", async () => {
     render(<ThesisHost projectId="paper" />);
-    await act(async () => { await vi.advanceTimersByTimeAsync(34); });
-    expect(mocks.compile).not.toHaveBeenCalled();
-    await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+    await act(async () => {});
     expect(mocks.compile).toHaveBeenCalledExactlyOnceWith("paper");
     act(type);
-    await act(async () => { await vi.advanceTimersByTimeAsync(20); });
-    act(type);
-    await act(async () => { await vi.advanceTimersByTimeAsync(34); });
-    expect(mocks.compile).toHaveBeenCalledTimes(1);
-    await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+    expect(mocks.compile).toHaveBeenCalledOnce();
+    await act(async () => {});
     expect(mocks.compile).toHaveBeenCalledTimes(2);
   });
 
-  it("continues to submit revisions at most 100 ms apart while input never pauses", async () => {
+  it("coalesces synchronous changes and continues submitting while input never pauses", async () => {
     render(<ThesisHost projectId="paper" />);
-    for (let index = 0; index < 10; index++) {
-      await act(async () => { await vi.advanceTimersByTimeAsync(20); });
-      act(type);
-    }
+    await act(async () => {});
+    act(() => { type(); type(); type(); });
+    await act(async () => {});
     expect(mocks.compile).toHaveBeenCalledTimes(2);
-    expect(mocks.compile.mock.calls).toEqual([["paper"], ["paper"]]);
+    for (let index = 0; index < 10; index++) {
+      act(type);
+      await act(async () => {});
+    }
+    expect(mocks.compile).toHaveBeenCalledTimes(12);
   });
 
-  it("cancels an old scheduled revision on project replacement and unmount", async () => {
+  it("cancels queued work on project replacement and unmount", async () => {
     const view = render(<ThesisHost projectId="paper" />);
-    await act(async () => { await vi.advanceTimersByTimeAsync(20); });
     act(() => adoptThesisSession({ projectId: "second", documentPath: ".thesis/document.json", project: createProject() }));
     view.rerender(<ThesisHost projectId="second" />);
-    await act(async () => { await vi.advanceTimersByTimeAsync(15); });
-    expect(mocks.compile).not.toHaveBeenCalled();
-    await act(async () => { await vi.advanceTimersByTimeAsync(20); });
+    await act(async () => {});
     expect(mocks.compile).toHaveBeenCalledExactlyOnceWith("second");
     act(() => {
       const project = useThesisStore.getState().session!.project;
       updateThesisProject("second", { ...project, revision: project.revision + 1 });
     });
     view.unmount();
-    await vi.advanceTimersByTimeAsync(100);
+    await act(async () => {});
     expect(mocks.compile).toHaveBeenCalledOnce();
   });
 });

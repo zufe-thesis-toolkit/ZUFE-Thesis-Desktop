@@ -12,7 +12,7 @@ export interface PageComposition {
   to: number;
 }
 export interface PageInputCallbacks {
-  onSelectionChanged: () => void;
+  onSelectionChanged: (change: { preserveVerticalColumn: boolean }) => void;
   onTextChanged?: () => void;
   onComposition?: (composition: PageComposition) => void;
   onMoveVertical?: (direction: -1 | 1, extend: boolean) => void;
@@ -52,6 +52,7 @@ export function createPageInput(editor: Editor, callbacks: PageInputCallbacks): 
   let compositionTail: string | null = null;
   let tailTimer: ReturnType<typeof setTimeout> | null = null;
   let handledBeforeInput: { type: string; data: string | null } | null = null;
+  let preserveVerticalColumn = false;
 
   function resetNative(): void {
     element.value = '';
@@ -75,7 +76,7 @@ export function createPageInput(editor: Editor, callbacks: PageInputCallbacks): 
     if (destroyed) return;
     if (composition && transaction.docChanged) composition.bookmark = composition.bookmark.map(transaction.mapping);
     if (transaction.docChanged) callbacks.onTextChanged?.();
-    if (transaction.docChanged || transaction.selectionSet || transaction.storedMarksSet) callbacks.onSelectionChanged();
+    if (transaction.docChanged || transaction.selectionSet || transaction.storedMarksSet) callbacks.onSelectionChanged({ preserveVerticalColumn });
   }
   editor.on('transaction', onTransaction);
 
@@ -176,7 +177,11 @@ export function createPageInput(editor: Editor, callbacks: PageInputCallbacks): 
       return;
     }
     if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-      handled(); callbacks.onMoveVertical?.(event.key === 'ArrowUp' ? -1 : 1, event.shiftKey); return;
+      handled();
+      preserveVerticalColumn = true;
+      try { callbacks.onMoveVertical?.(event.key === 'ArrowUp' ? -1 : 1, event.shiftKey); }
+      finally { preserveVerticalColumn = false; }
+      return;
     }
     if (event.key === 'Home' || event.key === 'End') { handled(); homeEnd(event.key === 'Home' ? 'start' : 'end', event.shiftKey); return; }
     if (event.key === 'Enter') { handled(); enter(event.shiftKey); resetNative(); return; }

@@ -6,16 +6,19 @@ use std::{
     io::{BufRead, BufReader, Write},
     path::{Path, PathBuf},
     process::{Child, ChildStdin, Command, Stdio},
-    sync::mpsc::{self, Receiver},
+    sync::{
+        mpsc::{self, Receiver},
+        Arc,
+    },
     thread,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 pub struct CompilerWorker {
     child: Child,
     input: ChildStdin,
     replies: Receiver<Result<Value, String>>,
-    workspace: tempfile::TempDir,
+    workspace: Arc<tempfile::TempDir>,
     binary: PathBuf,
     template: PathBuf,
     version: String,
@@ -24,6 +27,7 @@ pub struct CompilerWorker {
     files: HashMap<String, String>,
     assets: Option<Value>,
     revision: Option<u64>,
+    pages: Vec<String>,
 }
 
 impl CompilerWorker {
@@ -97,7 +101,7 @@ impl CompilerWorker {
             child,
             input,
             replies,
-            workspace,
+            workspace: Arc::new(workspace),
             binary: binary.into(),
             template: template.into(),
             version,
@@ -106,6 +110,7 @@ impl CompilerWorker {
             files: files.clone(),
             assets: assets.cloned(),
             revision: None,
+            pages: Vec::new(),
         })
     }
 
@@ -121,12 +126,13 @@ impl CompilerWorker {
         files: &HashMap<String, String>,
         assets: Option<&Value>,
     ) -> Result<compiler::Compilation, String> {
+        let started = Instant::now();
         let changed = files
             .iter()
             .filter(|(name, content)| self.files.get(*name) != Some(*content))
             .map(|(name, content)| (name.clone(), content.clone()))
             .collect();
-        project::write_generated(self.workspace.path(), &changed)?;
+        project::write_preview_generated(self.workspace.path(), &changed)?;
         if self.assets.as_ref() != assets {
             project::write_assets(self.workspace.path(), assets)?;
         }
@@ -158,6 +164,7 @@ impl CompilerWorker {
         if reply["ok"] != true {
             return Err(diagnostics.join("\n"));
         }
+        let reading = Instant::now();
         let mut result = compiler::read_compilation(
             self.workspace.path(),
             revision,
@@ -166,23 +173,63 @@ impl CompilerWorker {
             diagnostics,
         )?;
         result.layout["milliseconds"] = reply["milliseconds"].clone();
+        result.layout["readMilliseconds"] = json!(reading.elapsed().as_secs_f64() * 1000.0);
+        result.layout["workerMilliseconds"] = json!(started.elapsed().as_secs_f64() * 1000.0);
+        self.pages.clone_from(&result.pages);
         self.revision = Some(revision);
         Ok(result)
     }
 
-    /// Freeze PDF inputs while holding the worker lock, then release the lock
-    /// before the slower PDF process runs. It cannot block the next edit.
-    pub fn pdf_snapshot(&self, revision: u64) -> Result<(PathBuf, tempfile::TempDir), String> {
+    pub fn compile_update(
+        &mut self,
+        revision: u64,
+        base_revision: Option<u64>,
+        files: &HashMap<String, String>,
+        assets: Option<&Value>,
+    ) -> Result<compiler::CompilationUpdate, String> {
+        let base = self
+            .revision
+            .filter(|previous| Some(*previous) == base_revision);
+        let previous_pages = std::mem::take(&mut self.pages);
+        let result = self.compile(revision, files, assets)?;
+        Ok(compiler::CompilationUpdate::from_compilation(
+            result,
+            base.map(|revision| (revision, previous_pages.as_slice())),
+        ))
+    }
+
+    /// Capture immutable input references under the worker lock. Asset/font
+    /// copying happens later, so PDF generation cannot stall an editing request.
+    pub fn pdf_inputs(&self, revision: u64) -> Result<PdfInputs, String> {
         if self.revision != Some(revision) {
             return Err("预览版本已改变，请读取当前排版结果".into());
         }
+        Ok(PdfInputs {
+            binary: self.binary.clone(),
+            workspace: Arc::clone(&self.workspace),
+            template: self.template.clone(),
+            files: self.files.clone(),
+            assets: self.assets.clone(),
+        })
+    }
+}
+
+pub struct PdfInputs {
+    binary: PathBuf,
+    workspace: Arc<tempfile::TempDir>,
+    template: PathBuf,
+    files: HashMap<String, String>,
+    assets: Option<Value>,
+}
+impl PdfInputs {
+    pub fn snapshot(self) -> Result<(PathBuf, tempfile::TempDir), String> {
         let snapshot = compiler::snapshot(
             &self.workspace.path().to_string_lossy(),
             &self.files,
             self.assets.as_ref(),
             &self.template,
         )?;
-        Ok((self.binary.clone(), snapshot))
+        Ok((self.binary, snapshot))
     }
 }
 
@@ -270,15 +317,15 @@ mod tests {
             warm.layout["milliseconds"],
             edited.layout["milliseconds"]
         );
-        assert!(worker.pdf_snapshot(2).is_err());
-        let (_, frozen) = worker.pdf_snapshot(3).unwrap();
+        assert!(worker.pdf_inputs(2).is_err());
+        let (_, frozen) = worker.pdf_inputs(3).unwrap().snapshot().unwrap();
         assert!(std::fs::read_to_string(frozen.path().join("main.typ"))
             .unwrap()
             .contains("重甲复"));
 
         files.insert("main.typ".into(), format!("{main}\n#unknown_glyph_test()"));
         assert!(worker.compile(4, &files, None).is_err());
-        assert!(worker.pdf_snapshot(3).is_err());
+        assert!(worker.pdf_inputs(3).is_err());
         files.insert(
             "main.typ".into(),
             format!("{main}{}", "\n#pagebreak()\n新增页面".repeat(8)),
@@ -293,6 +340,21 @@ mod tests {
             "stale trailing SVGs must not return"
         );
         assert_eq!(recovered.pages, first.pages);
+        let delta = worker.compile_update(7, Some(6), &files, None).unwrap();
+        assert_eq!(delta.base_revision, Some(6));
+        assert!(delta.pages.iter().all(Option::is_none));
+        files.insert(
+            "main.typ".into(),
+            main.replace("中文重复中文", "中文重复新中文"),
+        );
+        let edited_delta = worker.compile_update(8, Some(7), &files, None).unwrap();
+        assert_eq!(edited_delta.base_revision, Some(7));
+        assert!(edited_delta.pages.iter().any(Option::is_none));
+        assert!(edited_delta.pages.iter().any(Option::is_some));
+        // A browser that missed a result must receive complete SVGs again.
+        let full = worker.compile_update(9, Some(6), &files, None).unwrap();
+        assert_eq!(full.base_revision, None);
+        assert!(full.pages.iter().all(Option::is_some));
         assert!(worker.usable(&binary));
         worker.child.kill().unwrap();
         worker.child.wait().unwrap();

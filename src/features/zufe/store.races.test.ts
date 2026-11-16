@@ -56,6 +56,29 @@ describe('thesis immutable snapshots and native IPC races', () => {
     expect(compiled.sourceMap).toEqual(expect.arrayContaining([expect.objectContaining({ blockId: 'mapped-block', file: expect.stringMatching(/^chapters\//) })]));
   });
 
+  it('joins only explicitly acknowledged unchanged pages and drops trailing pages', async () => {
+    const project = adopt('delta');
+    native.invoke.mockResolvedValueOnce({ ...result(0), baseRevision: null, pages: ['cover', 'body', 'trailing'] });
+    await compileThesisProject('delta');
+    updateThesisProject('delta', { ...project, revision: 1 });
+    native.invoke.mockResolvedValueOnce({ ...result(1), baseRevision: 0, pages: [null, 'edited'] });
+    const compiled = await compileThesisProject('delta');
+    expect(native.invoke.mock.calls[1][1].baseRevision).toBe(0);
+    expect(compiled.pages).toEqual(['cover', 'edited']);
+  });
+
+  it('rejects missing or wrong delta bases instead of displaying another revision', async () => {
+    const project = adopt('delta');
+    native.invoke.mockResolvedValueOnce({ ...result(0), baseRevision: null, pages: [null] });
+    await expect(compileThesisProject('delta')).rejects.toThrow('缺少基础页面');
+    native.invoke.mockResolvedValueOnce({ ...result(0), baseRevision: null });
+    await compileThesisProject('delta');
+    updateThesisProject('delta', { ...project, revision: 1 });
+    native.invoke.mockResolvedValueOnce({ ...result(1), baseRevision: 99, pages: [null] });
+    await expect(compileThesisProject('delta')).rejects.toThrow('基础版本不一致');
+    expect(useThesisStore.getState().compilation?.revision).toBe(0);
+  });
+
   it('does not publish a compile response into another project even when revisions match', async () => {
     adopt('first'); const pending = deferred<Compilation>(); native.invoke.mockReturnValue(pending.promise);
     const compiling = compileThesisProject('first');

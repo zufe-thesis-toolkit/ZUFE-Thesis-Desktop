@@ -37,8 +37,7 @@ export class SourceTracker {
     let offset = 0;
     return [...node.text ?? ''].map(char => { const rendered = this.token(node, encode(char), offset, char.length); offset += char.length; return rendered; }).join('');
   }
-  field(id: string, value: string, encode: (text: string) => string): string {
-    let offset = 0;
+  field(id: string, value: string, encode: (text: string) => string, offset = 0): string {
     return [...value].map(char => {
       const token = this.tokens.push({ blockId: `field:${id}`, from: offset, to: offset + char.length }) - 1;
       offset += char.length;

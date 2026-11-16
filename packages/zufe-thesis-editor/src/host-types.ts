@@ -44,6 +44,8 @@ export type ThesisCommand =
   | { type: 'replace'; replacement: string; all?: boolean };
 
 export interface ThesisEditorOptions {
+  /** Optional local development measurement; never includes document text. */
+  onInputPaint?: (revision: number, inputToPaintMs: number, timings?: Record<string, number>) => void;
   project: Project;
   onChange?: (project: Project) => void;
   onState?: (state: ThesisEditorState) => void;

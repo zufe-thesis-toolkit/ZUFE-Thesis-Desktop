@@ -25,6 +25,16 @@ describe('cover fields', () => {
     expect(coverDateInfo('')).toEqual({ date: '', dateCn: '', dateEn: '' });
   });
 
+  it('keeps keyword separators editable and preserves spaces inside multiword terms', () => {
+    const info = createProject().info;
+    const chinese = coverFieldFromAnchor('field:keywords-cn')!;
+    const english = coverFieldFromAnchor('field:keywords-en')!;
+    expect(coverFieldPatch(chinese, '经济学; 金融科技；')).toEqual({ keywordsCn: ['经济学', '金融科技', ''] });
+    expect(coverFieldPatch(english, 'digital economy；block editing; ')).toEqual({ keywordsEn: ['digital economy', 'block editing', ''] });
+    expect(coverFieldValue({ ...info, keywordsEn: ['digital economy', 'block editing', ''] }, english)).toBe('digital economy; block editing; ');
+    expect(coverFieldPatch(english, '')).toEqual({ keywordsEn: [] });
+  });
+
   it('accepts actual leap dates and rejects rollovers, loose formats and invalid civil dates', () => {
     for (const valid of ['2024-02-29', '2000-02-29', '1900-02-28', '0001-01-01', '9999-12-31']) expect(isCoverDate(valid)).toBe(true);
     for (const invalid of ['2026-02-29', '1900-02-29', '2026-04-31', '2026-13-01', '2026-00-01', '2026-01-00', '0000-01-01', '2026-1-1', '2026年11月16日', '2026-11-16T00:00:00Z']) {

@@ -2,8 +2,10 @@ import type { SourceMapEntry } from '../thesis/source-map';
 import type { GlyphLayout, LayoutGlyph } from './layout-types';
 
 export interface PageGlyph extends LayoutGlyph { page: number; from: number; to: number; blockId: string }
-export interface CaretPoint { page: number; x: number; y: number; height: number; fontSize: number; font: number; position: number }
+export interface CaretPoint { page: number; x: number; y: number; height: number; fontSize: number; font: number; fontFamily?: string; baselineOffset?: number; position: number }
 export interface PageRect { page: number; x: number; y: number; width: number; height: number }
+/** A shaped glyph or a compiler-authored empty-line insertion point. */
+export interface PagePosition extends PageRect { from: number; to: number; fontSize: number; font: number; baselineX: number; baselineY?: number; advanceX: number }
 
 /** A source-address join, not a text search: identical words in different cells
  * or chapters have distinct byte addresses and cannot steal each other's caret. */
@@ -41,7 +43,7 @@ export function mapPageGlyphs(layout: GlyphLayout | undefined, sources: readonly
 }
 
 function distance(value: number, start: number, size: number): number { return Math.max(start - value, 0, value - start - size); }
-export function hitGlyph(glyphs: readonly PageGlyph[], page: number, x: number, y: number): { position: number; affinity: -1 | 1; glyph: PageGlyph } | null {
+export function hitGlyph(glyphs: readonly PagePosition[], page: number, x: number, y: number): { position: number; affinity: -1 | 1; glyph: PagePosition } | null {
   const candidates = glyphs.filter(glyph => glyph.page === page);
   if (!candidates.length) return null;
   const vertical = Math.min(...candidates.map(glyph => distance(y, glyph.y, glyph.height)));
@@ -52,15 +54,15 @@ export function hitGlyph(glyphs: readonly PageGlyph[], page: number, x: number, 
   return { position: after ? glyph.to : glyph.from, affinity: after ? -1 : 1, glyph };
 }
 
-export function glyphCaret(glyphs: readonly PageGlyph[], position: number, affinity: -1 | 1 = 1): CaretPoint | null {
+export function glyphCaret(glyphs: readonly PagePosition[], position: number, affinity: -1 | 1 = 1): CaretPoint | null {
   const inside = glyphs.find(glyph => glyph.from < position && glyph.to > position);
   const next = glyphs.find(glyph => glyph.from === position);
-  let previous: PageGlyph | undefined;
+  let previous: PagePosition | undefined;
   for (let index = glyphs.length - 1; index >= 0; index--) if (glyphs[index].to === position) { previous = glyphs[index]; break; }
   const glyph = inside ?? (affinity === 1 ? next ?? previous : previous ?? next);
   if (!glyph) return null;
   const part = Math.max(0, Math.min(1, (position - glyph.from) / Math.max(1, glyph.to - glyph.from)));
-  return { page: glyph.page, x: glyph.baselineX + glyph.advanceX * part, y: glyph.y, height: glyph.height, fontSize: glyph.fontSize, font: glyph.font, position };
+  return { page: glyph.page, x: glyph.baselineX + glyph.advanceX * part, y: glyph.y, height: glyph.height, fontSize: glyph.fontSize, font: glyph.font, baselineOffset: glyph.baselineY === undefined ? undefined : glyph.baselineY - glyph.y, position };
 }
 
 export function selectionRects(glyphs: readonly PageGlyph[], from: number, to: number): PageRect[] {
@@ -74,22 +76,25 @@ export function selectionRects(glyphs: readonly PageGlyph[], from: number, to: n
   return rects;
 }
 
-export function verticalGlyphPosition(glyphs: readonly PageGlyph[], position: number, direction: -1 | 1, preferredX?: number): number | null {
+export function verticalGlyphPosition(glyphs: readonly PagePosition[], position: number, direction: -1 | 1, preferredX?: number): number | null {
   const caret = glyphCaret(glyphs, position);
   if (!caret) return null;
+  const baseline = caret.y + (caret.baselineOffset ?? caret.height * .8);
+  const rowBaseline = (glyph: PagePosition) => glyph.baselineY ?? glyph.y + glyph.height * .8;
   const rows = glyphs.filter(glyph => direction < 0
-    ? glyph.page < caret.page || (glyph.page === caret.page && glyph.y + glyph.height / 2 < caret.y - .5)
-    : glyph.page > caret.page || (glyph.page === caret.page && glyph.y > caret.y + caret.height / 2 + .5));
+    ? glyph.page < caret.page || (glyph.page === caret.page && rowBaseline(glyph) < baseline - .75)
+    : glyph.page > caret.page || (glyph.page === caret.page && rowBaseline(glyph) > baseline + .75));
   if (!rows.length) return null;
-  const sorted = rows.sort((a, b) => direction * (a.page - b.page || a.y - b.y));
+  const sorted = rows.sort((a, b) => direction * (a.page - b.page || rowBaseline(a) - rowBaseline(b)));
   const row = sorted[0];
-  const hit = hitGlyph(rows.filter(glyph => glyph.page === row.page && Math.abs(glyph.y - row.y) < 2), row.page, preferredX ?? caret.x, row.y + row.height / 2);
+  const hit = hitGlyph(rows.filter(glyph => glyph.page === row.page && Math.abs(rowBaseline(glyph) - rowBaseline(row)) < .75), row.page, preferredX ?? caret.x, row.y + row.height / 2);
   return hit?.position ?? null;
 }
 
-export function lineEdgePosition(glyphs: readonly PageGlyph[], position: number, edge: 'start' | 'end'): number | null {
+export function lineEdgePosition(glyphs: readonly PagePosition[], position: number, edge: 'start' | 'end'): number | null {
   const caret = glyphCaret(glyphs, position);
   if (!caret) return null;
-  const row = glyphs.filter(glyph => glyph.page === caret.page && Math.abs(glyph.y - caret.y) < 2);
+  const baseline = caret.y + (caret.baselineOffset ?? caret.height * .8);
+  const row = glyphs.filter(glyph => glyph.page === caret.page && Math.abs((glyph.baselineY ?? glyph.y + glyph.height * .8) - baseline) < .75);
   return row.length ? (edge === 'start' ? Math.min(...row.map(glyph => glyph.from)) : Math.max(...row.map(glyph => glyph.to))) : null;
 }

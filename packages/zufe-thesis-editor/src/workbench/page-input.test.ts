@@ -133,6 +133,20 @@ describe('Typst page native input transport', () => {
     key(input, 'ArrowUp', { shiftKey: true }); key(input, 'ArrowDown'); key(input, 'Home', { shiftKey: true }); key(input, 'ArrowRight', { metaKey: true });
     expect(onMoveVertical.mock.calls).toEqual([[-1, true], [1, false]]); expect(onHomeEnd.mock.calls).toEqual([['start', true], ['end', false]]); expect(coords).not.toHaveBeenCalled();
   });
+  it('retains the vertical goal column only during consecutive vertical navigation', () => {
+    let moveToNextLine: () => void = () => {};
+    const { input, select, selectionChanged } = setup('第一行第二行', {
+      onMoveVertical: () => moveToNextLine(),
+    });
+    // A renderer's vertical navigation changes the model selection synchronously.
+    moveToNextLine = () => select(2);
+    key(input, 'ArrowDown');
+    expect(selectionChanged).toHaveBeenLastCalledWith({ preserveVerticalColumn: true });
+    key(input, 'ArrowRight');
+    expect(selectionChanged).toHaveBeenLastCalledWith({ preserveVerticalColumn: false });
+    native(input, 'insertText', '字');
+    expect(selectionChanged).toHaveBeenLastCalledWith({ preserveVerticalColumn: false });
+  });
   it('routes references and removes all input listeners on destruction', () => {
     const onRequestReference = vi.fn(); const { input, body } = setup('', { onRequestReference });
     native(input, 'insertText', '@'); expect(onRequestReference).toHaveBeenCalledOnce(); expect(body().textContent).toBe('');

@@ -4,6 +4,7 @@
 #import "body.typ": number-at
 #import "spacing.typ": english-spacing
 #import "../structure.typ": flat
+#import "../editor-mapping.typ": editor-value, editor-length
 
 #let runs(nodes, bold: false, references: true) = {
   let result = ()
@@ -77,13 +78,33 @@
   result
 }
 
-#let typeset-prose(body, font: fonts.song, prefix: none, english: false) = context {
+#let typeset-prose(body, font: fonts.song, prefix: none, english: false, field: none) = context {
+  let empty-row(id, with-prefix: false) = {
+    let size = text.size
+    let sample = if english { "M" } else { "国" }
+    let ascent = measure(text(top-edge: "ascender", bottom-edge: 0pt, sample)).height
+    let height = measure(text(top-edge: "ascender", bottom-edge: "descender", sample)).height
+    let label = if with-prefix and prefix != none { prefix } else { none }
+    let offset = if label == none { 0pt } else if english {
+      measure(text(font: label.font, size: label.size, weight: if label.bold { "bold" } else { "regular" }, label.value)).width + size / 3
+    } else { label.value.clusters().len() * label.size }
+    par(first-line-indent: 0pt, box(width: 160mm, height: size, {
+      if label != none {
+        place(top + left, cjk-paragraph((label,), font: font, english: english, leading: 22.032pt, flow: true))
+      }
+      if sys.inputs.at("desktop-map", default: "false") == "true" {
+        place(top + left, dx: 2 * size + offset, dy: size - ascent,
+          metadata((zufe-editor: id, role: "caret", height: height / 1pt, fontSize: size / 1pt, baselineOffset: ascent / 1pt,
+            fontFamily: if english { font.first() } else { font.last() })))
+      }
+    }))
+  }
   // Unwrap editor content even when custom paragraph styles select the native
   // fallback below. A metadata wrapper must never swallow its body.
   // Empty editor sections must stay content: ().join() would become none.
   let body = flat(body).fold([], (content, node) => content + node)
   let prefix-content = if prefix == none { [] } else {
-    text(font: prefix.font, size: prefix.size, weight: if prefix.bold { "bold" } else { "regular" }, prefix.value)
+    editor-value(prefix.at("field", default: none), text(font: prefix.font, size: prefix.size, weight: if prefix.bold { "bold" } else { "regular" }, prefix.value))
   }
   // 自定义样式保留原生排版，不套用固定正文网格。
   if (text.font != font.map(lower) or text.size != 12pt
@@ -95,7 +116,9 @@
   let group = ()
   let first = true
   let finish(group, first) = {
-    if group.len() == 0 { return [] }
+    if group.len() == 0 {
+      return if field != none { empty-row("field:" + field, with-prefix: first) } else { [] }
+    }
     // Editor metadata must not enter runs(): it would select the fallback
     // paragraph renderer and change line breaking in an instrumented preview.
     let editor-marker(node) = (node.func() == metadata and type(node.value) == dictionary
@@ -103,6 +126,13 @@
     let starts = group.filter(node => editor-marker(node) and node.value.role == "start")
     let ends = group.filter(node => editor-marker(node) and node.value.role == "end")
     group = group.filter(node => not editor-marker(node))
+    let empty = group.find(node => node.func() == metadata and type(node.value) == dictionary and "zufe-editor-empty" in node.value)
+    if empty != none {
+      return metadata("zufe-body-paragraph") + starts.join() + empty-row(empty.value.zufe-editor-empty, with-prefix: first) + ends.join()
+    }
+    if field != none and group.all(node => node.func() == text and node.text == "") {
+      return empty-row("field:" + field, with-prefix: first)
+    }
     if group.len() == 0 { return starts.join() + ends.join() }
     let located = group.find(node => node.func() in (heading, figure, math.equation) and node.has("label"))
     if located != none {
@@ -111,9 +141,19 @@
     let structural = group.any(node => node.func() in (heading, figure, block)
       or (node.func() == math.equation and node.block))
     let marker = metadata(if structural { "zufe-body-block" } else { "zufe-body-paragraph" })
-    let original = (if first { prefix-content + if english and prefix != none { [ ] } else { [] } } else { [] }) + group.join()
+    let content = if field == none { group.join() } else { editor-value(field, group.join()) }
+    let original = (if first { prefix-content + if english and prefix != none { [ ] } else { [] } } else { [] }) + content
     let pieces = runs(group, references: not english)
     if pieces != none {
+      if field != none {
+        let offset = 0
+        let mapped = ()
+        for piece in pieces {
+          mapped.push((..piece, field: field, field-offset: offset))
+          offset += editor-length(piece.value)
+        }
+        pieces = mapped
+      }
       let plain = pieces.map(x => x.value).join()
       if (english or plain.match(regex("\\p{Han}")) != none) and plain.match(regex("[^\\p{Han}，。；：、\\x00-\\x7F]")) == none {
         return marker + starts.join() + cjk-paragraph((if first and prefix != none { (prefix,) + if english { ((value: " ", bold: false, mono: false),) } else { () } } else { () }) + pieces,

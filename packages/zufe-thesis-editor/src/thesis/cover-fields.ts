@@ -12,6 +12,8 @@ export const COVER_FIELDS = [
   { id: 'major', key: 'major', label: '专业名称', input: 'text' },
   { id: 'class', key: 'class', label: '班级', input: 'text' },
   { id: 'date', key: 'date', label: '提交日期', input: 'date' },
+  { id: 'keywords-cn', key: 'keywordsCn', label: '中文关键词', input: 'text' },
+  { id: 'keywords-en', key: 'keywordsEn', label: '英文关键词', input: 'text' },
 ] as const;
 
 export type CoverField = typeof COVER_FIELDS[number];
@@ -48,9 +50,15 @@ export function coverDateInfo(value: string): CoverDateInfo {
 }
 
 export function coverFieldValue(info: ThesisInfo, field: CoverField): string {
-  return info[field.key];
+  const value = info[field.key];
+  return Array.isArray(value) ? value.join(field.id === 'keywords-cn' ? '；' : '; ') : value;
 }
 
 export function coverFieldPatch(field: CoverField, value: string): Partial<ThesisInfo> {
+  if (isKeywordField(field)) return { [field.key]: value === '' ? [] : value.split(/\s*[;；]\s*|\n+/) };
   return field.input === 'date' ? coverDateInfo(value) : { [field.key]: value };
+}
+
+export function isKeywordField(field: CoverField): boolean {
+  return field.id === 'keywords-cn' || field.id === 'keywords-en';
 }

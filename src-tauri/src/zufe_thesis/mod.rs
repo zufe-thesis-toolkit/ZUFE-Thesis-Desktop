@@ -156,15 +156,77 @@ pub async fn zufe_project_save(
     .map_err(|e| e.to_string())?
 }
 
+/// Opt-in development instrumentation. No document content is retained, and
+/// release builds do not write any timing file.
+#[tauri::command]
+pub async fn zufe_record_input_latency(
+    app: tauri::AppHandle,
+    revision: u64,
+    input_to_paint_ms: f64,
+    timings: Option<HashMap<String, f64>>,
+) -> Result<(), String> {
+    #[cfg(debug_assertions)]
+    {
+        use std::{collections::VecDeque, sync::OnceLock};
+        static SAMPLES: OnceLock<Mutex<VecDeque<String>>> = OnceLock::new();
+        if !input_to_paint_ms.is_finite() || input_to_paint_ms < 0.0 {
+            return Err("无效输入耗时".into());
+        }
+        let directory = app.path().app_cache_dir().map_err(|e| e.to_string())?;
+        let mut samples = SAMPLES
+            .get_or_init(|| Mutex::new(VecDeque::new()))
+            .lock()
+            .map_err(|e| e.to_string())?;
+        let mut sample =
+            serde_json::json!({"revision": revision, "inputToPaintMs": input_to_paint_ms});
+        if let Some(timings) = timings {
+            for key in [
+                "inputToCompilationMs",
+                "renderMs",
+                "paintWaitMs",
+                "generateMs",
+                "invokeMs",
+                "nativeCompileMs",
+                "nativeReadMs",
+                "nativeWorkerMs",
+            ] {
+                if let Some(value) = timings
+                    .get(key)
+                    .filter(|value| value.is_finite() && **value >= 0.0)
+                {
+                    sample[key] = serde_json::json!(value);
+                }
+            }
+        }
+        samples.push_back(format!("{sample}\n"));
+        if samples.len() > 256 {
+            samples.pop_front();
+        }
+        std::fs::create_dir_all(&directory).map_err(|e| e.to_string())?;
+        std::fs::write(
+            directory.join("input-latency.jsonl"),
+            samples
+                .iter()
+                .flat_map(|sample| sample.bytes())
+                .collect::<Vec<_>>(),
+        )
+        .map_err(|e| e.to_string())?;
+    }
+    #[cfg(not(debug_assertions))]
+    let _ = (app, revision, input_to_paint_ms, timings);
+    Ok(())
+}
+
 #[tauri::command]
 pub async fn zufe_compile_project(
     app: tauri::AppHandle,
     project_id: String,
     revision: u64,
+    base_revision: Option<u64>,
     files: HashMap<String, String>,
     anonymous: Option<bool>,
     assets: Option<Value>,
-) -> Result<compiler::Compilation, String> {
+) -> Result<compiler::CompilationUpdate, String> {
     if anonymous.unwrap_or(false) {
         return Err("正常预览始终使用实名稿；匿名仅用于导出".into());
     }
@@ -206,7 +268,7 @@ pub async fn zufe_compile_project(
         let result = workers
             .get_mut(&project_id)
             .ok_or("排版服务未就绪")?
-            .compile(revision, &files, assets.as_ref())?;
+            .compile_update(revision, base_revision, &files, assets.as_ref())?;
         if state
             .latest
             .lock()
@@ -247,15 +309,21 @@ pub async fn zufe_read_compiled_pdf(
                 }
             }
         }
-        let (binary, snapshot) = {
+        let inputs = {
             let workers = compiler.workers.lock().map_err(|e| e.to_string())?;
             workers
                 .get(&project_id)
                 .ok_or("论文尚无准确预览，请先排版")?
-                .pdf_snapshot(revision)?
+                .pdf_inputs(revision)?
         };
+        let (binary, snapshot) = inputs.snapshot()?;
         let pdf_path = snapshot.path().join("zufe-preview.pdf");
-        compiler::export(&binary, snapshot.path(), false, &pdf_path)?;
+        compiler::export_while(&binary, snapshot.path(), false, &pdf_path, || {
+            compiler
+                .latest
+                .lock()
+                .is_ok_and(|latest| latest.get(&project_id) == Some(&revision))
+        })?;
         let bytes = std::fs::read(pdf_path).map_err(|e| e.to_string())?;
         if compiler
             .latest

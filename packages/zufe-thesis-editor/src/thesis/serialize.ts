@@ -216,6 +216,17 @@ export function generateProject(project: Project, options: GenerateOptions = {},
     : Array.isArray(value) ? `(${value.map(item => quoteTypst(String(item))).join(', ')}${value.length ? ',' : ''})` : String(value);
   const coverKeys = new Set(['title', 'subtitle', 'author', 'student-id', 'supervisor', 'department', 'major', 'class', 'date-cn']);
   const lines = Object.entries(fields).map(([key, value]) => {
+    if (tracker && (key === 'keywords-cn' || key === 'keywords-en') && Array.isArray(value)) {
+      let offset = 0;
+      const separator = key === 'keywords-cn' ? '；' : '; ';
+      const items = value.map(item => {
+        const text = String(item);
+        const rendered = '"' + tracker.field(key, text, char => quoteTypst(char).slice(1, -1), offset) + '"';
+        offset += text.length + separator.length;
+        return rendered;
+      });
+      return `    ${key}: (${items.join(', ')}${items.length ? ',' : ''}),`;
+    }
     const rendered = tracker && coverKeys.has(key) && typeof value === 'string' && !(key === 'title' && !info.title)
       ? '"' + tracker.field(key === 'date-cn' ? 'date' : key, value, char => quoteTypst(char).slice(1, -1)) + '"'
       : encode(value);

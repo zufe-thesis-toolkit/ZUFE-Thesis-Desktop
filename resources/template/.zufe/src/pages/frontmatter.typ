@@ -1,6 +1,19 @@
 #import "../styles/fonts.typ": fonts, shaped-latin-line
 #import "../styles/prose.typ": typeset-prose
 #import "../styles/spacing.typ": english-spacing, colon-space
+#import "../editor-mapping.typ": editor-value
+
+// A blank keyword value still has a real baseline and an input target. The
+// fixed label remains template content; it is never part of the editable value.
+#let keyword-caret(name) = context {
+  let ascent = measure(text(top-edge: "ascender", bottom-edge: 0pt, "国")).height
+  let height = measure(text(top-edge: "ascender", bottom-edge: "descender", "国")).height
+  box(width: 0pt, height: 0pt, place(top + left, dy: -ascent,
+    if sys.inputs.at("desktop-map", default: "false") == "true" {
+      metadata((zufe-editor: "field:" + name, role: "caret", height: height / 1pt, baselineOffset: ascent / 1pt,
+        fontSize: text.size / 1pt, fontFamily: text.font.last()))
+    } else { [] }))
+}
 
 #let outline-anchor(title) = {
   show heading: it => []
@@ -44,8 +57,10 @@
         prefix: (value: "摘要：", font: fonts.hei, size: 11.9552pt, bold: true, mono: false))
       parbreak()
       v(12pt)
-      text(font: fonts.hei, size: 11.9552pt, weight: "bold")[关键词：]
-      config.keywords-cn.join("；")
+      editor-value("keywords-cn-label", text(font: fonts.hei, size: 11.9552pt, weight: "bold")[关键词：])
+      let keywords = if config.keywords-cn.len() == 0 { "" } else { config.keywords-cn.join("；") }
+      if keywords == "" { keyword-caret("keywords-cn") }
+      editor-value("keywords-cn", keywords)
       parbreak()
     }
   }
@@ -61,7 +76,7 @@
 
       typeset-prose(english, english: true, prefix: (value: "Abstract:", font: fonts.song, size: 11.9552pt, bold: true, mono: false))
       parbreak()
-      typeset-prose(text(config.keywords-en.join("; ")), english: true, prefix: (value: "Key words:", font: fonts.song, size: 11.9552pt, bold: true, mono: false))
+      typeset-prose(text(config.keywords-en.join("; ")), english: true, field: "keywords-en", prefix: (value: "Key words:", font: fonts.song, size: 11.9552pt, bold: true, mono: false, field: "keywords-en-label"))
       parbreak()
     }
   }

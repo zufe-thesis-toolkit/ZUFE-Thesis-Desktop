@@ -4,6 +4,9 @@
   else if body.func() == metadata and type(body.value) == dictionary and "zufe-editor-block" in body.value {
     let item = body.value
     let children = flat(item.body)
+    // A paragraph inserted by Enter is a real line, including in the PDF.
+    // Keep the semantic empty row when editor instrumentation is disabled.
+    if children.len() == 0 { children = (metadata((zufe-editor-empty: item.zufe-editor-block)),) }
     if sys.inputs.at("desktop-map", default: "false") == "true" {
       ((metadata((zufe-editor: item.zufe-editor-block, role: "start")),) + children +
         (metadata((zufe-editor: item.zufe-editor-block, role: "end")),))

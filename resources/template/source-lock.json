@@ -42,6 +42,7 @@
     ".zufe/src/styles/prose.typ",
     ".zufe/src/pages/bachelor.typ",
     ".zufe/src/pages/graduate.typ",
+    ".zufe/src/pages/frontmatter.typ",
     ".zufe/src/styles/paragraph.typ",
     ".zufe/src/styles/latin.typ"
   ],

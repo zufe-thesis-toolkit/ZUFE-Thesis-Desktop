@@ -24,6 +24,7 @@ pub fn run() {
             zufe_thesis::zufe_project_import,
             zufe_thesis::zufe_project_save,
             zufe_thesis::zufe_compile_project,
+            zufe_thesis::zufe_record_input_latency,
             zufe_thesis::zufe_read_compiled_pdf,
             zufe_thesis::zufe_export_project,
             zufe_thesis::zufe_native_fragment,

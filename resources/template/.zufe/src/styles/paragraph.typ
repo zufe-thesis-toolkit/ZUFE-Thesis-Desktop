@@ -1,7 +1,7 @@
 // 固定声明和普通正文共用中文断行规则。
 #import "fonts.typ": fonts
 #import "latin.typ": positioned-latin
-#import "../editor-mapping.typ": editor-source
+#import "../editor-mapping.typ": editor-source, editor-value, editor-length
 
 #let cjk-paragraph(value, leading: 25.38pt, flow: false, font: fonts.song, english: false, fallback: none) = context {
   set text(font: font, cjk-latin-spacing: none)
@@ -18,7 +18,9 @@
   for run in runs {
     if run.at("atomic", default: false) { items.push(run); continue }
     for item in run.value.matches(regex("[^\\p{Han}，。；：、\\s]+|[\\p{Han}，。；：、]|\\s+")) {
-      items.push((..run, value: item.text, source-offset: run.at("source-offset", default: 0) + item.start))
+      items.push((..run, value: item.text, source-offset: run.at("source-offset", default: 0) + item.start,
+        field-offset: if run.at("field", default: none) == none { 0 }
+          else { run.at("field-offset", default: 0) + editor-length(run.value.slice(0, item.start)) }))
     }
   }
   let tokens = ()
@@ -48,7 +50,9 @@
     let mono-space = spaced and whitespace.mono
     let plain = if atomic { item.body } else { text(font: family, size: item-size, weight: if item.bold { "bold" } else { "regular" }, item.value) }
     let linked = if "link" in item { link(item.link, plain) } else { plain }
-    let body = editor-source(item.at("source", default: none), item.at("source-offset", default: 0), linked)
+    let body = editor-value(item.at("field", default: none),
+      editor-source(item.at("source", default: none), item.at("source-offset", default: 0), linked),
+      offset: item.at("field-offset", default: 0))
     let before = if punct != none or previous == none { 0pt }
       else if mono-space { measure(text(font: fonts.mono, " ")).width * whitespace.value.len() }
       else if ec or spaced { space-size / 4 + if factor >= 2 { space-size / 12 } else { 0pt } } else { 0pt }
@@ -58,6 +62,7 @@
       atomic: atomic, marker: marker, nobreak-before: marker or item.at("nobreak-before", default: false), value: item.value, font: family, bold: item.bold, body: body, latin: latin, font-key: (latin, family, item-size, item.bold, atomic), size: item-size, width: if latin { measure(body).width } else { item-size },
       before: before, stretch: stretch,
       source: item.at("source", default: none), source-offset: item.at("source-offset", default: 0),
+      field: item.at("field", default: none), field-offset: item.at("field-offset", default: 0),
       shrink: if punct == none and (ec or spaced) and not mono-space { space-size / 12 / factor } else { 0pt },
       punct-shrink: if punct == none { 0pt } else { (256 - punct.sum()) / 256 * item-size },
       trim: if punct == none { 0pt } else { (256 - punct.last()) / 256 * item-size },
@@ -171,7 +176,8 @@
           device += tex-size
           written += token.size
         }
-        if english { positioned.push((x: x, value: token.value, font: token.font, size: token.size, bold: token.bold, source: token.source, source-offset: token.source-offset)) }
+        if english { positioned.push((x: x, value: token.value, font: token.font, size: token.size, bold: token.bold,
+          source: token.source, source-offset: token.source-offset, field: token.field, field-offset: token.field-offset)) }
         else if flow {
           inline.push(h(quantized - drawn))
           let width = measure(token.body).width

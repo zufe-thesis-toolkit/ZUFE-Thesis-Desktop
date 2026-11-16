@@ -31,7 +31,6 @@ struct Builder<'a> {
     fonts: Vec<Value>,
     font_ids: HashMap<String, usize>,
     blocks: Vec<String>,
-    run: usize,
     anchors: Vec<Value>,
     source_stack: Vec<(Span, usize)>,
     fields: Vec<(String, usize)>,
@@ -53,14 +52,10 @@ impl Builder<'_> {
                 start + rest.chars().take(text.chars().count()).map(char::len_utf8).sum::<usize>()
             }).unwrap_or(start)
         } else { origin.end };
-        let utf16 = |at| origin.source.text().get(..at).map(|s| s.encode_utf16().count());
         json!({
             "file": origin.source.id().vpath().get_without_slash(),
             "start": start, "end": end,
-            "startUtf16": utf16(start), "endUtf16": utf16(end),
             "kind": if exact { "text" } else { "token" },
-            "spanStart": origin.start, "spanEnd": origin.end,
-            "within": within, "syntaxKind": format!("{:?}", origin.kind),
         })
     }
 
@@ -76,7 +71,11 @@ impl Builder<'_> {
                     let Some(metadata) = content.to_packed::<MetadataElem>() else { continue };
                     if let TypstValue::Dict(dict) = &metadata.value {
                         if let Ok(TypstValue::Str(name)) = dict.get("zufe-value") {
-                            self.fields.push((name.to_string(), 0));
+                            let offset = match dict.get("offset") {
+                                Ok(TypstValue::Int(offset)) if *offset >= 0 => *offset as usize,
+                                _ => 0,
+                            };
+                            self.fields.push((name.to_string(), offset));
                             continue;
                         }
                         if dict.get("zufe-value-end").is_ok() { self.fields.pop(); continue; }
@@ -114,6 +113,9 @@ impl Builder<'_> {
     }
 
     fn text(&mut self, text: &TextItem, position: Point, transform: Transform, output: &mut Vec<Value>) {
+        // Page furniture is already present in the SVG. Only editable glyphs
+        // need source addresses and hit geometry in the IPC payload.
+        if self.blocks.is_empty() && self.fields.is_empty() { return; }
         let info = text.font.font().info();
         let font_key = format!("{}:{:?}:{}:{:?}", info.family, info.variant, text.font.font().index(), text.font.variations());
         let font = *self.font_ids.entry(font_key).or_insert_with(|| {
@@ -123,13 +125,6 @@ impl Builder<'_> {
                 "stretch": info.variant.stretch, "index": text.font.font().index() }));
             id
         });
-        let run = self.run;
-        self.run += 1;
-        let direction = if text.glyphs.iter().any(|g| g.y_advance.at(text.size) != Abs::zero()) {
-            "ttb"
-        } else if text.glyphs.first().zip(text.glyphs.last()).is_some_and(|(a,b)| a.range.start > b.range.start) {
-            "rtl"
-        } else { "ltr" };
         let ascent = text.font.metrics().ascender.at(text.size);
         let descent = text.font.metrics().descender.at(text.size);
         let mut cursor = Point::zero();
@@ -138,10 +133,8 @@ impl Builder<'_> {
             let cluster = &text.text[range.clone()];
             let advance = Point::new(glyph.x_advance.at(text.size), -glyph.y_advance.at(text.size));
             let baseline = position + cursor;
-            let origin = baseline + Point::new(glyph.x_offset.at(text.size), -glyph.y_offset.at(text.size));
             let start = baseline.transform(transform);
             let next = (baseline + advance).transform(transform);
-            let origin = origin.transform(transform);
             let corners = [
                 baseline + Point::new(Abs::zero(), -ascent),
                 baseline + Point::new(advance.x, -ascent),
@@ -157,20 +150,16 @@ impl Builder<'_> {
                 .unwrap_or((glyph.span.0, usize::from(glyph.span.1)));
             let source = self.source(span, within, cluster);
             output.push(json!({
-                "text": cluster, "glyphId": glyph.id, "run": run,
+                "text": cluster,
                 "field": self.fields.last().map(|(id, offset)| json!({"id": id,
                     "from": offset + text.text[..range.start].encode_utf16().count(),
                     "to": offset + text.text[..range.end].encode_utf16().count()})),
-                "itemText": text.text.as_str(), "itemStart": range.start, "itemEnd": range.end,
-                "clusterStart": text.text[..range.start].encode_utf16().count(),
-                "clusterEnd": text.text[..range.end].encode_utf16().count(),
                 "blockId": self.blocks.last(), "font": font, "fontSize": text.size.to_pt(),
-                "direction": direction, "x": min_x, "y": min_y,
+                "x": min_x, "y": min_y,
                 "width": max_x-min_x, "height": max_y-min_y,
                 "baselineX": start.x.to_pt(), "baselineY": start.y.to_pt(),
-                "originX": origin.x.to_pt(), "originY": origin.y.to_pt(),
                 "advanceX": next.x.to_pt()-start.x.to_pt(), "advanceY": next.y.to_pt()-start.y.to_pt(),
-                "quad": corners.map(|p| [p.x.to_pt(), p.y.to_pt()]), "source": source,
+                "source": source,
             }));
             cursor += advance;
         }
@@ -179,7 +168,7 @@ impl Builder<'_> {
 }
 
 pub fn export(document: &PagedDocument, world: &dyn World, path: &Path, query: Option<&str>) -> SourceResult<()> {
-    let mut builder = Builder { world, origins: HashMap::new(), fonts: Vec::new(), font_ids: HashMap::new(), blocks: Vec::new(), run: 0, anchors: Vec::new(), source_stack: Vec::new(), fields: Vec::new() };
+    let mut builder = Builder { world, origins: HashMap::new(), fonts: Vec::new(), font_ids: HashMap::new(), blocks: Vec::new(), anchors: Vec::new(), source_stack: Vec::new(), fields: Vec::new() };
     let mut pages = Vec::new();
     for (index, page) in document.pages().iter().enumerate() {
         let mut glyphs = Vec::new();

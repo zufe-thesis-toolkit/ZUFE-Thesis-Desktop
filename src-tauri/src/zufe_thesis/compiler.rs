@@ -19,6 +19,8 @@ use std::{
 
 static FONT_DIRECTORY: OnceLock<Mutex<Option<PathBuf>>> = OnceLock::new();
 static FONT_GENERATION: AtomicU64 = AtomicU64::new(0);
+type SystemFontDirectories = HashMap<PathBuf, (u64, Vec<PathBuf>)>;
+static SYSTEM_FONT_DIRECTORIES: OnceLock<Mutex<SystemFontDirectories>> = OnceLock::new();
 pub fn font_generation() -> u64 {
     FONT_GENERATION.load(Ordering::Relaxed)
 }
@@ -57,7 +59,62 @@ pub struct Compilation {
     pub layout: Value,
 }
 
+/// The browser keeps the last complete frame. Null pages refer only to the
+/// explicitly acknowledged base revision, never to an implicit worker cache.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CompilationUpdate {
+    pub revision: u64,
+    pub base_revision: Option<u64>,
+    pub pages: Vec<Option<String>>,
+    pub diagnostics: Vec<String>,
+    pub mappings: Vec<Value>,
+    pub references: Vec<Value>,
+    pub citations: Vec<Value>,
+    pub compiler_version: String,
+    pub compatibility: bool,
+    pub layout: Value,
+}
+impl CompilationUpdate {
+    pub fn from_compilation(result: Compilation, base: Option<(u64, &[String])>) -> Self {
+        let pages = result
+            .pages
+            .into_iter()
+            .enumerate()
+            .map(|(index, page)| {
+                if base.is_some_and(|(_, pages)| pages.get(index) == Some(&page)) {
+                    None
+                } else {
+                    Some(page)
+                }
+            })
+            .collect();
+        Self {
+            revision: result.revision,
+            base_revision: base.map(|(revision, _)| revision),
+            pages,
+            diagnostics: result.diagnostics,
+            mappings: result.mappings,
+            references: result.references,
+            citations: result.citations,
+            compiler_version: result.compiler_version,
+            compatibility: result.compatibility,
+            layout: result.layout,
+        }
+    }
+}
+
 pub fn execute(binary: &Path, args: &[String]) -> Result<(bool, Vec<u8>, String), String> {
+    execute_while(binary, args, || true)
+}
+fn execute_while(
+    binary: &Path,
+    args: &[String],
+    is_current: impl Fn() -> bool,
+) -> Result<(bool, Vec<u8>, String), String> {
+    if !is_current() {
+        return Err("已取消过期 PDF 预览".into());
+    }
     let mut command = Command::new(binary);
     command
         .args(args)
@@ -88,6 +145,13 @@ pub fn execute(binary: &Path, args: &[String]) -> Result<(bool, Vec<u8>, String)
     let status = loop {
         if let Some(status) = child.try_wait().map_err(|e| e.to_string())? {
             break status;
+        }
+        if !is_current() {
+            let _ = child.kill();
+            let _ = child.wait();
+            let _ = out.join();
+            let _ = err.join();
+            return Err("已取消过期 PDF 预览".into());
         }
         if start.elapsed() > Duration::from_secs(45) {
             let _ = child.kill();
@@ -357,11 +421,31 @@ pub fn font_args(binary: &Path, root: &Path) -> Vec<String> {
     if let Some(path) = std::env::var_os("ZUFE_FONT_PATH") {
         paths.extend(std::env::split_paths(&path));
     }
-    if let Ok((true, output, _)) = execute(binary, &["fonts".into(), "--variants".into()]) {
-        for variant in parse_font_variants(&String::from_utf8_lossy(&output)) {
-            if let Some(parent) = variant.path.as_deref().and_then(Path::parent) {
-                if !paths.iter().any(|p| p == parent) {
-                    paths.push(parent.to_path_buf());
+    if let Ok(mut cache) = SYSTEM_FONT_DIRECTORIES
+        .get_or_init(|| Mutex::new(HashMap::new()))
+        .lock()
+    {
+        let generation = font_generation();
+        if cache
+            .get(binary)
+            .is_none_or(|(cached_generation, _)| *cached_generation != generation)
+        {
+            if let Ok((true, output, _)) = execute(binary, &["fonts".into(), "--variants".into()]) {
+                let mut directories = Vec::new();
+                for variant in parse_font_variants(&String::from_utf8_lossy(&output)) {
+                    if let Some(parent) = variant.path.as_deref().and_then(Path::parent) {
+                        if !directories.iter().any(|p| p == parent) {
+                            directories.push(parent.to_path_buf());
+                        }
+                    }
+                }
+                cache.insert(binary.into(), (generation, directories));
+            }
+        }
+        if let Some((_, directories)) = cache.get(binary) {
+            for path in directories {
+                if !paths.contains(path) {
+                    paths.push(path.clone());
                 }
             }
         }
@@ -480,6 +564,18 @@ pub(super) fn read_compilation(
 }
 
 pub fn export(binary: &Path, root: &Path, anonymous: bool, output: &Path) -> Result<(), String> {
+    export_while(binary, root, anonymous, output, || true)
+}
+pub fn export_while(
+    binary: &Path,
+    root: &Path,
+    anonymous: bool,
+    output: &Path,
+    is_current: impl Fn() -> bool,
+) -> Result<(), String> {
+    if !is_current() {
+        return Err("已取消过期 PDF 预览".into());
+    }
     identity(binary)?;
     let mut args = vec!["compile".into()];
     args.extend(compile_args(binary, root, anonymous, false));
@@ -489,7 +585,7 @@ pub fn export(binary: &Path, root: &Path, anonymous: bool, output: &Path) -> Res
         root.join("main.typ").to_string_lossy().into_owned(),
         "-".into(),
     ]);
-    let (ok, bytes, errors) = execute(binary, &args)?;
+    let (ok, bytes, errors) = execute_while(binary, &args, is_current)?;
     if !ok {
         return Err(errors);
     }
@@ -502,6 +598,28 @@ pub fn export(binary: &Path, root: &Path, anonymous: bool, output: &Path) -> Res
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn page_updates_require_an_acknowledged_base_and_remove_trailing_pages() {
+        let complete = || Compilation {
+            revision: 8,
+            pages: vec!["cover".into(), "changed".into()],
+            diagnostics: vec![],
+            mappings: vec![],
+            references: vec![],
+            citations: vec![],
+            compiler_version: "test".into(),
+            compatibility: true,
+            layout: Value::Null,
+        };
+        let previous = vec!["cover".into(), "body".into(), "removed".into()];
+        let update = CompilationUpdate::from_compilation(complete(), Some((7, &previous)));
+        assert_eq!(update.base_revision, Some(7));
+        assert_eq!(update.pages, vec![None, Some("changed".into())]);
+        let full = CompilationUpdate::from_compilation(complete(), None);
+        assert_eq!(full.base_revision, None);
+        assert!(full.pages.iter().all(Option::is_some));
+    }
+
     #[test]
     fn font_variant_parser_handles_single_and_tree_variants_with_spaces() {
         let output = "SimSun\n  └ /fonts/simsun.ttf\n      Style: Normal, Weight: 400, Stretch: 100%\n\nTimes New Roman\n  ├ /selected fonts/Times New Roman.ttf\n  │   Style: Normal, Weight: 400, Stretch: 100%\n  ├ /selected fonts/Times Bold.ttf\n  │   Style: Normal, Weight: 700, Stretch: 100%\n  └ /selected fonts/Times Italic.ttf\n      Style: Italic, Weight: 400, Stretch: 100%\n";
@@ -696,11 +814,27 @@ mod tests {
                     .find(|value| value["zufe-editor"] == id && value["role"] == role)
                     .unwrap_or_else(|| panic!("Missing {role} anchor for {id}"))
             };
-            let (start, end) = (anchor("start"), anchor("end"));
+            let (start, caret, end) = (anchor("start"), anchor("caret"), anchor("end"));
             assert!(start["page"].as_u64().unwrap() > 0);
-            for field in ["page", "x", "y"] {
-                assert_eq!(start[field], end[field], "Empty {id} must have zero size");
-            }
+            assert_eq!(start["page"], end["page"], "Empty {id} is one line");
+            assert_eq!(caret["page"], start["page"]);
+            let height = caret["height"].as_f64().unwrap();
+            let top = caret["y"].as_f64().unwrap();
+            let baseline = top + caret["baselineOffset"].as_f64().unwrap();
+            let start_y = start["y"].as_f64().unwrap();
+            let end_y = end["y"].as_f64().unwrap();
+            assert!(height > 0.0, "Empty {id} needs a visible insertion caret");
+            assert!(
+                end_y - start_y >= height,
+                "Empty {id} must reserve a real paragraph row"
+            );
+            // The glyph's descent can extend below an inline box. Its baseline,
+            // rather than its ink bottom, must belong to the reserved row.
+            assert!(
+                top >= start_y && baseline > top && baseline <= end_y + 1e-6,
+                "Empty {id} caret baseline must belong to its paragraph row"
+            );
+            assert_eq!(caret["fontSize"].as_f64().unwrap(), 12.0);
         }
         let mut plain_args = vec!["compile".into()];
         plain_args.extend(compile_args(&binary, snapshot.path(), false, false));
@@ -718,10 +852,12 @@ mod tests {
         ]);
         let (ok, _, error) = execute(&binary, &plain_args).unwrap();
         assert!(ok, "{error}");
+        let mut plain_pages = 0;
         for entry in fs::read_dir(snapshot.path()).unwrap() {
             let path = entry.unwrap().path();
             let name = path.file_name().unwrap().to_string_lossy();
             if name.starts_with("plain-") && name.ends_with(".svg") {
+                plain_pages += 1;
                 let mapped = snapshot.path().join(name.replacen("plain-", "page-", 1));
                 assert_eq!(
                     fs::read(&path).unwrap(),
@@ -730,6 +866,11 @@ mod tests {
                 );
             }
         }
+        assert_eq!(
+            plain_pages,
+            result.pages.len(),
+            "Editor and export pagination"
+        );
         for anonymous in [false, true] {
             let destination = snapshot.path().join(format!("export-{anonymous}.pdf"));
             export(&binary, snapshot.path(), anonymous, &destination).unwrap();

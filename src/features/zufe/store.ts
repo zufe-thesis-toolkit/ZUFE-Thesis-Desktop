@@ -3,6 +3,11 @@ import { create } from "zustand";
 import { generateMappedProject, generateProject, validateProject, type Project } from "@zufe/thesis-editor/model";
 import type { Compilation, ThesisEditorHandle, ThesisEditorState } from "@zufe/thesis-editor";
 
+interface CompilationUpdate extends Omit<Compilation, "pages"> {
+  baseRevision: number | null;
+  pages: (string | null)[];
+}
+
 export interface ThesisSession {
   projectId: string;
   documentPath: ".thesis/document.json";
@@ -218,16 +223,27 @@ export async function compileThesisProject(projectId = useThesisStore.getState()
     // autosave and close barriers; typing must not wait for a disk save.
     owner.handle?.flush();
     if (!ownsSession()) throw new Error("论文会话已切换，排版请求已取消。");
+    const generationStarted = performance.now();
     const snapshot = structuredClone(useThesisStore.getState().session!.project);
     requestedRevision = snapshot.revision;
     const generated = generateMappedProject(snapshot, { preview: true });
-    const response = await invoke<Compilation>("zufe_compile_project", {
-      projectId, revision: snapshot.revision, files: generated.files,
+    const base = useThesisStore.getState().compilation;
+    const invokeStarted = performance.now();
+    const response = await invoke<CompilationUpdate>("zufe_compile_project", {
+      projectId, revision: snapshot.revision, baseRevision: base?.revision ?? null, files: generated.files,
       assets: snapshot.assets, anonymous: false,
     });
+    const receivedAt = performance.now();
     if (!ownsSession()) throw new Error("论文会话已切换，排版结果已丢弃。");
     if (response.revision !== snapshot.revision) throw new Error("排版结果与请求版本不一致。");
-    const compilation: Compilation = { ...response, sourceMap: generated.sourceMap };
+    if (response.baseRevision != null && response.baseRevision !== base?.revision) throw new Error("排版增量的基础版本不一致。");
+    const pages = response.pages.map((page, index) => {
+      if (page !== null) return page;
+      const previous = response.baseRevision != null ? base?.pages[index] : undefined;
+      if (previous === undefined) throw new Error("排版增量缺少基础页面。");
+      return previous;
+    });
+    const compilation: Compilation = { ...response, pages, sourceMap: generated.sourceMap, inputTiming: { generateMs: invokeStarted - generationStarted, invokeMs: receivedAt - invokeStarted, receivedAt } };
     const latest = useThesisStore.getState();
     // The editor maps completed layouts through subsequent transactions. Deliver
     // useful pages during sustained input without changing the editable project.

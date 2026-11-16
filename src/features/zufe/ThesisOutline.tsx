@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useRef, useState } from "react";
+import { memo, Fragment, useMemo, useRef, useState } from "react";
 import {
 	AlignLeft,
 	ArrowDown,
@@ -81,7 +81,7 @@ function headingLabel(heading: OutlineHeading) {
 }
 
 /** Oleafly's tree chrome, with the same structure and numbering as the thesis. */
-export function ThesisOutline({
+export const ThesisOutline = memo(function ThesisOutline({
 	collapsed: controlled,
 	onCollapsedChange,
 }: Readonly<{
@@ -692,4 +692,4 @@ export function ThesisOutline({
 			</Dialog>
 		</div>
 	);
-}
+});

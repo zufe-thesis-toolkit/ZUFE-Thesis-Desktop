@@ -238,15 +238,36 @@ pub fn write_assets(root: &Path, assets: Option<&Value>) -> Result<(), String> {
     Ok(())
 }
 pub fn write_generated(root: &Path, files: &HashMap<String, String>) -> Result<(), String> {
+    write_generated_with(root, files, atomic_write)
+}
+/// The compiler's private scratch files are disposable and have no concurrent
+/// readers while a request is being written. Durability belongs to project save.
+pub(super) fn write_preview_generated(
+    root: &Path,
+    files: &HashMap<String, String>,
+) -> Result<(), String> {
+    write_generated_with(root, files, |path, bytes| {
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        }
+        fs::write(path, bytes).map_err(|e| e.to_string())
+    })
+}
+fn write_generated_with(
+    root: &Path,
+    files: &HashMap<String, String>,
+    write: impl Fn(&Path, &[u8]) -> Result<(), String>,
+) -> Result<(), String> {
     for (name, contents) in files {
         let rel = relative(name)?;
         if name != "main.typ" && name != "references.bib" && !rel.starts_with("chapters") {
             return Err(format!("不允许写入生成文件：{name}"));
         }
-        atomic_write(&safe_target(root, &rel)?, contents.as_bytes())?;
+        write(&safe_target(root, &rel)?, contents.as_bytes())?;
     }
     Ok(())
 }
+
 pub fn save(
     path: &Path,
     project: &Value,

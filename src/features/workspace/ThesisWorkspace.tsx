@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useShallow } from "zustand/react/shallow";
 import {
   ArrowLeft,
   BookOpen,
@@ -32,16 +33,18 @@ export function ThesisWorkspace({
   onSettings,
   busy,
 }: Readonly<{ onHome: () => void; onSettings: () => void; busy: boolean }>) {
-  const state = useThesisStore();
+  const state = useThesisStore(useShallow(store => ({
+    projectId: store.projectId, hasProject: !!store.session,
+    title: store.session?.project.info.title, dirty: store.dirty, saving: store.saving,
+    error: store.error, compileError: store.compileError,
+  })));
   const [sidebar, setSidebar] = useState(true);
   const [preview, setPreview] = useState(false);
-  const project = state.session?.project;
-  if (!project || !state.projectId) return null;
+  if (!state.hasProject || !state.projectId) return null;
   const save = () =>
     void saveThesisProject()
       .then(() => toast.success("论文已保存"))
       .catch((cause) => toast.error(String(cause)));
-  const compile = () => void compileThesisProject().catch((cause) => toast.error(String(cause)));
   const saved = !state.dirty && !state.saving;
   return (
     <>
@@ -63,7 +66,7 @@ export function ThesisWorkspace({
         </Tooltip>
         <img src="/brand/app-icon.png" alt="" className="size-6 rounded-md" />
         <span className="min-w-0 max-w-[38vw] truncate text-sm font-medium">
-          {project.info.title || "未命名论文"}
+          {state.title || "未命名论文"}
         </span>
         <output
           className={cn(
@@ -141,9 +144,7 @@ export function ThesisWorkspace({
           <Button size="xs" variant="outline" onClick={() => requestThesisDialog("fonts")}>
             检查字体
           </Button>
-          <Button size="xs" variant="outline" onClick={compile} disabled={state.compiling}>
-            重试排版
-          </Button>
+          <RetryCompilation />
         </div>
       )}
       <div className="flex min-h-0 flex-1">
@@ -184,11 +185,7 @@ export function ThesisWorkspace({
                 </Button>
               </Tooltip>
               <span className="text-xs font-medium">可视编辑</span>
-              <span className="ml-auto text-[0.6875rem] text-muted-foreground">
-                {state.compiling
-                  ? "正在更新排版…"
-                  : "点击页面中的内容开始编辑"}
-              </span>
+              <CompilationStatus />
             </div>
             <ThesisHost projectId={state.projectId} />
           </Panel>
@@ -212,4 +209,20 @@ export function ThesisWorkspace({
       </div>
     </>
   );
+}
+
+// Compilation status changes for every edit; keep it out of the workspace's
+// document/tree/toolbar render so the page input keeps the main thread.
+function CompilationStatus() {
+  const compiling = useThesisStore(state => state.compiling);
+  return <span className="ml-auto text-[0.6875rem] text-muted-foreground">
+    {compiling ? "正在更新排版…" : "点击页面中的内容开始编辑"}
+  </span>;
+}
+function RetryCompilation() {
+  const compiling = useThesisStore(state => state.compiling);
+  return <Button size="xs" variant="outline" disabled={compiling}
+    onClick={() => void compileThesisProject().catch(cause => toast.error(String(cause)))}>
+    重试排版
+  </Button>;
 }
