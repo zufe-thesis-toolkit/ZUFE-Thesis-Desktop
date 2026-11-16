@@ -1,1 +1,0 @@
-{"args":[],"deps":[],"envs":[],"keys":{},"macros":[{"name":"bibhang","unusual":true},{"name":"bibname"},{"name":"newblock"},{"name":"refname"},{"name":"thebibliography"},{"name":"thebibliography","snippet":"thebibliography{${1:arg1}}"}]}

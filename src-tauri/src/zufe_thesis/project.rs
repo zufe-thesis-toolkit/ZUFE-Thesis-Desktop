@@ -14,26 +14,6 @@ use std::{
 #[derive(Default)]
 pub struct ProjectState(pub Mutex<HashMap<PathBuf, HashMap<PathBuf, String>>>);
 
-/// Structured theses have one writer. General file tools may inspect these
-/// files, but only the thesis serializer may mutate them.
-pub fn require_user_writable_project_path(root: &Path, path: &str) -> Result<(), String> {
-    if root.join(".thesis/document.json").is_file()
-        && path
-            .split('/')
-            .find(|part| !part.is_empty() && *part != ".")
-            .is_some_and(|part| {
-                ["main.typ", "references.bib", "chapters", ".zufe", ".thesis"]
-                    .iter()
-                    .any(|name| part.eq_ignore_ascii_case(name))
-            })
-    {
-        return Err(format!(
-            "{path} 由论文编辑器管理。请在论文编辑器修改内容；生成源码仅供查看。"
-        ));
-    }
-    Ok(())
-}
-
 pub fn relative(path: &str) -> Result<PathBuf, String> {
     let value = PathBuf::from(path);
     if value.as_os_str().is_empty()
@@ -94,7 +74,6 @@ pub fn validate_project(project: &Value) -> Result<(), String> {
     }
     let version = project
         .get("schemaVersion")
-        .or_else(|| project.get("version"))
         .and_then(Value::as_u64)
         .ok_or("论文缺少格式版本")?;
     if version != 1 {
@@ -160,13 +139,6 @@ fn load_baseline(root: &Path) -> Result<HashMap<PathBuf, String>, String> {
             if !hashes.contains_key(Path::new(".thesis/document.json")) {
                 return Err("论文生成文件校验记录缺少文档记录".into());
             }
-            Ok(hashes)
-        }
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            // Projects created before persisted baselines acquire one on their
-            // first open. New projects persist it during initialization.
-            let hashes = collect_tracked(root)?;
-            persist_baseline(root, &hashes)?;
             Ok(hashes)
         }
         Err(error) => Err(format!("无法读取论文生成文件校验记录：{error}")),
@@ -402,46 +374,7 @@ mod tests {
     #[test]
     fn rejects_unsupported_project() {
         assert!(validate_project(&serde_json::json!({"schemaVersion":2})).is_err());
-    }
-
-    #[test]
-    fn general_file_tools_leave_structured_thesis_files_to_the_serializer() {
-        let temp = tempfile::tempdir().unwrap();
-        let root = temp.path();
-        let managed = [
-            "main.typ",
-            "references.bib",
-            "chapters/intro.typ",
-            "chapters",
-            ".zufe/src/lib.typ",
-            ".thesis/document.json",
-            ".thesis",
-            "MAIN.TYP",
-            "./main.typ",
-        ];
-        for path in managed {
-            assert!(require_user_writable_project_path(root, path).is_ok());
-        }
-        fs::create_dir(root.join(".thesis")).unwrap();
-        fs::write(root.join(".thesis/document.json"), "{}").unwrap();
-        for path in managed {
-            assert!(
-                require_user_writable_project_path(root, path).is_err(),
-                "{path}"
-            );
-        }
-        for path in [
-            "",
-            "notes.md",
-            "notes/main.typ",
-            "assets/figure.png",
-            "chapters-old/x.typ",
-        ] {
-            assert!(
-                require_user_writable_project_path(root, path).is_ok(),
-                "{path}"
-            );
-        }
+        assert!(validate_project(&serde_json::json!({"version":1})).is_err());
     }
 
     #[test]

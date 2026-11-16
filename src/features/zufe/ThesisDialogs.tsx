@@ -1,7 +1,6 @@
-import { refreshThesisFonts } from "./fonts";
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { Plus, Trash2, Upload, FolderOpen, Check } from "lucide-react";
+import { Plus, Trash2, Upload } from "lucide-react";
 import {
 	PAPER_TYPES,
 	parseBibTeX,
@@ -14,7 +13,6 @@ import {
 } from "@zufe/thesis-editor/model";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import {
 	Select,
@@ -31,11 +29,15 @@ import {
 	DialogDescription,
 	DialogFooter,
 } from "@/components/ui/dialog";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { pickOpenPath, pickSavePath } from "@/lib/native-file-dialog";
-import { toast } from "@/lib/toast";
-import { useCompileStore } from "@/store/compile";
-import { useThesisStore, closeThesisDialog, saveThesisProject } from "./store";
+import { pickSavePath } from "./native-dialog";
+import { ThesisFontSettings } from "./ThesisSettings";
+import { toast } from "sonner";
+import {
+	useThesisStore,
+	closeThesisDialog,
+	saveThesisProject,
+	compileThesisProject,
+} from "./store";
 
 export function ThesisDialogs() {
 	const dialog = useThesisStore((s) => s.dialog);
@@ -59,10 +61,6 @@ const INFO_FIELDS = [
 	["dateCn", "封面中文日期"],
 	["dateEn", "封面英文日期"],
 ] as const;
-interface FontStatus {
-	directory: string | null;
-	missing: string[];
-}
 function ThesisDialogContent({
 	kind,
 }: Readonly<{ kind: "metadata" | "bibliography" | "export" | "fonts" }>) {
@@ -74,10 +72,8 @@ function ThesisDialogContent({
 		structuredClone(session.project.bibliography),
 	);
 	const [selected, setSelected] = useState(entries[0]?.id ?? "");
-	const [bibSource, setBibSource] = useState(() => serializeBibTeX(entries));
-	const [bibMode, setBibMode] = useState("entries");
+	const importInput = useRef<HTMLInputElement>(null);
 	const [anonymous, setAnonymous] = useState(false);
-	const [fonts, setFonts] = useState<FontStatus | null>(null);
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const entry = entries.find((item) => item.id === selected);
@@ -102,22 +98,6 @@ function ThesisDialogContent({
 			),
 		);
 	}
-	useEffect(() => {
-		if (kind !== "fonts") return;
-		let live = true;
-		void invoke<FontStatus>("zufe_font_status", {
-			projectId: session.projectId,
-		})
-			.then((value) => {
-				if (live) setFonts(value);
-			})
-			.catch((cause) => {
-				if (live) setError(String(cause));
-			});
-		return () => {
-			live = false;
-		};
-	}, [kind, session.projectId]);
 	async function run(action: () => Promise<void>) {
 		if (busy) return;
 		setBusy(true);
@@ -130,12 +110,6 @@ function ThesisDialogContent({
 			setBusy(false);
 		}
 	}
-	function parseEntries(source: string) {
-		return parseBibTeX(source).map((item) => ({
-			...item,
-			id: entries.find((old) => old.key === item.key)?.id ?? item.id,
-		}));
-	}
 	async function apply() {
 		const state = useThesisStore.getState();
 		if (state.projectId !== session.projectId || !state.handle)
@@ -146,14 +120,14 @@ function ThesisDialogContent({
 		)
 			throw new Error("论文信息未能应用，请检查填写内容。");
 		if (kind === "bibliography") {
-			const value = bibMode === "source" ? parseEntries(bibSource) : entries;
+			const value = entries;
 			serializeBibTeX(value);
 			if (!state.handle.dispatch({ type: "setBibliography", entries: value }))
-				throw new Error("文献库未能应用，请检查引用键与字段。");
+				throw new Error("文献库未能应用，请检查文献信息。");
 		}
 		await saveThesisProject(session.projectId);
 		closeThesisDialog();
-		void useCompileStore.getState().recompile();
+		void compileThesisProject(session.projectId).catch(() => {});
 	}
 	async function exportPdf() {
 		const state = useThesisStore.getState();
@@ -184,24 +158,6 @@ function ThesisDialogContent({
 		toast.success("论文 PDF 已导出");
 		closeThesisDialog();
 	}
-	async function chooseFonts() {
-		const directory = await pickOpenPath({
-			directory: true,
-			title: "选择论文字体文件夹",
-		});
-		if (!directory) return;
-		await invoke("zufe_project_set_fonts", {
-			projectId: session.projectId,
-			directory,
-		});
-		setFonts(
-			await invoke<FontStatus>("zufe_font_status", {
-				projectId: session.projectId,
-			}),
-		);
-		await refreshThesisFonts(session.projectId);
-		void useCompileStore.getState().recompile();
-	}
 	return (
 		<Dialog
 			open
@@ -211,6 +167,17 @@ function ThesisDialogContent({
 		>
 			<DialogContent
 				closeDisabled={busy}
+				onKeyDown={(event) => {
+					if (
+						(event.metaKey || event.ctrlKey) &&
+						event.key.toLowerCase() === "s" &&
+						(kind === "metadata" || kind === "bibliography")
+					) {
+						event.preventDefault();
+						event.stopPropagation();
+						void run(apply);
+					}
+				}}
 				className="flex max-h-[min(46rem,90dvh)] max-w-2xl flex-col gap-0 overflow-hidden p-0"
 			>
 				<DialogHeader className="shrink-0 border-b px-5 py-4 pr-12">
@@ -222,159 +189,150 @@ function ThesisDialogContent({
 					</DialogDescription>
 				</DialogHeader>
 				<div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-					{kind === "metadata" && (
-						<div className="grid grid-cols-2 gap-4">
-							<label className="col-span-2 grid gap-2 text-sm">
-								论文格式
-								<Select
-									value={String(
-										PAPER_TYPES.findIndex(
-											(type) =>
-												type.degree === info.degree &&
-												type.reportStyle === info.reportStyle,
-										),
-									)}
-									onValueChange={(value) => {
-										const type = PAPER_TYPES[Number(value)];
-										patch({
-											degree: type.degree,
-											reportStyle: type.reportStyle,
-										});
-									}}
-								>
-									<SelectTrigger>
-										<SelectValue />
-									</SelectTrigger>
-									<SelectContent>
-										{PAPER_TYPES.map((type, index) => (
-											<SelectItem key={index} value={String(index)}>
-												{type.label}
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
-							</label>
-							{INFO_FIELDS.map(([key, label]) => (
-								<label
-									key={key}
-									className={`grid gap-2 text-sm ${key === "title" || key === "titleEn" ? "col-span-2" : ""}`}
-								>
-									{label}
-									<Input
-										value={info[key]}
-										onChange={(event) => patch({ [key]: event.target.value })}
+					<fieldset disabled={busy} className="min-w-0">
+						{kind === "metadata" && (
+							<div className="grid grid-cols-2 gap-4">
+								<label className="col-span-2 grid gap-2 text-sm">
+									论文格式
+									<Select
+										value={String(
+											PAPER_TYPES.findIndex(
+												(type) =>
+													type.degree === info.degree &&
+													type.reportStyle === info.reportStyle,
+											),
+										)}
+										onValueChange={(value) => {
+											const type = PAPER_TYPES[Number(value)];
+											patch({
+												degree: type.degree,
+												reportStyle: type.reportStyle,
+											});
+										}}
+									>
+										<SelectTrigger>
+											<SelectValue />
+										</SelectTrigger>
+										<SelectContent>
+											{PAPER_TYPES.map((type, index) => (
+												<SelectItem key={index} value={String(index)}>
+													{type.label}
+												</SelectItem>
+											))}
+										</SelectContent>
+									</Select>
+								</label>
+								{INFO_FIELDS.map(([key, label]) => (
+									<label
+										key={key}
+										className={`grid gap-2 text-sm ${key === "title" || key === "titleEn" ? "col-span-2" : ""}`}
+									>
+										{label}
+										<Input
+											value={info[key]}
+											onChange={(event) => patch({ [key]: event.target.value })}
+										/>
+									</label>
+								))}
+								<label className="col-span-2 flex items-center justify-between text-sm">
+									使用副标题
+									<Switch
+										checked={info.subtitleEnabled}
+										onCheckedChange={(value) =>
+											patch({ subtitleEnabled: value })
+										}
 									/>
 								</label>
-							))}
-							<label className="col-span-2 flex items-center justify-between text-sm">
-								使用副标题
-								<Switch
-									checked={info.subtitleEnabled}
-									onCheckedChange={(value) => patch({ subtitleEnabled: value })}
-								/>
-							</label>
-							{info.subtitleEnabled && (
-								<>
-									<label className="grid gap-2 text-sm">
-										中文副标题
-										<Input
-											value={info.subtitle}
-											onChange={(event) =>
-												patch({ subtitle: event.target.value })
-											}
-										/>
-									</label>
-									<label className="grid gap-2 text-sm">
-										英文副标题
-										<Input
-											value={info.subtitleEn}
-											onChange={(event) =>
-												patch({ subtitleEn: event.target.value })
-											}
-										/>
-									</label>
-								</>
-							)}
-							<label className="col-span-2 grid gap-2 text-sm">
-								中文关键词（用分号分隔）
-								<Input
-									value={info.keywordsCn.join("；")}
-									onChange={(event) =>
-										patch({ keywordsCn: event.target.value.split(/[;；]/) })
-									}
-								/>
-							</label>
-							<label className="col-span-2 grid gap-2 text-sm">
-								英文关键词（用分号分隔）
-								<Input
-									value={info.keywordsEn.join("; ")}
-									onChange={(event) =>
-										patch({
-											keywordsEn: event.target.value
-												.split(/[;；]/)
-												.map((value) => value.trimStart()),
-										})
-									}
-								/>
-							</label>
-						</div>
-					)}
-					{kind === "bibliography" && (
-						<Tabs
-							value={bibMode}
-							onValueChange={(value) => {
-								try {
-									if (value === "source")
-										setBibSource(serializeBibTeX(entries));
-									else setEntries(parseEntries(bibSource));
-									setBibMode(value);
-									setError(null);
-								} catch (cause) {
-									setError(String(cause));
-								}
-							}}
-						>
-							<div className="mb-4 flex items-center justify-between gap-2">
-								<TabsList>
-									<TabsTrigger value="entries">文献条目</TabsTrigger>
-									<TabsTrigger value="source">BibTeX</TabsTrigger>
-								</TabsList>
-								<label>
+								{info.subtitleEnabled && (
+									<>
+										<label className="grid gap-2 text-sm">
+											中文副标题
+											<Input
+												value={info.subtitle}
+												onChange={(event) =>
+													patch({ subtitle: event.target.value })
+												}
+											/>
+										</label>
+										<label className="grid gap-2 text-sm">
+											英文副标题
+											<Input
+												value={info.subtitleEn}
+												onChange={(event) =>
+													patch({ subtitleEn: event.target.value })
+												}
+											/>
+										</label>
+									</>
+								)}
+								<label className="col-span-2 grid gap-2 text-sm">
+									中文关键词（用分号分隔）
 									<Input
+										value={info.keywordsCn.join("；")}
+										onChange={(event) =>
+											patch({ keywordsCn: event.target.value.split(/[;；]/) })
+										}
+									/>
+								</label>
+								<label className="col-span-2 grid gap-2 text-sm">
+									英文关键词（用分号分隔）
+									<Input
+										value={info.keywordsEn.join("; ")}
+										onChange={(event) =>
+											patch({
+												keywordsEn: event.target.value
+													.split(/[;；]/)
+													.map((value) => value.trimStart()),
+											})
+										}
+									/>
+								</label>
+							</div>
+						)}
+						{kind === "bibliography" && (
+							<div>
+								<div className="mb-4 flex items-center justify-between gap-2">
+									<span className="text-xs text-muted-foreground">
+										共 {entries.length} 篇文献
+									</span>
+									<input
+										ref={importInput}
 										type="file"
 										accept=".bib"
-										className="sr-only"
+										className="hidden"
+										aria-label="导入文献库"
 										onChange={(event) => {
 											const file = event.target.files?.[0];
+											event.target.value = "";
 											if (file)
 												void run(async () => {
 													const additions = parseBibTeX(await file.text());
-													const source =
-														bibMode === "source"
-															? parseEntries(bibSource)
-															: entries;
 													if (
 														additions.some((item) =>
-															source.some((old) => old.key === item.key),
+															entries.some((old) => old.key === item.key),
 														)
 													)
 														throw new Error(
-															"导入文件包含已有引用键，请先修改重复的引用键。",
+															"这份文献库包含已经导入的文献，请勿重复导入。",
 														);
-													const next = [...source, ...additions];
+													const next = [...entries, ...additions];
+													serializeBibTeX(next);
 													setEntries(next);
-													setBibSource(serializeBibTeX(next));
 													setSelected(additions[0]?.id ?? selected);
 												});
 										}}
 									/>
-									<span className="inline-flex cursor-pointer items-center gap-1 rounded-md border px-3 py-1.5 text-xs hover:bg-accent">
-										<Upload className="size-3.5" />
-										导入 .bib
-									</span>
-								</label>
-							</div>
-							<TabsContent value="entries">
+									<Button
+										size="sm"
+										variant="outline"
+										disabled={busy}
+										onClick={() => importInput.current?.click()}
+									>
+										<Upload aria-hidden className="size-3.5" />
+										导入文献库 (.bib)
+									</Button>
+								</div>
+
 								<div className="flex min-h-72 gap-4">
 									<div className="w-44 shrink-0 space-y-1 border-r pr-3">
 										<Button
@@ -384,7 +342,7 @@ function ThesisDialogContent({
 											onClick={() => {
 												const item = {
 													id: newId(),
-													key: `ref${Date.now()}`,
+													key: `ref${newId().replaceAll("-", "")}`,
 													type: "article",
 													fields: { title: "", author: "", year: "" },
 												};
@@ -401,23 +359,17 @@ function ThesisDialogContent({
 												className={`w-full truncate rounded-md px-2 py-2 text-left text-xs transition-colors ${selected === item.id ? "bg-accent text-accent-foreground" : "hover:bg-accent/50"}`}
 												onClick={() => setSelected(item.id)}
 											>
-												{item.fields.title || item.key}
+												{item.fields.title || "未命名文献"}
 											</button>
 										))}
 									</div>
 									<div className="min-w-0 flex-1 space-y-3">
 										{entry ? (
 											<>
-												<div className="flex items-center gap-2">
-													<Input
-														aria-label="引用键"
-														value={entry.key}
-														onChange={(event) =>
-															patchEntry({ key: event.target.value })
-														}
-													/>
+												<div className="flex items-center justify-between gap-2">
+													<span className="text-sm font-medium">文献信息</span>
 													<Button
-														size="icon"
+														size="sm"
 														variant="ghost"
 														aria-label="删除文献"
 														onClick={() => {
@@ -430,130 +382,114 @@ function ThesisDialogContent({
 															);
 														}}
 													>
-														<Trash2 className="size-4" />
+														<Trash2 aria-hidden className="size-3.5" />
+														删除
 													</Button>
 												</div>
 												<label className="grid gap-1 text-xs">
-													类型
-													<Input
+													文献类型
+													<Select
 														value={entry.type}
-														onChange={(event) =>
-															patchEntry({ type: event.target.value })
+														onValueChange={(value) =>
+															patchEntry({ type: value })
 														}
-													/>
+													>
+														<SelectTrigger aria-label="文献类型">
+															<SelectValue />
+														</SelectTrigger>
+														<SelectContent>
+															{!ENTRY_TYPES.some(
+																([type]) => type === entry.type,
+															) && (
+																<SelectItem value={entry.type}>
+																	导入的文献类型
+																</SelectItem>
+															)}
+															{ENTRY_TYPES.map(([type, label]) => (
+																<SelectItem key={type} value={type}>
+																	{label}
+																</SelectItem>
+															))}
+														</SelectContent>
+													</Select>
 												</label>
 												{[
-													...new Set([
-														"title",
-														"author",
-														"year",
-														"journal",
-														"doi",
-														"url",
-														...Object.keys(entry.fields),
-													]),
+													"title",
+													"author",
+													"year",
+													...(TYPE_FIELDS[entry.type] ?? []),
+													"doi",
+													"url",
 												].map((field) => (
 													<label key={field} className="grid gap-1 text-xs">
-														{{
-															title: "标题",
-															author: "作者",
-															year: "年份",
-															journal: "期刊",
-															doi: "DOI",
-															url: "链接",
-														}[field] ?? field}
-														<Input
-															value={entry.fields[field] ?? ""}
-															onChange={(event) =>
-																patchEntry({
-																	fields: {
-																		...entry.fields,
-																		[field]: event.target.value,
-																	},
-																})
-															}
-														/>
+														{FIELD_LABELS[field] ?? field}
+														{field === "author" ? (
+															<AuthorInput
+																key={entry.id}
+																value={entry.fields.author ?? ""}
+																onChange={(author) =>
+																	patchEntry({
+																		fields: { ...entry.fields, author },
+																	})
+																}
+															/>
+														) : (
+															<Input
+																value={entry.fields[field] ?? ""}
+																onChange={(event) =>
+																	patchEntry({
+																		fields: {
+																			...entry.fields,
+																			[field]: event.target.value,
+																		},
+																	})
+																}
+															/>
+														)}
 													</label>
 												))}
 											</>
 										) : (
 											<p className="py-12 text-center text-sm text-muted-foreground">
-												添加文献，或导入已有的 BibTeX 文献库。
+												添加文献，或导入已有的 .bib 文献库。
 											</p>
 										)}
 									</div>
 								</div>
-							</TabsContent>
-							<TabsContent value="source">
-								<p className="mb-2 text-xs text-muted-foreground">
-									如需修改已有文献的引用键，请在「文献条目」中重命名，以保留正文引用。在
-									BibTeX 中更换引用键会创建新条目，原有引用将标记失效。
+								<p className="mt-4 text-xs text-muted-foreground">
+									多位作者用分号分隔，例如：张三；李四（中英文分号均可）。文献编号按正文引用顺序自动更新。
 								</p>
-								<Textarea
-									aria-label="BibTeX 文献库"
-									className="min-h-80 font-mono text-xs"
-									value={bibSource}
-									onChange={(event) => setBibSource(event.target.value)}
-								/>
-							</TabsContent>
-						</Tabs>
-					)}
-					{kind === "export" && (
-						<div className="space-y-4">
-							<div className="flex items-center justify-between rounded-lg border p-4">
-								<div>
-									<p className="text-sm">导出匿名稿</p>
-									<p className="mt-1 text-xs text-muted-foreground">
-										按模板隐藏身份信息，编辑中的实名稿保持完整。
-									</p>
+							</div>
+						)}
+						{kind === "export" && (
+							<div className="space-y-4">
+								<div className="flex items-center justify-between rounded-lg border p-4">
+									<div>
+										<p className="text-sm">导出匿名稿</p>
+										<p className="mt-1 text-xs text-muted-foreground">
+											按模板隐藏身份信息，编辑中的实名稿保持完整。
+										</p>
+									</div>
+									<Switch
+										aria-label="导出匿名稿"
+										checked={anonymous}
+										onCheckedChange={setAnonymous}
+									/>
 								</div>
-								<Switch
-									aria-label="导出匿名稿"
-									checked={anonymous}
-									onCheckedChange={setAnonymous}
-								/>
-							</div>
-							<p className="text-xs text-muted-foreground">
-								格式、图表编号和参考文献将按当前论文内容重新排版。
-							</p>
-						</div>
-					)}
-					{kind === "fonts" && (
-						<div className="space-y-4">
-							<div className="rounded-lg border p-4">
-								<p className="text-sm">
-									{fonts
-										? fonts.missing.length
-											? `缺少 ${fonts.missing.length} 种模板字体`
-											: "模板字体已就绪"
-										: "正在检查字体…"}
-								</p>
-								{fonts?.missing.length ? (
-									<p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-										{fonts.missing.join("、")}
-									</p>
-								) : (
-									fonts && <Check className="mt-2 size-4 text-emerald-600" />
-								)}
-								<p className="mt-2 break-all text-xs text-muted-foreground">
-									{fonts?.directory || "使用系统及项目字体"}
+								<p className="text-xs text-muted-foreground">
+									格式、图表编号和参考文献将按当前论文内容重新排版。
 								</p>
 							</div>
-							<Button
-								variant="outline"
-								disabled={busy}
-								onClick={() => void run(chooseFonts)}
-							>
-								<FolderOpen className="size-4" />
-								选择字体文件夹
-							</Button>
-						</div>
-					)}
+						)}
+						{kind === "fonts" && (
+							<ThesisFontSettings projectId={session.projectId} />
+						)}
+					</fieldset>
 				</div>
 				<DialogFooter className="shrink-0 items-center border-t px-5 py-3">
 					<div className="min-w-0 flex-1">
 						{error && (
-							<p role="alert" className="text-xs text-destructive">
+							<p role="alert" className="break-words text-xs text-destructive">
 								{error}
 							</p>
 						)}
@@ -578,5 +514,95 @@ function ThesisDialogContent({
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>
+	);
+}
+
+const ENTRY_TYPES = [
+	["article", "期刊论文"],
+	["book", "图书"],
+	["inproceedings", "会议论文"],
+	["mastersthesis", "硕士学位论文"],
+	["phdthesis", "博士学位论文"],
+	["techreport", "报告"],
+	["misc", "其他资料"],
+] as const;
+const TYPE_FIELDS: Record<string, string[]> = {
+	article: ["journal", "volume", "number", "pages"],
+	book: ["publisher"],
+	inproceedings: ["booktitle", "pages"],
+	mastersthesis: ["school"],
+	phdthesis: ["school"],
+	techreport: ["institution"],
+};
+const FIELD_LABELS: Record<string, string> = {
+	title: "标题",
+	author: "作者",
+	year: "年份",
+	journal: "期刊",
+	booktitle: "会议或论文集名称",
+	publisher: "出版社",
+	school: "学校",
+	institution: "机构",
+	volume: "卷",
+	number: "期",
+	pages: "页码",
+	doi: "DOI",
+	url: "链接",
+};
+
+/** BibTeX names keep comma surname notation and braced organization names intact. */
+function splitAuthors(source: string, acceptSemicolons: boolean): string[] {
+	const authors: string[] = [];
+	let depth = 0;
+	let start = 0;
+	for (let index = 0; index < source.length; index++) {
+		const char = source[index];
+		if (char === "\\") {
+			index++;
+			continue;
+		}
+		if (char === "{") {
+			depth++;
+			continue;
+		}
+		if (char === "}") {
+			depth = Math.max(0, depth - 1);
+			continue;
+		}
+		if (depth !== 0) continue;
+		const semicolon = acceptSemicolons && (char === ";" || char === "；");
+		const and =
+			source.slice(index, index + 3).toLowerCase() === "and" &&
+			index > 0 &&
+			/\s/.test(source[index - 1]) &&
+			/\s/.test(source[index + 3] ?? "");
+		if (!semicolon && !and) continue;
+		authors.push(source.slice(start, index).trim());
+		index += and ? 2 : 0;
+		start = index + 1;
+	}
+	authors.push(source.slice(start).trim());
+	return authors.filter(Boolean);
+}
+
+function AuthorInput({
+	value,
+	onChange,
+}: Readonly<{ value: string; onChange: (value: string) => void }>) {
+	// Keep the typed separator and unfinished name in the field while editing.
+	const [draft, setDraft] = useState(() =>
+		splitAuthors(value, false).join("；"),
+	);
+	return (
+		<Input
+			value={draft}
+			placeholder="例如：张三；李四"
+			onChange={(event) => {
+				const text = event.target.value;
+				setDraft(text);
+				onChange(splitAuthors(text, true).join(" and "));
+			}}
+			onBlur={() => setDraft(splitAuthors(value, false).join("；"))}
+		/>
 	);
 }

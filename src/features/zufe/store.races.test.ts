@@ -140,3 +140,57 @@ describe('thesis immutable snapshots and native IPC races', () => {
     expect(() => generateProject(snapshot, { preview: false })).toThrow('表头与正文');
   });
 });
+
+describe('minimal desktop preview and switching barriers', () => {
+  it('publishes the PDF and numbering from the same revision', async () => {
+    adopt('paper'); const pdf = new Uint8Array([37, 80, 68, 70]).buffer;
+    native.invoke.mockImplementation((command: string) => Promise.resolve(command === 'zufe_compile_project' ? result(0) : pdf));
+    await compileThesisProject('paper');
+    expect(useThesisStore.getState()).toMatchObject({ compiling: false, compileError: null });
+    expect(useThesisStore.getState().pdfBytes).toBe(pdf);
+    expect(useThesisStore.getState().compilation?.revision).toBe(0);
+    expect(native.invoke).toHaveBeenCalledWith('zufe_read_compiled_pdf', { projectId: 'paper', revision: 0 });
+  });
+
+  it('does not publish a PDF that finishes after another paper opens', async () => {
+    adopt('paper'); const pdf = deferred<ArrayBuffer>();
+    native.invoke.mockImplementation((command: string) => command === 'zufe_compile_project' ? Promise.resolve(result(0)) : pdf.promise);
+    const compiling = compileThesisProject('paper');
+    await vi.waitFor(() => expect(native.invoke).toHaveBeenCalledWith('zufe_read_compiled_pdf', expect.any(Object)));
+    adopt('second'); const rejected = expect(compiling).rejects.toThrow('会话已切换');
+    pdf.resolve(new ArrayBuffer(4)); await rejected;
+    expect(useThesisStore.getState()).toMatchObject({ projectId: 'second', compilation: null, pdfBytes: null, compiling: false });
+  });
+
+  it('preserves the last good PDF when the next compile fails', async () => {
+    const project = adopt('paper'); const pdf = new ArrayBuffer(4);
+    native.invoke.mockImplementation((command: string) => Promise.resolve(command === 'zufe_compile_project' ? result(0) : pdf));
+    await compileThesisProject('paper'); updateThesisProject('paper', { ...project, revision: 1 });
+    native.invoke.mockImplementation((command: string) => command === 'zufe_compile_project' ? Promise.reject(new Error('invalid formula')) : Promise.resolve());
+    await expect(compileThesisProject('paper')).rejects.toThrow('invalid formula');
+    expect(useThesisStore.getState()).toMatchObject({ compilation: { revision: 0 }, pdfBytes: pdf, compiling: false, compileError: 'Error: invalid formula' });
+  });
+
+  it('compiles the newest edits after a queued preview finishes', async () => {
+    const project = adopt('paper'); const pending = deferred<Compilation>();
+    native.invoke.mockImplementation((command: string, args: { revision?: number }) => command === 'zufe_compile_project'
+      ? args.revision === 0 ? pending.promise : Promise.resolve(result(args.revision!))
+      : Promise.resolve(new ArrayBuffer(4)));
+    const first = compileThesisProject('paper');
+    await vi.waitFor(() => expect(native.invoke).toHaveBeenCalledWith('zufe_compile_project', expect.any(Object)));
+    updateThesisProject('paper', { ...project, revision: 1 });
+    const second = compileThesisProject('paper'); const third = compileThesisProject('paper');
+    pending.resolve(result(0)); await Promise.all([first, second, third]);
+    expect(native.invoke.mock.calls.filter(([command]) => command === 'zufe_compile_project')).toHaveLength(2);
+    expect(useThesisStore.getState().compilation?.revision).toBe(1);
+  });
+
+  it('does not leave the old paper when saving its pending input fails', async () => {
+    const project = adopt('paper');
+    useThesisStore.setState({ handle: { flush: () => updateThesisProject('paper', { ...project, revision: 1 }) } as unknown as ThesisEditorHandle });
+    native.invoke.mockRejectedValue(new Error('disk full'));
+    await expect(loadThesisProject('second')).rejects.toThrow('disk full');
+    expect(native.invoke.mock.calls.map(([command]) => command)).toEqual(['zufe_project_save']);
+    expect(useThesisStore.getState()).toMatchObject({ projectId: 'paper', dirty: true, status: 'ready' });
+  });
+});

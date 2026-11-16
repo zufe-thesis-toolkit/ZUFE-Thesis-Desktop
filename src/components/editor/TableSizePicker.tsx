@@ -1,10 +1,8 @@
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
 import { Table as TableIcon } from "lucide-react";
 import { Popover } from "@/components/ui/popover";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { insertTable } from "@/components/editor/latex-commands";
 
 const MAX_ROWS = 8;
 const MAX_COLS = 10;
@@ -18,21 +16,20 @@ const TABLE_SIZES = Array.from({ length: MAX_ROWS }, (_, row) =>
 
 export function TableSizePicker({
   menuRow,
-  onPick = insertTable,
-}: Readonly<{ menuRow?: boolean; onPick?: (rows: number, cols: number) => void }>) {
-  const { t } = useTranslation(["common", "editor"]);
+  onPick,
+}: Readonly<{ menuRow?: boolean; onPick: (rows: number, cols: number) => void }>) {
   const [hover, setHover] = useState<{ row: number; col: number } | null>(null);
 
   const picker = (
     <Popover
-      ariaLabel={t(($) => $.editor.table.trigger)}
+      ariaLabel={"插入表格"}
       className="w-auto p-3"
       triggerClassName={menuRow ? "w-full justify-start gap-2 px-2 font-normal" : undefined}
       trigger={
         menuRow ? (
           <>
             <TableIcon className="size-4" />
-            <span className="flex-1 text-left">{t(($) => $.editor.table.menuLabel)}</span>
+            <span className="flex-1 text-left">{"表格"}</span>
           </>
         ) : (
           <TableIcon className="size-4" />
@@ -40,7 +37,7 @@ export function TableSizePicker({
       }
     >
       <p className="mb-2 text-center text-xs font-medium text-muted-foreground">
-        {t(($) => $.editor.table.heading)}
+        {"选择表格行列"}
       </p>
       <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${MAX_COLS}, 1fr)` }}>
         {TABLE_SIZES.map(({ id, row, col }) => {
@@ -49,7 +46,7 @@ export function TableSizePicker({
             <button
               type="button"
               key={id}
-              aria-label={t(($) => $.editor.table.cell, { rows: row + 1, columns: col + 1 })}
+              aria-label={`${row + 1} 行 ${col + 1} 列`}
               onMouseEnter={() => setHover({ row, col })}
               onFocus={(event) => {
                 if (event.currentTarget.matches(":focus-visible")) setHover({ row, col });
@@ -65,14 +62,14 @@ export function TableSizePicker({
       </div>
       <p className="mt-2 text-center text-xs text-muted-foreground">
         {hover
-          ? t(($) => $.editor.table.size, { rows: hover.row + 1, columns: hover.col + 1 })
-          : t(($) => $.editor.table.selectSize)}
+          ? `${hover.row + 1} 行 × ${hover.col + 1} 列`
+          : "移动鼠标选择大小"}
       </p>
     </Popover>
   );
   if (menuRow) return picker;
   return (
-    <Tooltip label={t(($) => $.editor.table.trigger)} side="bottom">
+    <Tooltip label={"插入表格"} side="bottom">
       {picker}
     </Tooltip>
   );

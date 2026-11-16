@@ -29,7 +29,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; worker-src 'self' blob:; media-src 'self' blob:; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:* http://localhost:* https://api.openalex.org; object-src 'none'; base-uri 'self'; frame-src 'self' oleafly-artifact: http://oleafly-artifact.localhost http://127.0.0.1:*; frame-ancestors 'none'"
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:* http://localhost:*; object-src 'none'; base-uri 'self'; frame-src 'self' blob:; frame-ancestors 'none'"
     }
   },
   "bundle": {
@@ -47,23 +47,9 @@
       "icons/icon.ico"
     ],
     "externalBin": [
-      "binaries/tectonic",
-      "binaries/tectonic-biber",
-      "binaries/pandoc",
-      "binaries/typst",
       "binaries/zufe-typst"
     ],
     "resources": {
-      "resources/templates/": "resources/templates/",
-      "resources/font-packs.json": "resources/font-packs.json",
-      "resources/dictionary-packs.json": "resources/dictionary-packs.json",
-      "resources/template-packs.json": "resources/template-packs.json",
-      "resources/deadlines-seed.json": "resources/deadlines-seed.json",
-      "resources/deadlines-extra.json": "resources/deadlines-extra.json",
-      "resources/licenses/": "resources/licenses/",
-      "resources/language-servers/": "resources/language-servers/",
-      "resources/skills/": "resources/skills/",
-      "resources/skills-catalog.json": "resources/skills-catalog.json",
       "../resources/template/": "template/",
       "../licenses/": "licenses/",
       "../LICENSE": "licenses/ZUFE-Desktop-AGPL-3.0.txt",
@@ -84,56 +70,13 @@
         "installerIcon": "icons/icon.ico",
         "uninstallerIcon": "icons/icon.ico",
         "languages": [
-          "English",
           "SimpChinese",
-          "TradChinese",
-          "German",
-          "French",
-          "Spanish",
-          "Italian",
-          "Dutch",
-          "PortugueseBR",
-          "Polish",
-          "Russian",
-          "Ukrainian",
-          "Turkish",
-          "Czech",
-          "Danish",
-          "Swedish",
-          "Norwegian",
-          "Finnish",
-          "Romanian",
-          "Japanese",
-          "Korean",
-          "Vietnamese"
+          "English"
         ],
-        "displayLanguageSelector": true,
-        "installerHooks": "windows/hooks.nsh"
-      },
-      "wix": {
-        "fragmentPaths": [
-          "windows/explorer-menu.wxs"
-        ],
-        "componentGroupRefs": [
-          "OleaflyExplorerMenu"
-        ]
-      }
-    }
-  },
-  "plugins": {
-    "deep-link": {
-      "desktop": {
-        "schemes": [
-          "zufe-thesis"
-        ]
+        "displayLanguageSelector": false
       }
     },
-    "updater": {
-      "endpoints": [],
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZFODU2Q0Q0QTZFMjA1NjgKUldSb0JlS20xR3lGYm5uQlNsYml5VWhrQUhYSXV0NnFVc0xINmNjWGgzM3pza3pWMXJWei9EbFYK",
-      "windows": {
-        "installMode": "passive"
-      }
-    }
+    "shortDescription": "浙江财经大学论文编辑器",
+    "longDescription": "本地编辑学校论文、管理图表和参考文献，按学校模板导出实名或匿名 PDF。"
   }
 }

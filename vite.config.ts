@@ -4,7 +4,6 @@ import tailwindcss from "@tailwindcss/vite";
 import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { VITE_CLIENT_WITHOUT_TRANSPORT } from "./e2e/vite-client-without-transport";
 import {
   PDFJS_CMAPS_PATH,
   PDFJS_ICCS_PATH,
@@ -15,26 +14,10 @@ import {
   assertNoProductionDevHookTokens,
   assertNoTauriStyleNonceTriggers,
 } from "./scripts/production-hook-audit.mjs";
-import { emojibaseAssets } from "./src/build/emojibase-assets";
 import { tailwindPropertiesFallbackPlugin } from "./src/build/tailwind-properties-fallback";
 
 // Tauri expects a fixed port; if that's not available it will attempt the next one.
 const host = process.env.TAURI_DEV_HOST;
-
-const staticE2eClient = (): Plugin => ({
-  name: "static-e2e-vite-client",
-  apply: "serve",
-  configureServer(server) {
-    if (process.env.OLEAFLY_E2E_DISABLE_HMR !== "1") return;
-    // Vite 6 still connects its client socket with server.hmr=false. Serve
-    // the static client to module workers too, beyond Playwright page routes.
-    server.middlewares.use((request, response, next) => {
-      if (request.url?.split("?")[0] !== "/@vite/client") return next();
-      response.setHeader("Content-Type", "application/javascript");
-      response.end(VITE_CLIENT_WITHOUT_TRANSPORT);
-    });
-  },
-});
 
 // Keep only comments that carry distribution/licensing instructions. Terser
 // receives the comment body without `/*`/`//`, so a leading `!` covers `/*!`.
@@ -188,40 +171,9 @@ export default defineConfig(async () => ({
     tailwindPropertiesFallbackPlugin(),
     rejectProductionDevHooks(),
     requirePolyfillsFirst(),
-    staticE2eClient(),
     pdfjsAssets(),
-    emojibaseAssets(),
   ],
-  optimizeDeps: {
-    exclude: ["harper.js"],
-    include: [
-      "pdfjs-dist/build/pdf.worker.min.mjs",
-      // PdfViewer lazy-loads the official link/structure helpers. Pre-bundle
-      // them so first use in Tauri dev/E2E does not invalidate Vite's optimized
-      // dependency graph and reload the WebView mid-render.
-      "pdfjs-dist/web/pdf_viewer.mjs",
-      // The production PdfViewer browser-evidence harness builds a deterministic
-      // real PDF in-browser. Pre-bundle its fixture generator so the first E2E
-      // navigation cannot trigger a dependency-optimizer reload mid-selection.
-      "pdf-lib",
-      // Proofreading starts when the first prose project opens. Pre-bundle the
-      // Hunspell Emscripten wrapper at dev-server startup so that first use
-      // cannot invalidate Vite's dependency graph and blank/reload the Tauri
-      // WebView in the middle of project startup.
-      "hunspell-asm",
-      // Citation formatting is lazy, but it is also the first action in every
-      // reference tool. Pre-bundle the shared parser and CSL engine so opening
-      // a tool cannot trigger Vite's dependency-discovery reload mid-session.
-      "@citation-js/core",
-      "@citation-js/plugin-bibtex",
-      "@citation-js/plugin-csl",
-      // Vite finds a worker's imports only when the worker first loads, and the
-      // Notes graph worker is the only importer of d3-force. Pre-bundle it so
-      // opening the graph in dev cannot fail the worker on a re-optimized dep.
-      "d3-force",
-      "@terrastruct/d2/wasm-exec",
-    ],
-  },
+  optimizeDeps: { include: ["pdfjs-dist/build/pdf.worker.min.mjs", "pdfjs-dist/web/pdf_viewer.mjs"] },
   // pdf.js v6 loads its worker as an ES module; build ours the same way so the
   // polyfill wrapper worker (src/components/pdf/pdf.worker.ts) loads correctly.
   worker: {
@@ -260,32 +212,7 @@ export default defineConfig(async () => ({
       },
     },
   },
-  resolve: {
-    alias: {
-      "node-fetch": path.resolve(__dirname, "./src/shims/citation-browser-fetch.ts"),
-      "sync-fetch": path.resolve(__dirname, "./src/shims/citation-browser-sync-fetch.ts"),
-      "@": path.resolve(__dirname, "./src"),
-      "@oleafly/latex": path.resolve(__dirname, "./packages/latex/src"),
-      "@oleafly/wysiwyg": path.resolve(__dirname, "./packages/wysiwyg/src"),
-      "@oleafly/ai-core": path.resolve(__dirname, "./packages/ai-core/src"),
-      "@oleafly/backend-port": path.resolve(__dirname, "./packages/backend-port/src"),
-      "@oleafly/compile-port/testing": path.resolve(__dirname, "./packages/compile-port/src/testing.ts"),
-      "@oleafly/compile-port": path.resolve(__dirname, "./packages/compile-port/src"),
-      "@oleafly/diagram": path.resolve(__dirname, "./packages/diagram/src"),
-      "@oleafly/editor": path.resolve(__dirname, "./packages/editor/src"),
-      "@oleafly/ai-tools": path.resolve(__dirname, "./packages/ai-tools/src"),
-      "@oleafly/preflight": path.resolve(__dirname, "./packages/preflight/src"),
-      "@oleafly/registry": path.resolve(__dirname, "./packages/registry/src"),
-      "@oleafly/workspace": path.resolve(__dirname, "./packages/workspace/src"),
-      "@oleafly/i18n-contract": path.resolve(__dirname, "./packages/i18n-contract/src"),
-      "@oleafly/search-query": path.resolve(__dirname, "./packages/search-query/src"),
-      "@oleafly/templates": path.resolve(__dirname, "./packages/templates/src"),
-      "@oleafly/preview": path.resolve(__dirname, "./packages/preview/src"),
-      "@oleafly/pdf-to-latex": path.resolve(__dirname, "./packages/pdf-to-latex/src"),
-      "@oleafly/latex-intelligence": path.resolve(__dirname, "./packages/latex-intelligence/src"),
-      "@oleafly/conversion-registry": path.resolve(__dirname, "./packages/conversion-registry/src"),
-    },
-  },
+  resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
   clearScreen: false,
   server: {
     port: 1420,

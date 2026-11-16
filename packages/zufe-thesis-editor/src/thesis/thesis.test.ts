@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildRegistry, createProject, duplicateBlocks, findBrokenReferences, generateProject, normalizeDocument, parseBibTeX, serializeBibTeX, tableGrid, validateProject, type NodeJSON } from './index';
+import { buildRegistry, createProject, createSection, PAPER_TYPES, duplicateBlocks, findBrokenReferences, generateProject, normalizeDocument, parseBibTeX, serializeBibTeX, tableGrid, validateProject, type NodeJSON } from './index';
 
 describe('portable thesis data', () => {
   it('roundtrips project data and rejects unsupported or conflicting schema', () => {
@@ -50,6 +50,27 @@ describe('BibTeX', () => {
 });
 
 describe('template serialization', () => {
+  it.each(PAPER_TYPES)('preserves genuinely empty sections in a new $label without adding fake manuscript text', paperType => {
+    const project = createProject();
+    project.info.degree = paperType.degree; project.info.reportStyle = paperType.reportStyle;
+    project.info.title = '空白论文';
+    project.sections.push(createSection('appendix', '附录'));
+    project.sections.forEach(section => { section.content = normalizeDocument({ type: 'doc', content: [{ type: 'paragraph' }, { type: 'paragraph' }] }); });
+    const original = structuredClone(project);
+    for (const preview of [true, false]) {
+      const files = generateProject(project, { preview });
+      for (const section of project.sections) {
+        const source = files[`chapters/${section.id}.typ`];
+        if (paperType.reportStyle !== 0 && section.kind === 'acknowledgements') { expect(source).toBeUndefined(); continue; }
+        expect(source).toContain('#desktop-block(');
+        expect(source).not.toMatch(/请填写|待填写|在此输入/);
+        const unwrapped = source.replace(/#desktop-block\("[^"]+"\)\[\]/g, '');
+        if (section.kind === 'body') expect(unwrapped.replace(/^#import .*$/gm, '').trim()).toBe('');
+        else expect(unwrapped).toMatch(/\[\s*\]\s*$/);
+      }
+    }
+    expect(project).toEqual(original);
+  });
   it('always edits the named original; anonymous export is a separate request', () => {
     const project = createProject();
     project.info.title = '标题"\\\n后';

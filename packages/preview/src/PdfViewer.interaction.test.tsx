@@ -758,6 +758,95 @@ describe("PdfViewer outline staleness", () => {
 });
 
 describe("PdfViewer imperative handle", () => {
+  it("shows only the selected page in paged mode and clamps page jumps", async () => {
+    harness.pages = [page("one"), page("two"), page("three")];
+    const onPageChange = vi.fn();
+    const { ref } = renderViewer({ layout: "paged", onPageChange });
+    await ready();
+    expect(pageWrap(1).hidden).toBe(false);
+    expect(pageWrap(2).hidden).toBe(true);
+    expect(pageWrap(3).style.display).toBe("none");
+
+    act(() => ref.current?.gotoPage(2));
+    expect(pageWrap(1).hidden).toBe(true);
+    expect(pageWrap(2).hidden).toBe(false);
+    expect(pageWrap(3).hidden).toBe(true);
+    expect(onPageChange).toHaveBeenLastCalledWith(2, 3);
+    await pageTextRendered(2);
+
+    act(() => ref.current?.gotoPage(99));
+    expect(pageWrap(2).hidden).toBe(true);
+    expect(pageWrap(3).hidden).toBe(false);
+    expect(onPageChange).toHaveBeenLastCalledWith(3, 3);
+  });
+
+  it("switches between paged and continuous reading without rebuilding the PDF", async () => {
+    harness.pages = [page("one"), page("two"), page("three")];
+    const onPageChange = vi.fn();
+    const view = renderViewer({ layout: "paged", onPageChange });
+    await ready();
+    act(() => view.ref.current?.gotoPage(2));
+    const secondPage = pageWrap(2);
+
+    view.rerender({ layout: "single" });
+    expect(pageWrap(2)).toBe(secondPage);
+    for (const number of [1, 2, 3]) {
+      expect(pageWrap(number).hidden).toBe(false);
+      expect(pageWrap(number).style.display).toBe("");
+    }
+    expect(onPageChange).toHaveBeenLastCalledWith(2, 3);
+
+    view.rerender({ layout: "paged" });
+    expect(pageWrap(2)).toBe(secondPage);
+    expect(pageWrap(1).hidden).toBe(true);
+    expect(pageWrap(2).hidden).toBe(false);
+    expect(pageWrap(3).hidden).toBe(true);
+  });
+
+  it("clamps the selected page when a new PDF has fewer pages", async () => {
+    harness.pages = [page("one"), page("two"), page("three")];
+    const onPageChange = vi.fn();
+    const view = renderViewer({ layout: "paged", onPageChange });
+    await ready();
+    act(() => view.ref.current?.gotoPage(3));
+    harness.pages = [page("updated")];
+    view.rerender({ data: new Uint8Array([2]) });
+    await ready();
+    expect(pageWrap(1).hidden).toBe(false);
+    expect(renderer().querySelectorAll("[data-page]")).toHaveLength(1);
+    expect(onPageChange).toHaveBeenLastCalledWith(1, 1);
+  });
+
+  it("preserves the current page across recompilation and its reading position across modes", async () => {
+    harness.pages = [page("one"), page("two"), page("three")];
+    const onPageChange = vi.fn();
+    const view = renderViewer({ layout: "paged", onPageChange });
+    await ready();
+    act(() => view.ref.current?.gotoPage(2));
+    scroller().scrollTop = 120;
+    const updatedData = new Uint8Array([2]);
+    view.rerender({ data: updatedData });
+    await ready();
+    expect(onPageChange).toHaveBeenLastCalledWith(2, 3);
+    expect(pageWrap(2).hidden).toBe(false);
+    expect(scroller().scrollTop).toBe(120);
+
+    // Browser layout offsets change as the previous pages become visible.
+    const secondPage = pageWrap(2);
+    Object.defineProperty(secondPage, "offsetTop", {
+      configurable: true,
+      get: () => pageWrap(1).hidden ? 16 : 824,
+    });
+    scroller().scrollTop = 136;
+    view.rerender({ data: updatedData, layout: "single" });
+    expect(pageWrap(2)).toBe(secondPage);
+    expect(scroller().scrollTop).toBe(944);
+    scroller().scrollTop = 1024;
+    view.rerender({ data: updatedData, layout: "paged" });
+    expect(pageWrap(2)).toBe(secondPage);
+    expect(scroller().scrollTop).toBe(216);
+  });
+
   it("does nothing before a document is open", () => {
     harness.pages = [page("alpha")];
     harness.gates.set(1, harness.gate());

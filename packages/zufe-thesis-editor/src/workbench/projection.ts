@@ -28,7 +28,7 @@ export type ProjectionPlan =
   | { kind: 'defer' }
   | { kind: 'keep'; block: ProjectionBlock }
   | { kind: 'project'; block: ProjectionBlock; anchor: ProjectionAnchor }
-  | { kind: 'continuous'; reason: 'selection-outside-block' | 'missing-block-id' | 'stale-layout' | 'missing-anchor' | 'invalid-anchor' };
+  | { kind: 'continuous'; reason: 'selection-outside-block' | 'missing-block-id' | 'stale-layout' | 'missing-anchor' | 'invalid-anchor' | 'multiple-pages' };
 
 /**
  * Decide which DOM is allowed to stay visible without modifying editor state.
@@ -74,5 +74,7 @@ export function planProjection({ state, activeBlockId, revision, layout, composi
       (anchor.width !== undefined && (!Number.isFinite(anchor.width) || anchor.width <= 0))) {
     return { kind: 'continuous', reason: 'invalid-anchor' };
   }
+  const end = layout.anchors.find(item => item.id === id && item.edge === 'end');
+  if (end && end.page !== anchor.page) return { kind: 'continuous', reason: 'multiple-pages' };
   return { kind: 'project', block: target, anchor };
 }

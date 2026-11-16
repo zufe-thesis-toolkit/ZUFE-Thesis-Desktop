@@ -74,3 +74,23 @@
 .zufe-popup textarea { width:100%; box-sizing:border-box; border:1px solid var(--border,#ddd); border-radius:5px; padding:7px; resize:vertical; outline:none; font:13px/1.4 system-ui; background:var(--background,#fff); color:var(--foreground,#222); }
 .zufe-popup .slash-hint { color:var(--muted-foreground,#777); margin-left:auto; }
 @media (prefers-reduced-motion:reduce) { .zufe-thesis-editor *,.zufe-popup * { scroll-behavior:auto!important; } }
+/* The page is always Typst output. Only the active semantic block gets an input surface. */
+.zufe-thesis-editor { padding:16px; }
+.zufe-thesis-editor .zufe-page-loading { display:flex; min-height:240px; align-items:center; justify-content:center; font:13px system-ui; color:var(--muted-foreground,#777); }
+.zufe-thesis-editor .zufe-block-mask { position:absolute; z-index:3; background:white; pointer-events:none; }
+.zufe-thesis-editor .zufe-empty-hit { color:#6b7280; text-align:left; padding-left:4px; font:12px system-ui; border:1px dashed #d1d5db; background:#f9fafb99; }
+.zufe-thesis-editor .zufe-projection { z-index:5; }
+.zufe-thesis-editor .zufe-projection .tiptap { line-height:1.836; }
+.zufe-thesis-editor .zufe-local-input { width:100%; min-height:0; max-height:55vh; overflow:auto; margin:0 auto 16px; padding:20px; background:#fff; color:#111; border-color:#93b4e5; box-shadow:0 2px 12px #0001; }
+.zufe-thesis-editor .zufe-local-input .tiptap { min-height:0; }
+.zufe-thesis-editor .zufe-local-input .tiptap>section { display:none; margin:0; }
+.zufe-thesis-editor .zufe-local-input .tiptap>section.zufe-active-section { display:block; }
+.zufe-thesis-editor .zufe-local-input .zufe-active-section>* { display:none; }
+.zufe-thesis-editor .zufe-local-input .zufe-active-section>.zufe-active-block { display:block; }
+.zufe-thesis-editor .zufe-local-input .zufe-active-section>table.zufe-active-block { display:table; }
+.zufe-thesis-editor .zufe-projection .tiptap p { text-align:justify; text-indent:2em; }
+.zufe-thesis-editor .zufe-projection .tiptap h1 { font-size:21.3333px; text-align:center; }
+.zufe-thesis-editor .zufe-projection .tiptap h2 { font-size:18.6667px; }
+.zufe-thesis-editor .zufe-projection .tiptap h3 { font-size:16px; }
+.zufe-thesis-editor .zufe-projection .tiptap :is(h1,h2,h3)[data-heading-number]:not([data-heading-number=""])::before { content:attr(data-heading-number); margin-right:.5em; }
+.zufe-thesis-editor .zufe-projection .tiptap :is(li,td,th)>p { text-indent:0; }

@@ -1,10 +1,13 @@
 import { useState } from "react";
+import { ArrowDown, ArrowUp } from "lucide-react";
 import { buildRegistry } from "@zufe/thesis-editor/model";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { requestThesisDialog, useThesisStore, type ThesisEditorRequest } from "./store";
+
+const targetNames: Record<string, string> = { heading: "章节", table: "表格", image: "图片", mathBlock: "公式", codeListing: "代码" };
 
 export function ThesisEditorDialog() {
   const request = useThesisStore(state => state.editorRequest);
@@ -15,33 +18,51 @@ function EditorDialog({ request }: Readonly<{ request: ThesisEditorRequest }>) {
   const handle = useThesisStore(state => state.handle);
   const project = useThesisStore(state => state.session?.project);
   const object = useThesisStore(state => state.editorState?.object);
+  const search = useThesisStore(state => state.editorState?.search);
+  const compilation = useThesisStore(state => state.compilation);
   const [value, setValue] = useState(request === "link" ? String(handle?.editor.getAttributes("link").href ?? "") : request === "object" ? String(object?.attrs.caption ?? "") : "");
   const [note, setNote] = useState(String(object?.attrs.note ?? ""));
   const [replacement, setReplacement] = useState("");
+  const [error, setError] = useState("");
   const close = () => useThesisStore.setState({ editorRequest: null });
-  const title = { link: "插入链接", object: "图表与公式属性", reference: "插入引用", find: "查找与替换" }[request];
-  const entries = project ? buildRegistry(project).filter(entry => entry.available && `${entry.title} ${entry.label}`.toLocaleLowerCase().includes(value.toLocaleLowerCase())) : [];
+  const title = { link: "插入链接", object: "编辑题注", reference: "引用图表与章节", citation: "引用文献", find: "查找与替换" }[request];
+  const isReference = request === "reference" || request === "citation";
+  const entries = project ? buildRegistry(project).filter(entry => entry.available && (request === "citation" ? entry.kind === "bibliography" : entry.kind !== "bibliography") && `${entry.title} ${entry.label}`.toLocaleLowerCase().includes(value.toLocaleLowerCase())) : [];
+  const apply = (accepted: boolean | undefined) => { if (accepted) close(); else setError("未能应用，请回到正文选择要编辑的位置后重试。"); };
   return <Dialog open onOpenChange={open => { if (!open) close(); }}>
     <DialogContent onCloseAutoFocus={event => { event.preventDefault(); handle?.editor.commands.focus(); }}>
       <DialogTitle>{title}</DialogTitle>
-      <DialogDescription>{request === "object" ? "编号与引用由模板自动更新。" : "编辑当前论文内容。"}</DialogDescription>
-      <Input autoFocus aria-label={request === "object" ? "题注" : request === "link" ? "链接地址" : "查找内容"} value={value}
+      <DialogDescription>{request === "object" ? "编号与引用随内容位置自动更新。" : request === "citation" ? "选择文献即可插入引用，编号自动处理。" : request === "reference" ? "引用会跟随图表、公式和章节自动更新。" : request === "find" ? "查找正文中的文字，或替换当前、全部匹配内容。" : "输入网页或文档链接。"}</DialogDescription>
+      <Input autoFocus aria-label={request === "object" ? "题注" : request === "link" ? "链接地址" : "查找内容"} placeholder={isReference ? "搜索名称" : request === "object" ? "填写题注" : undefined} value={value}
         onChange={event => { setValue(event.target.value); if (request === "find") handle?.dispatch({ type: "find", query: event.target.value }); }} />
-      {request === "object" && <Textarea aria-label="图注或表注" value={note} onChange={event => setNote(event.target.value)} />}
-      {request === "find" && <Input aria-label="替换为" value={replacement} onChange={event => setReplacement(event.target.value)} />}
-      {request === "reference" && <div className="max-h-72 overflow-y-auto rounded-md border p-1">
-        {entries.map(entry => <button key={entry.id} type="button" className="flex w-full flex-col rounded px-3 py-2 text-left hover:bg-accent" onClick={() => { handle?.dispatch({ type: "insertReference", target: entry.id }); close(); }}>
-          <span className="text-sm">{entry.title}</span><span className="text-xs text-muted-foreground">{entry.kind === "bibliography" ? entry.label : ({ heading: "章节", table: "表格", image: "图片", mathBlock: "公式", codeListing: "代码" }[entry.kind])}</span>
-        </button>)}
-        {!entries.length && <p className="p-3 text-sm text-muted-foreground">暂无可引用的内容。</p>}
+      {request === "object" && <Textarea aria-label="图注或表注" placeholder="说明或数据来源（可不填）" value={note} onChange={event => setNote(event.target.value)} />}
+      {request === "find" && <>
+        <div className="flex items-center gap-1 text-sm text-muted-foreground"><span className="mr-auto" role="status">{search?.count ? `第 ${search.index} 处，共 ${search.count} 处` : value ? "没有找到匹配内容" : "输入要查找的文字"}</span>
+          <Button size="icon" variant="ghost" aria-label="上一个匹配" disabled={!search?.count} onClick={() => handle?.dispatch({ type: "findNext", direction: -1 })}><ArrowUp className="size-4" /></Button>
+          <Button size="icon" variant="ghost" aria-label="下一个匹配" disabled={!search?.count} onClick={() => handle?.dispatch({ type: "findNext", direction: 1 })}><ArrowDown className="size-4" /></Button>
+        </div>
+        <Input aria-label="替换为" placeholder="替换为" value={replacement} onChange={event => setReplacement(event.target.value)} />
+      </>}
+      {isReference && <div className="max-h-72 overflow-y-auto rounded-md border p-1">
+        {entries.map(entry => {
+          const number = compilation && compilation.revision === project?.revision ? compilation.references.find(reference => reference.label === entry.label)?.number : null;
+          const bibliography = entry.kind === "bibliography" ? project?.bibliography.find(item => item.id === entry.id) : undefined;
+          const displayTitle = entry.kind === "bibliography" ? bibliography?.fields.title || "未填写题名的文献" : entry.title;
+          const detail = bibliography ? [bibliography.fields.author, bibliography.fields.year].filter(Boolean).join(" · ") : number ?? targetNames[entry.kind];
+          return <button key={entry.id} type="button" className="flex w-full flex-col rounded px-3 py-2 text-left transition-colors hover:bg-accent" onClick={() => apply(handle?.dispatch({ type: "insertReference", target: entry.id }))}>
+            <span className="text-sm">{displayTitle}</span>{detail && <span className="text-xs text-muted-foreground">{detail}</span>}
+          </button>;
+        })}
+        {!entries.length && <p className="p-3 text-sm text-muted-foreground">{request === "citation" ? "暂无文献，请先添加参考文献。" : "暂无可引用的内容。"}</p>}
       </div>}
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <DialogFooter>
-        {request === "reference" && <Button variant="outline" onClick={() => { close(); requestThesisDialog("bibliography"); }}>管理参考文献</Button>}
-        {request === "link" && <Button onClick={() => { if (value.trim()) handle?.editor.chain().focus().extendMarkRange("link").setLink({ href: value.trim() }).run(); else handle?.editor.chain().focus().unsetLink().run(); close(); }}>应用</Button>}
-        {request === "object" && <Button disabled={!object} onClick={() => { handle?.dispatch({ type: "updateObject", id: object?.id, attrs: { caption: value, note } }); close(); }}>应用</Button>}
+        {request === "citation" && <Button variant="outline" onClick={() => { close(); requestThesisDialog("bibliography"); }}>管理参考文献</Button>}
+        {request === "link" && <Button onClick={() => apply(value.trim() ? handle?.editor.chain().focus().extendMarkRange("link").setLink({ href: value.trim() }).run() : handle?.editor.chain().focus().unsetLink().run())}>应用</Button>}
+        {request === "object" && <Button disabled={!object} onClick={() => apply(handle?.dispatch({ type: "updateObject", id: object?.id, attrs: { caption: value, note } }))}>应用</Button>}
         {request === "find" && <>
-          <Button variant="outline" onClick={() => handle?.dispatch({ type: "replace", replacement })}>替换</Button>
-          <Button onClick={() => handle?.dispatch({ type: "replace", replacement, all: true })}>全部替换</Button>
+          <Button variant="outline" disabled={!search?.count} onClick={() => handle?.dispatch({ type: "replace", replacement })}>替换</Button>
+          <Button disabled={!search?.count} onClick={() => handle?.dispatch({ type: "replace", replacement, all: true })}>全部替换</Button>
         </>}
       </DialogFooter>
     </DialogContent>

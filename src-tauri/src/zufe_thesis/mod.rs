@@ -1,6 +1,6 @@
-//! ZUFE's structured thesis is an optional document inside a real Oleafly project.
-//! Keep its compiler and data model separate from Oleafly's general engine ports.
+//! Native services for local thesis documents, independent of the application shell.
 pub mod compiler;
+pub mod library;
 pub mod project;
 use serde::Serialize;
 use serde_json::Value;
@@ -23,21 +23,11 @@ fn session(project_id: String, project: Value) -> ThesisSession {
 }
 #[derive(Default)]
 pub struct PreviewState(Mutex<HashMap<String, (u64, Vec<u8>)>>);
-impl PreviewState {
-    pub(crate) fn latest_pdf(&self, project_id: &str) -> Result<Vec<u8>, String> {
-        self.0
-            .lock()
-            .map_err(|e| e.to_string())?
-            .get(project_id)
-            .map(|(_, bytes)| bytes.clone())
-            .ok_or_else(|| "论文尚无准确预览，请先排版".into())
-    }
-}
 fn resource(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     app.path().resource_dir().map_err(|e| e.to_string())
 }
 fn root(project_id: &str) -> Result<PathBuf, String> {
-    Ok(crate::project_location::locate(project_id)?.root)
+    library::root(project_id)
 }
 fn require_thesis(project_id: &str) -> Result<PathBuf, String> {
     let root = root(project_id)?;
@@ -47,20 +37,10 @@ fn require_thesis(project_id: &str) -> Result<PathBuf, String> {
     Ok(root)
 }
 
-/// Run before Oleafly reads configuration or starts any background workers.
-pub fn isolate_data_directory() {
-    if std::env::var_os("OLEAFLY_DATA_DIR").is_none() {
-        if let Some(data) = dirs::data_local_dir() {
-            std::env::set_var(
-                "OLEAFLY_DATA_DIR",
-                data.join("org.zufe-thesis-toolkit.desktop")
-                    .join("workspace"),
-            );
-        }
-    }
-}
-pub fn setup(app: &tauri::App) {
-    if let Ok(directory) = app.path().app_local_data_dir() {
+pub fn setup(app: &tauri::App) -> Result<(), String> {
+    library::setup(app.path().app_local_data_dir().map_err(|e| e.to_string())?)?;
+    {
+        let directory = library::data()?;
         if let Ok(bytes) = std::fs::read(directory.join("fonts.json")) {
             if let Ok(value) = serde_json::from_slice::<Value>(&bytes) {
                 if let Some(path) = value.get("directory").and_then(Value::as_str) {
@@ -69,6 +49,36 @@ pub fn setup(app: &tauri::App) {
             }
         }
     }
+    Ok(())
+}
+
+#[tauri::command]
+pub fn zufe_project_list() -> Result<Vec<library::LibraryEntry>, String> {
+    library::list()
+}
+
+#[tauri::command]
+pub fn zufe_library_info() -> Result<Value, String> {
+    Ok(serde_json::json!({"directory": library::data()?.join("projects")}))
+}
+
+#[tauri::command]
+pub async fn zufe_project_import(
+    app: tauri::AppHandle,
+    directory: String,
+) -> Result<ThesisSession, String> {
+    crate::path_grants::require_open(&directory)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let project_id = library::register(std::path::Path::new(&directory))?;
+        let _lock = crate::worktree_lock::ProjectWorktreeLock::exclusive(&project_id)?;
+        let document = project::open(
+            &require_thesis(&project_id)?,
+            &app.state::<project::ProjectState>(),
+        )?;
+        Ok(session(project_id, document))
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -98,27 +108,28 @@ pub async fn zufe_project_create(
     let template = compiler::template_path(&resource(&app)?)?;
     tauri::async_runtime::spawn_blocking(move || {
         project::validate_project(&project)?;
-        let project_id = crate::project::create_typst_project(name)?;
+        let (project_id, root) = library::create(&name)?;
         let _worktree = crate::worktree_lock::ProjectWorktreeLock::exclusive(&project_id)?;
-        let root = root(&project_id)?;
-        project::initialize(
-            &root,
-            &project,
-            &template,
-            &app.state::<project::ProjectState>(),
-        )?;
-        project::save(
-            &root,
-            &project,
-            &files,
-            &app.state::<project::ProjectState>(),
-        )?;
-        let mut meta = crate::project::read_meta(&project_id)?;
-        meta.extra.insert(
-            "zufeThesis".into(),
-            serde_json::json!({"schemaVersion": 1, "documentPath": ".thesis/document.json"}),
-        );
-        crate::project::write_meta(&project_id, &meta)?;
+        let initialize = || -> Result<(), String> {
+            project::initialize(
+                &root,
+                &project,
+                &template,
+                &app.state::<project::ProjectState>(),
+            )?;
+            project::save(
+                &root,
+                &project,
+                &files,
+                &app.state::<project::ProjectState>(),
+            )
+        };
+        if let Err(error) = initialize() {
+            // This unique folder was reserved by this call. Never publish a
+            // half-created thesis as a successful new library entry.
+            let _ = std::fs::remove_dir_all(&root);
+            return Err(error);
+        }
         Ok(session(project_id, project))
     })
     .await
@@ -182,7 +193,7 @@ pub async fn zufe_compile_project(
         };
         let binary = compiler::resolve_binary(&resources)?;
         let result = compiler::compile(&binary, snapshot.path(), revision, false)?;
-        // The existing Oleafly PreviewPane consumes PDF bytes. Keep the SVG
+        // The retained PDF preview consumes PDF bytes. Keep the SVG
         // mapping result and this PDF pinned to the same immutable revision.
         let pdf_path = snapshot.path().join("zufe-preview.pdf");
         compiler::export(&binary, snapshot.path(), false, &pdf_path)?;
@@ -280,21 +291,18 @@ pub async fn zufe_native_fragment(
 }
 #[tauri::command]
 pub async fn zufe_project_set_fonts(
-    app: tauri::AppHandle,
-    project_id: String,
+    project_id: Option<String>,
     directory: String,
 ) -> Result<Value, String> {
-    require_thesis(&project_id)?;
+    if let Some(project_id) = project_id {
+        require_thesis(&project_id)?;
+    }
     crate::path_grants::require_open(&directory)?;
     let selected = std::fs::canonicalize(directory).map_err(|e| format!("字体目录不可用：{e}"))?;
     if !selected.is_dir() {
         return Err("请选择字体文件夹".into());
     }
-    let settings = app
-        .path()
-        .app_local_data_dir()
-        .map_err(|e| e.to_string())?
-        .join("fonts.json");
+    let settings = library::data()?.join("fonts.json");
     let value = serde_json::json!({"directory": selected});
     project::atomic_write(
         &settings,

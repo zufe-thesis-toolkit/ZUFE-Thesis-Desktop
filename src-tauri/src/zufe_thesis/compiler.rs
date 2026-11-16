@@ -127,10 +127,9 @@ pub fn resolve_binary(resource: &Path) -> Result<PathBuf, String> {
             .join("binaries")
             .join(format!("zufe-typst-{target}{suffix}")),
     );
-    candidates
-        .into_iter()
-        .find(|p| p.is_file())
-        .ok_or_else(|| "尚未准备 ZUFE 原生排版引擎。开发环境请运行 pnpm zufe:compiler:build。".into())
+    candidates.into_iter().find(|p| p.is_file()).ok_or_else(|| {
+        "尚未准备 ZUFE 原生排版引擎。开发环境请运行 pnpm zufe:compiler:build。".into()
+    })
 }
 pub fn identity(binary: &Path) -> Result<(String, bool), String> {
     let (ok, bytes, errors) = execute(binary, &["--version".into()])?;
@@ -631,19 +630,30 @@ mod tests {
         let binary = resolve_binary(&resource).unwrap();
         let template = template_path(&resource).unwrap();
         let source = r#"
-#import ".zufe/lib.typ": thesis
+#import ".zufe/lib.typ": thesis, abstract-cn, abstract-en, thesis-conclusion, acknowledgements
 #import ".zufe/desktop.typ": desktop-block, desktop-table
 #show: thesis.with(info: (title: "原生集成验证", author: "Smoke Author", degree: "bachelor"), references: read("references.bib", encoding: none))
+#abstract-cn[#desktop-block("empty-abstract")[]]
+#abstract-en[#desktop-block("empty-abstract-en")[]]
 #desktop-block("chapter")[
 = 验证章节 <sec:chapter>
 ]
+
+#desktop-block("empty-before")[]
+
 #desktop-block("paragraph")[中文段落与文献 @smith2024，参见 @tbl:sample。]
+
 #desktop-block("table")[
 #figure(desktop-table(columns: 2, cells: (
  (x: 0, y: 0, colspan: 2, body: [合并表头]),
  (x: 0, y: 1, body: [变量]), (x: 1, y: 1, body: [数值]),
 )), caption: [合并表格]) <tbl:sample>
 ]
+
+#desktop-block("empty-after")[]
+
+#thesis-conclusion[#desktop-block("empty-conclusion")[]]
+#acknowledgements[#desktop-block("empty-ack")[]]
 "#;
         let files = HashMap::from([
             ("main.typ".into(), source.into()),
@@ -667,10 +677,110 @@ mod tests {
             .iter()
             .any(|value| value["key"] == "smith2024"
                 && value["numbers"].as_array().is_some_and(|n| !n.is_empty())));
+        for id in [
+            "empty-abstract",
+            "empty-abstract-en",
+            "empty-before",
+            "empty-after",
+            "empty-conclusion",
+            "empty-ack",
+        ] {
+            let anchor = |role: &str| {
+                result
+                    .mappings
+                    .iter()
+                    .find(|value| value["zufe-editor"] == id && value["role"] == role)
+                    .unwrap_or_else(|| panic!("Missing {role} anchor for {id}"))
+            };
+            let (start, end) = (anchor("start"), anchor("end"));
+            assert!(start["page"].as_u64().unwrap() > 0);
+            for field in ["page", "x", "y"] {
+                assert_eq!(start[field], end[field], "Empty {id} must have zero size");
+            }
+        }
+        let mut plain_args = vec!["compile".into()];
+        plain_args.extend(compile_args(&binary, snapshot.path(), false, false));
+        plain_args.extend([
+            snapshot
+                .path()
+                .join("main.typ")
+                .to_string_lossy()
+                .into_owned(),
+            snapshot
+                .path()
+                .join("plain-{0p}.svg")
+                .to_string_lossy()
+                .into_owned(),
+        ]);
+        let (ok, _, error) = execute(&binary, &plain_args).unwrap();
+        assert!(ok, "{error}");
+        for entry in fs::read_dir(snapshot.path()).unwrap() {
+            let path = entry.unwrap().path();
+            let name = path.file_name().unwrap().to_string_lossy();
+            if name.starts_with("plain-") && name.ends_with(".svg") {
+                let mapped = snapshot.path().join(name.replacen("plain-", "page-", 1));
+                assert_eq!(
+                    fs::read(&path).unwrap(),
+                    fs::read(mapped).unwrap(),
+                    "Editor anchors changed {name}"
+                );
+            }
+        }
         for anonymous in [false, true] {
             let destination = snapshot.path().join(format!("export-{anonymous}.pdf"));
             export(&binary, snapshot.path(), anonymous, &destination).unwrap();
             assert!(fs::read(destination).unwrap().starts_with(b"%PDF-"));
+        }
+    }
+    #[test]
+    #[ignore = "requires bundled compiler and ZUFE_FONT_PATH with all thesis fonts"]
+    fn blank_theses_compile_and_export_for_every_document_type() {
+        let resources = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../resources");
+        let binary = resolve_binary(&resources).unwrap();
+        let template = template_path(&resources).unwrap();
+        for (degree, style) in [
+            ("bachelor", 0),
+            ("bachelor", 1),
+            ("bachelor", 2),
+            ("master", 0),
+            ("doctor", 0),
+        ] {
+            let main = format!(
+                r#"#import ".zufe/lib.typ": thesis
+#show: thesis.with(info: (title: "空稿回归", title-en: "", author: "", degree: "{degree}", report-style: {style}, keywords-cn: (), keywords-en: ()), references: none)
+#include "chapters/blank.typ"
+"#
+            );
+            let chapter = format!(
+                r#"#import "../.zufe/lib.typ": *
+#import "../.zufe/desktop.typ": desktop-block
+#abstract-cn[]
+#abstract-en[]
+#desktop-block("empty-heading")[#heading(level: 1)[绪论] <sec:empty-heading>]
+#thesis-conclusion[]
+{}
+"#,
+                if degree != "bachelor" || style == 0 {
+                    "#acknowledgements[]"
+                } else {
+                    ""
+                }
+            );
+            let files = HashMap::from([
+                ("main.typ".into(), main),
+                ("chapters/blank.typ".into(), chapter),
+                ("references.bib".into(), String::new()),
+            ]);
+            let snapshot = snapshot("", &files, None, &template).unwrap();
+            let result = compile(&binary, snapshot.path(), 0, false)
+                .unwrap_or_else(|error| panic!("{degree}/{style}: {error}"));
+            assert!(!result.pages.is_empty(), "{degree}/{style}");
+            for anonymous in [false, true] {
+                let output = snapshot.path().join(format!("blank-{anonymous}.pdf"));
+                export(&binary, snapshot.path(), anonymous, &output)
+                    .unwrap_or_else(|error| panic!("{degree}/{style}/{anonymous}: {error}"));
+                assert!(fs::read(output).unwrap().starts_with(b"%PDF-"));
+            }
         }
     }
 }

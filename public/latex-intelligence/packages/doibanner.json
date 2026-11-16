@@ -1,1 +1,0 @@
-{"args":[],"deps":["adjustbox","hyperref","tikz"],"envs":[],"keys":{},"macros":[{"name":"doibanner"},{"name":"doiurl"},{"name":"doiurl","snippet":"doiurl{${1:arg1}}{${2:arg2}}"}]}

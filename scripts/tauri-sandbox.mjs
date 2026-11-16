@@ -6,9 +6,9 @@ import { spawn } from "node:child_process";
 const args = process.argv.slice(2);
 const env = { ...process.env };
 
-if (args[0] === "dev" && !env.OLEAFLY_DATA_DIR) {
-  env.OLEAFLY_DATA_DIR = join(homedir(), ".zufe-thesis-dev");
-  process.stderr.write(`ZUFE Thesis dev library: ${env.OLEAFLY_DATA_DIR}\n`);
+if (args[0] === "dev" && !env.ZUFE_DATA_DIR) {
+  env.ZUFE_DATA_DIR = join(homedir(), ".zufe-thesis-dev");
+  process.stderr.write(`ZUFE Thesis dev library: ${env.ZUFE_DATA_DIR}\n`);
 }
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));

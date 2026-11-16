@@ -1,1 +1,0 @@
-{"args":[],"deps":["expl3"],"envs":[],"keys":{},"macros":[{"name":"minibox"},{"name":"minibox","snippet":"minibox[${1:opt}]{${2:arg2}}"},{"name":"miniboxsetup"}]}

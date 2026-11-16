@@ -4,7 +4,7 @@ import type { Compilation } from './workbench/native';
 import type { MathRenderer } from './typst';
 
 export type ThesisEditorMode = 'continuous' | 'accurate';
-export type ThesisEditorRequest = 'image' | 'reference' | 'link' | 'object';
+export type ThesisEditorRequest = 'image' | 'reference' | 'citation' | 'link' | 'object' | 'metadata';
 export interface ThesisEditorState {
   canUndo: boolean; canRedo: boolean;
   bold: boolean; italic: boolean; underline: boolean; strike: boolean; code: boolean;
@@ -14,6 +14,7 @@ export interface ThesisEditorState {
   object: { id: string; type: string; attrs: Record<string, unknown> } | null;
   references: Target[]; brokenReferences: number;
   mode: ThesisEditorMode;
+  fallbackReason?: string | null;
   search: { count: number; index: number };
 }
 export type ThesisCommand =

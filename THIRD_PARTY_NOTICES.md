@@ -1,7 +1,9 @@
 # ZUFE Thesis Desktop — additional source notices
 
-This application is derived from the complete Oleafly desktop codebase at commit
+This application was derived from the complete Oleafly desktop codebase at commit
 `c7589760b1153d2ee6a5b92849a8538c1bf9790c`.
+The current product removes unrelated platform modules while retaining and adapting
+Oleafly UI, toolbar, settings and preview components.
 The original [NOTICE](NOTICE), [LICENSE](LICENSE), and
 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) are retained. Oleafly files
 remain under their original AGPL-3.0-or-later terms and copyright notices.
@@ -18,8 +20,7 @@ associated component notices remain under
 recorded in [source-lock.json](resources/template/source-lock.json).
 The CSL resource retains its own CC BY-SA 3.0 notice.
 
-The dedicated patched Typst compiler is distributed separately from Oleafly's
-ordinary Typst executable. Its source versions, patches, notices and Krilla
+The dedicated patched Typst compiler is the only bundled document compiler. Its source versions, patches, notices and Krilla
 licenses are recorded in [licenses/native-compiler-sources.md](licenses/native-compiler-sources.md).
 The private thesis fonts used for local validation are not distributed.
 Existing open-source interface fonts retain their original licenses.
@@ -28,6 +29,8 @@ davidbuenov/dbv-typst-editor at `575c8fb100679f2b95a970223393c7269091cf63`
 was studied as an architectural reference. Its in-process engine and glyph
 mapping implementation are not incorporated into this application.
 
-This notice supplements the inherited dependency report; it does not replace
+The inherited full dependency report is retained as provenance; removed dependencies
+are not thereby included in the current runtime.
+This notice supplements that report; it does not replace
 the license of any original file. See the [source map](docs/upstream-source-map.md)
 for the concrete source paths used by the fork.

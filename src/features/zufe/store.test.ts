@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createProject } from "@zufe/thesis-editor/model";
 import { adoptThesisSession, loadThesisProject, saveThesisProject, updateThesisProject, useThesisStore } from "./store";
-import { isThesisGeneratedPath, setThesisManagedPaths } from "./managed-paths";
 
 const native = vi.hoisted(() => ({ invoke: vi.fn() }));
 vi.mock("@tauri-apps/api/core", () => ({ invoke: native.invoke }));
@@ -17,9 +16,8 @@ beforeEach(() => {
   vi.useFakeTimers();
   native.invoke.mockReset();
   useThesisStore.setState({ projectId: null, session: null, status: "idle", dirty: false, saving: false, error: null, compilation: null, handle: null });
-  setThesisManagedPaths(null);
 });
-afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); setThesisManagedPaths(null); });
+afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); });
 
 describe("portable thesis session persistence", () => {
   it("writes edits made during a pending save before clearing dirty", async () => {
@@ -60,12 +58,11 @@ describe("portable thesis session persistence", () => {
     expect(useThesisStore.getState().status).toBe("ready");
   });
 
-  it("does not recognize ordinary Typst projects or retain their managed paths", async () => {
+  it("keeps the open thesis when an unsupported document is selected", async () => {
     adoptThesisSession({ projectId: "thesis", documentPath: ".thesis/document.json", project: createProject() });
-    expect(isThesisGeneratedPath("main.typ")).toBe(true);
     native.invoke.mockResolvedValueOnce(null);
-    expect(await loadThesisProject("ordinary")).toBeNull();
-    expect(useThesisStore.getState().status).toBe("ordinary");
-    expect(isThesisGeneratedPath("main.typ")).toBe(false);
+    await expect(loadThesisProject("ordinary")).rejects.toThrow("这不是可打开");
+    expect(useThesisStore.getState().status).toBe("ready");
+    expect(useThesisStore.getState().projectId).toBe("thesis");
   });
 });

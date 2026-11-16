@@ -1,1 +1,0 @@
-{"args":[],"deps":[],"envs":[],"keys":{},"macros":[{"name":"xspace"},{"name":"xspaceaddexceptions"},{"name":"xspaceremoveexception"},{"name":"xspaceremoveexception","snippet":"xspaceremoveexception{${1:arg1}}"}]}

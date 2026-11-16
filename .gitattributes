@@ -1,74 +1,17 @@
-# Scoped deliberately: a repo-wide `text=auto eol=lf` would renormalise the
-# committed pnpm store and vendored patches, so only the files whose exact
-# bytes matter are declared here.
-
-# Vendored upstream payloads are checksum-pinned against what upstream
-# published. Any end-of-line translation changes their bytes and the pin fails
-# on Windows checkouts only.
-# Anchored patterns: a gitattributes pattern containing a slash matches from
-# the repo root, so `resources/licenses/**` silently misses the real location
-# under src-tauri/.
-**/resources/licenses/** -text
-*.tar.gz binary
-*.zip binary
-
-# Parsed with "\n"-based markers by scripts/fetch-language-servers.node-tests.mjs.
-.github/workflows/*.yml text eol=lf
-
-# Vitest's module runner cannot load a CRLF hashbang in this imported script.
-scripts/update-tagging-status.mjs text eol=lf
-
-# The notes video page pins this inline script by its CSP sha256 hash, and the
-# browser hashes it with LF line ends.
-src-tauri/src/note_video_page.js text eol=lf
-
-# The shipped Blocks gallery note. Notes tests compare the note the app builds
-# with these bytes, so a CRLF checkout on Windows fails them.
-src/components/notes/tests/blocks-gallery.md text eol=lf
-
-
-src-tauri/resources/templates/**/*.tex text eol=lf
-src-tauri/resources/templates/**/*.typ text eol=lf
-src-tauri/resources/templates/**/*.bib text eol=lf
-src-tauri/resources/templates/**/*.md text eol=lf
-src-tauri/resources/templates/**/*.json text eol=lf
-src-tauri/linux/** text eol=lf
-src-tauri/windows/*.nsh text eol=lf
-src-tauri/windows/*.wxs text eol=lf
-
-src-tauri/resources/typst-toolchain.json text eol=lf
-crates/oleafly-core/tests/fixtures/typst-log/*.log text eol=lf
-
-# Bundled citation styles ship inside the app, and the performance budget
-# counts their bytes. A CRLF checkout on Windows makes them 13 KB larger.
-src/assets/csl/*.csl text eol=lf
-
-# CLI golden fixtures. The TypeScript generator and the Rust tests compare
-# UTF-16 offsets, so case tables and expected output keep LF everywhere.
-# Project sources keep their committed bytes (one fixture is CRLF on purpose)
-# and the PDFs are binary.
-crates/oleafly-preflight/tests/fixtures/** text eol=lf
-crates/oleafly-preflight/tests/fixtures/projects/*/project/** -text
-crates/oleafly-preflight/tests/fixtures/pdf/** binary
-crates/oleafly-lint/tests/fixtures/** text eol=lf
-
-# SyncTeX golden files: the native search's answers, compared byte for byte
-# on every platform and read by the browser app's tests.
-crates/oleafly-synctex/tests/fixtures/synctex/*.expected.json text eol=lf
-crates/oleafly-synctex/tests/fixtures/synctex/*.gz binary
-
-# Typst function forms fixtures. Editor tests compare offsets and exact text,
-# so the sources stay LF everywhere, except the two files that are CRLF (and
-# one with a BOM) on purpose.
-test/fixtures/typst-forms/** text eol=lf
-test/fixtures/typst-forms/project/edge-cases-crlf.typ -text
-test/fixtures/typst-forms/bad/bom.toml -text
-
-# tauri-plugin's build script rewrites these on every build with LF. A CRLF
-# checkout (core.autocrlf=true on Windows) then shows them as modified after
-# each build, with no content change.
-vendor/tauri-plugin-playwright/permissions/** text eol=lf
-
-# Preserve pinned compiler patches and notices.
-resources/typst-patches/*.patch -whitespace
+*.ts text eol=lf
+*.tsx text eol=lf
+*.rs text eol=lf
+*.css text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.mjs text eol=lf
+*.md text eol=lf
+*.png binary
+*.ico binary
+*.icns binary
+*.pdf binary
+# Keep pinned upstream payloads and compiler patches byte-identical.
+resources/template/** -text
+resources/typst-patches/*.patch -text -whitespace
 licenses/krilla-NOTICE.md whitespace=-blank-at-eol

@@ -1,27 +1,33 @@
-# ZUFE 桌面架构
+# 桌面架构
 
-当前应用以 Oleafly 的完整 React + Tauri 源码为基座。论文集成通过项目识别、编辑器宿主、原工具栏命令入口和专用编译命令完成；它运行原工作区组件、状态库与设置组件，不是工作区外观的 DOM 重制。
+产品是围绕学校论文的本地桌面应用：论文库、写作工作区、设置是三个独立界面。Oleafly 的 UI 组件、书本卡片、工具栏溢出布局、分栏思想、PDF 查看器和设置组件继续复用；应用入口与服务按论文需求裁剪。
 
-上游应用的详细架构保留在 [upstream-oleafly-architecture.md](upstream-oleafly-architecture.md)。固定来源及文件映射见 [upstream-source-map.md](upstream-source-map.md)。
+裁剪删除 AI、终端、云协作、研究工具、多引擎和模板下载的实现、依赖及命令。保留明确的模块边界，后续可增加一个论文功能模块，或替换编译服务，而不用恢复通用平台。
 
-## 代码职责
+## 模块边界
 
-| 路径 | 职责 |
-| --- | --- |
-| `src/App.tsx`、`src/components/layout/` | Oleafly 原项目库、顶栏、分栏、侧栏与窗口工作区 |
-| `src/components/settings/`、`src/lib/theme.tsx`、`src/styles/globals.css` | 原完整设置、主题与动画；论文项目仅限制与模板冲突的修改入口 |
-| `src/components/editor/Editor.tsx` | 原文件类型路由；识别论文主文档后持久挂载 ThesisHost |
-| `src/components/editor/TypstToolbar.tsx` | 原工具栏 DOM、布局、图标、溢出菜单；新增论文命令适配参数 |
-| `src/features/zufe/` | 论文会话、保存、工具栏命令、React 宿主、元数据/文献/字体/导出、语义大纲 |
-| `packages/zufe-thesis-editor/` | 从 typst-wysiwyg 适配的 TipTap 3 块编辑器、NodeView、拖动、共享撤销、结构化模型与 Typst 生成 |
-| `src/store/files.ts` | 原文件状态；保存、退出、切换前等待论文保存；生成源只读 |
-| `src/store/compile.ts`、`packages/preview/` | 原编译状态与完整 PDF 预览，论文分支接收同一 revision 的 PDF |
-| `src-tauri/src/zufe_thesis/` | 独立的项目、恢复快照、模板资源、固定编译器、字体与 PDF 导出命令 |
-| `resources/template/`、`resources/typst-patches/` | 固定模板、副本来源锁、非打印映射适配和编译器补丁 |
+| 层 | 当前路径 | 职责 |
+| --- | --- | --- |
+| 应用壳 | `src/App.tsx`、`src/main.tsx` | 论文库、创建流程、设置挂载、全局保存和退出 |
+| 论文库 | `src/features/library/` | 列表、打开和导入的前端接口 |
+| 工作区 | `src/features/workspace/ThesisWorkspace.tsx` | 顶栏、语义大纲、编辑面板、可折叠 PDF 预览 |
+| PDF 阅读面板 | `src/features/workspace/ThesisPdfPreview.tsx` | 独立的滚动/翻页模式、页码跳转、缩放和重新排版 |
+| 共享界面组件 | `src/components/ui/`、`src/components/library/Book.tsx`、`src/components/settings/` | Oleafly 的按钮、弹窗、导航、书本和设置行等组件 |
+| 论文宿主 | `src/features/zufe/ThesisHost.tsx`、`store.ts`、`controller.ts` | 编辑器生命周期、会话、撤销命令、保存、编译和对话框 |
+| 编辑核心 | `packages/zufe-thesis-editor/` | 基于 typst-wysiwyg 的 TipTap/ProseMirror 文档、节点视图、块拖动、查找替换、稳定引用、序列化和页面投影 |
+| 应用偏好 | `src/features/zufe/preferences.ts`、`ThesisSettings.tsx` | 外观、界面字号、保存位置显示、论文字体、关于；不改变论文样式 |
+| 原生入口 | `src-tauri/src/lib.rs` | 注册固定论文命令、原生对话框和退出流程 |
+| 原生论文库 | `src-tauri/src/zufe_thesis/library.rs` | 稳定项目 ID、本地路径、名称和导入登记 |
+| 原生保存 | `src-tauri/src/zufe_thesis/project.rs`、`worktree_lock.rs` | 原子写入、跨会话校验、恢复快照和项目读写锁 |
+| 原生编译 | `src-tauri/src/zufe_thesis/compiler.rs` | 固定 Typst、冻结快照、字体、SVG、引用查询及 PDF |
+| 原生路径授权 | `src-tauri/src/path_grants.rs` | 打开/保存窗口及选择路径授权 |
+| 学校格式 | `resources/template/`、`resources/typst-patches/` | 固定模板、非打印块标记、合并表格适配和兼容补丁 |
 
-## 项目与内容身份
+技术栈为 React、TypeScript、Zustand、Tailwind/Radix 界面组件、TipTap/ProseMirror、PDF.js、Tauri 2 和 Rust。Rust workspace 只包含 `src-tauri`，不启动任何后台平台服务。
 
-Oleafly 的 `projectId` 表示项目位置和工作区身份。原生命令使用 `project_location::locate` 定位项目，验证 `.thesis/document.json` 后返回：
+## 文档身份与类型
+
+`projectId` 表示论文库的位置身份；`Project.id` 表示文档内容身份。原生打开返回：
 
 ```ts
 type ThesisSession = {
@@ -31,52 +37,62 @@ type ThesisSession = {
 };
 ```
 
-`Project.id` 是论文内容自己的身份，和 Oleafly 项目 ID 不是同一个字段。普通 Typst 项目返回 `null`，继续使用原编辑器和编译引擎；损坏的论文文件返回错误，不能假装普通项目继续覆盖。
+支持类型由 `PAPER_TYPES` 与模板保持一致：本科毕业论文、本科专业实践一、本科专业实践二、硕士学位论文、博士学位论文。硕博的 `reportStyle` 仅为 `0`，不生成模板没有的组合。匿名不是论文创建状态，而是单次导出参数。
 
-论文 JSON 是唯一可编辑内容。章节和正文节点拥有稳定 ID，参考文献也拥有独立 ID；可见图表编号与文献编号来自编译器。改变标题、引用键或章节位置不应改变目标身份。生成的 `main.typ`、章节和 `references.bib` 供编译与只读查看，未实现任意 Typst 到结构化文档的往返转换。
+JSON 是权威内容。正文块、标题、图表、公式、章节和文献保存稳定 ID；显示编号由模板排版计算。引用节点保存目标身份，移动目标后根据新排版结果更新显示，删除目标后标示失效。生成 Typst 与 BibTeX 供编译使用，不是第二份可独立编辑的文档。
 
-原生普通文件写入、导入/移动及经这些 API 的 AI 操作，会拒绝修改论文 JSON、模板和生成源；专用 serializer 使用论文写入路径。`.thesis/generated-hashes.json` 保存跨会话的生成文件基线，重开后仍检查外部修改。终端或外部 ACP 程序不经过这层普通 API；其改动不会自动解析为结构化内容。
+结构树按模板固定顺序组织封面、摘要、正文、结论、参考文献、附录和致谢；正文标题按照层级缩进和编号。中英文摘要、结论、致谢等固定部分只提供输出开关，不允许任意改名、拖动或删除；开关不抹去内容。编辑器事务也保护固定部分，跨部分选区不能删除结构壳。附录可以有多份，通过上移/下移排序和分别编辑，特殊部分的最终位置仍由学校模板决定。
 
-## 编辑和保存
+## 保存、切换与退出
 
-`ThesisHost` 负责挂载 `mountThesisEditor`，共享一份 TipTap / ProseMirror 文档及撤销历史。切换原源码/可视模式或查看其他项目文件时，论文实例保持挂载。跨项目和重新加载使用新的 generation，异步旧结果不能替换新会话。
+编辑事件立即更新 Project revision。自动保存、手动保存、导出、项目切换及关闭使用 `saveThesisProject`：先 flush 活动编辑器，再按项目串行写入，保存期间出现新 revision 时继续保存，不能让旧请求清除新改动的 dirty 状态。
 
-正文修改立即形成新的 Project snapshot 和 revision。自动保存、手动保存、项目切换与退出都使用串行原生写入；在写入期间发生的新修改必须再次保存，旧完成事件不能清除新内容的 dirty 标志。Ole 原 mutation lease 和项目加载状态负责暂时锁住编辑交互。
+Rust 使用同目录临时文件和原子替换。`.thesis/generated-hashes.json` 保存生成文件基线，重启后仍可发现外部改动；保存前保留最多 10 份文档 JSON 快照。恢复 JSON 不是完整目录备份，图片等资源仍应随整个论文目录备份。
 
-原工具栏向论文命令端口派发格式与插入命令。原图表标签、文献、符号选择器保留其 Popover/搜索/菜单组件，论文模式输入稳定 ID 或字符，普通项目仍走原源码操作。
+新建项目使用唯一 ID，初始化失败撤回本次新建目录。外部目录导入只登记路径。新项目位于应用数据目录的 `projects/<id>`，导入登记位于 `imports/<id>.json`。仅支持当前格式，不设置旧版发现或迁移路径。
 
-章节开关表示是否输出，关闭不会抹去内容；多篇附录、同类章节可以排序。模板仍负责特殊部分的最终位置。文献管理与图表管理分开，但正文引用共用稳定目标机制。
+窗口关闭回调阻止立即销毁，等保存成功才调用 `destroy`。原生 Cmd+Q/退出事件也转为窗口关闭请求；保存失败时留在应用中。本机已验收原生 Quit 菜单退出，各平台验证范围以验证记录为准。
 
 ## 编译与预览
 
 ```mermaid
 flowchart LR
-  E[原 Oleafly 编辑工作区] --> H[ThesisHost / TipTap 文档]
-  H --> J[Project JSON 与 revision]
-  J --> S[冻结快照 / Typst 生成]
-  S --> C[zufe-typst CLI]
-  C --> P[原 PDF PreviewPane]
-  C --> A[SVG 与块锚点]
-  A --> H
+  UI[Oleafly 界面组件与论文工作区] --> E[TipTap 块文档]
+  E --> J[Project JSON + revision]
+  J --> S[生成 Typst / 冻结临时项目]
+  S --> C[固定 zufe-typst CLI]
+  C --> P[PDF 查看器]
+  C --> M[SVG / 块坐标 / 引用编号]
+  M --> E
 ```
 
-论文使用专用 `zufe-typst`，普通 Oleafly 项目保留官方 `typst`。专用二进制为 Typst 0.15.1+zufe.1，自动设置 `TYPST_ZUFE_COMPAT=1`；全局 Typst 默认版本不会改变论文所用引擎。
+唯一引擎是 `zufe-typst`，要求版本 `0.15.1+zufe.1`，编译时自动启用 `TYPST_ZUFE_COMPAT=1`。源码快照包含本次编辑内容、资源和模板；SVG、metadata 查询与 PDF 由同一快照分别生成。
 
-`zufe_compile_project` 从同一份不可变临时项目生成完整 SVG、查询锚点与引用，再生成 PDF。`zufe_read_compiled_pdf(projectId, revision)` 仅提供匹配 revision 的预览字节。前端检查项目、generation、文档身份与 revision，过期结果不能进入当前预览。
+左侧默认显示真实 Typst SVG 论文页面，通过块/封面字段 metadata 定位点击目标。活动块使用浏览器局部编辑层覆盖，其余页面仍是 Typst 输出。空块具有零尺寸、非打印的 start/end 定位标记，宿主绘制可点击输入区域，不向论文插入占位正文。跨页或复杂选区无法可靠覆盖时使用局部输入，纸面仍然保留，完成后返回页面。
 
-普通预览固定为实名模式。导出窗口冻结当前内容和匿名选项，通过 `zufe_export_project` 单独排版；不修改正在编辑的实名 JSON。模板负责匿名稿的具体省略规则。
+原生记录项目最新 revision，过期请求不进入预览缓存。`zufe_read_compiled_pdf` 只返回指定 revision 的 PDF 字节；前端另外核对 generation、项目与内容身份，防止旧会话异步结果覆盖当前论文。
 
-## 字体与设置
+右侧 PDF 复用 `@oleafly/preview`。默认滚动模式按单列连续展示；翻页模式只显示选中的一页，支持前后翻页与直接输入页码。默认缩放自动适配面板宽度并跟随分栏调整，手动 +/- 后保留用户缩放，点击百分比恢复持续适宽。切换阅读模式保留页内位置，同项目重新排版保留当前页，页数缩减时自动定位到最后一页。该阅读模式独立于左侧论文编辑方式。
 
-模板字体由用户本机提供，仓库和安装包不包含私有字体。原生字体查询与编译共享字体选择；浏览器编辑层通过 FontFace 加载所选字体，使用 `ZUFE ` 前缀的局部别名，项目切换时释放。这样不会替换 Oleafly 界面字体。
+正常编译拒绝匿名参数。导出冻结当前内容，单独接受匿名选项，既不修改实名 JSON，也不将匿名输出替换为编辑器预览。模板负责匿名稿省略哪些信息。
 
-完整原设置窗口、主题、界面字号和动画仍运行原代码。论文项目中的纸张、边距、正文字体和自动编号等属于模板约束；普通项目的对应设置继续按原行为工作。
+## 原生接口
 
-## 实施边界
+| 命令组 | 接口 |
+| --- | --- |
+| 论文库 | `zufe_project_list`、`zufe_project_create`、`zufe_project_open`、`zufe_project_import`、`zufe_library_info` |
+| 保存 | `zufe_project_save` |
+| 排版 | `zufe_compile_project`、`zufe_read_compiled_pdf`、`zufe_native_fragment` |
+| 输出 | `zufe_export_project` |
+| 字体 | `zufe_font_status`、`zufe_font_faces`、`zufe_project_set_fonts` |
+| 对话框 | `pick_open_paths`、`pick_save_path` |
 
-- 编译是整篇文档的 CLI 进程调用，无持久 Typst World 或 comemo 增量缓存。SVG、PDF 和 metadata 查询来自同一冻结快照，但不是共享一份内存 PagedDocument。
-- `desktop-block` / 字段 metadata 提供块 ID、start/end、页码与位置，没有字符或 glyph 级源范围。
-- 准确页使用真实 SVG 底图和一个活动块的 HTML 编辑层。跨页段落、跨块选择和复杂内容不能保证逐字等同排版；不能可靠投影时回到连续编辑。
-- 原 PDF Viewer 保留，但 DBV 式字符定位与完整双向跳转尚未移植。
-- 原应用的 AI、Git、协作、语言服务和其他引擎源码被保留；论文 JSON 与这些源文件修改工具没有全面双向同步。保留入口不等于所有组合都已验收。
-- 本机验收以 Apple Silicon macOS 为主。Windows 构建、原生交互和安装流程仍待实机验收；当前未发布签名安装包。
+这些接口不暴露任意系统命令、任意文件改写、引擎安装或远程模型服务。导入、字体选择及导出使用原生选择窗口登记的路径。
+
+## 已知限制与扩展位置
+
+排版是整篇 CLI 调用，没有持久 World/comemo 增量缓存。页面定位是块/字段级，不是 Glyph/Span 字符范围；HTML 活动块的断行、字形和复杂内容可能与 Typst 不同。局部输入保留纸面上下文，不代表已经实现像素级一致的原位字符编辑。
+
+以后增加更精确的渲染可替换 `compiler.rs` 与编译接口适配，保持 Project、保存和工作区不变。新增论文操作从编辑命令/节点进入，新增设置复用现有设置组件。尚未实现的引擎、平台和交互不能由模块边界的存在推断为已完成。
+
+来源和具体保留代码见 [源码复用表](upstream-source-map.md)，运行与打包见 [开发说明](development.md)。

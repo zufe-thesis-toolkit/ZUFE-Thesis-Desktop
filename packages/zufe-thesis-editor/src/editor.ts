@@ -105,6 +105,7 @@ import { SlashMenu, type SlashItem } from './slash';
 import { Search } from './search';
 import { Pagination } from './pagination';
 import { ThesisDocument, ThesisSection, BlockIdentity } from './workbench/extensions';
+import { SectionStructure } from './workbench/section-structure';
 
 // Image node carries an extra `path` attribute: the Typst VFS path whose bytes
 // live in assets.ts. The `src` (a data URL) is only for display in the editor.
@@ -392,10 +393,10 @@ export interface EditorHooks {
  * The full extension list. Pulled out of createEditor so the same schema can be
  * built headless (via getSchema) for round-trip serializer tests.
  */
-export function buildExtensions(slashItems: SlashItem[], thesis = false, options: { renderMath?: MathRenderer } = {}) {
+export function buildExtensions(slashItems: SlashItem[], thesis = false, options: { renderMath?: MathRenderer; onStructureRejected?: (message: string) => void } = {}) {
   return [
     Search,
-    ...(thesis ? [ThesisDocument, ThesisSection, BlockIdentity] : [Pagination]),
+    ...(thesis ? [ThesisDocument, ThesisSection, BlockIdentity, SectionStructure.configure({ onReject: options.onStructureRejected })] : [Pagination]),
     SlashMenu.configure({ items: slashItems }),
     StarterKit.configure({
       ...(thesis ? { document: false as const, codeBlock: false as const } : {}),

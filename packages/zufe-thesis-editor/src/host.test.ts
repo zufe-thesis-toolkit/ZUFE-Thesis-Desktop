@@ -75,3 +75,14 @@ describe('mounted thesis editor public contract', () => {
     expect(document.querySelectorAll('.zufe-popup')).toHaveLength(0);
   });
 });
+
+describe('section placement in the thesis workspace', () => {
+  it('inserts appendices before acknowledgements and new chapters before the conclusion', () => {
+    const { handle } = mount();
+    expect(handle.dispatch({ type: 'addSection', kind: 'appendix', title: '问卷' })).toBe(true);
+    expect(handle.dispatch({ type: 'addSection', kind: 'body', title: '结果' })).toBe(true);
+    expect(handle.getProject().sections.map(section => section.kind)).toEqual(['abstract-cn', 'abstract-en', 'body', 'body', 'conclusion', 'appendix', 'acknowledgements']);
+    expect(handle.dispatch({ type: 'undo' })).toBe(true);
+    expect(handle.getProject().sections.filter(section => section.kind === 'body')).toHaveLength(1);
+  });
+});

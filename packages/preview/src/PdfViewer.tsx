@@ -1060,7 +1060,8 @@ export function calculatePdfFitScale({
   }[mode];
 }
 
-export type PdfLayout = "single" | "double";
+/** single/double are continuous columns; paged exposes only the selected page. */
+export type PdfLayout = "single" | "double" | "paged";
 export type PdfRotation = 0 | 90 | 180 | 270;
 
 export type PdfLoadStatus =
@@ -1190,6 +1191,8 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
   const screenReaderModeRef = useRef(screenReaderMode);
   screenReaderModeRef.current = screenReaderMode;
   const currentPageRef = useRef(1);
+  const layoutRef = useRef(layout);
+  layoutRef.current = layout;
 
   const loadSeqRef = useRef(0);
   const scaleRef = useRef(scale);
@@ -2222,17 +2225,34 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
     return pdfTextRuns(content, page.getViewport({ scale: 1, rotation: 0 }));
   }, []);
 
+  const applyPageVisibility = useCallback(() => {
+    const paged = layoutRef.current === "paged";
+    for (const [pageNumber, wrap] of wrapsRef.current) {
+      const hidden = paged && pageNumber !== currentPageRef.current;
+      wrap.hidden = hidden;
+      wrap.style.display = hidden ? "none" : "";
+      if (hidden) wrap.setAttribute("aria-hidden", "true");
+      else wrap.removeAttribute("aria-hidden");
+    }
+    if (paged) {
+      visibleRef.current = new Set([currentPageRef.current]);
+      viewportPagesRef.current = new Set([currentPageRef.current]);
+    }
+  }, []);
+
   const reconcileVisiblePages = useCallback(() => {
     const desired = new Set(
       prioritizePdfPages(
-        new Set([...viewportPagesRef.current, ...visibleRef.current]),
+        layoutRef.current === "paged"
+          ? new Set([currentPageRef.current])
+          : new Set([...viewportPagesRef.current, ...visibleRef.current]),
         currentPageRef.current,
         MAX_RENDERED_PAGES,
       ),
     );
     const scrollingFast = performance.now() < fastScrollUntilRef.current;
     for (const pageNumber of renderedRef.current.keys()) {
-      if (visibleRef.current.has(pageNumber) && !desired.has(pageNumber)) {
+      if ((layoutRef.current === "paged" || visibleRef.current.has(pageNumber)) && !desired.has(pageNumber)) {
         unrenderPage(pageNumber);
       }
     }
@@ -2251,11 +2271,9 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
     const scrollParent = containerRef.current?.parentElement;
     if (!scrollParent || !docRef.current) return null;
     const parentRect = scrollParent.getBoundingClientRect();
-    const inViewport = pagesInViewport(
-      wrapListRef.current,
-      parentRect.top,
-      parentRect.bottom,
-    );
+    const inViewport = layoutRef.current === "paged"
+      ? [currentPageRef.current]
+      : pagesInViewport(wrapListRef.current, parentRect.top, parentRect.bottom);
     viewportPagesRef.current = new Set(inViewport);
     showPreviews(inViewport);
     return { parentRect, inViewport };
@@ -2265,6 +2283,10 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
     const doc = docRef.current;
     const viewportPages = syncViewportPages();
     if (!viewportPages || !doc) return;
+    if (layoutRef.current === "paged") {
+      reconcileVisiblePages();
+      return;
+    }
     const { parentRect, inViewport } = viewportPages;
     const pageNumbers = new Set([
       currentPageRef.current,
@@ -2301,6 +2323,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
       if (!wrap) return;
 
       currentPageRef.current = pageNumber;
+      applyPageVisibility();
       onPageChangeRef.current?.(pageNumber, doc.numPages);
       void renderPage(pageNumber, scaleRef.current);
       // Scroll this pane only. `scrollIntoView` walks every scrollable ancestor,
@@ -2346,8 +2369,22 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
           : Math.max(0, target);
       });
     },
-    [ensurePageGeometry, renderPage],
+    [applyPageVisibility, ensurePageGeometry, renderPage],
   );
+
+  useEffect(() => {
+    if (!docRef.current) return;
+    const scrollParent = containerRef.current?.parentElement;
+    const currentWrap = wrapsRef.current.get(currentPageRef.current);
+    const pageOffset = scrollParent && currentWrap
+      ? scrollParent.scrollTop - currentWrap.offsetTop : 0;
+    applyPageVisibility();
+    // Keep the same place in the selected page when changing reading modes.
+    if (scrollParent && currentWrap) {
+      scrollParent.scrollTop = Math.max(0, currentWrap.offsetTop + pageOffset);
+    }
+    reconcileVisiblePages();
+  }, [layout, applyPageVisibility, reconcileVisiblePages]);
 
   const repaintSearchHighlights = useCallback(() => {
     for (const [pageNumber, state] of renderedRef.current) {
@@ -2857,14 +2894,17 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
           initialPages[0],
         );
       };
-      const initialPage = pickInitialPage();
+      const initialPage = layoutRef.current === "paged"
+        ? Math.max(1, Math.min(doc.numPages, currentPageRef.current))
+        : pickInitialPage();
       viewportPagesRef.current = new Set(initialPages);
       currentPageRef.current = initialPage;
       if (initialPages.length) {
         for (const pageNumber of initialPages) visibleRef.current.add(pageNumber);
       } else {
-        visibleRef.current.add(1);
+        visibleRef.current.add(initialPage);
       }
+      applyPageVisibility();
       reconcileVisiblePages();
 
       registerPdfView({
@@ -2878,6 +2918,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
       onPageChangeRef.current?.(currentPageRef.current, doc.numPages);
     },
     [
+      applyPageVisibility,
       dropQueuedViewports,
       ensurePageGeometry,
       queueExactPageViewport,
@@ -3485,6 +3526,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
     <div
       ref={containerRef}
       data-testid="pdf-renderer"
+      data-pdf-layout={layout}
       role="document"
       aria-label={t("a11y.document")}
       className={

@@ -1,10 +1,6 @@
-import { forwardRef, Suspense, useMemo } from "react";
-import { lazy } from "@/lib/preloadable";
+import { forwardRef, lazy, Suspense, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { open as openUrl } from "@tauri-apps/plugin-shell";
 import type { PdfViewerHandle, PdfViewerProps } from "@oleafly/preview";
-import { safePdfExternalUrl } from "@oleafly/preview/controller";
-import "@/components/pdf/pdfController";
 
 export type { PdfViewerHandle };
 export type {
@@ -48,10 +44,6 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Omit<PdfViewerProps, "onOpe
           ref={ref}
           {...props}
           t={packageT}
-          onOpenLink={(url) => {
-            const safeUrl = safePdfExternalUrl(url);
-            if (safeUrl) void openUrl(safeUrl);
-          }}
         />
       </Suspense>
     );

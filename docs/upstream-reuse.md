@@ -1,5 +1,7 @@
-# 上游源码复用
+# 上游复用
 
-当前应用已基于 **完整 Oleafly 源码**运行，旧的 DOM 工作区移植说明不再描述当前实现。
+本项目是 Oleafly 源码派生的学校论文编辑器，保留其共享界面组件、工具栏布局、设置呈现和 PDF 查看器，删除不在论文 MVP 范围内的平台模块。
 
-请参阅 [实际源码映射与固定提交](upstream-source-map.md)、[当前架构](architecture.md) 和 [上游原应用架构](upstream-oleafly-architecture.md)。源码核对脚本仍为 `node scripts/sync-upstreams.mjs`；它只读取固定克隆或取得临时副本，不自动覆盖当前 fork。
+实际来源和路径以 [源码复用表](upstream-source-map.md) 为准；运行模块以 [架构](architecture.md) 为准。固定源码可用 `node scripts/sync-upstreams.mjs` 核对。该脚本不自动升级或覆盖当前应用。
+
+剪枝不改变原文件的版权和许可归属；[NOTICE](../NOTICE)、[LICENSE](../LICENSE) 与第三方声明继续保留。

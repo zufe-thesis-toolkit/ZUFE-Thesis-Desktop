@@ -171,8 +171,9 @@ function serializeNode(node: NodeJSON, context: Context): string {
 function sectionSource(section: Section, context: Context): string {
   const parts = (section.content.content ?? []).map(node => {
     const value = serializeNode(node, context);
-    if (!value.trim()) return '';
     const id = attr(node, 'id');
+    // Empty editable paragraphs still need nonprinting page hit regions.
+    if (!value.trim()) return id ? `#desktop-block(${quoteTypst(id)})[]` : '';
     return id ? `#desktop-block(${quoteTypst(id)})[${value}]` : value;
   });
   const content = parts.join('\n\n');

@@ -76,14 +76,8 @@ pub fn require(access: Access, path: &Path) -> Result<(), String> {
         return Ok(());
     }
     Err(match access {
-        Access::Open => format!(
-            "Oleafly can only open {} if you pick it in Oleafly's file picker. Pick it again.",
-            path.display()
-        ),
-        Access::Save => format!(
-            "Oleafly can only save to {} if you choose it in Oleafly's save dialog. Try the export again.",
-            path.display()
-        ),
+        Access::Open => format!("请通过文件选择窗口重新选择：{}", path.display()),
+        Access::Save => format!("请通过保存窗口重新选择导出位置：{}", path.display()),
     })
 }
 
@@ -351,29 +345,6 @@ pub async fn pick_save_path<R: Runtime>(
         native_pick(&webview, spec, kind)
     })
     .await
-}
-
-fn require_test_build() -> Result<(), String> {
-    if cfg!(any(feature = "e2e-testing", debug_assertions)) {
-        return Ok(());
-    }
-    Err("Picked-path registration is available only in e2e and development builds.".into())
-}
-
-#[tauri::command]
-pub fn grant_test_open_paths(paths: Vec<String>) -> Result<Vec<String>, String> {
-    require_test_build()?;
-    for path in &paths {
-        grant(Access::Open, Path::new(path));
-    }
-    Ok(paths)
-}
-
-#[tauri::command]
-pub fn grant_test_save_path(path: String) -> Result<String, String> {
-    require_test_build()?;
-    grant(Access::Save, Path::new(&path));
-    Ok(path)
 }
 
 #[cfg(test)]
@@ -661,136 +632,5 @@ mod tests {
             failed,
             Err("The file picker closed unexpectedly.".to_string())
         );
-    }
-
-    #[test]
-    fn test_builds_can_record_a_pick_for_their_dialog_stand_ins() {
-        let dir = tempfile::tempdir().unwrap();
-        let source = dir.path().join("fixture.docx");
-        std::fs::write(&source, b"docx").unwrap();
-        let dest = dir.path().join("out.pdf");
-        assert_eq!(
-            grant_test_open_paths(vec![display(&source)]),
-            Ok(vec![display(&source)])
-        );
-        assert_eq!(grant_test_save_path(display(&dest)), Ok(display(&dest)));
-        assert!(granted(Access::Open, &source));
-        assert!(granted(Access::Save, &dest));
-        assert!(!granted(Access::Save, &source));
-    }
-
-    fn refused<T: std::fmt::Debug>(result: Result<T, String>, access: Access) {
-        let error = result.unwrap_err();
-        let expected = match access {
-            Access::Open => "if you pick it in Oleafly's file picker",
-            Access::Save => "if you choose it in Oleafly's save dialog",
-        };
-        assert!(error.contains(expected), "{error}");
-    }
-
-    #[test]
-    fn every_guarded_command_refuses_a_path_nobody_picked() {
-        use tauri::async_runtime::block_on;
-        use tauri::Manager;
-        let app = tauri::test::mock_app();
-        app.manage(crate::state::AppState::default());
-        let state = || app.state::<crate::state::AppState>();
-        let dir = tempfile::tempdir().unwrap();
-        let dest = display(&dir.path().join("unpicked.out"));
-        let source_path = dir.path().join("unpicked.in");
-        std::fs::write(&source_path, b"in").unwrap();
-        let source = display(&source_path);
-        let project = "guarded-command-test".to_string();
-
-        refused(
-            block_on(crate::commands::write_bytes_file(
-                dest.clone(),
-                String::new(),
-                state(),
-            )),
-            Access::Save,
-        );
-        refused(
-            block_on(crate::commands::export_project_image(
-                project.clone(),
-                dest.clone(),
-                String::new(),
-                state(),
-            )),
-            Access::Save,
-        );
-        refused(
-            block_on(crate::project::export_pdf(
-                project.clone(),
-                dest.clone(),
-                None,
-                state(),
-            )),
-            Access::Save,
-        );
-        refused(
-            block_on(crate::typst_export::export_typst_document(
-                project.clone(),
-                "main.typ".into(),
-                serde_json::from_value(serde_json::json!({ "format": "pdf" })).unwrap(),
-                dest.clone(),
-                state(),
-            )),
-            Access::Save,
-        );
-        refused(
-            block_on(crate::checkpoint_backup::checkpoint_export(
-                project.clone(),
-                dest.clone(),
-                "password".into(),
-                state(),
-            )),
-            Access::Save,
-        );
-        refused(
-            crate::logsafe::export_log_archive(dest.clone(), None),
-            Access::Save,
-        );
-        refused(
-            block_on(crate::checkpoint_backup::checkpoint_import(
-                project.clone(),
-                source.clone(),
-                "password".into(),
-                state(),
-            )),
-            Access::Open,
-        );
-        refused(
-            block_on(crate::project::import_document(
-                app.handle().clone(),
-                source.clone(),
-                None,
-            )),
-            Access::Open,
-        );
-        refused(
-            block_on(crate::project::import_paths_into_project(
-                app.handle().clone(),
-                state(),
-                project.clone(),
-                String::new(),
-                vec![source.clone()],
-                None,
-            )),
-            Access::Open,
-        );
-        refused(
-            crate::research_workspace::add_research_root(
-                serde_json::from_value(serde_json::json!({
-                    "projectId": project,
-                    "path": source,
-                    "label": "Data",
-                    "role": "data",
-                }))
-                .unwrap(),
-            ),
-            Access::Open,
-        );
-        assert!(!dir.path().join("unpicked.out").exists());
     }
 }

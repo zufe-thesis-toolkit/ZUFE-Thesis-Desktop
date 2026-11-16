@@ -80,7 +80,8 @@
 #let typeset-prose(body, font: fonts.song, prefix: none, english: false) = context {
   // Unwrap editor content even when custom paragraph styles select the native
   // fallback below. A metadata wrapper must never swallow its body.
-  let body = flat(body).join()
+  // Empty editor sections must stay content: ().join() would become none.
+  let body = flat(body).fold([], (content, node) => content + node)
   let prefix-content = if prefix == none { [] } else {
     text(font: prefix.font, size: prefix.size, weight: if prefix.bold { "bold" } else { "regular" }, prefix.value)
   }

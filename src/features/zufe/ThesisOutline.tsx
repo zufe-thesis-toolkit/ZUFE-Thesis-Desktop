@@ -1,100 +1,529 @@
-import { Fragment, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, BookOpenText, FileText, List, MoreHorizontal, Plus } from "lucide-react";
-import { plainText, walkDocument, type Section, type SectionKind } from "@zufe/thesis-editor/model";
+import { Fragment, useMemo, useRef, useState } from "react";
+import {
+	ArrowDown,
+	ArrowUp,
+	BookOpen,
+	BookOpenText,
+	CircleCheck,
+	FileText,
+	Heart,
+	Languages,
+	List,
+	MoreHorizontal,
+	Paperclip,
+	Plus,
+	type LucideIcon,
+} from "lucide-react";
+import {
+	plainText,
+	walkDocument,
+	type Section,
+	type SectionKind,
+} from "@zufe/thesis-editor/model";
 import { SidebarSection } from "@/components/layout/SidebarSection";
 import { TreeRow } from "@/components/ui/tree-row";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import {
+	Dialog,
+	DialogContent,
+	DialogTitle,
+	DialogDescription,
+	DialogFooter,
+} from "@/components/ui/dialog";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+	DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
 import { useOverlayScrollbar } from "@/hooks/use-overlay-scrollbar";
-import { useScrollMemory } from "@/hooks/use-scroll-memory";
-import { useFilesStore } from "@/store/files";
-import { useVisualModeStore } from "@/store/visual-mode";
+import {
+	buildThesisOutline,
+	THESIS_SECTION_NAMES,
+	outlineHeadingDepth,
+	outlineSectionActions,
+	type OutlineHeading,
+	type OutlineSection,
+} from "./outline-model";
 import { requestThesisDialog, useThesisStore } from "./store";
 
-const sectionNames: Record<SectionKind, string> = { "abstract-cn": "中文摘要", "abstract-en": "英文摘要", body: "正文章节", conclusion: "结论", appendix: "附录", acknowledgements: "致谢" };
-const sectionOrder: SectionKind[] = ["abstract-cn", "abstract-en", "body", "conclusion", "appendix", "acknowledgements"];
-
-async function revealThesisBlock(id?: string): Promise<void> {
-  const files = useFilesStore.getState();
-  if (files.activePath !== files.mainDoc) await files.openFile(files.mainDoc);
-  if (useFilesStore.getState().projectId !== files.projectId) return;
-  useVisualModeStore.getState().setEnabled(true);
-  requestAnimationFrame(() => { if (id) useThesisStore.getState().handle?.focusBlock(id); });
+const sectionIcons: Record<SectionKind, LucideIcon> = {
+	"abstract-cn": FileText,
+	"abstract-en": Languages,
+	body: FileText,
+	conclusion: CircleCheck,
+	appendix: Paperclip,
+	acknowledgements: Heart,
+};
+const iconClass =
+	"mr-1.5 inline size-3.5 shrink-0 align-[-2px] text-muted-foreground";
+function revealThesisBlock(id: string): void {
+	useThesisStore.getState().handle?.focusBlock(id);
+}
+function headingLabel(heading: OutlineHeading) {
+	return (
+		<>
+			{heading.number && (
+				<span className="mr-1.5 tabular-nums text-muted-foreground">
+					{heading.number}
+				</span>
+			)}
+			{heading.title}
+		</>
+	);
 }
 
-/** Reuses Oleafly's sidebar section, tree rows, menus and persistent scroll. */
-export function ThesisOutline({ collapsed: controlled, onCollapsedChange }: Readonly<{ collapsed?: boolean; onCollapsedChange?: (next: boolean) => void }>) {
-  const session = useThesisStore(state => state.session);
-  const selected = useThesisStore(state => state.editorState?.selectedBlockId);
-  const handle = useThesisStore(state => state.handle);
-  const [collapsed, setCollapsed] = useState(false);
-  const [folded, setFolded] = useState<Set<string>>(() => new Set());
-  const [renaming, setRenaming] = useState<Section | null>(null);
-  const [name, setName] = useState("");
-  const list = useRef<HTMLDivElement>(null);
-  useOverlayScrollbar(list);
-  useScrollMemory({ scrollRef: list, projectId: session?.projectId ?? null, slot: "outline", ready: !!session });
-  if (!session) return null;
-  const project = session.project;
-  const closed = controlled ?? collapsed;
-  const sections = [...project.sections].sort((a, b) => sectionOrder.indexOf(a.kind) - sectionOrder.indexOf(b.kind));
-  const add = (kind: SectionKind) => {
-    void revealThesisBlock();
-    handle?.dispatch({ type: "addSection", kind });
-  };
-  return <>
-    <SidebarSection id="document-outline" title="论文结构" icon={<List aria-hidden className="size-3.5" />} ariaLabel="论文结构"
-      count={sections.length} open={!closed} onOpenChange={open => { setCollapsed(!open); onCollapsedChange?.(!open); }}
-      className={closed ? "shrink-0" : "h-full flex-1"} contentClassName="flex min-h-0 flex-1 flex-col pb-0"
-      actions={<DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="size-6" aria-label="添加论文部分"><Plus className="size-3.5" /></Button></DropdownMenuTrigger>
-        <DropdownMenuContent align="end">{sectionOrder.filter(kind => kind === "body" || kind === "appendix" || !project.sections.some(section => section.kind === kind)).map(kind =>
-          <DropdownMenuItem key={kind} onSelect={() => add(kind)}>{sectionNames[kind]}</DropdownMenuItem>)}
-        </DropdownMenuContent>
-      </DropdownMenu>}>
-      <div ref={list} className="min-h-0 flex-1 overflow-y-auto pb-2">
-        <TreeRow depth={0} onSelect={() => requestThesisDialog("metadata")} label={<><FileText className="mr-1 inline size-3" />封面与论文信息</>} />
-        {sections.map(section => {
-          const headings: { id: string; title: string; depth: number }[] = [];
-          walkDocument(section.content, node => { if (node.type === "heading") headings.push({ id: String(node.attrs?.id ?? ""), title: plainText(node), depth: Number(node.attrs?.level ?? 1) }); });
-          const peers = sections.filter(candidate => candidate.kind === section.kind);
-          const position = peers.findIndex(candidate => candidate.id === section.id);
-          const reorderable = section.kind === "body" || section.kind === "appendix";
-          return <Fragment key={section.id}>
-            <div draggable={reorderable} onDragStart={event => event.dataTransfer.setData("application/x-zufe-section", section.id)}
-              onDragOver={event => { if (reorderable) event.preventDefault(); }} onDrop={event => {
-                event.preventDefault(); const id = event.dataTransfer.getData("application/x-zufe-section");
-                if (id && peers.some(peer => peer.id === id)) handle?.dispatch({ type: "moveSection", id, before: section.id });
-              }}>
-              <TreeRow depth={0} active={selected === section.id} expanded={headings.length ? !folded.has(section.id) : undefined}
-                onToggle={() => setFolded(current => { const next = new Set(current); next.has(section.id) ? next.delete(section.id) : next.add(section.id); return next; })}
-                toggleLabel={`展开或收起${section.title}`} onSelect={() => void revealThesisBlock(section.id)}
-                labelClassName={section.enabled ? undefined : "opacity-50"}
-                label={<>{section.title || sectionNames[section.kind]}{!section.enabled && <span className="ml-1 text-xs">（不输出）</span>}</>}
-                trailing={<DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="size-6" aria-label={`设置${section.title}`}><MoreHorizontal className="size-3.5" /></Button></DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem onSelect={() => { setRenaming(section); setName(section.title); }}>重命名</DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => handle?.dispatch({ type: "updateSection", id: section.id, patch: { enabled: !section.enabled } })}>{section.enabled ? "暂不输出此部分" : "恢复输出"}</DropdownMenuItem>
-                    {reorderable && <>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem disabled={position === 0} onSelect={() => handle?.dispatch({ type: "moveSection", id: section.id, before: peers[position - 1].id })}><ArrowUp className="size-3.5" />上移</DropdownMenuItem>
-                      <DropdownMenuItem disabled={position === peers.length - 1} onSelect={() => handle?.dispatch({ type: "moveSection", id: peers[position + 1].id, before: section.id })}><ArrowDown className="size-3.5" />下移</DropdownMenuItem>
-                    </>}
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem disabled={project.sections.length === 1} onSelect={() => handle?.dispatch({ type: "deleteSection", id: section.id })}>删除此部分</DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>} />
-            </div>
-            {!folded.has(section.id) && headings.map(heading => <TreeRow key={heading.id} depth={heading.depth} active={selected === heading.id} onSelect={() => void revealThesisBlock(heading.id)} label={heading.title || "未命名标题"} />)}
-          </Fragment>;
-        })}
-        <TreeRow depth={0} onSelect={() => requestThesisDialog("bibliography")} label={<><BookOpenText className="mr-1 inline size-3" />参考文献</>} trailing={<span className="text-xs text-muted-foreground">{project.bibliography.length}</span>} />
-      </div>
-    </SidebarSection>
-    <Dialog open={!!renaming} onOpenChange={open => { if (!open) setRenaming(null); }}><DialogContent><DialogTitle>重命名论文部分</DialogTitle>
-      <Input value={name} onChange={event => setName(event.target.value)} aria-label="名称" />
-      <DialogFooter><Button onClick={() => { if (renaming) handle?.dispatch({ type: "updateSection", id: renaming.id, patch: { title: name } }); setRenaming(null); }}>保存</Button></DialogFooter>
-    </DialogContent></Dialog>
-  </>;
+/** Oleafly's tree chrome, with the same structure and numbering as the thesis. */
+export function ThesisOutline({
+	collapsed: controlled,
+	onCollapsedChange,
+}: Readonly<{
+	collapsed?: boolean;
+	onCollapsedChange?: (next: boolean) => void;
+}>) {
+	const session = useThesisStore((state) => state.session);
+	const compilation = useThesisStore((state) => state.compilation);
+	const selected = useThesisStore(
+		(state) => state.editorState?.selectedBlockId,
+	);
+	const handle = useThesisStore((state) => state.handle);
+	const [collapsed, setCollapsed] = useState(false);
+	const [folded, setFolded] = useState<Set<string>>(() => new Set());
+	const [renaming, setRenaming] = useState<Section | null>(null);
+	const [deleting, setDeleting] = useState<Section | null>(null);
+	const [name, setName] = useState("");
+	const list = useRef<HTMLDivElement>(null);
+	const editorToFocusAfterAdd = useRef<typeof handle>(null);
+	useOverlayScrollbar(list);
+	const outline = useMemo(
+		() => (session ? buildThesisOutline(session.project, compilation) : []),
+		[session, compilation],
+	);
+	if (!session) return null;
+	const project = session.project;
+	const closed = controlled ?? collapsed;
+	const bodySections = outline.filter((item) => item.section.kind === "body");
+	const toggle = (id: string) =>
+		setFolded((current) => {
+			const next = new Set(current);
+			next.has(id) ? next.delete(id) : next.add(id);
+			return next;
+		});
+	const remove = (section: Section) => {
+		if (!outlineSectionActions(section.kind).remove) return;
+		handle?.flush();
+		const current = useThesisStore
+			.getState()
+			.session?.project.sections.find((item) => item.id === section.id);
+		if (!current) return;
+		let hasContent = !!plainText(current.content).trim();
+		walkDocument(current.content, (node) => {
+			if (
+				[
+					"image",
+					"table",
+					"mathBlock",
+					"mathInline",
+					"codeListing",
+					"reference",
+					"footnote",
+				].includes(node.type)
+			)
+				hasContent = true;
+		});
+		if (hasContent) setDeleting(current);
+		else handle?.dispatch({ type: "deleteSection", id: current.id });
+	};
+	const rename = () => {
+		if (!renaming || !handle || !outlineSectionActions(renaming.kind).rename)
+			return;
+		handle.flush();
+		const entry = outline.find((item) => item.section.id === renaming.id);
+		const heading =
+			renaming.kind === "body" && entry?.headings[0]?.level === 1
+				? entry.headings[0]
+				: null;
+		if (!heading)
+			handle.dispatch({
+				type: "updateSection",
+				id: renaming.id,
+				patch: { title: name },
+			});
+		else {
+			// The visible chapter row is its first heading; rename both in one undo step.
+			let sectionPosition = -1,
+				headingPosition = -1;
+			handle.editor.state.doc.descendants((node, position) => {
+				if (node.attrs.id === renaming.id) sectionPosition = position;
+				if (node.attrs.id === heading.id) headingPosition = position;
+			});
+			if (sectionPosition < 0 || headingPosition < 0) return;
+			const sectionNode = handle.editor.state.doc.nodeAt(sectionPosition)!;
+			const headingNode = handle.editor.state.doc.nodeAt(headingPosition)!;
+			const transaction = handle.editor.state.tr.setNodeMarkup(
+				sectionPosition,
+				undefined,
+				{ ...sectionNode.attrs, title: name },
+			);
+			transaction.replaceWith(
+				headingPosition + 1,
+				headingPosition + headingNode.nodeSize - 1,
+				name ? handle.editor.schema.text(name) : [],
+			);
+			handle.editor.view.dispatch(transaction);
+		}
+		setRenaming(null);
+	};
+	const menu = (item: OutlineSection) => {
+		const { section, displayTitle } = item;
+		const actions = outlineSectionActions(section.kind);
+		const peers = outline
+			.filter((item) => item.section.kind === section.kind)
+			.map((item) => item.section);
+		const position = peers.findIndex((item) => item.id === section.id);
+		return (
+			<DropdownMenu>
+				<DropdownMenuTrigger asChild>
+					<Button
+						variant="ghost"
+						size="icon"
+						className="size-6"
+						aria-label={`设置${displayTitle}`}
+					>
+						<MoreHorizontal className="size-3.5" />
+					</Button>
+				</DropdownMenuTrigger>
+				<DropdownMenuContent align="end">
+					{actions.rename && (
+						<DropdownMenuItem
+							onSelect={() => {
+								setRenaming(section);
+								setName(displayTitle);
+							}}
+						>
+							重命名
+						</DropdownMenuItem>
+					)}
+					<DropdownMenuItem
+						onSelect={() =>
+							handle?.dispatch({
+								type: "updateSection",
+								id: section.id,
+								patch: { enabled: !section.enabled },
+							})
+						}
+					>
+						{section.enabled ? "暂不输出此部分" : "恢复输出"}
+					</DropdownMenuItem>
+					{actions.reorder && (
+						<>
+							<DropdownMenuSeparator />
+							<DropdownMenuItem
+								disabled={position === 0}
+								onSelect={() =>
+									handle?.dispatch({
+										type: "moveSection",
+										id: section.id,
+										before: peers[position - 1].id,
+									})
+								}
+							>
+								<ArrowUp className="size-3.5" />
+								上移
+							</DropdownMenuItem>
+							<DropdownMenuItem
+								disabled={position === peers.length - 1}
+								onSelect={() =>
+									handle?.dispatch({
+										type: "moveSection",
+										id: peers[position + 1].id,
+										before: section.id,
+									})
+								}
+							>
+								<ArrowDown className="size-3.5" />
+								下移
+							</DropdownMenuItem>
+						</>
+					)}
+					{actions.remove && (
+						<>
+							<DropdownMenuSeparator />
+							<DropdownMenuItem
+								disabled={project.sections.length === 1}
+								onSelect={() => remove(section)}
+							>
+								删除此部分
+							</DropdownMenuItem>
+						</>
+					)}
+				</DropdownMenuContent>
+			</DropdownMenu>
+		);
+	};
+	const renderSection = (item: OutlineSection) => {
+		const { section, headings, included, displayTitle } = item;
+		const body = section.kind === "body";
+		const primary = body && headings[0]?.level === 1 ? headings[0] : null;
+		const children = primary ? headings.slice(1) : headings;
+		const Icon = sectionIcons[section.kind];
+		const title = displayTitle;
+		const draggable = outlineSectionActions(section.kind).drag;
+		return (
+			<Fragment key={section.id}>
+				<div
+					draggable={draggable}
+					onDragStart={(event) => {
+						if (!draggable) {
+							event.preventDefault();
+							return;
+						}
+						event.dataTransfer.setData(
+							"application/x-zufe-section",
+							section.id,
+						);
+					}}
+					onDragOver={(event) => {
+						if (draggable) event.preventDefault();
+					}}
+					onDrop={(event) => {
+						if (!draggable) return;
+						event.preventDefault();
+						const id = event.dataTransfer.getData("application/x-zufe-section");
+						if (
+							id &&
+							id !== section.id &&
+							outline.some(
+								(peer) =>
+									peer.section.id === id && peer.section.kind === "body",
+							)
+						)
+							handle?.dispatch({ type: "moveSection", id, before: section.id });
+					}}
+				>
+					<TreeRow
+						depth={body ? 1 : 0}
+						active={
+							selected === section.id || (!!primary && selected === primary.id)
+						}
+						expanded={
+							!body && children.length ? !folded.has(section.id) : undefined
+						}
+						onToggle={() => toggle(section.id)}
+						toggleLabel={`展开或收起${title}`}
+						onSelect={() => revealThesisBlock(primary?.id ?? section.id)}
+						labelClassName={included ? undefined : "opacity-50"}
+						label={
+							<>
+								<Icon aria-hidden className={iconClass} />
+								{primary ? headingLabel(primary) : title}
+								{!included && <span className="ml-1 text-xs">（不输出）</span>}
+							</>
+						}
+						trailing={menu(item)}
+					/>
+				</div>
+				{(body || !folded.has(section.id)) &&
+					children.map((heading) => (
+						<TreeRow
+							key={heading.id}
+							depth={outlineHeadingDepth(item, heading)}
+							active={selected === heading.id}
+							onSelect={() => revealThesisBlock(heading.id)}
+							labelClassName={included ? undefined : "opacity-50"}
+							label={headingLabel(heading)}
+						/>
+					))}
+			</Fragment>
+		);
+	};
+	return (
+		<>
+			<SidebarSection
+				id="document-outline"
+				title="论文结构"
+				icon={<List aria-hidden className="size-3.5" />}
+				ariaLabel="论文结构"
+				count={outline.length}
+				open={!closed}
+				onOpenChange={(open) => {
+					setCollapsed(!open);
+					onCollapsedChange?.(!open);
+				}}
+				className={closed ? "shrink-0" : "h-full flex-1"}
+				contentClassName="flex min-h-0 flex-1 flex-col pb-0"
+				actions={
+					<DropdownMenu>
+						<DropdownMenuTrigger asChild>
+							<Button
+								variant="ghost"
+								size="icon"
+								className="size-6"
+								aria-label="添加论文部分"
+							>
+								<Plus className="size-3.5" />
+							</Button>
+						</DropdownMenuTrigger>
+						<DropdownMenuContent
+							align="end"
+							onCloseAutoFocus={(event) => {
+								const editor = editorToFocusAfterAdd.current;
+								editorToFocusAfterAdd.current = null;
+								if (!editor || editor.editor.isDestroyed) return;
+								// The new section already owns the document selection. Do not
+								// let Radix move keyboard input back to the Add button.
+								event.preventDefault();
+								editor.editor.view.focus();
+							}}
+						>
+							{(["body", "appendix"] as const).map((kind) => {
+								const Icon = kind === "body" ? BookOpen : sectionIcons[kind];
+								return (
+									<DropdownMenuItem
+										key={kind}
+										onSelect={() => {
+											editorToFocusAfterAdd.current = handle?.dispatch({
+												type: "addSection",
+												kind,
+											})
+												? handle
+												: null;
+										}}
+									>
+										<Icon aria-hidden className="size-3.5" />
+										{THESIS_SECTION_NAMES[kind]}
+									</DropdownMenuItem>
+								);
+							})}
+						</DropdownMenuContent>
+					</DropdownMenu>
+				}
+			>
+				<div ref={list} className="min-h-0 flex-1 overflow-y-auto pb-2">
+					<TreeRow
+						depth={0}
+						onSelect={() => requestThesisDialog("metadata")}
+						label={
+							<>
+								<FileText aria-hidden className={iconClass} />
+								封面与论文信息
+							</>
+						}
+					/>
+					{outline
+						.filter(
+							(item) =>
+								item.section.kind === "abstract-cn" ||
+								item.section.kind === "abstract-en",
+						)
+						.map(renderSection)}
+					<TreeRow
+						depth={0}
+						expanded={!folded.has("body-group")}
+						onToggle={() => toggle("body-group")}
+						toggleLabel="展开或收起正文"
+						onSelect={() => toggle("body-group")}
+						label={
+							<>
+								<BookOpen aria-hidden className={iconClass} />
+								正文
+							</>
+						}
+						trailing={
+							<span className="text-xs tabular-nums text-muted-foreground">
+								{bodySections.length}
+							</span>
+						}
+					/>
+					{!folded.has("body-group") && bodySections.map(renderSection)}
+					{outline
+						.filter((item) => item.section.kind === "conclusion")
+						.map(renderSection)}
+					<TreeRow
+						depth={0}
+						onSelect={() => requestThesisDialog("bibliography")}
+						label={
+							<>
+								<BookOpenText aria-hidden className={iconClass} />
+								参考文献
+							</>
+						}
+						trailing={
+							<span className="text-xs tabular-nums text-muted-foreground">
+								{project.bibliography.length}
+							</span>
+						}
+					/>
+					{outline
+						.filter(
+							(item) =>
+								item.section.kind === "appendix" ||
+								item.section.kind === "acknowledgements",
+						)
+						.map(renderSection)}
+				</div>
+			</SidebarSection>
+			<Dialog
+				open={!!deleting}
+				onOpenChange={(open) => {
+					if (!open) setDeleting(null);
+				}}
+			>
+				<DialogContent>
+					<DialogTitle>
+						删除“
+						{
+							outline.find((item) => item.section.id === deleting?.id)
+								?.displayTitle
+						}
+						”？
+					</DialogTitle>
+					<DialogDescription>
+						其中的内容也会删除。删除后可用工具栏的“撤销”恢复。
+					</DialogDescription>
+					<DialogFooter>
+						<Button variant="outline" onClick={() => setDeleting(null)}>
+							取消
+						</Button>
+						<Button
+							variant="destructive"
+							onClick={() => {
+								if (deleting)
+									handle?.dispatch({ type: "deleteSection", id: deleting.id });
+								setDeleting(null);
+							}}
+						>
+							删除此部分
+						</Button>
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
+			<Dialog
+				open={!!renaming}
+				onOpenChange={(open) => {
+					if (!open) setRenaming(null);
+				}}
+			>
+				<DialogContent>
+					<DialogTitle>重命名论文部分</DialogTitle>
+					<Input
+						value={name}
+						onChange={(event) => setName(event.target.value)}
+						aria-label="名称"
+					/>
+					<DialogFooter>
+						<Button
+							onClick={() => {
+								rename();
+							}}
+						>
+							保存
+						</Button>
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
+		</>
+	);
 }
