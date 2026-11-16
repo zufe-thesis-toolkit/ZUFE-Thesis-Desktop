@@ -1,0 +1,53 @@
+/* Extracted from ortic/typst-wysiwyg src/styles.css (MIT, Copyright 2026 Ortic).
+ * Source: 0464c04d70a360535703481fe0b97a21ff453708. Selectors are scoped to
+ * the ribbon so the separately adapted Oleafly shell can retain its styles. */
+.ribbon { background: #f3f4f7; border-bottom: 1px solid #d0d4dc; user-select: none; flex-shrink: 0; }
+.ribbon .tabstrip { display: flex; align-items: center; gap: 2px; padding: 4px 8px 0; }
+.ribbon .tab-spacer { flex: 1; }
+.ribbon .save-status { font-size: 12px; color: #2f9e44; opacity: 0; transition: opacity .2s; padding-right: 4px; }
+.ribbon .save-status.show { opacity: 1; }
+.ribbon .tab {
+  border: none; background: none; padding: 6px 14px; border-radius: 6px 6px 0 0;
+  color: #4b5563; font-size: 13px; cursor: pointer;
+}
+.ribbon .tab:hover { background: #e6e8ee; }
+.ribbon .tab.active {
+  background: #fff; color: #1e2330; font-weight: 600; bottom: -1px; position: relative;
+  border-top: 1px solid #d0d4dc; border-left: 1px solid #d0d4dc; border-right: 1px solid #d0d4dc;
+}
+.ribbon .tab.tab-ctx { color: #6d28d9; }
+.ribbon .tab.tab-ctx::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #7c3aed; margin-right: 6px; vertical-align: middle; }
+.ribbon .tab.tab-ctx.active { color: #5b21b6; box-shadow: 0 -2px 0 #7c3aed inset; }
+.ribbon .ribbon-body {
+  display: flex; align-items: stretch; gap: 0; background: #fff;
+  padding: 6px 4px; min-height: 78px; border-top: 1px solid #d0d4dc; overflow-x: auto;
+}
+.ribbon .rgroup {
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: 4px 10px; border-right: 1px solid #ecedf1; min-width: max-content;
+}
+.ribbon .rcontrols { display: flex; align-items: center; gap: 6px; flex: 1; }
+.ribbon .glabel { font-size: 10px; color: #9aa0ab; margin-top: 4px; }
+.ribbon .rbtn {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  min-width: 50px; padding: 5px 6px; border: 1px solid transparent; border-radius: 6px;
+  background: none; font-size: 11px; color: #353b49; cursor: pointer;
+}
+.ribbon .rbtn:hover { background: #eef0f4; border-color: #dfe2e9; }
+.ribbon .rbtn.active { background: #e6e8ff; border-color: #a8aef2; color: #312e9e; }
+.ribbon .rbtn:disabled { opacity: .4; cursor: default; background: none; border-color: transparent; }
+.ribbon .rbtn .ico { font-size: 17px; line-height: 1; height: 19px; display: flex; align-items: center; }
+.ribbon .rfield { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: #6b7280; }
+.ribbon .rfield input, .ribbon .rfield select { font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid #cbd0da; border-radius: 5px; background: #fff; color: #1e2330; max-width: 220px; }
+.ribbon .color-btn { position: relative; }
+.ribbon .color-hidden { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.ribbon .ribbon-template-note { font-size: 12px; color: #6b7280; padding: 0 10px; }
+.zoom-pop { position: fixed; z-index: 200; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px;
+  background: #fff; border: 1px solid #cbd0da; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.zoom-pop-title { font-size: 11px; color: #6b7280; }
+.zoom-pop-row { display: flex; align-items: center; gap: 6px; }
+.zoom-pop .zoom-step { width: 28px; height: 28px; padding: 0; border: 1px solid #cbd0da; background: #fff; border-radius: 6px;
+  cursor: pointer; font-size: 15px; line-height: 1; color: #1e2330; }
+.zoom-pop .zoom-step:hover { background: #f0f1f4; }
+.zoom-pop .zoom-input { width: 64px; height: 28px; padding: 0; text-align: center; border: 1px solid #cbd0da; border-radius: 6px;
+  font: 12px ui-monospace, Menlo, Consolas, monospace; color: #1e2330; }

@@ -1,0 +1,50 @@
+{
+  "repository": "https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Typst",
+  "revision": "019b424a0509662f3e12fa2205864b195fb84d52",
+  "version": "1.0.1",
+  "compiler": "0.15.1+zufe.1",
+  "compatibilityEnvironment": {
+    "TYPST_ZUFE_COMPAT": "1"
+  },
+  "desktopAdapterVersion": 1,
+  "fontsBundled": false,
+  "upstreamFiles": {
+    ".zufe/src/config.typ": "ba294f4f673281a05aba845950911ad29e60d56baf5028d03d87860b5204ddcf",
+    ".zufe/src/document.typ": "c8f4886cc48c6df5dee1625b85e7a6279d287458449ac8d8042ba4ebf3cc1d27",
+    ".zufe/src/pages/bachelor.typ": "86c24e7899daeb4542a6ce737c55b870c7b5498caa1d2924025df9a1ad3ff600",
+    ".zufe/src/pages/frontmatter.typ": "cbd2482b9001599414f7e915f77fb26884b483d139d5097a2afdd42e6bad372a",
+    ".zufe/src/pages/graduate.typ": "9b364688dc7da355a1bbbdb0785e14534af76f5c47a3fea1d0000dd6e2726d86",
+    ".zufe/src/structure.typ": "79db2a8344fcedf8e6041d61e0d01d0332c25b6d86dff41ae94430d4df4fd3ad",
+    ".zufe/src/styles/body.typ": "06049c8f7aa52c74f774ae9265c967104b7d29fa83d68ac1902e88df40139ecb",
+    ".zufe/src/styles/citations.typ": "2589b3cf45888f35032a617187880fc30dd27e4fd87d15299f859eecb9d38ea0",
+    ".zufe/src/styles/code-layout.typ": "82558d5e09a8b55e6d27253d0e40f4657c2b74124b76b640f55cb0c8a83240b6",
+    ".zufe/src/styles/code.tmTheme": "a9415c3359b11d43f029e12cf4553a1ab376221a4cba62698c74eaac48184751",
+    ".zufe/src/styles/components.typ": "e945e646dffce525c7558bf624dece7cc690b7f0629591ce6d6bc5ac394f7b51",
+    ".zufe/src/styles/fonts.typ": "d4f670a338a27e2744434a4e111c4b3b694a24515f9781e9ae1919e99040d661",
+    ".zufe/src/styles/gb7714-2015-numeric.csl": "2882eda1ea66ba1d9da31e120a3a6f78ab56a560ced760304d86332d77012167",
+    ".zufe/src/styles/latin.typ": "b25dd4dee499d636f6b930b2d6ea61dc7c31841d0fa5354ae7b66ebd4cb8565d",
+    ".zufe/src/styles/math-layout.typ": "7ca15e630b0c5cc2d7140c2b7738c450bf1956b9b8ddce618d9a60d12f7ec6d6",
+    ".zufe/src/styles/paragraph.typ": "7f9d3a509f2cec1b532e0b3efd5d5b0ff644418933f208abd6ea525572f0758f",
+    ".zufe/src/styles/prose.typ": "8fc4259f79b75e76e892ae3630a3c0c119d9c3e7c4b605e7fd2ad5d376cdc0c1",
+    ".zufe/src/styles/spacing.typ": "c9090dcb2361569ee568e0c63e789b38c62981023a75152d4bfd24bef403f982",
+    ".zufe/src/styles/syntaxes/cpp.sublime-syntax": "03fbe12a3917b98004467018001f82bc27e32ebcd7521c0f7dce65afce597d5d",
+    ".zufe/src/styles/syntaxes/java.sublime-syntax": "ca1ba30f9d37a15beb4d0c70f93c9b1601984baf64ded78be16f5855438402e6",
+    ".zufe/src/styles/syntaxes/python.sublime-syntax": "0203ac14fde1931a4709ada41348271a4afb66e1b94eecb36df97550274f737f",
+    ".zufe/assets/school/bachelor/anonyLogo.png": "f91878c988579175fa608900b7caa6ad955156357876fcc5babdb798d7cf0db7",
+    ".zufe/assets/school/bachelor/schoolLogo.png": "f7b6f72e3726389d707f8a629c1a513aa5aae889165f639868e296cbd41cb1bc",
+    ".zufe/assets/school/master/anonyEmblem.png": "f91878c988579175fa608900b7caa6ad955156357876fcc5babdb798d7cf0db7",
+    ".zufe/assets/school/master/emblem.png": "3dc05049f29d8ce045dcba8ebbd4b1e18686501db23afcc7f97a6b537ee41462",
+    ".zufe/assets/school/master/schoolName.png": "dbc3523796578e62fe28a20134edbeba4108798f30329d8426f3109ec484bde0",
+    ".zufe/lib.typ": "0bbeec089cd902a4bb101e6da0f98204b2a31e600d22b1d5bb01df124b6c1262"
+  },
+  "modified": [
+    ".zufe/src/structure.typ",
+    ".zufe/src/styles/prose.typ",
+    ".zufe/src/pages/bachelor.typ",
+    ".zufe/src/pages/graduate.typ"
+  ],
+  "added": [
+    ".zufe/desktop.typ",
+    ".zufe/src/editor-mapping.typ"
+  ]
+}

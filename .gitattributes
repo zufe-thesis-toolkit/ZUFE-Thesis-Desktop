@@ -1,0 +1,3 @@
+# Preserve upstream patch context and license notices byte for byte.
+resources/typst-patches/*.patch -whitespace
+licenses/krilla-NOTICE.md whitespace=-blank-at-eol
