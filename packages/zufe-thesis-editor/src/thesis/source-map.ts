@@ -4,6 +4,20 @@ export interface SourceMapEntry { file: string; start: number; end: number; from
 interface Location { from: number; to: number; blockId: string }
 const leaves = new Set(['resourceBlock', 'image', 'reference', 'mathInline', 'mathBlock', 'footnote', 'horizontalRule', 'pageBreak', 'hardBreak']);
 const order = ['abstract-cn', 'abstract-en', 'body', 'conclusion', 'appendix', 'acknowledgements'];
+// Count directly in the existing UTF-16 string. Encoding every one-character
+// source span allocates tens of thousands of tiny byte arrays on each keypress.
+function utf8SpanLength(value: string, start: number, end: number): number {
+  let bytes = 0;
+  for (let index = start; index < end; index++) {
+    const code = value.charCodeAt(index);
+    if (code < 0x80) bytes++;
+    else if (code < 0x800) bytes += 2;
+    else if (code >= 0xd800 && code <= 0xdbff && index + 1 < end
+      && value.charCodeAt(index + 1) >= 0xdc00 && value.charCodeAt(index + 1) <= 0xdfff) { bytes += 4; index++; }
+    else bytes += 3; // BMP or the UTF-8 replacement for an unpaired surrogate.
+  }
+  return bytes;
+}
 export function jsonNodeSize(node: NodeJSON): number {
   return node.type === 'text' ? (node.text ?? '').length : leaves.has(node.type) ? 1 : 2 + (node.content ?? []).reduce((sum, child) => sum + jsonNodeSize(child), 0);
 }
@@ -46,19 +60,20 @@ export class SourceTracker {
   }
   finish(files: Record<string, string>): { files: Record<string, string>; sourceMap: SourceMapEntry[] } {
     const sourceMap: SourceMapEntry[] = [];
-    const encoder = new TextEncoder();
     const clean: Record<string, string> = {};
     for (const [file, value] of Object.entries(files)) {
-      let previous = 0, bytes = 0, output = '';
+      let previous = 0, bytes = 0;
+      const chunks: string[] = [];
       const starts = new Map<number, number>();
       for (const match of value.matchAll(/\0([SE])(\d+)\0/g)) {
-        const segment = value.slice(previous, match.index); output += segment; bytes += encoder.encode(segment).length;
+        chunks.push(value.slice(previous, match.index)); bytes += utf8SpanLength(value, previous, match.index);
         const index = Number(match[2]);
         if (match[1] === 'S') starts.set(index, bytes);
         else if (starts.has(index)) sourceMap.push({ file, start: starts.get(index)!, end: bytes, ...this.tokens[index] });
         previous = match.index! + match[0].length;
       }
-      clean[file] = output + value.slice(previous);
+      chunks.push(value.slice(previous));
+      clean[file] = chunks.join('');
     }
     return { files: clean, sourceMap };
   }

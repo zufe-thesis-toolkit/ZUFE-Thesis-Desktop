@@ -282,6 +282,7 @@ pub struct FontVariantFile {
     attributes: HashMap<String, String>,
 }
 impl FontVariantFile {
+    #[cfg(test)]
     fn regular(&self) -> bool {
         self.attributes
             .get("Style")
@@ -365,10 +366,12 @@ pub fn parse_font_variants(output: &str) -> Vec<FontVariantFile> {
 pub struct FontFaceData {
     pub family: String,
     pub bytes_base64: String,
+    pub style: String,
+    pub weight: u16,
 }
 
-/// Preserve FontBook order: the first matching regular face is the same face
-/// selected by the compiler for normal 400/100% text in that family.
+/// Preserve FontBook order independently for every face. Local paragraph layout
+/// must measure the compiler's real bold/italic files, not synthesized variants.
 pub fn font_face_data(output: &str) -> Result<Vec<FontFaceData>, String> {
     use base64::Engine;
     let mut result = Vec::new();
@@ -376,37 +379,55 @@ pub fn font_face_data(output: &str) -> Result<Vec<FontFaceData>, String> {
     let mut total = 0u64;
     for variant in parse_font_variants(output) {
         if !REQUIRED_FONT_FAMILIES.contains(&variant.family.as_str())
-            || !variant.regular()
-            || seen.contains(&variant.family)
+            || variant
+                .attributes
+                .get("Stretch")
+                .is_some_and(|v| !axis_contains(v, 100.0))
         {
             continue;
         }
-        let Some(path) = variant.path else {
-            continue;
+        let style = match variant.attributes.get("Style").map(String::as_str) {
+            Some("Normal") => "normal",
+            Some("Italic") => "italic",
+            _ => continue,
         };
-        let length = fs::metadata(&path)
-            .map_err(|e| format!("无法读取字体 {}：{e}", path.display()))?
-            .len();
-        if length > 40_000_000 || total + length > 160_000_000 {
-            return Err(format!(
-                "字体 {} 超出编辑层加载上限（单文件 40 MB，总计 160 MB）",
-                variant.family
-            ));
+        let Some(path) = &variant.path else { continue };
+        for weight in [400u16, 700] {
+            let key = (variant.family.clone(), style.to_owned(), weight);
+            if seen.contains(&key)
+                || !variant
+                    .attributes
+                    .get("Weight")
+                    .is_some_and(|v| axis_contains(v, f64::from(weight)))
+            {
+                continue;
+            }
+            let length = fs::metadata(path)
+                .map_err(|e| format!("无法读取字体 {}：{e}", path.display()))?
+                .len();
+            if length > 40_000_000 || total + length > 160_000_000 {
+                return Err(format!(
+                    "字体 {} 超出编辑层加载上限（单文件 40 MB，总计 160 MB）",
+                    variant.family
+                ));
+            }
+            let bytes =
+                fs::read(path).map_err(|e| format!("无法读取字体 {}：{e}", path.display()))?;
+            if bytes.len() > 40_000_000 || total + bytes.len() as u64 > 160_000_000 {
+                return Err(format!(
+                    "字体 {} 在读取时超出编辑层加载上限",
+                    variant.family
+                ));
+            }
+            total += bytes.len() as u64;
+            seen.insert(key);
+            result.push(FontFaceData {
+                family: variant.family.clone(),
+                style: style.into(),
+                weight,
+                bytes_base64: base64::engine::general_purpose::STANDARD.encode(bytes),
+            });
         }
-        let bytes = fs::read(&path).map_err(|e| format!("无法读取字体 {}：{e}", path.display()))?;
-        // Check actual bytes as well: the selected file may change after metadata.
-        if bytes.len() > 40_000_000 || total + bytes.len() as u64 > 160_000_000 {
-            return Err(format!(
-                "字体 {} 在读取时超出编辑层加载上限",
-                variant.family
-            ));
-        }
-        total += bytes.len() as u64;
-        seen.insert(variant.family.clone());
-        result.push(FontFaceData {
-            family: variant.family,
-            bytes_base64: base64::engine::general_purpose::STANDARD.encode(bytes),
-        });
     }
     Ok(result)
 }
@@ -674,6 +695,46 @@ mod tests {
     }
 
     #[test]
+    fn editor_fonts_keep_real_bold_italic_faces_and_priority_per_variant() {
+        use base64::Engine;
+        let temp = tempfile::tempdir().unwrap();
+        let mut output = String::from("Times New Roman\n");
+        for (name, style, weight) in [
+            ("selected-regular", "Normal", 400),
+            ("selected-bold", "Normal", 700),
+            ("selected-italic", "Italic", 400),
+            ("selected-bold-italic", "Italic", 700),
+            ("system-bold", "Normal", 700),
+        ] {
+            let path = temp.path().join(name);
+            fs::write(&path, name.as_bytes()).unwrap();
+            output.push_str(&format!(
+                "  ├ {}\n  │   Style: {style}, Weight: {weight}, Stretch: 100%\n",
+                path.display()
+            ));
+        }
+        let faces = font_face_data(&output).unwrap();
+        assert_eq!(faces.len(), 4);
+        for (style, weight, expected) in [
+            ("normal", 400, "selected-regular"),
+            ("normal", 700, "selected-bold"),
+            ("italic", 400, "selected-italic"),
+            ("italic", 700, "selected-bold-italic"),
+        ] {
+            let face = faces
+                .iter()
+                .find(|face| face.style == style && face.weight == weight)
+                .unwrap();
+            assert_eq!(
+                base64::engine::general_purpose::STANDARD
+                    .decode(&face.bytes_base64)
+                    .unwrap(),
+                expected.as_bytes()
+            );
+        }
+    }
+
+    #[test]
     fn oversized_editor_font_reports_an_error_instead_of_disappearing() {
         let temp = tempfile::tempdir().unwrap();
         let path = temp.path().join("large.ttf");
@@ -714,9 +775,18 @@ mod tests {
             .unwrap();
         assert_eq!(times.path.as_ref(), Some(&selected));
         let faces = font_face_data(&output).unwrap();
-        assert_eq!(faces.len(), REQUIRED_FONT_FAMILIES.len());
+        assert_eq!(
+            faces
+                .iter()
+                .filter(|f| f.style == "normal" && f.weight == 400)
+                .count(),
+            REQUIRED_FONT_FAMILIES.len()
+        );
         for family in REQUIRED_FONT_FAMILIES {
-            let face = faces.iter().find(|f| f.family == family).unwrap();
+            let face = faces
+                .iter()
+                .find(|f| f.family == family && f.style == "normal" && f.weight == 400)
+                .unwrap();
             let variant = variants
                 .iter()
                 .find(|v| v.family == family && v.regular() && v.path.is_some())

@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 
-interface NativeFontFace { family: string; bytesBase64: string }
+interface NativeFontFace { family: string; bytesBase64: string; style: string; weight: number }
 let owner: string | null = null;
 let generation = 0;
 let installed: FontFace[] = [];
@@ -15,7 +15,7 @@ export async function refreshThesisFonts(projectId: string): Promise<void> {
     const binary = atob(description.bytesBase64);
     const bytes = new Uint8Array(binary.length);
     for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
-    const font = new FontFace(`ZUFE ${description.family}`, bytes.buffer);
+    const font = new FontFace(`ZUFE ${description.family}`, bytes.buffer, { style: description.style, weight: String(description.weight) });
     await font.load();
     return font;
   }));
