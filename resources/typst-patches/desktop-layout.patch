@@ -1,0 +1,106 @@
+--- a/crates/typst-cli/src/main.rs
++++ b/crates/typst-cli/src/main.rs
+@@ -15,6 +15,8 @@
+ mod update;
+ mod watch;
+ mod world;
++mod zufe_layout;
++mod zufe_server;
+ 
+ use std::cell::Cell;
+ use std::io::{self, Write};
+--- a/crates/typst-cli/src/args.rs
++++ b/crates/typst-cli/src/args.rs
+@@ -114,6 +114,9 @@
+ /// Compiles an input file into a supported output format.
+ #[derive(Debug, Clone, Parser)]
+ pub struct CompileCommand {
++    /// Serve revision requests over stdin while retaining compiler caches.
++    #[arg(long = "zufe-server", hide = true)]
++    pub zufe_server: bool,
+     /// Arguments for compilation.
+     #[clap(flatten)]
+     pub args: CompileArgs,
+@@ -391,6 +394,14 @@
+     /// apart from file names and line numbers.
+     #[arg(long = "timings", value_name = "OUTPUT_JSON")]
+     pub timings: Option<PathBuf>,
++
++    /// Write desktop glyph layout from this compiled document.
++    #[arg(long = "zufe-layout", value_name = "OUTPUT_JSON")]
++    pub zufe_layout: Option<PathBuf>,
++
++    /// Evaluate an expression against the same compiled document.
++    #[arg(long = "zufe-query", requires = "zufe_layout")]
++    pub zufe_query: Option<String>,
+ }
+ 
+ /// Arguments for the construction of a world. Shared by compile, watch, eval, and
+--- a/crates/typst-cli/src/compile.rs
++++ b/crates/typst-cli/src/compile.rs
+@@ -1,5 +1,5 @@
+ use std::ffi::OsStr;
+-use std::path::Path;
++use std::path::{Path, PathBuf};
+ 
+ use chrono::{DateTime, Datelike, Timelike, Utc};
+ use ecow::eco_format;
+@@ -36,6 +36,7 @@
+ 
+ /// Execute a compilation command.
+ pub fn compile(command: &'static CompileCommand) -> HintedStrResult<()> {
++    if command.zufe_server { return crate::zufe_server::serve(command); }
+     let mut timer = Timer::new_or_placeholder(command.args.timings.clone());
+     let mut config = CompileConfig::new(command)?;
+     let mut world = SystemWorld::new(
+@@ -61,6 +62,8 @@
+     pub output_format: OutputFormat,
+     /// Whether to make the serialized document pretty.
+     pub pretty: bool,
++    pub zufe_layout: Option<PathBuf>,
++    pub zufe_query: Option<String>,
+     /// Which pages to export.
+     pub pages: Option<PageRanges>,
+     /// The document's creation date formatted as a UNIX timestamp, with UTC suffix.
+@@ -228,6 +231,8 @@
+             output,
+             output_format,
+             pretty: args.pretty,
++            zufe_layout: args.zufe_layout.clone(),
++            zufe_query: args.zufe_query.clone(),
+             pages,
+             pdf_standards,
+             tagged,
+@@ -314,14 +319,19 @@
+ }
+ 
+ /// Compile and then export the document.
+-fn compile_and_export(
++pub(crate) fn compile_and_export(
+     world: &mut SystemWorld,
+     config: &mut CompileConfig,
+ ) -> Warned<SourceResult<Vec<Output>>> {
+     match config.output_format {
+         OutputFormat::Pdf | OutputFormat::Png | OutputFormat::Svg => {
+             let Warned { output, warnings } = typst::compile::<PagedDocument>(world);
+-            let result = output.and_then(|document| export_paged(&document, config));
++            let result = output.and_then(|document| {
++                if let Some(path) = &config.zufe_layout {
++                    crate::zufe_layout::export(&document, world, path, config.zufe_query.as_deref())?;
++                }
++                export_paged(&document, config)
++            });
+             Warned { output: result, warnings }
+         }
+         OutputFormat::Html => {
+--- a/crates/typst-cli/src/eval.rs
++++ b/crates/typst-cli/src/eval.rs
+@@ -101,7 +101,7 @@
+ }
+ 
+ /// Evaluate the input expression in [`SyntaxMode::Code`] and with no scope.
+-fn evaluate_expression(
++pub(crate) fn evaluate_expression(
+     expression: &str,
+     sink: &mut Sink,
+     world: &dyn World,

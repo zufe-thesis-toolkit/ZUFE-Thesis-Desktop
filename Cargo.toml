@@ -1,0 +1,12 @@
+[workspace]
+members = ["src-tauri"]
+resolver = "2"
+
+[workspace.dependencies]
+tempfile = "3.27"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

@@ -1,0 +1,17 @@
+*.ts text eol=lf
+*.tsx text eol=lf
+*.rs text eol=lf
+*.css text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.mjs text eol=lf
+*.md text eol=lf
+*.png binary
+*.ico binary
+*.icns binary
+*.pdf binary
+# Keep pinned upstream payloads and compiler patches byte-identical.
+resources/template/** -text
+resources/typst-patches/*.patch -text -whitespace
+licenses/krilla-NOTICE.md whitespace=-blank-at-eol

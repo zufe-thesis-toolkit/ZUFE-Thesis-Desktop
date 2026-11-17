@@ -1,0 +1,111 @@
+{
+  "actions": {
+    "cancel": "取消",
+    "close": "关闭",
+    "save": "保存",
+    "delete": "删除",
+    "remove": "移除",
+    "rename": "重命名",
+    "open": "打开",
+    "copy": "复制",
+    "copied": "已复制",
+    "retry": "重试",
+    "back": "返回",
+    "next": "下一步",
+    "done": "完成",
+    "edit": "编辑",
+    "add": "添加",
+    "search": "搜索",
+    "clear": "清除",
+    "apply": "应用",
+    "confirm": "确认",
+    "ok": "确定",
+    "yes": "是",
+    "no": "否",
+    "learnMore": "了解更多",
+    "showMore": "显示更多",
+    "showLess": "收起"
+  },
+  "state": {
+    "loading": "正在加载…",
+    "saving": "正在保存…",
+    "none": "无",
+    "unknown": "未知",
+    "enabled": "已启用",
+    "disabled": "已禁用",
+    "on": "开启",
+    "off": "关闭",
+    "beta": "Beta",
+    "new": "新",
+    "default": "默认"
+  },
+  "labels": {
+    "name": "名称",
+    "type": "类型",
+    "size": "大小",
+    "date": "日期",
+    "status": "状态",
+    "description": "描述",
+    "optional": "可选",
+    "required": "必填"
+  },
+  "toast": {
+    "repeatCount": "×{{count}}"
+  },
+  "byteSize": {
+    "bytes": "{{value}} B",
+    "kilobytes": "{{value}} KB",
+    "megabytes": "{{value}} MB",
+    "gigabytes": "{{value}} GB",
+    "terabytes": "{{value}} TB"
+  },
+  "searchModes": {
+    "label": "搜索模式：{{mode}}",
+    "heading": "搜索模式",
+    "ranked": {
+      "label": "最佳匹配",
+      "description": "按匹配程度对结果排序。词语可以出现在任意位置。"
+    },
+    "exact": {
+      "label": "精确文本",
+      "description": "查找完全相同的字符。包含大写字母时区分大小写。"
+    },
+    "regex": {
+      "label": "正则表达式",
+      "description": "使用 ripgrep 的模式语法。如果模式中有空格或括号，请用引号括起来。"
+    },
+    "fuzzy": {
+      "label": "模糊",
+      "description": "像 fzf 一样，匹配按顺序包含你输入的字母的名称。也支持 'exact、^start、end$ 和 !leave-out。"
+    },
+    "invalid": "此模式无效：{{error}}"
+  },
+  "querySearch": {
+    "suggestions": "搜索建议",
+    "exclude": "排除",
+    "excludeField": "排除 {{field}}",
+    "dateHint": "日期格式如 2026-10-02 或 @today-7d。添加 >、>=、< 或 <= 可进行比较，范围可写成 2026-01-01..2026-03-31。",
+    "issues": {
+      "unclosedGroup": "此处的 ( 没有闭合",
+      "unexpectedClose": "此处的 ) 没有对应的 (",
+      "danglingOperator": "{{operator}} 缺少搜索词",
+      "tooDeep": "分组最多只能嵌套 5 层",
+      "emptyGroup": "这对括号是空的",
+      "unterminatedQuote": "此处的引号没有闭合",
+      "unknownQualifier": "未知筛选条件：{{key}}",
+      "missingValue": "请在 {{key}}: 后添加值",
+      "invalidValue": "{{value}} 不是 {{key}} 的有效值",
+      "invalidDate": "{{value}} 不是日期。请尝试 2026-10-02 或 @today-7d",
+      "invalidNumber": "{{value}} 不是数字",
+      "sortNegated": "{{key}} 不能排除",
+      "tooManyBranches": "此搜索包含的 OR 组合过多，部分结果可能缺失"
+    }
+  },
+  "avatar": {
+    "more_other": "另外 {{count}} 人"
+  },
+  "remoteImage": {
+    "blocked": "来自 {{host}} 的图片",
+    "load": "加载图片"
+  }
+}

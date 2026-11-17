@@ -1,0 +1,407 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "../components/settings/settings-path.css";
+@source "../../packages";
+
+@custom-variant dark (&:is(.dark *));
+
+:root,
+.light {
+  --radius: 0.625rem;
+  --neutral-900: #171717;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(0.985 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(0.985 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.95 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.95 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.95 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: hsl(0 72.2% 50.6%);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.9 0 0);
+  --input: oklch(0.9 0 0);
+  --ring: oklch(0.708 0 0);
+  --sidebar: oklch(0.975 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-border: oklch(0.9 0 0);
+  --sidebar-accent: oklch(0.94 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --home-background: #ffffff;
+
+  --cm-comment: #6a737d;
+  --cm-keyword: #cf222e;
+  --cm-number: #0550ae;
+  --cm-string: #0a3069;
+  --cm-bracket: #6639ba;
+  --cm-variable: #953800;
+  --cm-meta: #6639ba;
+  --cm-tag: #116329;
+  --cm-operator: #0550ae;
+
+  --diff-insert: #b6efc8;
+  --diff-insert-strong: #7fdfa2;
+  --diff-delete: #ffc2ca;
+  --diff-delete-strong: #f79ba6;
+
+  --chart-1: #2a78d6;
+  --chart-2: #eb6834;
+  --chart-3: #1baf7a;
+  --chart-4: #eda100;
+  --chart-5: #e87ba4;
+  --chart-6: #008300;
+  --chart-7: #6250d6;
+  --chart-8: #e34948;
+
+  /* Selection for the default ("system") editor theme, where --cm-selection is
+   * unset. --primary is the user's accent (theme.tsx sets it), so this has to
+   * hold for any hue: mix the accent into the surface rather than washing it
+   * over the surface with alpha, which desaturates toward grey on a near-black
+   * editor.
+   *
+   * `in srgb`, NOT `in oklch`: --background is achromatic, Chrome resolves its
+   * oklch hue as 0deg (red), and oklch interpolation then drags a blue accent
+   * around the hue wheel - the mix comes out magenta. sRGB has no hue to
+   * rotate. */
+  --cm-selection-default: color-mix(in srgb, var(--primary) 30%, var(--background));
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: #121212;
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: hsl(0 72.2% 50.6%);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --home-background: oklch(0.155 0.004 266);
+
+  --cm-comment: #8b949e;
+  --cm-keyword: #ff7b72;
+  --cm-number: #79c0ff;
+  --cm-string: #a5d6ff;
+  --cm-bracket: #d2a8ff;
+  --cm-variable: #ffa657;
+  --cm-meta: #d2a8ff;
+  --cm-tag: #7ee787;
+  --cm-operator: #79c0ff;
+
+  --diff-insert: #14361f;
+  --diff-insert-strong: #235c37;
+  --diff-delete: #45191e;
+  --diff-delete-strong: #7f2731;
+
+  --chart-1: #3987e5;
+  --chart-2: #d95926;
+  --chart-3: #199e70;
+  --chart-4: #c98500;
+  --chart-5: #d55181;
+  --chart-6: #008300;
+  --chart-7: #9085e9;
+  --chart-8: #e66767;
+
+  --cm-selection-default: color-mix(
+    in srgb,
+    var(--primary) 28%,
+    color-mix(in srgb, var(--background) 74%, #000)
+  );
+}
+
+.dark [role="dialog"],
+.dark [role="alertdialog"] {
+  background-color: #121212;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --font-sans: var(--app-font, "Geist"), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  :root {
+    --app-surface: color-mix(in srgb, var(--background) 32%, transparent);
+    --rail: color-mix(in srgb, var(--muted) 30%, var(--background));
+    --font-sans-default: "Geist", "Inter", ui-sans-serif, system-ui, sans-serif;
+    --cm-cursor-custom: var(--cm-cursor-custom-light);
+  }
+  .dark {
+    --cm-cursor-custom: var(--cm-cursor-custom-dark);
+  }
+  html:lang(zh-Hans) {
+    --font-sans: var(--app-font, "Geist"), "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+      "Noto Sans CJK SC", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
+  }
+  html:lang(zh-Hant) {
+    --font-sans: var(--app-font, "Geist"), "Inter", "PingFang TC", "Hiragino Sans TC", "Microsoft JhengHei",
+      "Noto Sans CJK TC", "Noto Sans TC", ui-sans-serif, system-ui, sans-serif;
+  }
+  html:lang(ja) {
+    --font-sans: var(--app-font, "Geist"), "Inter", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI",
+      "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", ui-sans-serif, system-ui, sans-serif;
+  }
+  html:lang(ko) {
+    --font-sans: var(--app-font, "Geist"), "Inter", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR",
+      "Noto Sans KR", ui-sans-serif, system-ui, sans-serif;
+  }
+  body {
+    margin: 0;
+    background-color: var(--app-surface, var(--background));
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow: hidden;
+    cursor: default;
+  }
+  html[data-window-surface="solid"] #root {
+    background-color: var(--background);
+  }
+  html[data-window-corners="round"] body {
+    clip-path: inset(0 round 10px);
+  }
+  .select-text,
+  .select-all,
+  .cm-editor .cm-content[contenteditable="false"] {
+    cursor: auto;
+  }
+  button,
+  summary,
+  label,
+  a,
+  [role="button"],
+  [role="link"],
+  [role="menuitem"],
+  [role="menuitemcheckbox"],
+  [role="menuitemradio"],
+  [role="option"],
+  [role="tab"],
+  [cmdk-item] {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"],
+  [data-disabled]:not([data-disabled="false"]) {
+    cursor: not-allowed;
+  }
+  button:focus-visible,
+  [role="button"]:focus-visible,
+  [role="menuitem"]:focus-visible {
+    background: color-mix(in srgb, var(--ring) 10%, transparent);
+  }
+  input,
+  textarea,
+  select,
+  [contenteditable="true"],
+  [contenteditable=""] {
+    cursor: text;
+  }
+}
+
+/* WebKit (Safari 18.2+) and Chromium (121+) ignore ::-webkit-scrollbar styles on
+   any element that sets scrollbar-width or scrollbar-color, and draw the native
+   scroller instead, so neither property is set here or on any scroll surface. */
+:root {
+  --ofl-scroll-thumb-ink: oklch(0.5 0.04 250);
+  --ofl-scroll-thumb-mix: 14%;
+  --ofl-scroll-thumb-active-mix: 28%;
+}
+
+.dark {
+  --ofl-scroll-thumb-ink: var(--foreground);
+  --ofl-scroll-thumb-mix: 16%;
+  --ofl-scroll-thumb-active-mix: 30%;
+}
+
+:where(body, body *) {
+  --ofl-scroll-thumb: transparent;
+}
+
+:where(body, body *):hover {
+  --ofl-scroll-thumb: color-mix(in srgb, var(--ofl-scroll-thumb-ink) var(--ofl-scroll-thumb-mix), transparent);
+}
+
+:where(body, body *)::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  background: transparent;
+}
+
+:where(body, body *)::-webkit-scrollbar-track,
+:where(body, body *)::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+:where(body, body *)::-webkit-scrollbar-thumb {
+  border: 3.5px solid transparent;
+  border-radius: 999px;
+  background: var(--ofl-scroll-thumb) padding-box;
+}
+
+:where(body, body *)::-webkit-scrollbar-thumb:hover,
+:where(body, body *)::-webkit-scrollbar-thumb:active {
+  border-width: 2px;
+  background-color: color-mix(in srgb, var(--ofl-scroll-thumb-ink) var(--ofl-scroll-thumb-active-mix), transparent);
+}
+
+.ofl-native-scrollbar-hidden {
+  scrollbar-width: none;
+}
+
+.ofl-native-scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.ofl-row-more-icon {
+  display: block;
+  width: 0.875rem;
+  height: 0.875rem;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='1'/%3E%3Ccircle cx='19' cy='12' r='1'/%3E%3Ccircle cx='5' cy='12' r='1'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='1'/%3E%3Ccircle cx='19' cy='12' r='1'/%3E%3Ccircle cx='5' cy='12' r='1'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Thin (0.5px) borders app-wide. Unlayered so they override Tailwind's
+   layered 1px border utilities. Only affects elements that already use a
+   border utility (elements without one keep their default 0 width). */
+.border {
+  border-width: 0.5px;
+}
+.border-x {
+  border-left-width: 0.5px;
+  border-right-width: 0.5px;
+}
+.border-y {
+  border-top-width: 0.5px;
+  border-bottom-width: 0.5px;
+}
+.border-t {
+  border-top-width: 0.5px;
+}
+.border-b {
+  border-bottom-width: 0.5px;
+}
+.border-l {
+  border-left-width: 0.5px;
+}
+.border-r {
+  border-right-width: 0.5px;
+}
+
+/* Transparent focus outline/ring for all form inputs. Unlayered so the
+   --tw-ring-color override beats Tailwind's layered focus:ring-* utilities. */
+input,
+textarea,
+select {
+  outline: none;
+}
+input:focus,
+textarea:focus,
+select:focus,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+  outline-color: transparent;
+  --tw-ring-color: transparent;
+}
+
+
+html,
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+input,
+textarea,
+[contenteditable]:not([contenteditable="false"]),
+.cm-editor .cm-content {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+button {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+*,
+*::before,
+*::after {
+  outline: none !important;
+}
+:focus,
+:focus-visible,
+:focus-within {
+  outline: none !important;
+}
+:focus,
+:focus-visible {
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+}
+
+/* Reserve the native macOS window controls in the inherited overlay title bar. */
+html[data-platform="mac"] .zufe-titlebar { padding-left: 84px; }
