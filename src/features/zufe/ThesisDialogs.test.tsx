@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import {
+	act,
 	cleanup,
 	fireEvent,
 	render,
@@ -198,6 +199,25 @@ describe("thesis dialogs", () => {
 		expect(save).not.toHaveBeenCalled();
 		expect(useThesisStore.getState().dialog).toBe("bibliography");
 	});
+	it("does not close the next project's dialog when an earlier bibliography save finishes", async () => {
+        setup("bibliography");
+        let finish!: () => void;
+        save.mockImplementation(() => new Promise<void>(resolve => { finish = resolve; }));
+        fireEvent.click(screen.getByRole("button", { name: "保存" }));
+        expect(save).toHaveBeenCalledWith("paper");
+        act(() => {
+            useThesisStore.setState({
+                projectId: "next-paper",
+                generation: useThesisStore.getState().generation + 1,
+                session: { projectId: "next-paper", documentPath: ".thesis/document.json", project: createProject() },
+                handle: { dispatch: vi.fn(), flush: vi.fn() } as never,
+                dialog: "metadata",
+            });
+        });
+        await act(async () => { finish(); });
+        expect(useThesisStore.getState().dialog).toBe("metadata");
+        expect(compile).not.toHaveBeenCalled();
+    });
 	it("opens the selected sidebar reference in the table and preserves each row's draft", async () => {
 		useBibliographySelection.setState({
 			projectId: "paper",
@@ -304,42 +324,72 @@ describe("thesis dialogs", () => {
 		expect(entries).toHaveLength(2);
 		expect(entries[0].fields.title).toBe("第一条草稿");
 	});
-	it("imports bibliographic fields into table rows and rejects duplicate libraries without overwriting them", async () => {
-		const { dispatch } = setup("bibliography");
-		const file = {
-			text: async () =>
-				"@book{new2024, title={导入的书籍}, author={Doe, Jane and 张三}, year={2024}, publisher={出版社}, note={完整保留}}",
-		};
-		fireEvent.change(screen.getByLabelText("导入文献库"), {
-			target: { files: [file] },
-		});
-		await waitFor(() =>
-			expect(screen.getByRole("textbox", { name: "标题" })).toHaveValue(
-				"导入的书籍",
-			),
-		);
-		expect(screen.getByRole("textbox", { name: "作者" })).toHaveValue(
-			"Doe, Jane；张三",
-		);
-		expect(
-			within(screen.getByRole("table", { name: "文献列表" })).getAllByRole(
-				"row",
-			),
-		).toHaveLength(3);
-		fireEvent.change(screen.getByLabelText("导入文献库"), {
-			target: { files: [file] },
-		});
-		expect(await screen.findByRole("alert")).toHaveTextContent("请勿重复导入");
-		fireEvent.click(screen.getByRole("button", { name: "保存" }));
-		await waitFor(() => expect(save).toHaveBeenCalledWith("paper"));
-		expect(dispatch.mock.calls[0][0].entries).toHaveLength(2);
-		expect(dispatch.mock.calls[0][0].entries[1]).toEqual(
-			expect.objectContaining({
-				key: "new2024",
-				fields: expect.objectContaining({ note: "完整保留" }),
-			}),
-		);
-	});
+  it("previews bibliographic imports and skips duplicate keys without overwriting them", async () => {
+    const { dispatch } = setup("bibliography");
+    const file = {
+      name: "references.bib",
+      text: async () =>
+        "@book{new2024, title={导入的书籍}, author={Doe, Jane and 张三}, year={2024}, publisher={出版社}, note={完整保留}}",
+    };
+    fireEvent.change(screen.getByLabelText("导入文献库"), {
+      target: { files: [file] },
+    });
+    expect(await screen.findByRole("region", { name: "文献导入预览" })).toHaveTextContent(
+      "将导入 1 篇文献",
+    );
+    expect(screen.getByRole("textbox", { name: "标题" })).toHaveValue("原文献标题");
+    fireEvent.click(screen.getByRole("button", { name: "导入 1 篇文献" }));
+    expect(screen.getByRole("textbox", { name: "标题" })).toHaveValue("导入的书籍");
+    expect(screen.getByRole("textbox", { name: "作者" })).toHaveValue("Doe, Jane；张三");
+    expect(
+      within(screen.getByRole("table", { name: "文献列表" })).getAllByRole("row"),
+    ).toHaveLength(3);
+    fireEvent.change(screen.getByLabelText("导入文献库"), {
+      target: { files: [file] },
+    });
+    expect(await screen.findByRole("region", { name: "文献导入预览" })).toHaveTextContent(
+      "跳过 1 篇已存在的文献",
+    );
+    expect(screen.getByRole("button", { name: "导入 0 篇文献" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "保存" }));
+    await waitFor(() => expect(save).toHaveBeenCalledWith("paper"));
+    expect(dispatch.mock.calls[0][0].entries).toHaveLength(2);
+    expect(dispatch.mock.calls[0][0].entries[1]).toEqual(
+      expect.objectContaining({
+        key: "new2024",
+        fields: expect.objectContaining({ note: "完整保留" }),
+      }),
+    );
+  });
+  it("imports only new keys from a mixed library and rejects malformed files without changing the draft", async () => {
+    const { dispatch } = setup("bibliography");
+    fireEvent.change(screen.getByLabelText("导入文献库"), {
+      target: {
+        files: [
+          {
+            name: "mixed.bib",
+            text: async () =>
+              "@article{original2026,title={不覆盖旧记录}}\n@book{next,title={第二本书},author={张三},year={2025}}",
+          },
+        ],
+      },
+    });
+    expect(await screen.findByRole("region", { name: "文献导入预览" })).toHaveTextContent(
+      "将导入 1 篇文献，跳过 1 篇已存在的文献",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "导入 1 篇文献" }));
+    fireEvent.change(screen.getByLabelText("导入文献库"), {
+      target: {
+        files: [{ name: "broken.bib", text: async () => "@article{broken,title={缺少结尾" }],
+      },
+    });
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "保存" }));
+    await waitFor(() => expect(save).toHaveBeenCalledWith("paper"));
+    expect(dispatch.mock.calls[0][0].entries).toHaveLength(2);
+    expect(dispatch.mock.calls[0][0].entries[0].fields.title).toBe("原文献标题");
+  });
+
 	it("cancels table deletions without changing the saved thesis", () => {
 		const { project, dispatch } = setup("bibliography");
 		fireEvent.click(screen.getByRole("button", { name: "删除文献" }));

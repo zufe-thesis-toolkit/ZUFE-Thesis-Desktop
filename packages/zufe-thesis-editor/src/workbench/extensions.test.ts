@@ -50,9 +50,11 @@ describe('shared thesis editor state', () => {
     expect(state.doc.eq(makeDoc())).toBe(true);
   });
   it('preserves table cell alignment through editor JSON',()=>{
-    const cell=schema.nodes.tableCell.create({align:'right'},paragraph('cell'));
-    expect(schema.nodeFromJSON(cell.toJSON()).attrs.align).toBe('right');
-    expect(schema.nodes.tableHeader.create(null,paragraph('header')).attrs.align).toBe('left');
+    const librarySchema = getSchema(buildExtensions([], false));
+    const paragraph = (text: string) => librarySchema.nodes.paragraph.create(null, librarySchema.text(text));
+    const cell=librarySchema.nodes.tableCell.create({align:'right'},paragraph('cell'));
+    expect(librarySchema.nodeFromJSON(cell.toJSON()).attrs.align).toBe('right');
+    expect(librarySchema.nodes.tableHeader.create(null,paragraph('header')).attrs.align).toBe('left');
   });
 });
 

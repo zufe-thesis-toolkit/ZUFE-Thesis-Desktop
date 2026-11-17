@@ -1,7 +1,9 @@
 import { serializeBibTeX } from './bibliography';
-import { plainText, safeAssetPath, type NodeJSON, type Project, type Section } from './model';
+import { resolveResourceBlock, tableGrid, plainText, safeAssetPath, type NodeJSON, type Project, type Section } from './model';
 import { buildRegistry, findBrokenReferences, objectLabel, sectionAvailable, type Target } from './references';
 import { SourceTracker } from './source-map';
+
+export { tableGrid } from './model';
 
 export interface GenerateOptions { preview?: boolean; anonymous?: boolean; }
 export function quoteTypst(value: string): string {
@@ -44,7 +46,7 @@ function formatted(node: NodeJSON, context: Context): string {
   }
   return result;
 }
-interface Context { preview: boolean; targets: Map<string, Target>; tracker?: SourceTracker }
+interface Context { project: Project; preview: boolean; targets: Map<string, Target>; tracker?: SourceTracker }
 function missing(message: string, context: Context): string {
   if (!context.preview) throw new Error(message);
   return `#text(fill: red)[${escapeTypst(`［${message}］`)}]`;
@@ -76,42 +78,22 @@ function noteBody(body: string, node: NodeJSON): string {
   return note ? `block[\n#${body}\n\n#text(size: 10.5pt)[注：${escapeTypst(note)}]\n]` : body;
 }
 
-/** Map ProseMirror's row-major cells to an explicit non-overlapping grid. */
-export function tableGrid(node: NodeJSON): { x: number; y: number; colspan: number; rowspan: number; node: NodeJSON }[] {
-  const rows = node.content ?? [];
-  if (!rows.length) throw new Error('表格至少需要一行');
-  const occupied = new Set<string>();
-  const result: { x: number; y: number; colspan: number; rowspan: number; node: NodeJSON }[] = [];
-  for (const [y, row] of rows.entries()) {
-    let x = 0;
-    for (const cell of row.content ?? []) {
-      while (occupied.has(`${x}:${y}`)) x++;
-      const colspan = Number(cell.attrs?.colspan ?? 1), rowspan = Number(cell.attrs?.rowspan ?? 1);
-      if (!Number.isInteger(colspan) || colspan < 1 || !Number.isInteger(rowspan) || rowspan < 1 || rowspan + y > rows.length) throw new Error('合并单元格跨度无效');
-      for (let cy = y; cy < y + rowspan; cy++) for (let cx = x; cx < x + colspan; cx++) {
-        const position = `${cx}:${cy}`;
-        if (occupied.has(position)) throw new Error('合并单元格重叠');
-        occupied.add(position);
-      }
-      result.push({ x, y, colspan, rowspan, node: cell }); x += colspan;
-    }
-  }
-  const width = Math.max(...result.map(cell => cell.x + cell.colspan), 0);
-  if (!width || occupied.size !== width * rows.length) throw new Error('表格行列不完整');
-  return result;
-}
 function table(node: NodeJSON, context: Context): string {
   const cells = tableGrid(node);
   const count = Math.max(...cells.map(cell => cell.x + cell.colspan));
-  const widths = Array.from({ length: count }, () => 1);
+  const widths: (number | null)[] = Array.from({ length: count }, () => null);
   for (const cell of cells) {
     const values = cell.node.attrs?.colwidth;
-    if (Array.isArray(values)) values.forEach((value, i) => { if (typeof value === 'number' && value > 0) widths[cell.x + i] = value; });
+    if (Array.isArray(values)) values.slice(0, cell.colspan).forEach((value, i) => { if (typeof value === 'number' && Number.isFinite(value) && value > 0) widths[cell.x + i] = value; });
   }
   const headerRows = Number(node.attrs?.headerRows ?? (node.content?.[0]?.content?.every(cell => cell.type === 'tableHeader') ? 1 : 0));
   if (!Number.isInteger(headerRows) || headerRows < 0 || headerRows > (node.content?.length ?? 0)) throw new Error('表头行数无效');
   if (cells.some(cell => cell.y < headerRows && cell.y + cell.rowspan > headerRows)) throw new Error('合并不能跨越表头与正文边界');
-  const columns = `(${widths.map(width => `${width}fr`).join(', ')},)`;
+  // The template measures tables before clipping their three rules. Fractional
+  // columns collapse during unconstrained measurement; use natural widths by
+  // default and convert any explicit ProseMirror pixel widths to Typst points.
+  const columns = widths.every(width => width === null) ? String(count)
+    : `(${widths.map(width => width === null ? 'auto' : `${width * 0.75}pt`).join(', ')},)`;
   const values = cells.map(cell => {
     const align = String(cell.node.attrs?.align ?? 'left');
     if (!['left', 'center', 'right'].includes(align)) throw new Error('单元格对齐方式无效');
@@ -132,6 +114,11 @@ function serializeList(node: NodeJSON, context: Context): string {
 function serializeNode(node: NodeJSON, context: Context): string {
   let result: string;
   switch (node.type) {
+    case 'resourceBlock': {
+      const content = resolveResourceBlock(context.project, node);
+      const rendered = content ? serializeNode(content, { ...context, tracker: undefined }) : missing('资源已不存在', context);
+      return context.tracker?.token(node, rendered) ?? rendered;
+    }
     case 'paragraph': result = inline(node, context); break;
     case 'heading': {
       const level = Number(node.attrs?.level ?? 1);
@@ -201,7 +188,7 @@ export function generateProject(project: Project, options: GenerateOptions = {},
   if (!preview && findBrokenReferences(project, anonymous).length) throw new Error('请修复失效引用后再导出');
   const targets = new Map<string, Target>();
   buildRegistry(project, anonymous).forEach(target => { targets.set(target.id, target); targets.set(target.label, target); });
-  const context: Context = { preview, targets, tracker };
+  const context: Context = { project, preview, targets, tracker };
   const info = project.info;
   const fields: Record<string, unknown> = {
     title: info.title || '未填写题目', 'title-en': info.titleEn, author: info.author,

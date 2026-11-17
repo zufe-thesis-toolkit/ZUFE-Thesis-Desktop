@@ -1,20 +1,20 @@
 import { useState } from "react";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp, Image as ImageIcon, Library, Sigma, Table as TableIcon } from "lucide-react";
 import { buildRegistry } from "@zufe/thesis-editor/model";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { requestThesisDialog, useThesisStore, type ThesisEditorRequest } from "./store";
+import { requestThesisDialog, requestThesisResource, useThesisStore, type ThesisEditorRequest } from "./store";
 
 const targetNames: Record<string, string> = { heading: "章节", table: "表格", image: "图片", mathBlock: "公式", codeListing: "代码" };
 
 export function ThesisEditorDialog() {
   const request = useThesisStore(state => state.editorRequest);
-  return request ? <EditorDialog key={request} request={request} /> : null;
+  return request === "resource" ? <ResourcePicker /> : request ? <EditorDialog key={request} request={request} /> : null;
 }
 
-function EditorDialog({ request }: Readonly<{ request: ThesisEditorRequest }>) {
+function EditorDialog({ request }: Readonly<{ request: Exclude<ThesisEditorRequest, "resource"> }>) {
   const handle = useThesisStore(state => state.handle);
   const project = useThesisStore(state => state.session?.project);
   const object = useThesisStore(state => state.editorState?.object);
@@ -53,11 +53,11 @@ function EditorDialog({ request }: Readonly<{ request: ThesisEditorRequest }>) {
             <span className="text-sm">{displayTitle}</span>{detail && <span className="text-xs text-muted-foreground">{detail}</span>}
           </button>;
         })}
-        {!entries.length && <p className="p-3 text-sm text-muted-foreground">{request === "citation" ? "暂无文献，请先添加参考文献。" : "暂无可引用的内容。"}</p>}
+        {!entries.length && <p className="p-3 text-sm text-muted-foreground">{request === "citation" ? "暂无文献，请先到文献库添加。" : "暂无可引用的内容。"}</p>}
       </div>}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <DialogFooter>
-        {request === "citation" && <Button variant="outline" onClick={() => { close(); requestThesisDialog("bibliography"); }}>管理参考文献</Button>}
+        {request === "citation" && <Button variant="outline" onClick={() => { close(); requestThesisDialog("bibliography"); }}>管理文献库</Button>}
         {request === "link" && <Button onClick={() => apply(value.trim() ? handle?.editor.chain().extendMarkRange("link").setLink({ href: value.trim() }).run() : handle?.editor.chain().unsetLink().run())}>应用</Button>}
         {request === "object" && <Button disabled={!object} onClick={() => apply(handle?.dispatch({ type: "updateObject", id: object?.id, attrs: { caption: value, note } }))}>应用</Button>}
         {request === "find" && <>
@@ -67,4 +67,99 @@ function EditorDialog({ request }: Readonly<{ request: ThesisEditorRequest }>) {
       </DialogFooter>
     </DialogContent>
   </Dialog>;
+}
+
+/** Articles place an existing resource by identity; creation remains in the library. */
+function ResourcePicker() {
+  const handle = useThesisStore((state) => state.handle);
+  const resources = useThesisStore((state) => state.session?.project.resources ?? []);
+  const [query, setQuery] = useState("");
+  const [error, setError] = useState("");
+  const close = () => useThesisStore.setState({ editorRequest: null });
+  const visible = resources.filter((item) =>
+    `${item.name} ${item.caption}`.toLocaleLowerCase().includes(query.toLocaleLowerCase()),
+  );
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) close();
+      }}
+    >
+      <DialogContent
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          handle?.focus();
+        }}
+      >
+        <DialogTitle className="flex items-center gap-2">
+          <Library className="size-4" />
+          引入资源
+        </DialogTitle>
+        <DialogDescription>
+          选择资源即可放入正文当前位置。资源内容和题注在资源库中统一管理。
+        </DialogDescription>
+        <Input
+          autoFocus
+          aria-label="查找可用资源"
+          placeholder="查找名称或题注"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+        <div className="max-h-80 overflow-auto rounded-md border p-1">
+          {visible.map((resource) => {
+            const Icon = { image: ImageIcon, table: TableIcon, equation: Sigma }[resource.kind];
+            return (
+              <button
+                key={resource.id}
+                type="button"
+                aria-label={`引入资源：${resource.name}`}
+                className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left transition-colors hover:bg-accent"
+                onClick={() => {
+                  if (handle?.dispatch({ type: "insertResource", resourceId: resource.id }))
+                    close();
+                  else setError("请先在正文中选择插入位置。");
+                }}
+              >
+                <Icon className="size-4 shrink-0 text-muted-foreground" />
+                <span className="min-w-0">
+                  <span className="block truncate text-sm">{resource.name}</span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {resource.caption ||
+                      { image: "图片", table: "表格", equation: "公式" }[resource.kind]}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+          {!visible.length && (
+            <p className="p-4 text-sm text-muted-foreground">
+              {resources.length
+                ? "没有找到匹配资源。"
+                : "资源库还是空的。先准备资源，再回到这里引入。"}
+            </p>
+          )}
+        </div>
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        <DialogFooter>
+          <Button
+            variant="outline"
+            onClick={() => {
+              close();
+              requestThesisResource();
+            }}
+          >
+            管理资源库
+          </Button>
+          <Button variant="outline" onClick={close}>
+            取消
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
 }

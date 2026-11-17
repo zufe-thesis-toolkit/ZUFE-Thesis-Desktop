@@ -47,6 +47,9 @@ export function BibliographyManager({
 			: (entries[0]?.id ?? "");
 	});
 	const [query, setQuery] = useState("");
+	const [importPreview, setImportPreview] = useState<{ filename: string; entries: BibliographyEntry[] } | null>(null);
+	const importAdditions = importPreview?.entries.filter(item => !entries.some(old => old.key === item.key)) ?? [];
+	const importDuplicates = (importPreview?.entries.length ?? 0) - importAdditions.length;
 	const importInput = useRef<HTMLInputElement>(null);
 	const entry = entries.find((item) => item.id === selected);
 	const search = query.trim().toLocaleLowerCase();
@@ -80,20 +83,11 @@ export function BibliographyManager({
 							event.target.value = "";
 							if (file)
 								void run(async () => {
-									const additions = parseBibTeX(await file.text());
-									if (
-										additions.some((item) =>
-											entries.some((old) => old.key === item.key),
-										)
-									)
-										throw new Error(
-											"这份文献库包含已经导入的文献，请勿重复导入。",
-										);
-									const next = [...entries, ...additions];
-									serializeBibTeX(next);
-									onChange(next);
-									setQuery("");
-									setSelected(additions[0]?.id ?? selected);
+                                    setImportPreview(null);
+                                    const additions = parseBibTeX(await file.text());
+                                    if (!additions.length) throw new Error("这份文件没有可导入的 BibTeX 文献，请检查文件内容。");
+                                    serializeBibTeX(additions);
+                                    setImportPreview({ filename: file.name, entries: additions });
 								});
 						}}
 					/>
@@ -126,6 +120,62 @@ export function BibliographyManager({
 					</Button>
 				</div>
 			</div>
+      {importPreview && (
+        <section aria-label="文献导入预览" className="space-y-3 rounded-md border bg-muted/20 p-3">
+          <div>
+            <p className="text-sm font-medium">导入预览 · {importPreview.filename}</p>
+            <p role="status" className="mt-1 text-xs text-muted-foreground">
+              将导入 {importAdditions.length} 篇文献
+              {importDuplicates > 0 ? `，跳过 ${importDuplicates} 篇已存在的文献` : ""}
+              。已有文献不会被覆盖。
+            </p>
+          </div>
+          <div className="max-h-32 overflow-auto rounded-md border bg-background">
+            <Table aria-label="待导入文献">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>标题</TableHead>
+                  <TableHead>作者</TableHead>
+                  <TableHead>年份</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {importAdditions.map((item) => (
+                  <TableRow key={item.id}>
+                    <TableCell>{item.fields.title || "未填写题名"}</TableCell>
+                    <TableCell>{item.fields.author || "—"}</TableCell>
+                    <TableCell>{item.fields.year || "—"}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy}
+              onClick={() => setImportPreview(null)}
+            >
+              取消导入
+            </Button>
+            <Button
+              size="sm"
+              disabled={busy || !importAdditions.length}
+              onClick={() => {
+                const next = [...entries, ...importAdditions];
+                serializeBibTeX(next);
+                onChange(next);
+                setQuery("");
+                setSelected(importAdditions[0]?.id ?? selected);
+                setImportPreview(null);
+              }}
+            >
+              导入 {importAdditions.length} 篇文献
+            </Button>
+          </div>
+        </section>
+      )}
 			{entries.length > 0 && (
 				<Input
 					aria-label="查找文献"

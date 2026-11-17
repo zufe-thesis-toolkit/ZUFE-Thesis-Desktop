@@ -126,6 +126,16 @@ impl CompilerWorker {
         files: &HashMap<String, String>,
         assets: Option<&Value>,
     ) -> Result<compiler::Compilation, String> {
+        self.compile_request(revision, files, assets, false)
+    }
+
+    fn compile_request(
+        &mut self,
+        revision: u64,
+        files: &HashMap<String, String>,
+        assets: Option<&Value>,
+        reuse_assets: bool,
+    ) -> Result<compiler::Compilation, String> {
         let started = Instant::now();
         let changed = files
             .iter()
@@ -133,11 +143,12 @@ impl CompilerWorker {
             .map(|(name, content)| (name.clone(), content.clone()))
             .collect();
         project::write_preview_generated(self.workspace.path(), &changed)?;
-        if self.assets.as_ref() != assets {
+        if !reuse_assets && self.assets.as_ref() != assets {
             project::write_assets(self.workspace.path(), assets)?;
+            project::prune_assets(self.workspace.path(), self.assets.as_ref(), assets)?;
+            self.assets = assets.cloned();
         }
         self.files = files.clone();
-        self.assets = assets.cloned();
         self.revision = None;
         writeln!(self.input, "{}", json!({"revision": revision})).map_err(|e| e.to_string())?;
         self.input.flush().map_err(|e| e.to_string())?;
@@ -186,12 +197,17 @@ impl CompilerWorker {
         base_revision: Option<u64>,
         files: &HashMap<String, String>,
         assets: Option<&Value>,
+        reuse_assets: bool,
     ) -> Result<compiler::CompilationUpdate, String> {
         let base = self
             .revision
             .filter(|previous| Some(*previous) == base_revision);
         let previous_pages = std::mem::take(&mut self.pages);
-        let result = self.compile(revision, files, assets)?;
+        let result = if reuse_assets {
+            self.compile_request(revision, files, None, true)?
+        } else {
+            self.compile(revision, files, assets)?
+        };
         Ok(compiler::CompilationUpdate::from_compilation(
             result,
             base.map(|revision| (revision, previous_pages.as_slice())),
@@ -340,21 +356,64 @@ mod tests {
             "stale trailing SVGs must not return"
         );
         assert_eq!(recovered.pages, first.pages);
-        let delta = worker.compile_update(7, Some(6), &files, None).unwrap();
+        let delta = worker
+            .compile_update(7, Some(6), &files, None, false)
+            .unwrap();
         assert_eq!(delta.base_revision, Some(6));
         assert!(delta.pages.iter().all(Option::is_none));
         files.insert(
             "main.typ".into(),
             main.replace("中文重复中文", "中文重复新中文"),
         );
-        let edited_delta = worker.compile_update(8, Some(7), &files, None).unwrap();
+        let edited_delta = worker
+            .compile_update(8, Some(7), &files, None, true)
+            .unwrap();
         assert_eq!(edited_delta.base_revision, Some(7));
         assert!(edited_delta.pages.iter().any(Option::is_none));
         assert!(edited_delta.pages.iter().any(Option::is_some));
         // A browser that missed a result must receive complete SVGs again.
-        let full = worker.compile_update(9, Some(6), &files, None).unwrap();
+        let full = worker
+            .compile_update(9, Some(6), &files, None, true)
+            .unwrap();
         assert_eq!(full.base_revision, None);
         assert!(full.pages.iter().all(Option::is_some));
+        let assets = json!({"assets/cache-proof.png": "YWJj"});
+        worker
+            .compile_update(10, Some(9), &files, Some(&assets), false)
+            .unwrap();
+        worker
+            .compile_update(11, Some(10), &files, None, true)
+            .unwrap();
+        assert_eq!(worker.assets, Some(assets.clone()));
+        let (_, retained) = worker.pdf_inputs(11).unwrap().snapshot().unwrap();
+        assert_eq!(
+            std::fs::read(retained.path().join("assets/cache-proof.png")).unwrap(),
+            b"abc"
+        );
+        let replacement = json!({"assets/cache-proof.png": "ZGVm"});
+        worker
+            .compile_update(12, Some(11), &files, Some(&replacement), false)
+            .unwrap();
+        worker
+            .compile_update(13, Some(12), &files, None, true)
+            .unwrap();
+        assert_eq!(worker.assets, Some(replacement));
+        let (_, updated) = worker.pdf_inputs(13).unwrap().snapshot().unwrap();
+        assert_eq!(
+            std::fs::read(updated.path().join("assets/cache-proof.png")).unwrap(),
+            b"def"
+        );
+        let empty_assets = json!({});
+        worker
+            .compile_update(14, Some(13), &files, Some(&empty_assets), false)
+            .unwrap();
+        assert!(!worker
+            .workspace
+            .path()
+            .join("assets/cache-proof.png")
+            .exists());
+        let (_, removed) = worker.pdf_inputs(14).unwrap().snapshot().unwrap();
+        assert!(!removed.path().join("assets/cache-proof.png").exists());
         assert!(worker.usable(&binary));
         worker.child.kill().unwrap();
         worker.child.wait().unwrap();

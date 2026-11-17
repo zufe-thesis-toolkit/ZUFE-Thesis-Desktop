@@ -18,6 +18,7 @@ import {
 } from "@/features/zufe/store";
 import { importPaper, listPapers, type LibraryPaper } from "@/features/library/native";
 import { ThesisWorkspace } from "@/features/workspace/ThesisWorkspace";
+import { prepareThesisWindowClose } from "@/features/zufe/window-close-guard";
 
 /** Application shell: library, independent preferences, and the document workspace. */
 export default function App() {
@@ -64,6 +65,7 @@ export default function App() {
         if (closing) return;
         closing = true;
         try {
+          if (!await prepareThesisWindowClose()) { closing = false; return; }
           await saveThesisProject();
           await getCurrentWindow().destroy();
         } catch (cause) {

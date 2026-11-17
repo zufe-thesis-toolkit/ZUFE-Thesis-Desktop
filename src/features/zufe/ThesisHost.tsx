@@ -7,10 +7,9 @@ import { toast } from "sonner";
 import { mountThesisEditor } from "@zufe/thesis-editor";
 import "@zufe/thesis-editor/style.css";
 import { TypstToolbar } from "@/components/editor/TypstToolbar";
-import { insertThesisImage } from "./controller";
 import { ThesisEditorDialog } from "./ThesisEditorDialog";
 import { refreshThesisFonts, releaseThesisFonts } from "./fonts";
-import { compileThesisProject, requestThesisDialog, setThesisEditor, updateThesisProject, useThesisStore } from "./store";
+import { compileThesisProject, requestThesisDialog, requestThesisResource, setThesisEditor, updateThesisProject, useThesisStore } from "./store";
 
 /** The thesis editor owns its document; Oleafly's toolbar and chrome stay intact. */
 export const ThesisHost = memo(function ThesisHost({ projectId }: Readonly<{ projectId: string }>) {
@@ -47,8 +46,10 @@ export const ThesisHost = memo(function ThesisHost({ projectId }: Readonly<{ pro
       onState(state) { if (ownsSession()) useThesisStore.setState({ editorState: state, mode: state.mode }); },
       onRequest(action) {
         if (!ownsSession()) return;
-        if (action === "image") insertThesisImage();
-        else if (action === "metadata") requestThesisDialog("metadata");
+        if (action === "metadata") requestThesisDialog("metadata");
+        else if (action === "object" && useThesisStore.getState().editorState?.object?.type === "resourceBlock") {
+          requestThesisResource(String(useThesisStore.getState().editorState!.object!.attrs.resourceId));
+        }
         else useThesisStore.setState({ editorRequest: action });
       },
       onError(error) { toast.error(String(error)); },

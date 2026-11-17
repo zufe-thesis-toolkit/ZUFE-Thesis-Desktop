@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Editor, type JSONContent } from '@tiptap/core';
 import { buildExtensions } from '../editor';
+import { BlockIdentity } from './extensions';
 import { renderFragmentSvg } from '../typst';
 
 vi.mock('../typst', () => ({ renderFragmentSvg: vi.fn(async () => '<svg></svg>') }));
@@ -11,8 +12,8 @@ afterEach(() => { for (const editor of editors.splice(0)) editor.destroy(); docu
 
 function mount(blocks: JSONContent[]) {
   const element = document.createElement('div'); document.body.append(element);
-  const editor = new Editor({ element, extensions: buildExtensions([], true), content: {
-    type: 'doc', content: [{ type: 'thesisSection', attrs: { id: 'section', kind: 'body' }, content: blocks }],
+  const editor = new Editor({ element, extensions: [...buildExtensions([], false), BlockIdentity], content: {
+    type: 'doc', content: blocks,
   } });
   editors.push(editor); return editor;
 }

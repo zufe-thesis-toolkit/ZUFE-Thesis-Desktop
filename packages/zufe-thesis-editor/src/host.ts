@@ -1,8 +1,11 @@
 import { Editor, type JSONContent } from '@tiptap/core';
+import type { Node as PMNode } from '@tiptap/pm/model';
+import { NodeSelection } from '@tiptap/pm/state';
+import { closeHistory } from '@tiptap/pm/history';
 import { buildExtensions } from './editor';
 import { deleteEditorBlock, duplicateEditorBlock, editorBlocks, moveEditorBlock } from './blockhandle';
 import { replaceAll, replaceCurrent, searchNav, searchStatus, setSearch } from './search';
-import { buildRegistry, createSection, normalizeDocument, findBrokenReferences, safeAssetPath, validateProject, type Project, type Section } from './thesis';
+import { buildRegistry, createSection, normalizeDocument, findBrokenReferences, resourceUsages, validateResource, validateProject, type Project, type Section } from './thesis';
 import { referenceDisplay } from './workbench/reference-display';
 import { createPageSurface, type PageSurface } from './workbench/page-surface';
 import type { Compilation } from './workbench/native';
@@ -12,7 +15,7 @@ const sectionOrder = ['abstract-cn', 'abstract-en', 'body', 'conclusion', 'appen
 const sectionNames = { 'abstract-cn': '中文摘要', 'abstract-en': '英文摘要', body: '正文', conclusion: '结论', appendix: '附录', acknowledgements: '致谢' };
 function element(tag: string, className: string): HTMLElement { const node = document.createElement(tag); node.className = className; return node; }
 function editorDocument(project: Project): JSONContent {
-  return { type: 'doc', attrs: { info: project.info, bibliography: project.bibliography }, content: [...project.sections].sort((a, b) => sectionOrder.indexOf(a.kind) - sectionOrder.indexOf(b.kind)).map(section => ({
+  return { type: 'doc', attrs: { info: project.info, bibliography: project.bibliography, resources: project.resources, assets: project.assets }, content: [...project.sections].sort((a, b) => sectionOrder.indexOf(a.kind) - sectionOrder.indexOf(b.kind)).map(section => ({
     type: 'thesisSection', attrs: { id: section.id, kind: section.kind, title: section.title, enabled: section.enabled },
     content: section.content.content?.length ? section.content.content : [{ type: 'paragraph' }],
   })) };
@@ -25,6 +28,7 @@ export function mountThesisEditor(container: HTMLElement, options: ThesisEditorO
   let destroyed = false;
   let editor!: Editor;
   let surface: PageSurface | undefined;
+  const sectionSnapshots = new WeakMap<PMNode, Section>();
   let registry = buildRegistry(project);
   let brokenReferences = findBrokenReferences(project).length;
   const instanceId = crypto.randomUUID();
@@ -34,7 +38,7 @@ export function mountThesisEditor(container: HTMLElement, options: ThesisEditorO
   const host = element('div', 'zufe-document-model'); host.setAttribute('aria-hidden', 'true');
   root.append(loading, pages, host); container.append(root);
   const report = (error: unknown) => options.onError?.(error instanceof Error ? error : new Error(String(error)));
-  function request(action: ThesisEditorRequest): void { flush(); options.onRequest?.(action); }
+  function request(action: ThesisEditorRequest): void { flush({ snapshot: false }); options.onRequest?.(action); }
   function snapshot(): Project { return structuredClone(project); }
   function selectedBlock() {
     return editorBlocks(editor.state.doc).find(block => editor.state.selection.from >= block.pos && editor.state.selection.from < block.pos + block.node.nodeSize);
@@ -48,7 +52,7 @@ export function mountThesisEditor(container: HTMLElement, options: ThesisEditorO
       inTable: editor.isActive('table'), headingLevel: editor.isActive('heading') ? Number(editor.getAttributes('heading').level) : 0,
       selectedBlockId: typeof node?.attrs.id === 'string' ? node.attrs.id : null,
       selection: { from: editor.state.selection.from, to: editor.state.selection.to },
-      object: node && ['image', 'table', 'mathBlock', 'codeListing'].includes(node.type.name) ? { id: String(node.attrs.id), type: node.type.name, attrs: { ...node.attrs } } : null,
+      object: node && ['resourceBlock', 'codeListing'].includes(node.type.name) ? { id: String(node.attrs.id), type: node.type.name, attrs: { ...node.attrs } } : null,
       references: registry.map(target => ({ ...target })), brokenReferences, mode: 'accurate', fallbackReason: null, search: searchStatus(editor),
     };
   }
@@ -63,12 +67,21 @@ export function mountThesisEditor(container: HTMLElement, options: ThesisEditorO
     }
   }
   function changed(): void {
-    const doc = editor.getJSON();
-    project.info = structuredClone(doc.attrs!.info); project.bibliography = structuredClone(doc.attrs!.bibliography);
-    project.sections = (doc.content ?? []).map(section => ({ ...section.attrs, content: { type: 'doc', content: section.content ?? [] } })) as Section[];
-    project.revision++;
+    const doc = editor.state.doc;
+    const sections: Section[] = [];
+    doc.forEach(node => {
+      let section = sectionSnapshots.get(node);
+      if (!section) {
+        const json = node.toJSON();
+        section = { ...json.attrs, content: { type: 'doc', content: json.content ?? [] } } as Section;
+        sectionSnapshots.set(node, section);
+      }
+      sections.push(section);
+    });
+    project = { ...project, info: doc.attrs.info, bibliography: doc.attrs.bibliography, resources: doc.attrs.resources, assets: doc.attrs.assets,
+      sections, revision: project.revision + 1 };
     registry = buildRegistry(project); brokenReferences = findBrokenReferences(project).length;
-    updateBadges(); options.onChange?.(snapshot()); notifyState();
+    updateBadges(); options.onChange?.(project); notifyState();
   }
   editor = new Editor({
     element: host, content: editorDocument(project), editable: options.editable ?? true,
@@ -88,7 +101,7 @@ export function mountThesisEditor(container: HTMLElement, options: ThesisEditorO
       handleScrollToSelection: () => true,
       handlePaste(_view, event) {
         const file = [...event.clipboardData?.files ?? []].find(item => item.type.startsWith('image/'));
-        if (!file) return false; void importImage(file).catch(report); return true;
+        if (!file) return false; request('resource'); return true;
       },
     },
   });
@@ -96,10 +109,10 @@ export function mountThesisEditor(container: HTMLElement, options: ThesisEditorO
     onInputPaint: options.onInputPaint,
     renderDatePicker: options.renderDatePicker,
     onRequest: request, onInfo: patch => dispatch({ type: 'updateInfo', patch }), onError: report,
-    onImage: file => { void importImage(file).catch(report); },
+    onImage: () => request('resource'),
     onMoveToSection: (id, sectionId) => { dispatch({ type: 'moveBlockToSection', id, sectionId }); },
   });
-  function flush(): Project {
+  function flush(flushOptions?: { snapshot?: boolean }): Project {
     surface?.flush();
     const focused = document.activeElement;
     if (focused instanceof HTMLElement && !focused.matches('.zufe-page-input') &&
@@ -107,7 +120,7 @@ export function mountThesisEditor(container: HTMLElement, options: ThesisEditorO
       focused.dispatchEvent(new Event('zufe:commit-pending', { bubbles: true }));
       if (focused.matches('input,textarea,[contenteditable=true]:not(.ProseMirror)')) focused.blur();
     }
-    return snapshot();
+    return flushOptions?.snapshot === false ? project : snapshot();
   }
   function position(id: string): number {
     let found = -1; editor.state.doc.descendants((node, pos) => { if (node.attrs.id === id) found = pos; }); return found;
@@ -117,26 +130,11 @@ export function mountThesisEditor(container: HTMLElement, options: ThesisEditorO
     compilation = next; surface?.setCompilation(next); updateBadges(); notifyState();
   }
   function focusBlock(id: string): void { surface?.focusBlock(id); notifyState(); }
-  async function importImage(file: File): Promise<void> {
-    let bookmark = editor.state.selection.getBookmark();
-    const map = ({ transaction }: { transaction: import('@tiptap/pm/state').Transaction }) => { bookmark = bookmark.map(transaction.mapping); };
-    editor.on('transaction', map);
-    try {
-      const bytes = new Uint8Array(await file.arrayBuffer()); if (destroyed) return;
-      const extension = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/svg+xml': 'svg', 'image/webp': 'webp' } as Record<string, string>)[file.type];
-      if (!extension) throw new Error('图片支持 PNG、JPEG、SVG 和 WebP。');
-      let binary = ''; for (const byte of bytes) binary += String.fromCharCode(byte);
-      const base64 = btoa(binary), path = `assets/${crypto.randomUUID()}.${extension}`;
-      const current = editor.state.selection;
-      const tr = editor.state.tr.setSelection(bookmark.resolve(editor.state.doc)).replaceSelectionWith(editor.schema.nodes.image.create({ id: crypto.randomUUID(), path, src: `data:${file.type};base64,${base64}`, width: 80 }));
-      tr.setSelection(current.map(tr.doc, tr.mapping)); project.assets[path] = base64; editor.view.dispatch(tr);
-    } finally { editor.off('transaction', map); }
-  }
 
   function dispatch(command: ThesisCommand): boolean {
     if (destroyed) return false;
     try {
-      flush();
+      flush({ snapshot: false });
       const chain = editor.chain();
       switch (command.type) {
         case 'undo': return editor.commands.undo();
@@ -151,15 +149,42 @@ export function mountThesisEditor(container: HTMLElement, options: ThesisEditorO
         case 'orderedList': return chain.toggleOrderedList().run();
         case 'blockquote': return chain.toggleBlockquote().run();
         case 'insertReference': return chain.insertContent(('targets' in command ? command.targets : [command.target]).map(target => ({ type: 'reference', attrs: { target } }))).run();
-        case 'insertMath': return chain.insertContent({ type: command.block === false ? 'mathInline' : 'mathBlock', attrs: { src: command.source ?? 'x^2' } }).run();
+        case 'insertResource': {
+          if (!project.resources.some(resource => resource.id === command.resourceId)) throw new Error('请先在资源库保存该资源');
+          const placement = { type: 'resourceBlock', attrs: { id: crypto.randomUUID(), resourceId: command.resourceId } };
+          const selection = editor.state.selection;
+          const insertion = chain.command(({ tr }) => { closeHistory(tr); return true; });
+          return selection instanceof NodeSelection && selection.node.type.name === 'resourceBlock'
+            ? insertion.insertContentAt(selection.to, placement).run()
+            : insertion.insertContent(placement).run();
+        }
+        case 'upsertResource': {
+          validateResource(command.resource);
+          const previous = project.resources.find(resource => resource.id === command.resource.id);
+          if (previous && previous.kind !== command.resource.kind) throw new Error('不能更改已有资源的类型');
+          const resource = structuredClone(command.resource);
+          if (resource.kind === 'image') delete resource.content.attrs!.src;
+          const resources = previous ? project.resources.map(item => item.id === resource.id ? resource : item) : [...project.resources, resource];
+          let assets = command.assets ? { ...project.assets, ...command.assets } : project.assets;
+          const previousPath = previous?.kind === 'image' ? String(previous.content.attrs?.path ?? '') : '';
+          if (previousPath && !resources.some(item => item.kind === 'image' && item.content.attrs?.path === previousPath)) {
+            assets = { ...assets }; delete assets[previousPath];
+          }
+          validateProject({ ...project, resources, assets });
+          editor.view.dispatch(editor.state.tr.setDocAttribute('resources', resources).setDocAttribute('assets', assets)); return true;
+        }
+        case 'deleteResource': {
+          if (resourceUsages(project, command.id).length) throw new Error('该资源仍在正文中使用，请先移除正文中的引入');
+          if (!project.resources.some(resource => resource.id === command.id)) return false;
+          const removed = project.resources.find(resource => resource.id === command.id)!;
+          const resources = project.resources.filter(resource => resource.id !== command.id);
+          let assets = project.assets;
+          const path = removed.kind === 'image' ? String(removed.content.attrs?.path ?? '') : '';
+          if (path && !resources.some(item => item.kind === 'image' && item.content.attrs?.path === path)) { assets = { ...assets }; delete assets[path]; }
+          editor.view.dispatch(editor.state.tr.setDocAttribute('resources', resources).setDocAttribute('assets', assets)); return true;
+        }
         case 'insertCode': return chain.insertContent({ type: 'codeListing', attrs: { language: command.language ?? 'text', caption: command.caption ?? '' }, content: command.source ? [{ type: 'text', text: command.source }] : [] }).run();
         case 'insertFootnote': return chain.insertContent({ type: 'footnote', attrs: { content: command.content ?? '' } }).run();
-        case 'insertTable': return chain.insertTable({ rows: Math.max(1, command.rows ?? 3), cols: Math.max(1, command.cols ?? 3), withHeaderRow: command.header ?? true }).run();
-        case 'insertImage': {
-          if (!safeAssetPath(command.path)) throw new Error('图片必须位于项目 assets 目录。');
-          if (command.base64) project.assets[command.path] = command.base64;
-          return chain.insertContent({ type: 'image', attrs: { id: crypto.randomUUID(), src: command.src, path: command.path, caption: command.caption ?? '', alt: command.caption ?? '', width: command.width ?? 80 } }).run();
-        }
         case 'updateInfo': {
           const info = { ...project.info, ...command.patch };
           if (info.degree !== 'bachelor') info.reportStyle = 0;
@@ -172,9 +197,8 @@ export function mountThesisEditor(container: HTMLElement, options: ThesisEditorO
         case 'updateObject': {
           const pos = command.id ? position(command.id) : selectedBlock()?.pos ?? -1; if (pos < 0) return false;
           const node = editor.state.doc.nodeAt(pos)!;
-          if (!['image', 'table', 'mathBlock', 'codeListing'].includes(node.type.name)) return false;
+          if (!['codeListing'].includes(node.type.name)) return false;
           const attrs: Record<string, unknown> = { ...node.attrs, ...command.attrs, id: node.attrs.id };
-          if (node.type.name === 'image' && 'caption' in command.attrs) attrs.alt = command.attrs.caption;
           editor.view.dispatch(editor.state.tr.setNodeMarkup(pos, undefined, attrs)); return true;
         }
         case 'addSection': {
@@ -230,7 +254,7 @@ export function mountThesisEditor(container: HTMLElement, options: ThesisEditorO
       return false;
     } catch (error) { report(error); return false; }
     finally {
-      if (!['updateInfo', 'setBibliography', 'updateSection', 'moveSection', 'deleteSection', 'find'].includes(command.type)) surface?.focusInput();
+      if (!['upsertResource', 'deleteResource', 'updateInfo', 'setBibliography', 'updateSection', 'moveSection', 'deleteSection', 'find'].includes(command.type)) surface?.focusInput();
     }
   }
   updateBadges(); notifyState();

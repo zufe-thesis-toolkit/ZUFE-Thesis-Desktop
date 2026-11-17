@@ -43,7 +43,7 @@ export function createBlockIdentityPlugin(): Plugin {
 
 export const ThesisDocument = Node.create({
   name: 'doc', topNode: true, content: 'thesisSection+',
-  addAttributes: () => ({ info: { default: {} }, bibliography: { default: [] } }),
+  addAttributes: () => ({ info: { default: {} }, bibliography: { default: [] }, resources: { default: [] }, assets: { default: {} } }),
 });
 export const ThesisSection = Node.create({
   name: 'thesisSection', content: 'block+', defining: true, isolating: true,
@@ -53,7 +53,7 @@ export const ThesisSection = Node.create({
 });
 export const BlockIdentity = Extension.create({
   name: 'blockIdentity',
-  addGlobalAttributes: () => [{ types: ['paragraph', 'heading', 'image', 'table', 'tableCell', 'tableHeader', 'mathBlock', 'mathInline', 'reference', 'footnote', 'codeListing', 'bulletList', 'orderedList', 'blockquote', 'pageBreak'], attributes: {
+  addGlobalAttributes: () => [{ types: ['resourceBlock', 'paragraph', 'heading', 'image', 'table', 'tableCell', 'tableHeader', 'mathBlock', 'mathInline', 'reference', 'footnote', 'codeListing', 'bulletList', 'orderedList', 'blockquote', 'pageBreak'], attributes: {
     id: { default: null, renderHTML: attrs => ({ 'data-block-id': attrs.id }) },
     note: { default: '' }, caption: { default: '' }, label: { default: null }, headerRows: { default: 1 },
   } }, { types: ['tableCell', 'tableHeader'], attributes: {
@@ -64,4 +64,13 @@ export const BlockIdentity = Extension.create({
     },
   } }],
   addProseMirrorPlugins() { return [createBlockIdentityPlugin()]; },
+});
+
+
+/** Article content stores a placement, never an editable copy of library data. */
+export const ResourceBlock = Node.create({
+  name: 'resourceBlock', group: 'block', atom: true, selectable: true, draggable: true,
+  addAttributes: () => ({ resourceId: { default: '', parseHTML: element => element.getAttribute('data-resource-id') ?? '' } }),
+  parseHTML: () => [{ tag: 'div[data-resource-id]' }],
+  renderHTML: ({ HTMLAttributes }) => ['div', mergeAttributes(HTMLAttributes, { 'data-resource-id': HTMLAttributes.resourceId, contenteditable: 'false' }), '资源'],
 });

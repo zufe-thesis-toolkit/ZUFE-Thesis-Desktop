@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ThesisEditorHandle } from "@zufe/thesis-editor";
+import { mountThesisEditor, type ThesisEditorHandle } from "@zufe/thesis-editor";
 import { createProject } from "@zufe/thesis-editor/model";
 import { adoptThesisSession, updateThesisProject, useThesisStore } from "./features/zufe/store";
 import { usePreferencesStore } from "./features/zufe/preferences";
@@ -45,7 +45,21 @@ beforeEach(() => {
   usePreferencesStore.setState({ theme: "system", uiFontSize: "normal", settingsSection: "appearance" });
   vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1400);
 });
-afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+const resourceHandles: ThesisEditorHandle[] = [];
+afterEach(() => { cleanup(); for (const handle of resourceHandles.splice(0)) handle.destroy(); document.querySelectorAll("[data-resource-guard-fixture]").forEach(node => node.remove()); vi.restoreAllMocks(); });
+function openResourceDraft() {
+  const session = paper(); adoptThesisSession(session);
+  const mount = document.createElement("div"); mount.dataset.resourceGuardFixture = ""; document.body.append(mount);
+  const handle = mountThesisEditor(mount, { project: session.project, onChange: project => updateThesisProject("paper", project), renderMath: async () => "<svg></svg>" });
+  resourceHandles.push(handle); useThesisStore.setState({ handle });
+  render(<App />);
+  fireEvent.click(screen.getByRole("button", { name: "管理资源库" }));
+  fireEvent.pointerDown(screen.getByRole("button", { name: "新建资源" }), { button: 0, ctrlKey: false, pointerType: "mouse" });
+  fireEvent.click(screen.getByRole("menuitem", { name: "新建表格" }));
+  fireEvent.change(screen.getByRole("textbox", { name: "资源名称" }), { target: { value: "退出前的资源" } });
+  fireEvent.change(screen.getByRole("textbox", { name: "资源题注" }), { target: { value: "调查结果" } });
+  return handle;
+}
 
 describe("minimal thesis desktop application flows", () => {
   it("opens directly to the five school document types and creates the chosen paper", async () => {
@@ -116,6 +130,70 @@ describe("minimal thesis desktop application flows", () => {
     fireEvent.click(screen.getByRole("button", { name: "收起 PDF 预览" }));
     expect(screen.queryByRole("img", { name: "已排版论文预览" })).toBeNull();
     expect(useThesisStore.getState().session?.project).toEqual(session.project);
+  });
+
+  it("routes native quit to the resource draft confirmation and resumes only after explicit discard", async () => {
+    const handle = openResourceDraft();
+    let attempt!: Promise<void>;
+    const preventDefault = vi.fn();
+    act(() => { attempt = native.close!({ preventDefault }); });
+    expect(screen.getByRole("button", { name: "保存并关闭" })).toBeInTheDocument();
+    expect(native.destroy).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "继续编辑" }));
+    await act(async () => { await attempt; });
+    expect(native.destroy).not.toHaveBeenCalled();
+    expect(screen.getByRole("textbox", { name: "资源名称" })).toHaveValue("退出前的资源");
+    act(() => { attempt = native.close!({ preventDefault }); });
+    fireEvent.click(screen.getByRole("button", { name: "放弃未保存修改" }));
+    await act(async () => { await attempt; });
+    expect(preventDefault).toHaveBeenCalledTimes(2);
+    expect(native.destroy).toHaveBeenCalledOnce();
+    expect(handle.getProject().resources).toHaveLength(0);
+  });
+
+  it("holds native quit until the resource draft has been applied and persisted", async () => {
+    const handle = openResourceDraft();
+    const saved = deferred<void>();
+    native.invoke.mockImplementation(command => command === "zufe_project_save" ? saved.promise : Promise.resolve(undefined));
+    let attempt!: Promise<void>;
+    act(() => { attempt = native.close!({ preventDefault: vi.fn() }); });
+    fireEvent.click(screen.getByRole("button", { name: "保存并关闭" }));
+    await waitFor(() => expect(native.invoke).toHaveBeenCalledWith("zufe_project_save", expect.objectContaining({ project: expect.objectContaining({ resources: [expect.objectContaining({ name: "退出前的资源" })] }) })));
+    expect(native.destroy).not.toHaveBeenCalled();
+    await act(async () => { saved.resolve(); await attempt; });
+    expect(native.destroy).toHaveBeenCalledOnce();
+    expect(handle.getProject().resources).toHaveLength(1);
+    expect(useThesisStore.getState().dirty).toBe(false);
+  });
+
+  it("waits for an already-running resource save when native quit arrives", async () => {
+    openResourceDraft();
+    const saved = deferred<void>();
+    native.invoke.mockImplementation(command => command === "zufe_project_save" ? saved.promise : Promise.resolve(undefined));
+    fireEvent.click(screen.getByRole("button", { name: "保存资源" }));
+    await waitFor(() => expect(native.invoke).toHaveBeenCalledWith("zufe_project_save", expect.anything()));
+    let attempt!: Promise<void>;
+    act(() => { attempt = native.close!({ preventDefault: vi.fn() }); });
+    expect(native.destroy).not.toHaveBeenCalled();
+    await act(async () => { saved.resolve(); });
+    await act(async () => { await attempt; });
+    expect(native.destroy).toHaveBeenCalledOnce();
+    expect(useThesisStore.getState().dirty).toBe(false);
+  });
+
+  it("keeps native quit pending after a resource disk failure and resumes after a successful retry", async () => {
+    openResourceDraft();
+    native.invoke.mockRejectedValueOnce(new Error("resource disk full")).mockResolvedValue(undefined);
+    let attempt!: Promise<void>;
+    act(() => { attempt = native.close!({ preventDefault: vi.fn() }); });
+    fireEvent.click(screen.getByRole("button", { name: "保存并关闭" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("resource disk full");
+    expect(native.destroy).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.getByRole("button", { name: "重试保存并关闭" })).not.toBeDisabled());
+    fireEvent.click(screen.getByRole("button", { name: "重试保存并关闭" }));
+    await act(async () => { await attempt; });
+    expect(native.destroy).toHaveBeenCalledOnce();
+    expect(useThesisStore.getState().dirty).toBe(false);
   });
 
   it("does not destroy the native window after saving fails and permits retry", async () => {

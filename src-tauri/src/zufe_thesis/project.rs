@@ -76,8 +76,11 @@ pub fn validate_project(project: &Value) -> Result<(), String> {
         .get("schemaVersion")
         .and_then(Value::as_u64)
         .ok_or("论文缺少格式版本")?;
-    if version != 1 {
+    if version != 2 {
         return Err(format!("不支持的论文格式版本：{version}"));
+    }
+    if !project.get("resources").is_some_and(Value::is_array) {
+        return Err("论文缺少资源库".into());
     }
     Ok(())
 }
@@ -237,6 +240,80 @@ pub fn write_assets(root: &Path, assets: Option<&Value>) -> Result<(), String> {
     }
     Ok(())
 }
+
+type RemovedAssets = Vec<(PathBuf, Vec<u8>)>;
+
+fn restore_assets(removed: &RemovedAssets) -> Result<(), String> {
+    for (path, bytes) in removed {
+        if path.exists() {
+            if fs::read(path).map_err(|e| e.to_string())? != *bytes {
+                return Err(format!(
+                    "资源清理后出现外部修改，无法回滚：{}",
+                    path.display()
+                ));
+            }
+        } else {
+            atomic_write(path, bytes)?;
+        }
+    }
+    Ok(())
+}
+
+/// Remove only bytes owned by the previous authoritative document. Unknown
+/// files and externally edited assets belong to the user and remain untouched.
+pub(super) fn prune_assets(
+    root: &Path,
+    previous: Option<&Value>,
+    current: Option<&Value>,
+) -> Result<RemovedAssets, String> {
+    prune_assets_with(root, previous, current, |path| fs::remove_file(path))
+}
+
+fn prune_assets_with(
+    root: &Path,
+    previous: Option<&Value>,
+    current: Option<&Value>,
+    remove: impl Fn(&Path) -> std::io::Result<()>,
+) -> Result<RemovedAssets, String> {
+    let Some(previous) = previous.and_then(Value::as_object) else {
+        return Ok(Vec::new());
+    };
+    let current = current.and_then(Value::as_object);
+    let mut removed = Vec::new();
+    let result: Result<(), String> = (|| {
+        for (name, value) in previous {
+            if current.is_some_and(|assets| assets.contains_key(name)) {
+                continue;
+            }
+            let relative = relative(name)?;
+            if !relative.starts_with("assets") {
+                return Err("资源必须位于 assets 文件夹".into());
+            }
+            let path = safe_target(root, &relative)?;
+            let expected = base64::engine::general_purpose::STANDARD
+                .decode(value.as_str().ok_or("资源内容必须是 Base64")?)
+                .map_err(|e| format!("资源编码损坏：{e}"))?;
+            let actual = match fs::read(&path) {
+                Ok(bytes) => bytes,
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
+                Err(error) => return Err(error.to_string()),
+            };
+            if actual != expected {
+                continue;
+            }
+            remove(&path).map_err(|e| format!("无法清理已移除的资源 {name}：{e}"))?;
+            removed.push((path, actual));
+        }
+        Ok(())
+    })();
+    if let Err(error) = result {
+        return match restore_assets(&removed) {
+            Ok(()) => Err(error),
+            Err(restore) => Err(format!("{error}；回滚资源失败：{restore}")),
+        };
+    }
+    Ok(removed)
+}
 pub fn write_generated(root: &Path, files: &HashMap<String, String>) -> Result<(), String> {
     write_generated_with(root, files, atomic_write)
 }
@@ -274,6 +351,16 @@ pub fn save(
     files: &HashMap<String, String>,
     state: &ProjectState,
 ) -> Result<(), String> {
+    save_with_asset_remover(path, project, files, state, |path| fs::remove_file(path))
+}
+
+fn save_with_asset_remover(
+    path: &Path,
+    project: &Value,
+    files: &HashMap<String, String>,
+    state: &ProjectState,
+    remove: impl Fn(&Path) -> std::io::Result<()>,
+) -> Result<(), String> {
     validate_project(project)?;
     let root = fs::canonicalize(path).map_err(|e| e.to_string())?;
     let mut states = state.0.lock().map_err(|e| e.to_string())?;
@@ -295,10 +382,11 @@ pub fn save(
             return Err(format!("检测到外部新增文件：{name}。请另存论文副本。"));
         }
     }
-    write_assets(&root, project.get("assets"))?;
     let document_path = safe_target(&root, Path::new(".thesis/document.json"))?;
-    if document_path.exists() {
-        let old = fs::read(&document_path).map_err(|e| e.to_string())?;
+    let previous_bytes = fs::read(&document_path).map_err(|e| e.to_string())?;
+    let previous: Value = serde_json::from_slice(&previous_bytes).map_err(|e| e.to_string())?;
+    write_assets(&root, project.get("assets"))?;
+    {
         let recovery = root.join(".thesis/recovery");
         fs::create_dir_all(&recovery).map_err(|e| e.to_string())?;
         for n in (1..10).rev() {
@@ -310,13 +398,18 @@ pub fn save(
                 )?;
             }
         }
-        atomic_write(&recovery.join("1.json"), &old)?;
+        atomic_write(&recovery.join("1.json"), &previous_bytes)?;
     }
-    // Commit authoritative data first. Generated output is recoverable.
-    atomic_write(
-        &document_path,
-        &serde_json::to_vec_pretty(project).map_err(|e| e.to_string())?,
-    )?;
+    let encoded = serde_json::to_vec_pretty(project).map_err(|e| e.to_string())?;
+    let removed = prune_assets_with(&root, previous.get("assets"), project.get("assets"), remove)?;
+    // Generated output is recoverable. Restore removed asset files if the
+    // authoritative document cannot be committed.
+    if let Err(error) = atomic_write(&document_path, &encoded) {
+        return match restore_assets(&removed) {
+            Ok(()) => Err(error),
+            Err(restore) => Err(format!("{error}；回滚资源失败：{restore}")),
+        };
+    }
     let result = write_generated(&root, files);
     let hashes = collect_tracked(&root)?;
     persist_baseline(&root, &hashes)?;
@@ -341,9 +434,9 @@ mod tests {
         fs::create_dir(&template).unwrap();
         let root = temp.path().join("论文");
         let state = ProjectState::default();
-        let first = serde_json::json!({"schemaVersion":1,"title":"旧"});
+        let first = serde_json::json!({"schemaVersion":2,"resources":[],"title":"旧"});
         create(&root, &first, &template, &state).unwrap();
-        let changed = serde_json::json!({"schemaVersion":1,"title":"新"});
+        let changed = serde_json::json!({"schemaVersion":2,"resources":[],"title":"新"});
         let files = HashMap::from([("main.typ".into(), "正文".into())]);
         save(&root, &changed, &files, &state).unwrap();
         assert_eq!(open(&root, &state).unwrap(), changed);
@@ -373,7 +466,7 @@ mod tests {
         fs::create_dir(&root).unwrap();
         fs::write(root.join("project.json"), "{\"engine\":\"typst\"}").unwrap();
         fs::write(root.join("main.typ"), "starter").unwrap();
-        let document = serde_json::json!({"schemaVersion":1,"id":"document-id"});
+        let document = serde_json::json!({"schemaVersion":2,"resources":[],"id":"document-id"});
         let state = ProjectState::default();
         initialize(&root, &document, &template, &state).unwrap();
         save(
@@ -394,7 +487,7 @@ mod tests {
 
     #[test]
     fn rejects_unsupported_project() {
-        assert!(validate_project(&serde_json::json!({"schemaVersion":2})).is_err());
+        assert!(validate_project(&serde_json::json!({"schemaVersion":1,"resources":[]})).is_err());
         assert!(validate_project(&serde_json::json!({"version":1})).is_err());
     }
 
@@ -404,7 +497,7 @@ mod tests {
         let template = temp.path().join("template");
         fs::create_dir(&template).unwrap();
         let root = temp.path().join("paper");
-        let document = serde_json::json!({"schemaVersion":1});
+        let document = serde_json::json!({"schemaVersion":2,"resources":[]});
         let files = HashMap::from([("main.typ".into(), "generated".into())]);
         let first_session = ProjectState::default();
         create(&root, &document, &template, &first_session).unwrap();
@@ -423,5 +516,76 @@ mod tests {
             fs::read_to_string(root.join("main.typ")).unwrap(),
             "external source edit"
         );
+    }
+
+    #[test]
+    fn resource_save_reclaims_owned_bytes_preserves_user_files_and_restores_undo_bytes() {
+        let temp = tempfile::tempdir().unwrap();
+        let template = temp.path().join("template");
+        fs::create_dir(&template).unwrap();
+        let root = temp.path().join("paper");
+        let state = ProjectState::default();
+        let first = serde_json::json!({"schemaVersion":2,"resources":[],"assets":{
+            "assets/deleted.png":"YWJj", "assets/edited.png":"YWJj", "assets/shared.png":"ZGVm"
+        }});
+        create(&root, &first, &template, &state).unwrap();
+        fs::write(root.join("assets/edited.png"), b"externally edited").unwrap();
+        fs::write(root.join("assets/unknown.png"), b"not application owned").unwrap();
+        let next = serde_json::json!({"schemaVersion":2,"resources":[],"assets":{"assets/shared.png":"ZGVm"}});
+        save(&root, &next, &HashMap::new(), &state).unwrap();
+        assert!(!root.join("assets/deleted.png").exists());
+        assert_eq!(
+            fs::read(root.join("assets/edited.png")).unwrap(),
+            b"externally edited"
+        );
+        assert_eq!(
+            fs::read(root.join("assets/unknown.png")).unwrap(),
+            b"not application owned"
+        );
+        assert_eq!(fs::read(root.join("assets/shared.png")).unwrap(), b"def");
+        assert_eq!(open(&root, &state).unwrap(), next);
+        let recovery: Value =
+            serde_json::from_slice(&fs::read(root.join(".thesis/recovery/1.json")).unwrap())
+                .unwrap();
+        let mut restored = next.clone();
+        restored["assets"]["assets/deleted.png"] = recovery["assets"]["assets/deleted.png"].clone();
+        save(&root, &restored, &HashMap::new(), &state).unwrap();
+        assert_eq!(fs::read(root.join("assets/deleted.png")).unwrap(), b"abc");
+        assert_eq!(
+            fs::read(root.join("assets/edited.png")).unwrap(),
+            b"externally edited"
+        );
+        assert_eq!(open(&root, &state).unwrap(), restored);
+    }
+
+    #[test]
+    fn failed_resource_cleanup_restores_files_already_removed() {
+        let temp = tempfile::tempdir().unwrap();
+        let template = temp.path().join("template");
+        fs::create_dir(&template).unwrap();
+        let root = temp.path().join("paper");
+        let state = ProjectState::default();
+        let previous = serde_json::json!({"schemaVersion":2,"resources":[],"assets":{"assets/a.png":"YWJj", "assets/b.png":"ZGVm"}});
+        create(&root, &previous, &template, &state).unwrap();
+        let next = serde_json::json!({"schemaVersion":2,"resources":[],"assets":{}});
+        let removals = std::cell::Cell::new(0);
+        let result = save_with_asset_remover(&root, &next, &HashMap::new(), &state, |path| {
+            removals.set(removals.get() + 1);
+            if removals.get() == 2 {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::PermissionDenied,
+                    "simulated cleanup failure",
+                ));
+            }
+            fs::remove_file(path)
+        });
+        assert!(result.unwrap_err().contains("simulated cleanup failure"));
+        assert_eq!(fs::read(root.join("assets/a.png")).unwrap(), b"abc");
+        assert_eq!(fs::read(root.join("assets/b.png")).unwrap(), b"def");
+        assert_eq!(open(&root, &state).unwrap(), previous);
+        save(&root, &next, &HashMap::new(), &state).unwrap();
+        assert_eq!(open(&root, &state).unwrap(), next);
+        assert!(!root.join("assets/a.png").exists());
+        assert!(!root.join("assets/b.png").exists());
     }
 }

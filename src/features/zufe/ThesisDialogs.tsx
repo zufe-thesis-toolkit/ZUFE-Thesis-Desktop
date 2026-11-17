@@ -30,6 +30,7 @@ import { pickSavePath } from "./native-dialog";
 import { ThesisFontSettings } from "./ThesisSettings";
 import { ThesisDateField } from "./ThesisDateField";
 import { BibliographyManager } from "./BibliographyManager";
+import { ThesisResources } from "./ThesisResources";
 import { toast } from "sonner";
 import {
 	useThesisStore,
@@ -42,6 +43,7 @@ export function ThesisDialogs() {
 	const dialog = useThesisStore((s) => s.dialog);
 	const session = useThesisStore((s) => s.session);
 	if (!dialog || !session) return null;
+	if (dialog === "resources") return <ThesisResources key={session.projectId} />;
 	return (
 		<ThesisDialogContent key={`${session.projectId}:${dialog}`} kind={dialog} />
 	);
@@ -72,7 +74,7 @@ function ThesisDialogContent({
 	const [error, setError] = useState<string | null>(null);
 	const titles = {
 		metadata: "论文信息",
-		bibliography: "参考文献",
+		bibliography: "文献库",
 		export: "导出论文",
 		fonts: "论文字体",
 	};
@@ -112,6 +114,8 @@ function ThesisDialogContent({
 				throw new Error("文献库未能应用，请检查文献信息。");
 		}
 		await saveThesisProject(session.projectId);
+		const current = useThesisStore.getState();
+		if (current.projectId !== session.projectId || current.handle !== state.handle || current.generation !== state.generation) return;
 		closeThesisDialog();
 		void compileThesisProject(session.projectId).catch(() => {});
 	}

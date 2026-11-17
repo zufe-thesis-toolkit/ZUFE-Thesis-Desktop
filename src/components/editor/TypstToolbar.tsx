@@ -1,10 +1,9 @@
 import { useMemo, useRef } from "react";
-import { Bold, BookOpenText, Braces, Columns3, FilePenLine, Image as ImageIcon, Italic, List, ListOrdered, Redo2, Rows3, Search, Sigma, Table, Tag, Type, Underline, Undo2 } from "lucide-react";
-import { DROPDOWN_TRIGGER_WIDTH, ICON_BUTTON_WIDTH, ToolbarDropdown, ToolbarOverflow, toolbarPicker, type ToolbarControl } from "@/components/ui/toolbar-overflow";
+import { Bold, BookOpenText, Braces, FilePenLine, Library, Italic, List, ListOrdered, Redo2, Search, Tag, Type, Underline, Undo2 } from "lucide-react";
+import { DROPDOWN_TRIGGER_WIDTH, ToolbarDropdown, ToolbarOverflow, type ToolbarControl } from "@/components/ui/toolbar-overflow";
 import { runThesisToolbarAction } from "@/features/zufe/controller";
 import { useThesisStore } from "@/features/zufe/store";
 import { Divider, IconBtn, btnControl, dividerControl } from "./ToolbarPrimitives";
-import { TableSizePicker } from "./TableSizePicker";
 
 const headingLevels = [
   { level: 0, short: "P", label: "正文", className: "text-sm" },
@@ -23,18 +22,6 @@ export function TypstToolbar() {
   const controls = useMemo<ToolbarControl[]>(() => {
     const heading = (variant: "bar" | "menu") => <ToolbarDropdown onCloseAutoFocus={restoreFocus} variant={variant} icon={Type} label="正文与标题" ariaLabel="正文与标题" heading="正文与标题" className="w-fit min-w-0 max-w-56"
       items={headingLevels.map(level => ({ key: level.short, onSelect: () => afterEdit(() => runThesisToolbarAction("heading", { level: level.level })), content: <><span className="w-6 shrink-0 text-[0.625rem] font-medium text-muted-foreground">{level.short}</span><span className={level.className}>{level.label}</span></> }))} />;
-    const tableMenu = (variant: "bar" | "menu") => <ToolbarDropdown onCloseAutoFocus={restoreFocus} variant={variant} icon={Table} label="编辑表格" ariaLabel="编辑表格" items={[
-      { key: "caption", onSelect: () => runThesisToolbarAction("object"), content: "题注与表注" },
-      { key: "row-before", onSelect: () => afterEdit(() => handle?.editor.chain().addRowBefore().run()), content: <><Rows3 className="size-4" />在上方插入行</> },
-      { key: "row-after", onSelect: () => afterEdit(() => handle?.editor.chain().addRowAfter().run()), content: <><Rows3 className="size-4" />在下方插入行</> },
-      { key: "column-before", onSelect: () => afterEdit(() => handle?.editor.chain().addColumnBefore().run()), content: <><Columns3 className="size-4" />在左侧插入列</> },
-      { key: "column-after", onSelect: () => afterEdit(() => handle?.editor.chain().addColumnAfter().run()), content: <><Columns3 className="size-4" />在右侧插入列</> },
-      { key: "merge", onSelect: () => afterEdit(() => handle?.editor.chain().mergeCells().run()), content: "合并所选单元格" },
-      { key: "split", onSelect: () => afterEdit(() => handle?.editor.chain().splitCell().run()), content: "拆分单元格" },
-      { key: "delete-row", onSelect: () => afterEdit(() => handle?.editor.chain().deleteRow().run()), content: "删除当前行" },
-      { key: "delete-column", onSelect: () => afterEdit(() => handle?.editor.chain().deleteColumn().run()), content: "删除当前列" },
-      { key: "delete-table", onSelect: () => afterEdit(() => handle?.editor.chain().deleteTable().run()), content: "删除表格" },
-    ]} />;
     return [
       { id: "heading", width: DROPDOWN_TRIGGER_WIDTH, render: () => heading("bar"), renderMenu: () => heading("menu") },
       dividerControl("format-divider"),
@@ -45,14 +32,11 @@ export function TypstToolbar() {
       btnControl("bullet-list", List, "项目符号列表", () => runThesisToolbarAction("bulletList")),
       btnControl("numbered-list", ListOrdered, "编号列表", () => runThesisToolbarAction("orderedList")),
       dividerControl("insert-divider"),
-      btnControl("image", ImageIcon, "插入图片", () => runThesisToolbarAction("image")),
-      toolbarPicker("table", ICON_BUTTON_WIDTH, menuRow => <TableSizePicker menuRow={menuRow} onCloseAutoFocus={restoreFocus} onPick={(rows, cols) => afterEdit(() => runThesisToolbarAction("table", { rows, cols }))} />),
-      btnControl("math", Sigma, "插入公式", () => runThesisToolbarAction("displayMath")),
+      btnControl("resource", Library, "引入资源", () => runThesisToolbarAction("resource")),
       btnControl("citation", BookOpenText, "引用文献", () => runThesisToolbarAction("citation")),
       btnControl("reference", Tag, "引用图、表或章节", () => runThesisToolbarAction("reference")),
       btnControl("code", Braces, "插入代码块", () => runThesisToolbarAction("codeBlock")),
-      ...(state?.object && !state.inTable ? [btnControl("object", FilePenLine, "编辑题注", () => runThesisToolbarAction("object"))] : []),
-      ...(state?.inTable ? [{ id: "edit-table", width: DROPDOWN_TRIGGER_WIDTH, render: () => tableMenu("bar"), renderMenu: () => tableMenu("menu") }] : []),
+      ...(state?.object && !state.inTable ? [btnControl("object", FilePenLine, state.object.type === "resourceBlock" ? "在资源库中编辑" : "编辑题注", () => runThesisToolbarAction("object"))] : []),
     ];
   }, [state?.bold, state?.italic, state?.underline, state?.inTable, state?.object, handle]);
 

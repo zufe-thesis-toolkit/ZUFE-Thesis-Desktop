@@ -1,4 +1,4 @@
-import { plainText, walkDocument, type Project, type NodeJSON } from './model';
+import { resolveResourceBlock, plainText, walkDocument, type Project, type NodeJSON } from './model';
 
 export type TargetKind = 'heading' | 'image' | 'table' | 'mathBlock' | 'codeListing' | 'bibliography';
 export interface Target {
@@ -25,11 +25,13 @@ export function sectionAvailable(project: Project, kind: string, enabled: boolea
 export function buildRegistry(project: Project, anonymous = false): Target[] {
   const targets: Target[] = [];
   for (const section of project.sections) {
-    walkDocument(section.content, node => {
+    walkDocument(section.content, source => {
+      const node = source.type === 'resourceBlock' ? resolveResourceBlock(project, source) : source;
+      if (!node) return;
       const label = objectLabel(node);
       if (!label) return;
       targets.push({ id: String(node.attrs!.id), kind: node.type as TargetKind,
-        title: String(node.attrs?.caption || node.attrs?.alt || (node.type === 'mathBlock' ? node.attrs?.src : '') || plainText(node) || '未命名内容'),
+        title: String(node.attrs?.caption || node.attrs?.resourceName || node.attrs?.alt || (node.type === 'mathBlock' ? node.attrs?.src : '') || plainText(node) || '未命名内容'),
         label, sectionId: section.id, available: sectionAvailable(project, section.kind, section.enabled, anonymous) });
     });
   }

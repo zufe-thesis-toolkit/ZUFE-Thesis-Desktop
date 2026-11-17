@@ -11,6 +11,10 @@ import {
 	FolderOpen,
 	Heart,
 	Languages,
+	Library,
+	Image as ImageIcon,
+	Sigma,
+	Table as TableIcon,
 	List,
 	MoreHorizontal,
 	Paperclip,
@@ -51,7 +55,7 @@ import {
 	type OutlineHeading,
 	type OutlineSection,
 } from "./outline-model";
-import { requestThesisDialog, useThesisStore } from "./store";
+import { requestThesisDialog, requestThesisResource, useThesisStore } from "./store";
 import { openBibliographyDialog } from "./bibliography-selection";
 
 const sectionIcons: Record<SectionKind, LucideIcon> = {
@@ -96,6 +100,7 @@ export const ThesisOutline = memo(function ThesisOutline({
 	const handle = useThesisStore((state) => state.handle);
 	const [collapsed, setCollapsed] = useState(false);
 	const [referencesOpen, setReferencesOpen] = useState(true);
+	const [resourcesOpen, setResourcesOpen] = useState(true);
 	const [dropSection, setDropSection] = useState<string | null>(null);
 	const [folded, setFolded] = useState<Set<string>>(() => new Set());
 	const [renaming, setRenaming] = useState<Section | null>(null);
@@ -103,9 +108,11 @@ export const ThesisOutline = memo(function ThesisOutline({
 	const [name, setName] = useState("");
 	const list = useRef<HTMLDivElement>(null);
 	const referencesList = useRef<HTMLDivElement>(null);
+	const resourcesList = useRef<HTMLDivElement>(null);
 	const editorToFocusAfterAdd = useRef<typeof handle>(null);
 	useOverlayScrollbar(list);
 	useOverlayScrollbar(referencesList);
+	useOverlayScrollbar(resourcesList);
 	const outline = useMemo(
 		() => (session ? buildThesisOutline(session.project, compilation) : []),
 		[session, compilation],
@@ -137,10 +144,7 @@ export const ThesisOutline = memo(function ThesisOutline({
 		walkDocument(current.content, (node) => {
 			if (
 				[
-					"image",
-					"table",
-					"mathBlock",
-					"mathInline",
+					"resourceBlock",
 					"codeListing",
 					"reference",
 					"footnote",
@@ -578,21 +582,76 @@ export const ThesisOutline = memo(function ThesisOutline({
 						.map(renderSection)}
 				</div>
 			</SidebarSection>
+      <SidebarSection
+        id="document-resources"
+        title="资源库"
+        icon={<Library aria-hidden className="size-3.5" />}
+        count={project.resources.length}
+        open={resourcesOpen}
+        onOpenChange={setResourcesOpen}
+        className={resourcesOpen ? "max-h-[25%] shrink-0" : "shrink-0"}
+        contentClassName="flex min-h-0 flex-col pb-0"
+        actions={
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-6"
+            aria-label="管理资源库"
+            onClick={() => requestThesisResource()}
+          >
+            <SquarePen aria-hidden className="size-3.5" />
+          </Button>
+        }
+      >
+        <div ref={resourcesList} className="min-h-0 overflow-y-auto pb-2">
+          {project.resources.map((resource) => {
+            const Icon = { image: ImageIcon, table: TableIcon, equation: Sigma }[resource.kind];
+            return (
+              <TreeRow
+                key={resource.id}
+                depth={0}
+                onSelect={() => requestThesisResource(resource.id)}
+                ariaLabel={`编辑资源：${resource.name}`}
+                label={
+                  <>
+                    <Icon aria-hidden className={iconClass} />
+                    {resource.name}
+                  </>
+                }
+              />
+            );
+          })}
+          {!project.resources.length && (
+            <div className="space-y-2 px-3 py-3">
+              <p className="text-xs text-muted-foreground">在这里准备图片、表格和公式</p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full"
+                onClick={() => requestThesisResource()}
+              >
+                <Plus aria-hidden className="size-3.5" />
+                新建资源
+              </Button>
+            </div>
+          )}
+        </div>
+      </SidebarSection>
 			<SidebarSection
 				id="document-bibliography"
-				title="参考文献"
+				title="文献库"
 				icon={<BookOpenText aria-hidden className="size-3.5" />}
 				count={project.bibliography.length}
 				open={referencesOpen}
 				onOpenChange={setReferencesOpen}
-				className={referencesOpen ? "max-h-[40%] shrink-0" : "shrink-0"}
+				className={referencesOpen ? "max-h-[25%] shrink-0" : "shrink-0"}
 				contentClassName="flex min-h-0 flex-col pb-0"
 				actions={
 					<Button
 						variant="ghost"
 						size="icon"
 						className="size-6"
-						aria-label="管理参考文献"
+						aria-label="管理文献库"
 						onClick={() => openBibliographyDialog()}
 					>
 						<SquarePen aria-hidden className="size-3.5" />
@@ -616,7 +675,7 @@ export const ThesisOutline = memo(function ThesisOutline({
 					))}
 					{!project.bibliography.length && (
 						<div className="space-y-2 px-3 py-3">
-							<p className="text-xs text-muted-foreground">还没有参考文献</p>
+							<p className="text-xs text-muted-foreground">还没有文献</p>
 							<Button
 								variant="outline"
 								size="sm"
@@ -624,7 +683,7 @@ export const ThesisOutline = memo(function ThesisOutline({
 								onClick={() => openBibliographyDialog()}
 							>
 								<Plus aria-hidden className="size-3.5" />
-								添加参考文献
+								添加文献
 							</Button>
 						</div>
 					)}

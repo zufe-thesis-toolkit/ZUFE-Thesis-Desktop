@@ -104,7 +104,7 @@ import { createImageNodeView } from './imageview';
 import { SlashMenu, type SlashItem } from './slash';
 import { Search } from './search';
 import { Pagination } from './pagination';
-import { ThesisDocument, ThesisSection, BlockIdentity } from './workbench/extensions';
+import { ThesisDocument, ThesisSection, BlockIdentity, ResourceBlock } from './workbench/extensions';
 import { SectionStructure } from './workbench/section-structure';
 
 // Image node carries an extra `path` attribute: the Typst VFS path whose bytes
@@ -396,7 +396,7 @@ export interface EditorHooks {
 export function buildExtensions(slashItems: SlashItem[], thesis = false, options: { renderMath?: MathRenderer; onStructureRejected?: (message: string) => void } = {}) {
   return [
     Search,
-    ...(thesis ? [ThesisDocument, ThesisSection, BlockIdentity, SectionStructure.configure({ onReject: options.onStructureRejected })] : [Pagination]),
+    ...(thesis ? [ThesisDocument, ThesisSection, BlockIdentity, ResourceBlock, SectionStructure.configure({ onReject: options.onStructureRejected })] : [Pagination]),
     ...(!thesis ? [SlashMenu.configure({ items: slashItems })] : []),
     StarterKit.configure({
       ...(thesis ? { document: false as const, codeBlock: false as const } : {}),
@@ -410,14 +410,9 @@ export function buildExtensions(slashItems: SlashItem[], thesis = false, options
     TextStyle,
     Color,
     Highlight.configure({ multicolor: true }),
-    StyledTable.configure({ resizable: true }),
-    TableRow,
-    ThesisTableHeader,
-    ThesisTableCell,
-    TableColumnSync,
-    TypstImage.configure({ allowBase64: true }),
-    MathBlock.configure(options),
-    MathInline.configure(options),
+    ...(!thesis ? [StyledTable.configure({ resizable: true }), TableRow, ThesisTableHeader,
+      ThesisTableCell, TableColumnSync, TypstImage.configure({ allowBase64: true }),
+      MathBlock.configure(options), MathInline.configure(options)] : []),
     PageBreak,
     Footnote,
     Columns,

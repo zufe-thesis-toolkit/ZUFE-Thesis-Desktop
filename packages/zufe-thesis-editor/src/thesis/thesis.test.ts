@@ -5,7 +5,7 @@ describe('portable thesis data', () => {
   it('roundtrips project data and rejects unsupported or conflicting schema', () => {
     const project = createProject();
     expect(validateProject(JSON.parse(JSON.stringify(project)))).toEqual(project);
-    expect(() => validateProject({ ...project, schemaVersion: 2 })).toThrow('版本');
+    expect(() => validateProject({ ...project, schemaVersion: 1 })).toThrow('版本');
     expect(() => validateProject({ ...project, assets: { 'assets/../../secret': 'YQ==' } })).toThrow('资源');
     project.info.degree = 'master'; project.info.reportStyle = 2;
     expect(() => validateProject(project)).toThrow('仅支持');

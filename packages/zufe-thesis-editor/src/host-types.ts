@@ -1,10 +1,10 @@
 import type { Editor } from '@tiptap/core';
-import type { BibliographyEntry, Project, Section, SectionKind, Target, ThesisInfo } from './thesis';
+import type { BibliographyEntry, Project, Section, SectionKind, Target, ThesisInfo, ThesisResource } from './thesis';
 import type { Compilation } from './workbench/native';
 import type { MathRenderer } from './typst';
 
 export type ThesisEditorMode = 'continuous' | 'accurate';
-export type ThesisEditorRequest = 'image' | 'reference' | 'citation' | 'link' | 'object' | 'metadata';
+export type ThesisEditorRequest = 'resource' | 'reference' | 'citation' | 'link' | 'object' | 'metadata';
 export interface ThesisEditorState {
   canUndo: boolean; canRedo: boolean;
   bold: boolean; italic: boolean; underline: boolean; strike: boolean; code: boolean;
@@ -22,11 +22,11 @@ export type ThesisCommand =
   | { type: 'heading'; level: 1 | 2 | 3 }
   | { type: 'insertReference'; target: string; kind?: string }
   | { type: 'insertReference'; targets: string[] }
-  | { type: 'insertMath'; source?: string; block?: boolean }
+  | { type: 'insertResource'; resourceId: string }
+  | { type: 'upsertResource'; resource: ThesisResource; assets?: Record<string, string> }
+  | { type: 'deleteResource'; id: string }
   | { type: 'insertCode'; source?: string; language?: string; caption?: string }
   | { type: 'insertFootnote'; content?: string }
-  | { type: 'insertTable'; rows?: number; cols?: number; header?: boolean }
-  | { type: 'insertImage'; src: string; path: string; base64?: string; caption?: string; width?: number }
   | { type: 'updateInfo'; patch: Partial<ThesisInfo> }
   | { type: 'setBibliography'; entries: BibliographyEntry[] }
   | { type: 'updateObject'; id?: string; attrs: Record<string, unknown> }
@@ -61,7 +61,7 @@ export interface ThesisEditorHandle {
   getProject(): Project;
   getState(): ThesisEditorState;
   dispatch(command: ThesisCommand): boolean;
-  flush(): Project;
+  flush(options?: { snapshot?: boolean }): Project;
   setEditable(editable: boolean): void;
   setCompilation(compilation: Compilation | null): void;
   updateCompilation(compilation: Compilation | null): void;

@@ -13,8 +13,8 @@ export interface ThesisSession {
   documentPath: ".thesis/document.json";
   project: Project;
 }
-export type ThesisDialog = "metadata" | "bibliography" | "export" | "fonts";
-export type ThesisEditorRequest = "reference" | "citation" | "link" | "object" | "find";
+export type ThesisDialog = "metadata" | "bibliography" | "resources" | "export" | "fonts";
+export type ThesisEditorRequest = "reference" | "citation" | "resource" | "link" | "object" | "find";
 
 interface ThesisState {
   projectId: string | null;
@@ -33,6 +33,7 @@ interface ThesisState {
   editorState: ThesisEditorState | null;
   handle: ThesisEditorHandle | null;
   dialog: ThesisDialog | null;
+  resourceSelectionId: string | null;
   mode: "continuous" | "accurate";
   editorRequest: ThesisEditorRequest | null;
 }
@@ -41,7 +42,7 @@ const emptySession = {
   projectId: null, session: null, status: "idle" as const,
   dirty: false, saving: false, error: null, compilation: null,
   pdfBytes: null, pdfRevision: null, pdfLoading: false, compiling: false, compileError: null,
-  editorState: null, handle: null, dialog: null, mode: "accurate" as const, editorRequest: null,
+  editorState: null, handle: null, dialog: null, resourceSelectionId: null, mode: "accurate" as const, editorRequest: null,
 };
 export const useThesisStore = create<ThesisState>(() => ({ ...emptySession, generation: 0 }));
 
@@ -51,12 +52,14 @@ let pdfTimer: ReturnType<typeof setTimeout> | undefined;
 let pdfRequestSequence = 0;
 const writes = new Map<string, Promise<void>>();
 const compilations = new Map<number, { revision: number; promise: Promise<Compilation> }>();
+let compiledAssets: { generation: number; assets: Project["assets"] } | null = null;
 
 export function adoptThesisSession(session: ThesisSession): void {
   const project = validateProject(session.project);
   ++loadSequence;
   clearTimeout(saveTimer);
   cancelPdfPreview();
+  compiledAssets = null;
   useThesisStore.setState({
     ...emptySession, projectId: session.projectId, session: { ...session, project }, status: "ready",
     generation: useThesisStore.getState().generation + 1,
@@ -93,6 +96,7 @@ export async function closeThesisProject(): Promise<void> {
   if (sequence !== loadSequence) return;
   clearTimeout(saveTimer);
   cancelPdfPreview();
+  compiledAssets = null;
   useThesisStore.setState({ ...emptySession, generation: useThesisStore.getState().generation + 1 });
 }
 
@@ -221,18 +225,29 @@ export async function compileThesisProject(projectId = useThesisStore.getState()
   const work = (async () => {
     // The native compiler accepts complete files/assets. Persistence has its own
     // autosave and close barriers; typing must not wait for a disk save.
-    owner.handle?.flush();
+    const flushed = owner.handle?.flush({ snapshot: false });
     if (!ownsSession()) throw new Error("论文会话已切换，排版请求已取消。");
     const generationStarted = performance.now();
-    const snapshot = structuredClone(useThesisStore.getState().session!.project);
+    // The editor publishes immutable versions; retain that version instead of
+    // copying every image and resource before each keystroke can be compiled.
+    const snapshot = flushed ?? useThesisStore.getState().session!.project;
     requestedRevision = snapshot.revision;
     const generated = generateMappedProject(snapshot, { preview: true });
     const base = useThesisStore.getState().compilation;
     const invokeStarted = performance.now();
-    const response = await invoke<CompilationUpdate>("zufe_compile_project", {
+    const reuseAssets = compiledAssets?.generation === generation && compiledAssets.assets === snapshot.assets;
+    const request = (reuse: boolean) => invoke<CompilationUpdate>("zufe_compile_project", {
       projectId, revision: snapshot.revision, baseRevision: base?.revision ?? null, files: generated.files,
-      assets: snapshot.assets, anonymous: false,
+      ...(reuse ? {} : { assets: snapshot.assets }), reuseAssets: reuse, anonymous: false,
     });
+    let response: CompilationUpdate;
+    try { response = await request(reuseAssets); }
+    catch (error) {
+      // A restarted worker or changed font directory has no acknowledged asset
+      // cache. Retry once with the exact same immutable version and full assets.
+      if (!reuseAssets || !String(error).includes("ZUFE_ASSETS_REQUIRED") || !ownsSession()) throw error;
+      response = await request(false);
+    }
     const receivedAt = performance.now();
     if (!ownsSession()) throw new Error("论文会话已切换，排版结果已丢弃。");
     if (response.revision !== snapshot.revision) throw new Error("排版结果与请求版本不一致。");
@@ -244,6 +259,7 @@ export async function compileThesisProject(projectId = useThesisStore.getState()
       return previous;
     });
     const compilation: Compilation = { ...response, pages, sourceMap: generated.sourceMap, inputTiming: { generateMs: invokeStarted - generationStarted, invokeMs: receivedAt - invokeStarted, receivedAt } };
+    compiledAssets = { generation, assets: snapshot.assets };
     const latest = useThesisStore.getState();
     // The editor maps completed layouts through subsequent transactions. Deliver
     // useful pages during sustained input without changing the editable project.
@@ -258,6 +274,10 @@ export async function compileThesisProject(projectId = useThesisStore.getState()
   compilations.set(generation, entry);
   try { return await work; }
   catch (error) {
+    // The worker may have accepted new asset bytes before compilation failed.
+    // Undo can then restore the previous assets object: it must be uploaded
+    // again rather than reusing the worker's now different cache.
+    if (compiledAssets?.generation === generation) compiledAssets = null;
     if (ownsSession()) useThesisStore.setState({ compileError: String(error) });
     throw error;
   } finally {
@@ -272,6 +292,10 @@ export function setThesisEditor(handle: ThesisEditorHandle | null): void {
 export function requestThesisDialog(dialog: ThesisDialog): void {
   useThesisStore.getState().handle?.flush();
   useThesisStore.setState({ dialog });
+}
+export function requestThesisResource(id: string | null = null): void {
+  useThesisStore.getState().handle?.flush();
+  useThesisStore.setState({ dialog: "resources", resourceSelectionId: id, editorRequest: null });
 }
 export function closeThesisDialog(): void { useThesisStore.setState({ dialog: null }); }
 export function setThesisMode(mode: "continuous" | "accurate"): void {

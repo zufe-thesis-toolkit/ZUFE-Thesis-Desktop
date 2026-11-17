@@ -3,7 +3,7 @@ import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } f
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { createProject, normalizeDocument } from '../thesis/model';
+import { createProject, normalizeDocument, createResource } from '../thesis/model';
 import { generateMappedProject } from '../thesis/serialize';
 import { glyphCaret, hitGlyph, mapPageGlyphs } from './page-geometry';
 import type { GlyphLayout } from './layout-types';
@@ -12,14 +12,16 @@ const enabled = process.env.ZUFE_NATIVE_TEST === '1';
 const fixtures: string[] = [];
 afterAll(() => fixtures.forEach(path => rmSync(path, { recursive: true, force: true })));
 describe.skipIf(!enabled)('actual compiler to page input coordinates', () => {
-  it('joins repeated CJK, Latin, cover fields, marked text and table cells by identity, preserving line hits', () => {
+  it('joins repeated CJK, Latin, cover fields, marked text and atomic table placements by identity, preserving line hits', () => {
     const project = createProject();
     Object.assign(project.info, { title: '光标坐标验证', author: '测试作者', studentId: '202600001', supervisor: '指导教师', department: '学院', major: '金融学', dateCn: '2026年11月' });
+    const tableResource = { ...createResource('table'), name: '重复内容表格', caption: '重复内容', content: { type: 'table', attrs: { headerRows: 0 }, content: [{ type: 'tableRow', content: ['重复中文', '重复中文'].map(text => ({ type: 'tableCell', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] })) }] } };
+    project.resources.push(tableResource);
     const body = project.sections.find(section => section.kind === 'body')!;
     body.content = normalizeDocument({ type: 'doc', content: [
       { type: 'heading', attrs: { id: 'heading', level: 1 }, content: [{ type: 'text', text: '输入机制' }] },
       { type: 'paragraph', attrs: { id: 'paragraph' }, content: [{ type: 'text', text: '中文重复【页面编辑验收】中文 English repeated repeated。'.repeat(10) }, { type: 'text', text: '粗体中文', marks: [{ type: 'bold' }] }] },
-      { type: 'table', attrs: { id: 'table' }, content: [{ type: 'tableRow', content: ['重复中文', '重复中文'].map(text => ({ type: 'tableCell', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] })) }] },
+      { type: 'resourceBlock', attrs: { id: 'table', resourceId: tableResource.id } },
     ] });
     const generated = generateMappedProject(project);
     const root = mkdtempSync(join(tmpdir(), 'zufe-page-native-')); fixtures.push(root);
@@ -53,7 +55,8 @@ describe.skipIf(!enabled)('actual compiler to page input coordinates', () => {
     expect(chinese.length).toBeGreaterThan(10);
     expect(new Set(chinese.map(glyph => glyph.from)).size).toBe(chinese.length);
     const table = mapped.filter(glyph => glyph.blockId === 'table' && glyph.text === '重');
-    expect(table).toHaveLength(2); expect(table[0].from).not.toBe(table[1].from);
+    expect(table.length).toBeGreaterThanOrEqual(2); expect(new Set(table.map(glyph => glyph.from)).size).toBe(1);
+    expect(table.every(glyph => glyph.to - glyph.from === 1)).toBe(true);
     // Every visible plain character in the main paragraph must have a distinct,
     // addressable range; missing glyphs would make clicks drift after the gap.
     const sourceChars = generated.sourceMap.filter(entry => entry.blockId === 'paragraph');

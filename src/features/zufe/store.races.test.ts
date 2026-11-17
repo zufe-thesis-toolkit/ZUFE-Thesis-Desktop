@@ -23,6 +23,50 @@ beforeEach(() => {
 afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); });
 
 describe('thesis immutable snapshots and native IPC races', () => {
+  it('sends image bytes only when assets change, not on article typing', async () => {
+    const initial = createProject(); initial.assets['assets/photo.png'] = 'YWJj';
+    adopt('resources', initial);
+    native.invoke.mockImplementation((_command, args) => Promise.resolve(result(args.revision)));
+    await compileThesisProject('resources');
+    const project = useThesisStore.getState().session!.project;
+    updateThesisProject('resources', { ...project, revision: 1, info: { ...project.info, title: 'Typing' } });
+    await compileThesisProject('resources');
+    expect(native.invoke.mock.calls[0][1]).toMatchObject({ assets: initial.assets, reuseAssets: false });
+    expect(native.invoke.mock.calls[1][1]).toMatchObject({ reuseAssets: true });
+    expect(native.invoke.mock.calls[1][1]).not.toHaveProperty('assets');
+    updateThesisProject('resources', { ...project, revision: 2, assets: { 'assets/photo.png': 'ZGVm' } });
+    await compileThesisProject('resources');
+    expect(native.invoke.mock.calls[2][1]).toMatchObject({ reuseAssets: false, assets: { 'assets/photo.png': 'ZGVm' } });
+  });
+
+  it('resends the same version once when a restarted compiler needs its assets', async () => {
+    adopt('restart');
+    native.invoke.mockResolvedValueOnce(result(0));
+    await compileThesisProject('restart');
+    const project = useThesisStore.getState().session!.project;
+    updateThesisProject('restart', { ...project, revision: 1 });
+    native.invoke.mockRejectedValueOnce('ZUFE_ASSETS_REQUIRED: restarted').mockResolvedValueOnce(result(1));
+    await compileThesisProject('restart');
+    expect(native.invoke.mock.calls[1][1]).toMatchObject({ revision: 1, reuseAssets: true });
+    expect(native.invoke.mock.calls[2][1]).toMatchObject({ revision: 1, reuseAssets: false, assets: {} });
+    expect(native.invoke.mock.calls[1][1].files).toEqual(native.invoke.mock.calls[2][1].files);
+  });
+
+  it.each(['compile failure', 'invalid response'])('reuploads restored image bytes after %s', async (failure) => {
+    const initial = createProject(); initial.assets['assets/photo.png'] = 'YWJj';
+    adopt('undo-assets', initial);
+    native.invoke.mockResolvedValueOnce(result(0));
+    await compileThesisProject('undo-assets');
+    const original = useThesisStore.getState().session!.project;
+    updateThesisProject('undo-assets', { ...original, revision: 1, assets: { 'assets/photo.png': 'ZGVm' } });
+    if (failure === 'compile failure') native.invoke.mockRejectedValueOnce(new Error('invalid formula'));
+    else native.invoke.mockResolvedValueOnce({ ...result(1), baseRevision: 99, pages: [null] });
+    await expect(compileThesisProject('undo-assets')).rejects.toThrow();
+    updateThesisProject('undo-assets', { ...original, revision: 2 });
+    native.invoke.mockResolvedValueOnce(result(2));
+    await compileThesisProject('undo-assets');
+    expect(native.invoke.mock.calls[2][1]).toMatchObject({ reuseAssets: false, assets: { 'assets/photo.png': 'YWJj' } });
+  });
   it('publishes a completed mapped layout while keeping newer edits dirty and independent from autosave', async () => {
     const project = adopt('project'); project.assets['assets/a.png'] = 'AA==';
     updateThesisProject('project', { ...project, revision: 1, info: { ...project.info, title: '请求时题目' } });

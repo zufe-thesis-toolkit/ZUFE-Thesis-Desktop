@@ -2,7 +2,7 @@ import type { NodeJSON, Project } from './model';
 
 export interface SourceMapEntry { file: string; start: number; end: number; from: number; to: number; blockId: string }
 interface Location { from: number; to: number; blockId: string }
-const leaves = new Set(['image', 'reference', 'mathInline', 'mathBlock', 'footnote', 'horizontalRule', 'pageBreak', 'hardBreak']);
+const leaves = new Set(['resourceBlock', 'image', 'reference', 'mathInline', 'mathBlock', 'footnote', 'horizontalRule', 'pageBreak', 'hardBreak']);
 const order = ['abstract-cn', 'abstract-en', 'body', 'conclusion', 'appendix', 'acknowledgements'];
 export function jsonNodeSize(node: NodeJSON): number {
   return node.type === 'text' ? (node.text ?? '').length : leaves.has(node.type) ? 1 : 2 + (node.content ?? []).reduce((sum, child) => sum + jsonNodeSize(child), 0);

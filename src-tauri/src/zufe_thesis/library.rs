@@ -218,7 +218,8 @@ mod tests {
     fn thesis(root: &Path, name: &str) {
         fs::create_dir_all(root.join(".thesis")).unwrap();
         let document =
-            serde_json::to_vec(&json!({"schemaVersion":1,"info":{"title":name}})).unwrap();
+            serde_json::to_vec(&json!({"schemaVersion":2,"resources":[],"info":{"title":name}}))
+                .unwrap();
         fs::write(root.join(".thesis/document.json"), &document).unwrap();
         fs::write(
             root.join(".thesis/generated-hashes.json"),
@@ -266,7 +267,7 @@ mod tests {
         let paper = data.path().join("projects/current-paper");
         thesis(&paper, "创建标题");
         assert_eq!(list_at(data.path()).unwrap()[0].name, "创建标题");
-        fs::write(paper.join(".thesis/document.json"), serde_json::to_vec(&json!({"schemaVersion":1,"info":{"title":" 新标题 ","degree":"master","reportStyle":0}})).unwrap()).unwrap();
+        fs::write(paper.join(".thesis/document.json"), serde_json::to_vec(&json!({"schemaVersion":2,"resources":[],"info":{"title":" 新标题 ","degree":"master","reportStyle":0}})).unwrap()).unwrap();
         assert_eq!(list_at(data.path()).unwrap()[0].name, "新标题");
         for (degree, style, expected) in [
             ("bachelor", 0, "本科毕业论文"),

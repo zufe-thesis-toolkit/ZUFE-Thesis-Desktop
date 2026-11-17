@@ -2,7 +2,7 @@
 import { act, fireEvent, render, screen, cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mountThesisEditor, type ThesisEditorHandle } from "@zufe/thesis-editor";
-import { createProject, normalizeDocument } from "@zufe/thesis-editor/model";
+import { createProject, createResource, normalizeDocument } from "@zufe/thesis-editor/model";
 import { TypstToolbar } from "@/components/editor/TypstToolbar";
 import { ThesisEditorDialog } from "./ThesisEditorDialog";
 import { ThesisOutline } from "./ThesisOutline";
@@ -48,25 +48,45 @@ describe("retained Oleafly toolbar with the real thesis editor", () => {
     expect(screen.getByRole("toolbar")).not.toHaveTextContent(/AI|源码|终端|下载|协作/);
   });
 
-  it("inserts a sized table and edits rows using the contextual table menu", () => {
-    render(<TypstToolbar />);
-    fireEvent.click(screen.getByLabelText("插入表格")); fireEvent.click(screen.getByLabelText("3 行 4 列"));
-    let table = handle.editor.state.selection.$from.node(2);
-    expect(table.type.name).toBe("table"); expect(table.childCount).toBe(3); expect(table.firstChild?.childCount).toBe(4);
-    fireEvent.click(screen.getByLabelText("编辑表格")); fireEvent.click(screen.getByText("在下方插入行"));
-    table = handle.editor.state.selection.$from.node(2); expect(table.childCount).toBe(4);
-    fireEvent.click(screen.getByLabelText("编辑表格")); fireEvent.click(screen.getByText("删除当前行"));
-    expect(handle.editor.state.selection.$from.node(2).childCount).toBe(3);
+  it("introduces a prepared library resource without exposing object creation in the article", () => {
+    const resource = { ...createResource("table"), name: "调查结果", caption: "各项指标" };
+    act(() => {
+      handle.dispatch({ type: "upsertResource", resource });
+    });
+    render(
+      <>
+        <TypstToolbar />
+        <ThesisEditorDialog />
+      </>,
+    );
+    expect(screen.queryByLabelText("插入图片")).toBeNull();
+    expect(screen.queryByLabelText("插入表格")).toBeNull();
+    expect(screen.queryByLabelText("插入公式")).toBeNull();
+    fireEvent.click(screen.getByLabelText("引入资源"));
+    fireEvent.click(screen.getByRole("button", { name: "引入资源：调查结果" }));
+    const placements: string[] = [];
+    handle.editor.state.doc.descendants((node) => {
+      if (node.type.name === "resourceBlock") placements.push(node.attrs.resourceId);
+    });
+    expect(placements).toEqual([resource.id]);
+    expect(handle.getProject().resources).toHaveLength(1);
+    expect(useThesisStore.getState().editorRequest).toBeNull();
   });
 
-  it("keeps the table picker usable inside a narrow toolbar overflow", () => {
+  it("keeps library insertion available inside a narrow toolbar overflow", () => {
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(90);
-    render(<TypstToolbar />);
+    render(
+      <>
+        <TypstToolbar />
+        <ThesisEditorDialog />
+      </>,
+    );
     fireEvent.click(screen.getByLabelText("更多编辑工具"));
-    fireEvent.click(screen.getByLabelText("插入表格"));
-    fireEvent.click(screen.getByLabelText("2 行 3 列"));
-    const table = handle.editor.state.selection.$from.node(2);
-    expect(table.type.name).toBe("table"); expect(table.childCount).toBe(2); expect(table.firstChild?.childCount).toBe(3);
+    fireEvent.click(screen.getByRole("menuitem", { name: "引入资源" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("资源库还是空的");
+    fireEvent.click(screen.getByRole("button", { name: "管理资源库" }));
+    expect(useThesisStore.getState().dialog).toBe("resources");
+    expect(useThesisStore.getState().editorRequest).toBeNull();
   });
 
   it.each(["body", "appendix"] as const)("keeps keyboard focus in a newly added %s after the Add menu finishes closing", kind => {

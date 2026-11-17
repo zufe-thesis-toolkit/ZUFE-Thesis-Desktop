@@ -218,6 +218,7 @@ pub async fn zufe_record_input_latency(
 }
 
 #[tauri::command]
+#[allow(clippy::too_many_arguments)] // Named IPC fields include Tauri's injected app handle.
 pub async fn zufe_compile_project(
     app: tauri::AppHandle,
     project_id: String,
@@ -226,6 +227,7 @@ pub async fn zufe_compile_project(
     files: HashMap<String, String>,
     anonymous: Option<bool>,
     assets: Option<Value>,
+    reuse_assets: Option<bool>,
 ) -> Result<compiler::CompilationUpdate, String> {
     if anonymous.unwrap_or(false) {
         return Err("正常预览始终使用实名稿；匿名仅用于导出".into());
@@ -254,6 +256,9 @@ pub async fn zufe_compile_project(
             .get_mut(&project_id)
             .is_some_and(|worker| worker.usable(&binary));
         if !usable {
+            if reuse_assets.unwrap_or(false) {
+                return Err("ZUFE_ASSETS_REQUIRED: 排版服务需要重新接收资源".into());
+            }
             let _worktree = crate::worktree_lock::ProjectWorktreeLock::shared(&project_id)?;
             let template = compiler::template_path(&resources)?;
             // Bound retained font/document caches. The UI edits one paper at a time.
@@ -268,7 +273,13 @@ pub async fn zufe_compile_project(
         let result = workers
             .get_mut(&project_id)
             .ok_or("排版服务未就绪")?
-            .compile_update(revision, base_revision, &files, assets.as_ref())?;
+            .compile_update(
+                revision,
+                base_revision,
+                &files,
+                assets.as_ref(),
+                reuse_assets.unwrap_or(false),
+            )?;
         if state
             .latest
             .lock()

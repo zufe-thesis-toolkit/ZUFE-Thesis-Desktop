@@ -23,7 +23,7 @@ describe('mounted thesis editor public contract', () => {
     expect(container.querySelectorAll('.zufe-thesis-editor')).toHaveLength(1);
     expect(handle.dispatch({ type: 'updateInfo', patch: { title: '事务中的论文题目' } })).toBe(true);
     const changed = handle.getProject();
-    expect(changed).toMatchObject({ id: project.id, schemaVersion: 1, revision: project.revision + 1, assets: project.assets });
+    expect(changed).toMatchObject({ id: project.id, schemaVersion: 2, revision: project.revision + 1, assets: project.assets });
     expect(changed.info.title).toBe('事务中的论文题目');
     expect(onChange).toHaveBeenCalledTimes(1); expect(handle.getState().canUndo).toBe(true);
     expect(handle.dispatch({ type: 'undo' })).toBe(true);
@@ -32,16 +32,18 @@ describe('mounted thesis editor public contract', () => {
     changed.info.author = '外部修改副本';
     expect(handle.getProject().info.author).toBe(project.info.author);
   });
-  it('flushes the real formula NodeView into the snapshot before save and preserves labels', () => {
+  it('keeps formula content in the resource library and renders atomic placements', () => {
     const project = createProject();
-    project.sections[2].content = normalizeDocument({ type: 'doc', content: [{ type: 'mathBlock', attrs: { id: 'equation', src: 'x', label: 'eq-user' } }] });
+    project.resources = [{ id: 'formula', kind: 'equation', name: '平方', caption: '', note: '', content: { type: 'mathBlock', attrs: { src: 'x' } } }];
+    project.sections[2].content = normalizeDocument({ type: 'doc', content: [{ type: 'resourceBlock', attrs: { id: 'equation', resourceId: 'formula' } }] });
     const { handle, container } = mount(project);
-    const field = container.querySelector<HTMLTextAreaElement>('.math-src textarea')!;
-    field.focus(); field.value = 'x^2'; field.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(container.querySelector('.math-src textarea')).toBeNull();
+    expect(handle.dispatch({ type: 'upsertResource', resource: { ...project.resources[0], content: { type: 'mathBlock', attrs: { src: 'x^2' } } } })).toBe(true);
     const saved = handle.flush();
-    expect(findNode(saved, 'equation').attrs).toMatchObject({ src: 'x^2', id: 'equation', label: 'eq-user' });
-    expect(saved.id).toBe(project.id);
+    expect(findNode(saved, 'equation').attrs).toMatchObject({ id: 'equation', resourceId: 'formula' });
     expect(Object.values(generateProject(saved)).join('\n')).toContain('x^2');
+    expect(handle.dispatch({ type: 'undo' })).toBe(true);
+    expect(handle.getProject().resources[0].content.attrs?.src).toBe('x');
   });
   it('flushes the owning editor popover and does not mix two editor projects', () => {
     const project = createProject(); project.sections[2].content = normalizeDocument({ type: 'doc', content: [{ type: 'paragraph', attrs: { id: 'paragraph' }, content: [{ type: 'footnote', attrs: { id: 'note', content: 'original' } }] }] });

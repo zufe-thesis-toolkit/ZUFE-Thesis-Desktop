@@ -30,11 +30,31 @@ export function preservesSectionStructure(before: PMNode, after: PMNode): boolea
 }
 
 export function createSectionStructurePlugin(onReject?: (message: string) => void): Plugin {
+  let previousResources: unknown;
+  let resources = new Set<string>();
+  let checked = new WeakMap<PMNode, boolean>();
+  function validResources(node: PMNode): boolean {
+    const cached = checked.get(node);
+    if (cached !== undefined) return cached;
+    let valid = node.type.name !== 'resourceBlock' || resources.has(String(node.attrs.resourceId));
+    node.forEach(child => { if (valid && !validResources(child)) valid = false; });
+    checked.set(node, valid);
+    return valid;
+  }
   return new Plugin({
     filterTransaction(transaction, state) {
-      if (!transaction.docChanged || preservesSectionStructure(state.doc, transaction.doc)) return true;
-      onReject?.(SECTION_STRUCTURE_MESSAGE);
-      return false;
+      if (!transaction.docChanged) return true;
+      if (!preservesSectionStructure(state.doc, transaction.doc)) { onReject?.(SECTION_STRUCTURE_MESSAGE); return false; }
+      if (transaction.doc.attrs.resources !== previousResources) {
+        previousResources = transaction.doc.attrs.resources;
+        resources = new Set((previousResources as { id: string }[] ?? []).map(resource => resource.id));
+        checked = new WeakMap();
+      }
+      // ProseMirror nodes are immutable. Ordinary typing only rechecks changed
+      // branches, keeping library integrity checks out of the whole-paper path.
+      const valid = validResources(transaction.doc);
+      if (!valid) onReject?.('该资源不在当前论文的资源库中，请先导入资源库');
+      return valid;
     },
   });
 }
