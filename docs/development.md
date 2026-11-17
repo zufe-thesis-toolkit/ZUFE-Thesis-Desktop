@@ -36,7 +36,7 @@ ZUFE_DATA_DIR="/绝对路径/独立测试数据" pnpm tauri dev
 
 字体配置和项目同属 `ZUFE_DATA_DIR`，开发测试不会写入安装版配置。没有旧目录发现、版本迁移或旧配置变量回退。外部目录导入保留原文件位置，要求当前格式的论文 JSON 和生成文件校验记录。
 
-用户在「设置 → 保存与字体」选择本地字体目录。编译字体查找优先级为：项目 `.zufe/fonts/`、设置所选目录、开发用 `ZUFE_FONT_PATH`、系统字体目录。编辑器只加载所需常规字形，用局部 `ZUFE ` 字体别名，不修改应用界面或安装系统字体。
+用户在「设置 → 保存与字体」选择本地字体目录。编译字体查找优先级为：项目 `.zufe/fonts/`、设置所选目录、开发用 `ZUFE_FONT_PATH`、系统字体目录。编辑器按编译器的字体优先级加载所需常规、粗体、斜体及粗斜体字面，用局部 `ZUFE ` 字体别名，不修改应用界面或安装系统字体。
 
 完整模板字体族：`Times New Roman`、`SimSun`、`SimHei`、`KaiTi`、`FangSong`、`LiSu`、`ZUFE Native Math`、`Latin Modern Math`、`Latin Modern Mono 9`、`Latin Modern Mono 12`。缺少字体会影响排版验收；字体必须由本机具备使用权限的来源提供，不进入仓库或安装包。
 

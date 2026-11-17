@@ -38,8 +38,7 @@ export function buildRegistry(project: Project, anonymous = false): Target[] {
   project.bibliography.forEach(entry => targets.push({ id: entry.id, kind: 'bibliography', label: entry.key, title: entry.fields.title || entry.key, available: true }));
   return targets;
 }
-export function findBrokenReferences(project: Project, anonymous = false): BrokenReference[] {
-  const targets = buildRegistry(project, anonymous);
+export function findBrokenReferences(project: Project, anonymous = false, targets: readonly Target[] = buildRegistry(project, anonymous)): BrokenReference[] {
   const index = new Map<string, Target>();
   targets.forEach(target => { index.set(target.id, target); index.set(target.label, target); });
   const broken: BrokenReference[] = [];

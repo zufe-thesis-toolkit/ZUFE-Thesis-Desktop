@@ -2,11 +2,9 @@ import { useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import {
 	PAPER_TYPES,
-	serializeBibTeX,
 	generateProject,
 	findBrokenReferences,
 	type ThesisInfo,
-	type BibliographyEntry,
 } from "@zufe/thesis-editor/model";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,8 +27,8 @@ import {
 import { pickSavePath } from "./native-dialog";
 import { ThesisFontSettings } from "./ThesisSettings";
 import { ThesisDateField } from "./ThesisDateField";
-import { BibliographyManager } from "./BibliographyManager";
 import { ThesisResources } from "./ThesisResources";
+import { ThesisAbstracts } from "./ThesisAbstracts";
 import { toast } from "sonner";
 import {
 	useThesisStore,
@@ -43,7 +41,8 @@ export function ThesisDialogs() {
 	const dialog = useThesisStore((s) => s.dialog);
 	const session = useThesisStore((s) => s.session);
 	if (!dialog || !session) return null;
-	if (dialog === "resources") return <ThesisResources key={session.projectId} />;
+	if (dialog === "abstract") return <ThesisAbstracts key={session.projectId} />;
+	if (dialog === "resources" || dialog === "bibliography") return <ThesisResources key={session.projectId} />;
 	return (
 		<ThesisDialogContent key={`${session.projectId}:${dialog}`} kind={dialog} />
 	);
@@ -61,26 +60,21 @@ const INFO_FIELDS = [
 ] as const;
 function ThesisDialogContent({
 	kind,
-}: Readonly<{ kind: "metadata" | "bibliography" | "export" | "fonts" }>) {
+}: Readonly<{ kind: "metadata" | "export" | "fonts" }>) {
 	const session = useThesisStore.getState().session!;
 	const [info, setInfo] = useState<ThesisInfo>(() =>
 		structuredClone(session.project.info),
-	);
-	const [entries, setEntries] = useState<BibliographyEntry[]>(() =>
-		structuredClone(session.project.bibliography),
 	);
 	const [anonymous, setAnonymous] = useState(false);
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const titles = {
-		metadata: "论文信息",
-		bibliography: "文献库",
+		metadata: "论文封面信息",
 		export: "导出论文",
 		fonts: "论文字体",
 	};
 	const descriptions = {
-		metadata: "填写封面与摘要信息，排版由论文模板统一处理。",
-		bibliography: "管理文献后，可在正文输入 @ 或使用工具栏插入引用。",
+		metadata: "填写封面信息，排版由论文模板统一处理。",
 		export: "导出当前论文的 PDF。匿名模式仅影响本次导出的文件。",
 		fonts: "检查学校模板需要的字体，也可以指定本机字体文件夹。",
 	};
@@ -107,12 +101,6 @@ function ThesisDialogContent({
 			!state.handle.dispatch({ type: "updateInfo", patch: info })
 		)
 			throw new Error("论文信息未能应用，请检查填写内容。");
-		if (kind === "bibliography") {
-			const value = entries;
-			serializeBibTeX(value);
-			if (!state.handle.dispatch({ type: "setBibliography", entries: value }))
-				throw new Error("文献库未能应用，请检查文献信息。");
-		}
 		await saveThesisProject(session.projectId);
 		const current = useThesisStore.getState();
 		if (current.projectId !== session.projectId || current.handle !== state.handle || current.generation !== state.generation) return;
@@ -161,14 +149,14 @@ function ThesisDialogContent({
 					if (
 						(event.metaKey || event.ctrlKey) &&
 						event.key.toLowerCase() === "s" &&
-						(kind === "metadata" || kind === "bibliography")
+						kind === "metadata"
 					) {
 						event.preventDefault();
 						event.stopPropagation();
 						void run(apply);
 					}
 				}}
-				className={`flex max-h-[min(46rem,90dvh)] flex-col gap-0 overflow-hidden p-0 ${kind === "bibliography" ? "max-w-4xl" : "max-w-2xl"}`}
+				className="flex max-h-[min(46rem,90dvh)] max-w-2xl flex-col gap-0 overflow-hidden p-0"
 			>
 				<DialogHeader className="shrink-0 border-b px-5 py-4 pr-12">
 					<DialogTitle className="text-sm leading-tight">
@@ -256,38 +244,8 @@ function ThesisDialogContent({
 										</label>
 									</>
 								)}
-								<label className="col-span-2 grid gap-2 text-sm">
-									中文关键词（用分号分隔）
-									<Input
-										value={info.keywordsCn.join("；")}
-										onChange={(event) =>
-											patch({ keywordsCn: event.target.value.split(/[;；]/) })
-										}
-									/>
-								</label>
-								<label className="col-span-2 grid gap-2 text-sm">
-									英文关键词（用分号分隔）
-									<Input
-										value={info.keywordsEn.join("; ")}
-										onChange={(event) =>
-											patch({
-												keywordsEn: event.target.value
-													.split(/[;；]/)
-													.map((value) => value.trimStart()),
-											})
-										}
-									/>
-								</label>
+
 							</div>
-						)}
-						{kind === "bibliography" && (
-							<BibliographyManager
-								projectId={session.projectId}
-								entries={entries}
-								onChange={setEntries}
-								busy={busy}
-								run={run}
-							/>
 						)}
 						{kind === "export" && (
 							<div className="space-y-4">

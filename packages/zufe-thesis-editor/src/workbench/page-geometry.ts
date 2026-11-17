@@ -89,8 +89,8 @@ export function selectionRects(glyphs: readonly PageGlyph[], from: number, to: n
   return rects;
 }
 
-export function verticalGlyphPosition(glyphs: readonly PagePosition[], position: number, direction: -1 | 1, preferredX?: number): number | null {
-  const caret = glyphCaret(glyphs, position);
+export function verticalGlyphPosition(glyphs: readonly PagePosition[], position: number, direction: -1 | 1, preferredX?: number, affinity: -1 | 1 = 1): number | null {
+  const caret = glyphCaret(glyphs, position, affinity);
   if (!caret) return null;
   const baseline = caret.y + (caret.baselineOffset ?? caret.height * .8);
   const rowBaseline = (glyph: PagePosition) => glyph.baselineY ?? glyph.y + glyph.height * .8;
@@ -104,8 +104,8 @@ export function verticalGlyphPosition(glyphs: readonly PagePosition[], position:
   return hit?.position ?? null;
 }
 
-export function lineEdgePosition(glyphs: readonly PagePosition[], position: number, edge: 'start' | 'end'): number | null {
-  const caret = glyphCaret(glyphs, position);
+export function lineEdgePosition(glyphs: readonly PagePosition[], position: number, edge: 'start' | 'end', affinity: -1 | 1 = 1): number | null {
+  const caret = glyphCaret(glyphs, position, affinity);
   if (!caret) return null;
   const baseline = caret.y + (caret.baselineOffset ?? caret.height * .8);
   const row = glyphs.filter(glyph => glyph.page === caret.page && Math.abs((glyph.baselineY ?? glyph.y + glyph.height * .8) - baseline) < .75);

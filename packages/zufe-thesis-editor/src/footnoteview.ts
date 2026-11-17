@@ -78,15 +78,27 @@ export function createFootnoteView({ node, editor, getPos }: NodeViewProps) {
     ta.addEventListener('blur', commit, { signal: popEvents.signal });
     ta.addEventListener('zufe:commit-pending', commit, { signal: popEvents.signal });
     ta.addEventListener('keydown', (e) => {
+      if (e.isComposing) { e.stopPropagation(); return; }
       if (isSaveShortcut(e)) { commit(); return; } // let the app's Ctrl/Cmd+S see the latest text
       e.stopPropagation();
       if (e.key === 'Escape') close();
     }, { signal: popEvents.signal });
     pop.append(label, ta);
-    document.body.appendChild(pop);
+    const dialog = editor.view.dom.closest<HTMLElement>('[role="dialog"]');
+    (dialog ?? document.body).appendChild(pop);
     const r = dom.getBoundingClientRect();
-    pop.style.left = `${Math.min(r.left, window.innerWidth - 300)}px`;
-    pop.style.top = `${r.bottom + 5}px`;
+    if (dialog) {
+      // A dialog owns focus and can establish a transformed containing block.
+      // Keep the node-view editor inside it and position in its own coordinates.
+      const bounds = dialog.getBoundingClientRect();
+      pop.style.position = 'absolute';
+      pop.style.left = `${Math.max(8, Math.min(r.left - bounds.left, bounds.width - 300))}px`;
+      const below = r.bottom - bounds.top + 5;
+      pop.style.top = `${Math.max(8, below + pop.offsetHeight < bounds.height ? below : r.top - bounds.top - pop.offsetHeight - 5)}px`;
+    } else {
+      pop.style.left = `${Math.min(r.left, window.innerWidth - 300)}px`;
+      pop.style.top = `${r.bottom + 5}px`;
+    }
     document.addEventListener('mousedown', onDocDown, true);
     ta.focus();
   };

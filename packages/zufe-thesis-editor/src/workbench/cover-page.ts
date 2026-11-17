@@ -78,8 +78,8 @@ export function createCoverPage(options: CoverPageOptions): CoverPage {
     const point = glyphCaret(fieldGlyphs, Math.min(head, renderedEnd), head === input.value.length ? -1 : 1);
     // Empty metadata has no glyph. Use its own template insertion point rather
     // than borrowing a nearby field or abstract paragraph's coordinates.
-    const x = point?.x ?? current.caretX ?? current.x + (isKeywordField(current.field) ? 0 : current.width / 2);
-    const height = point?.height ?? (isKeywordField(current.field) ? current.height : 16);
+    const x = point?.x ?? current.caretX ?? current.x + current.width / 2;
+    const height = point?.height ?? 16;
     const y = point?.y ?? current.y + Math.max(0, (current.height - height) / 2);
     if (from === to) addMark(current.page, x, y, 0, height, true);
     if (composition?.text) {
@@ -100,17 +100,6 @@ export function createCoverPage(options: CoverPageOptions): CoverPage {
   }
   function flush(): void {
     if (!current || current.field.input !== 'text' || composing || destroyed || input.value === committed) return;
-    if (isKeywordField(current.field)) {
-      const field = current.field;
-      const normalize = (value: string) => coverFieldValue({ ...options.getInfo(), ...coverFieldPatch(field, value) }, field);
-      const value = normalize(input.value);
-      if (value !== input.value) {
-        const start = normalize(input.value.slice(0, input.selectionStart ?? 0)).length;
-        const end = normalize(input.value.slice(0, input.selectionEnd ?? 0)).length;
-        const direction = input.selectionDirection;
-        input.value = value; input.setSelectionRange(start, end, direction ?? undefined);
-      }
-    }
     committed = input.value;
     options.onChange(coverFieldPatch(current.field, committed));
   }
@@ -188,9 +177,6 @@ export function createCoverPage(options: CoverPageOptions): CoverPage {
     if (options.onHistory && (event.metaKey || event.ctrlKey) && ['z', 'y'].includes(event.key.toLowerCase())) {
       event.preventDefault(); event.stopPropagation(); history(event.shiftKey || event.key.toLowerCase() === 'y'); return;
     }
-    if (event.key === 'Enter' && current && isKeywordField(current.field)) {
-      event.preventDefault(); event.stopPropagation(); flush(); return;
-    }
     if (event.key === 'Enter' || event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); deactivate(); }
   }, { signal: events.signal });
   input.addEventListener('keyup', paint, { signal: events.signal });
@@ -225,72 +211,32 @@ export function createCoverPage(options: CoverPageOptions): CoverPage {
       if (destroyed) return;
       pages = value.pages; scale = value.scale > 0 ? value.scale : 1;
       fonts = value.compilation.layout?.fonts ?? [];
-      // Fixed fields use explicit template identities, including an otherwise
-      // empty keyword list whose only visible character is its separator.
+      // Cover fields use explicit template identities; abstract keywords are
+      // displayed by Typst and edited only in the dedicated abstract window.
       glyphs = (value.compilation.layout?.pages ?? []).flatMap(page => page.glyphs.flatMap(glyph =>
         glyph.field && coverFieldFromAnchor(`field:${glyph.field.id}`)
           ? [{ ...glyph, page: page.number, from: glyph.field.from, to: glyph.field.to, blockId: `field:${glyph.field.id}` }] : []));
       const anchors = value.compilation.mappings.length ? value.compilation.mappings : value.compilation.layout?.anchors ?? [];
       regions = [];
       for (const anchor of anchors) {
-        const field = coverFieldFromAnchor(String(anchor['zufe-editor'] ?? '')); if (!field || anchor.role === 'end') continue;
-        if (isKeywordField(field) && anchor.role === 'caret') {
-          const page = Number(anchor.page), x = Number(anchor.x), y = Number(anchor.y), height = Number(anchor.height);
-          if ([x, y, height].every(Number.isFinite) && height > 0 && Number.isInteger(page) && pageElement(page)) {
-            const pageWidth = value.compilation.layout?.pages.find(item => item.number === page)?.width ?? 595.28;
-            regions.push({ field, page, x, y, width: Math.max(24, pageWidth - 70.866 - x), height, caretX: x,
-              fontSize: Number(anchor.fontSize) || height, fontFamily: typeof anchor.fontFamily === 'string' ? anchor.fontFamily : undefined,
-              baselineOffset: Number.isFinite(Number(anchor.baselineOffset)) ? Number(anchor.baselineOffset) : undefined });
-          }
-          continue;
-        }
+        const field = coverFieldFromAnchor(String(anchor['zufe-editor'] ?? '')); if (!field || isKeywordField(field) || anchor.role === 'end') continue;
         const end = anchors.find(item => item['zufe-editor'] === anchor['zufe-editor'] && item.role === 'end' && item.page === anchor.page);
         const page = Number(anchor.page), x = Number(anchor.x), y = Number(anchor.y);
         const width = Number(end?.x) - x, height = Number(end?.y) - y;
         if (![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0 || !Number.isInteger(page) || !pageElement(page)) continue;
         regions.push({ field, page, x, y, width, height });
       }
-      // Keyword values can wrap. Each actual compiler row is an input target;
-      // fixed “关键词：” / “Key words:” prefixes never intercept body editing.
-      for (const id of ['keywords-cn', 'keywords-en']) {
-        const field = coverFieldFromAnchor(`field:${id}`)!;
-        const fieldGlyphs = glyphs.filter(glyph => glyph.blockId === `field:${id}`);
-        const rows: FieldRegion[] = [];
-        for (const glyph of fieldGlyphs) {
-          const row = rows.find(item => item.page === glyph.page && Math.abs(item.y - glyph.y) < 2);
-          if (row) {
-            const right = Math.max(row.x + row.width, glyph.x + glyph.width);
-            row.x = Math.min(row.x, glyph.x); row.width = right - row.x; row.height = Math.max(row.height, glyph.height);
-          } else rows.push({ field, page: glyph.page, x: glyph.x, y: glyph.y, width: glyph.width, height: glyph.height });
-        }
-        for (const row of rows) {
-          const pageWidth = value.compilation.layout?.pages.find(item => item.number === row.page)?.width ?? 595.28;
-          row.width = Math.max(row.width, pageWidth - 70.866 - row.x);
-          regions.push(row);
-        }
-        // The label can focus its value, but its glyphs never enter the input
-        // selection or the abstract's editable text range.
-        for (const page of value.compilation.layout?.pages ?? []) {
-          const label = page.glyphs.filter(glyph => glyph.field?.id === `${id}-label`);
-          if (!label.length) continue;
-          const first = regions.find(region => region.field.id === id && region.page === page.number);
-          if (!first) continue;
-          const right = first.x + first.width;
-          first.x = Math.min(first.x, ...label.map(glyph => glyph.x)); first.width = right - first.x;
-        }
-      }
       for (const overlay of overlays.splice(0)) overlay.remove();
       for (const region of regions) {
         const overlay = document.createElement('button'); overlay.type = 'button'; overlay.className = 'zufe-cover-field'; overlay.dataset.coverField = region.field.id;
         overlay.setAttribute('aria-label', region.field.input === 'date' ? '选择提交日期' : `编辑${region.field.label}`);
-        overlay.title = region.field.input === 'date' ? '选择提交日期' : `${isKeywordField(region.field) ? '填写' : '双击填写'}${region.field.label}`;
+        overlay.title = region.field.input === 'date' ? '选择提交日期' : `填写${region.field.label}`;
         overlay.style.cssText = `position:absolute;z-index:5;left:${region.x * scale}px;top:${region.y * scale}px;width:${region.width * scale}px;height:${region.height * scale}px;padding:0;margin:0;border:0;outline:0;background:transparent;box-shadow:none;cursor:${region.field.input === 'date' ? 'pointer' : 'text'};`;
         overlay.addEventListener('pointerdown', event => {
           event.preventDefault(); event.stopPropagation();
           if (region.field.input === 'date') { activateRegion(region); return; }
           if (current?.field.id !== region.field.id || current?.page !== region.page) {
-            if (isKeywordField(region.field)) activateRegion(region, fieldPosition(region, event));
-            else return;
+            activateRegion(region, fieldPosition(region, event));
           }
           const head = Math.max(0, Math.min(input.value.length, fieldPosition(region, event)));
           dragAnchor = event.shiftKey ? (input.selectionDirection === 'backward' ? input.selectionEnd : input.selectionStart) ?? head : head;

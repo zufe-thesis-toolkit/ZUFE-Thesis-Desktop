@@ -189,6 +189,8 @@ pub async fn zufe_record_input_latency(
                 "nativeCompileMs",
                 "nativeReadMs",
                 "nativeWorkerMs",
+                "localFeedback",
+                "paragraphReflow",
             ] {
                 if let Some(value) = timings
                     .get(key)

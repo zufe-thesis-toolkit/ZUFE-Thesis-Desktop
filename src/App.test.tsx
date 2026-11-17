@@ -53,7 +53,7 @@ function openResourceDraft() {
   const handle = mountThesisEditor(mount, { project: session.project, onChange: project => updateThesisProject("paper", project), renderMath: async () => "<svg></svg>" });
   resourceHandles.push(handle); useThesisStore.setState({ handle });
   render(<App />);
-  fireEvent.click(screen.getByRole("button", { name: "管理资源库" }));
+  fireEvent.click(screen.getByRole("button", { name: "资源与文献" }));
   fireEvent.pointerDown(screen.getByRole("button", { name: "新建资源" }), { button: 0, ctrlKey: false, pointerType: "mouse" });
   fireEvent.click(screen.getByRole("menuitem", { name: "新建表格" }));
   fireEvent.change(screen.getByRole("textbox", { name: "资源名称" }), { target: { value: "退出前的资源" } });
@@ -149,6 +149,28 @@ describe("minimal thesis desktop application flows", () => {
     expect(preventDefault).toHaveBeenCalledTimes(2);
     expect(native.destroy).toHaveBeenCalledOnce();
     expect(handle.getProject().resources).toHaveLength(0);
+  });
+
+  it("keeps resource and bibliography drafts across library tabs and confirms both before native quit", async () => {
+    const handle = openResourceDraft();
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "文献库" }), { button: 0, ctrlKey: false });
+    fireEvent.click(screen.getByRole("button", { name: "添加文献" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "标题" }), { target: { value: "切换后保留的文献" } });
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "资源库" }), { button: 0, ctrlKey: false });
+    expect(screen.getByRole("textbox", { name: "资源名称" })).toHaveValue("退出前的资源");
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "文献库" }), { button: 0, ctrlKey: false });
+    expect(screen.getByRole("textbox", { name: "标题" })).toHaveValue("切换后保留的文献");
+    const closeButton = screen.getByRole("button", { name: "关闭" }); closeButton.focus();
+    fireEvent.keyDown(closeButton, { key: "Tab" });
+    expect(screen.getByRole("dialog")).toContainElement(document.activeElement as HTMLElement);
+    let attempt!: Promise<void>;
+    act(() => { attempt = native.close!({ preventDefault: vi.fn() }); });
+    expect(native.destroy).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "保存并关闭" }));
+    await act(async () => { await attempt; });
+    expect(native.destroy).toHaveBeenCalledOnce();
+    expect(handle.getProject().resources[0].name).toBe("退出前的资源");
+    expect(handle.getProject().bibliography[0].fields.title).toBe("切换后保留的文献");
   });
 
   it("holds native quit until the resource draft has been applied and persisted", async () => {

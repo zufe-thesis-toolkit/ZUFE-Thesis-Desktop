@@ -6,6 +6,7 @@ import {
   Check,
   Download,
   Loader2,
+  Library,
   PanelLeftClose,
   PanelLeftOpen,
   PanelRightClose,
@@ -83,6 +84,7 @@ export function ThesisWorkspace({
           {state.error ? "保存失败" : state.saving ? "正在保存" : saved ? "已保存" : "正在编辑"}
         </output>
         <span className="flex-1" />
+        <Button size="sm" variant="outline" onClick={() => requestThesisDialog("resources")}><Library className="size-4" />资源与文献</Button>
         <Tooltip label="保存 · ⌘/Ctrl S">
           <Button
             size="icon"

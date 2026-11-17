@@ -29,13 +29,12 @@ describe("Oleafly cover date picker", () => {
     expect(document.querySelector('[lang="zh-CN"]')).not.toBeNull();
     expect(document.querySelector('input[type="date"]')).toBeNull();
   });
-  it("synchronizes the selected day and template dates and supports clearing", () => {
+  it("synchronizes the selected day and template dates without exposing a blank-date action", () => {
     const { trigger, change } = mountDateField(); fireEvent.click(trigger); choose("2026-11-18");
     expect(change).toHaveBeenLastCalledWith({ date: "2026-11-18", dateCn: "2026年11月", dateEn: "November 2026" });
     expect(trigger).toHaveTextContent("2026年11月18日");
     expect(screen.queryByRole("grid")).not.toBeInTheDocument();
-    fireEvent.click(trigger); fireEvent.click(screen.getByRole("button", { name: "清除" }));
-    expect(change).toHaveBeenLastCalledWith({ date: "", dateCn: "", dateEn: "" });
+    fireEvent.click(trigger); expect(screen.queryByRole("button", { name: "清除" })).toBeNull();
   });
   it("selects a leap day without timezone or month rollover", () => {
     const { trigger, change } = mountDateField("2024-02-28"); fireEvent.click(trigger); choose("2024-02-29");

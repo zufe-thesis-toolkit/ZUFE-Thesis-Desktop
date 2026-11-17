@@ -1,3 +1,4 @@
+import { coverDateInfo } from "./cover-fields";
 /** Portable thesis data. Generated Typst is never parsed back into this model. */
 export interface NodeJSON {
   type: string;
@@ -104,6 +105,8 @@ export function createSection(kind: SectionKind, title: string): Section {
   return { id: newId(), kind, title, enabled: true, content: emptyDocument() };
 }
 export function createProject(): Project {
+  const today = new Date();
+  const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   const body = createSection('body', '绪论');
   body.content = normalizeDocument({ type: 'doc', content: [
     { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: '绪论' }] },
@@ -111,7 +114,7 @@ export function createProject(): Project {
   ] });
   return {
     schemaVersion: 2, id: newId(), revision: 0,
-    info: { degree: 'bachelor', reportStyle: 0, title: '', titleEn: '', author: '', department: '', major: '', studentId: '', supervisor: '', class: '', date: '', dateCn: '', dateEn: '', subtitleEnabled: false, subtitle: '', subtitleEn: '', keywordsCn: [], keywordsEn: [] },
+    info: { degree: 'bachelor', reportStyle: 0, title: '', titleEn: '', author: '', department: '', major: '', studentId: '', supervisor: '', class: '', ...coverDateInfo(date), subtitleEnabled: false, subtitle: '', subtitleEn: '', keywordsCn: [], keywordsEn: [] },
     sections: [createSection('abstract-cn', '中文摘要'), createSection('abstract-en', '英文摘要'), body, createSection('conclusion', '结论'), createSection('acknowledgements', '致谢')],
     bibliography: [], resources: [], assets: {},
   };
@@ -183,7 +186,9 @@ export function validateProject(value: unknown): Project {
   for (const resource of value.resources) {
     if (resource.kind === 'image') assert(Object.hasOwn(value.assets, String(resource.content.attrs?.path)), '图片资源文件缺失');
   }
-  return structuredClone(value) as unknown as Project;
+  const project = structuredClone(value) as unknown as Project;
+  if (!project.info.date) Object.assign(project.info, { date: defaults.date, dateCn: defaults.dateCn, dateEn: defaults.dateEn });
+  return project;
 }
 
 /** Duplicate a selection: remap references only if their targets are copied too. */

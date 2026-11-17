@@ -4,7 +4,7 @@ import { NodeSelection } from '@tiptap/pm/state';
 import { closeHistory } from '@tiptap/pm/history';
 import { buildExtensions } from './editor';
 import { deleteEditorBlock, duplicateEditorBlock, editorBlocks, moveEditorBlock } from './blockhandle';
-import { replaceAll, replaceCurrent, searchNav, searchStatus, setSearch } from './search';
+import { replaceAll, replaceCurrent, searchKey, searchNav, searchStatus, setSearch } from './search';
 import { buildRegistry, createSection, normalizeDocument, findBrokenReferences, resourceUsages, validateResource, validateProject, type Project, type Section } from './thesis';
 import { referenceDisplay } from './workbench/reference-display';
 import { createPageSurface, type PageSurface } from './workbench/page-surface';
@@ -30,7 +30,7 @@ export function mountThesisEditor(container: HTMLElement, options: ThesisEditorO
   let surface: PageSurface | undefined;
   const sectionSnapshots = new WeakMap<PMNode, Section>();
   let registry = buildRegistry(project);
-  let brokenReferences = findBrokenReferences(project).length;
+  let brokenReferences = findBrokenReferences(project, false, registry).length;
   const instanceId = crypto.randomUUID();
   const root = element('div', 'zufe-thesis-editor');
   const pages = element('div', 'zufe-pages');
@@ -80,7 +80,7 @@ export function mountThesisEditor(container: HTMLElement, options: ThesisEditorO
     });
     project = { ...project, info: doc.attrs.info, bibliography: doc.attrs.bibliography, resources: doc.attrs.resources, assets: doc.attrs.assets,
       sections, revision: project.revision + 1 };
-    registry = buildRegistry(project); brokenReferences = findBrokenReferences(project).length;
+    registry = buildRegistry(project); brokenReferences = findBrokenReferences(project, false, registry).length;
     updateBadges(); options.onChange?.(project); notifyState();
   }
   editor = new Editor({
@@ -105,8 +105,15 @@ export function mountThesisEditor(container: HTMLElement, options: ThesisEditorO
       },
     },
   });
+  // Abstracts use their dedicated window. The initial article selection must
+  // belong to the body even while the cover is still the visible first page.
+  const bodyBlocks = editorBlocks(editor.state.doc).filter(block => block.parentPos !== null && editor.state.doc.nodeAt(block.parentPos)?.attrs.kind === 'body');
+  const initialBlock = bodyBlocks.find(block => block.node.type.name === 'paragraph') ?? bodyBlocks[0];
+  if (initialBlock?.node.isTextblock) editor.commands.setTextSelection(initialBlock.pos + 1);
+  else if (initialBlock && NodeSelection.isSelectable(initialBlock.node)) editor.commands.setNodeSelection(initialBlock.pos);
   surface = createPageSurface({ container, root, pages, loading, editor, getProject: () => project,
     onInputPaint: options.onInputPaint,
+    onLocalInputPaint: options.onLocalInputPaint,
     renderDatePicker: options.renderDatePicker,
     onRequest: request, onInfo: patch => dispatch({ type: 'updateInfo', patch }), onError: report,
     onImage: () => request('resource'),
@@ -131,10 +138,39 @@ export function mountThesisEditor(container: HTMLElement, options: ThesisEditorO
   }
   function focusBlock(id: string): void { surface?.focusBlock(id); notifyState(); }
 
+  function isAbstractRange(from: number, to = from): boolean {
+    let protectedRange = false;
+    editor.state.doc.forEach((section, offset) => {
+      if (!['abstract-cn', 'abstract-en'].includes(String(section.attrs.kind))) return;
+      const end = offset + section.nodeSize;
+      if (from === to ? from >= offset && from < end : from < end && to > offset) protectedRange = true;
+    });
+    return protectedRange;
+  }
+  function editsAbstract(command: ThesisCommand): boolean {
+    switch (command.type) {
+      case 'undo': case 'redo': case 'updateInfo': case 'setAbstracts': case 'setBibliography':
+      case 'upsertResource': case 'deleteResource': case 'addSection': case 'updateSection':
+      case 'moveSection': case 'deleteSection': case 'find': case 'findNext': return false;
+      case 'moveBlock': return isAbstractRange(position(command.id)) || isAbstractRange(position(command.before));
+      case 'moveBlockToSection': return isAbstractRange(position(command.id)) || isAbstractRange(position(command.sectionId));
+      case 'updateObject': case 'duplicateBlock': case 'deleteBlock':
+        if (command.id) return isAbstractRange(position(command.id));
+        break;
+      case 'replace': {
+        const search = searchKey.getState(editor.state) as { matches: { from: number; to: number }[]; current: number } | undefined;
+        const matches = command.all ? search?.matches ?? [] : [search?.matches[search.current]].filter(match => !!match);
+        return matches.some(match => isAbstractRange(match.from, match.to));
+      }
+    }
+    return isAbstractRange(editor.state.selection.from, editor.state.selection.to);
+  }
+
   function dispatch(command: ThesisCommand): boolean {
     if (destroyed) return false;
     try {
       flush({ snapshot: false });
+      if (editsAbstract(command)) throw new Error('摘要请在“摘要”窗口中编辑');
       const chain = editor.chain();
       switch (command.type) {
         case 'undo': return editor.commands.undo();
@@ -188,7 +224,26 @@ export function mountThesisEditor(container: HTMLElement, options: ThesisEditorO
         case 'updateInfo': {
           const info = { ...project.info, ...command.patch };
           if (info.degree !== 'bachelor') info.reportStyle = 0;
-          validateProject({ ...project, info }); editor.view.dispatch(editor.state.tr.setDocAttribute('info', info)); return true;
+          const validated = validateProject({ ...project, info }); editor.view.dispatch(editor.state.tr.setDocAttribute('info', validated.info)); return true;
+        }
+        case 'setAbstracts': {
+          const seen = new Set<string>();
+          project.sections.filter(section => !['abstract-cn', 'abstract-en'].includes(section.kind)).forEach(section => {
+            const collect = (node: typeof section.content): void => { if (typeof node.attrs?.id === 'string') seen.add(node.attrs.id); node.content?.forEach(collect); };
+            collect(section.content);
+          });
+          const cn = normalizeDocument(command.abstractCn, seen), en = normalizeDocument(command.abstractEn, seen);
+          const info = { ...project.info, keywordsCn: command.keywordsCn, keywordsEn: command.keywordsEn };
+          const sections = project.sections.map(section => section.kind === 'abstract-cn' ? { ...section, content: cn } : section.kind === 'abstract-en' ? { ...section, content: en } : section);
+          validateProject({ ...project, info, sections });
+          const transaction = editor.state.tr.setDocAttribute('info', info);
+          editor.state.doc.forEach((section, offset) => {
+            const content = section.attrs.kind === 'abstract-cn' ? cn : section.attrs.kind === 'abstract-en' ? en : null;
+            if (!content) return;
+            const replacement = editor.schema.nodeFromJSON({ type: 'thesisSection', attrs: section.attrs, content: content.content?.length ? content.content : [{ type: 'paragraph' }] });
+            transaction.replaceWith(transaction.mapping.map(offset), transaction.mapping.map(offset + section.nodeSize), replacement);
+          });
+          editor.view.dispatch(transaction); return true;
         }
         case 'setBibliography': {
           validateProject({ ...project, bibliography: command.entries });
@@ -254,7 +309,7 @@ export function mountThesisEditor(container: HTMLElement, options: ThesisEditorO
       return false;
     } catch (error) { report(error); return false; }
     finally {
-      if (!['upsertResource', 'deleteResource', 'updateInfo', 'setBibliography', 'updateSection', 'moveSection', 'deleteSection', 'find'].includes(command.type)) surface?.focusInput();
+      if (!['upsertResource', 'deleteResource', 'updateInfo', 'setAbstracts', 'setBibliography', 'updateSection', 'moveSection', 'deleteSection', 'find'].includes(command.type)) surface?.focusInput();
     }
   }
   updateBadges(); notifyState();

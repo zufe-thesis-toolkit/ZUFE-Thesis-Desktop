@@ -3,13 +3,11 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	createProject,
-	createResource,
 	createSection,
 	normalizeDocument,
 } from "@zufe/thesis-editor/model";
 import { adoptThesisSession, useThesisStore } from "./store";
 import { ThesisOutline } from "./ThesisOutline";
-import { useBibliographySelection } from "./bibliography-selection";
 beforeEach(() => {
 	const project = createProject();
 	project.sections[2].content = normalizeDocument({
@@ -53,11 +51,11 @@ describe("thesis navigation hierarchy", () => {
 		expect(screen.queryByText("绪论")).toBeNull();
 		expect(screen.getByText("中文摘要")).toBeInTheDocument();
 	});
-	it("keeps fixed parts in output order and references in a separate sibling section", () => {
+	it("keeps fixed parts in output order and excludes library records from the structure tree", () => {
 		render(<ThesisOutline />);
 		const structure = screen.getByTestId("document-outline");
-		const bibliography = screen.getByTestId("document-bibliography");
-		expect(structure.parentElement).toBe(bibliography.parentElement);
+        expect(screen.queryByTestId("document-bibliography")).toBeNull();
+        expect(screen.queryByTestId("document-resources")).toBeNull();
 		expect(within(structure).queryByText("参考文献")).toBeNull();
 		for (const label of ["中文摘要", "英文摘要", "正文", "结论", "致谢"])
 			expect(
@@ -112,50 +110,7 @@ describe("thesis navigation hierarchy", () => {
 		expect(useThesisStore.getState().dialog).toBe("metadata");
 		expect(focusCover).toHaveBeenCalledOnce();
 	});
-  it("keeps resources parallel to structure and bibliography and opens their library editors", () => {
-    const project = useThesisStore.getState().session!.project;
-    const resource = { ...createResource("table"), name: "问卷汇总", caption: "问卷结果" };
-    project.resources = [resource];
-    render(<ThesisOutline />);
-    const resources = screen.getByTestId("document-resources");
-    expect(resources.parentElement).toBe(screen.getByTestId("document-outline").parentElement);
-    expect(resources.parentElement).toBe(screen.getByTestId("document-bibliography").parentElement);
-    fireEvent.click(screen.getByRole("button", { name: "论文结构" }));
-    fireEvent.click(screen.getByRole("button", { name: "编辑资源：问卷汇总" }));
-    expect(useThesisStore.getState().dialog).toBe("resources");
-    expect(useThesisStore.getState().resourceSelectionId).toBe(resource.id);
-    fireEvent.click(screen.getByRole("button", { name: "资源库" }));
-    expect(screen.queryByRole("button", { name: "编辑资源：问卷汇总" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "管理资源库" }));
-    expect(useThesisStore.getState().resourceSelectionId).toBeNull();
-  });
-	it("keeps references available when the outline is collapsed and opens the chosen entry", () => {
-		const project = useThesisStore.getState().session!.project;
-		project.bibliography = [
-			{ id: "first", key: "ref1", type: "book", fields: { title: "研究方法" } },
-			{
-				id: "second",
-				key: "ref2",
-				type: "article",
-				fields: { title: "计量分析" },
-			},
-		];
-		render(<ThesisOutline />);
-		fireEvent.click(screen.getByRole("button", { name: "论文结构" }));
-		expect(screen.queryByText("中文摘要")).toBeNull();
-		fireEvent.click(screen.getByRole("button", { name: "编辑文献：计量分析" }));
-		expect(useThesisStore.getState().dialog).toBe("bibliography");
-		expect(useBibliographySelection.getState()).toEqual({
-			projectId: "outline",
-			entryId: "second",
-		});
-		fireEvent.click(screen.getByRole("button", { name: "文献库" }));
-		expect(
-			screen.queryByRole("button", { name: "编辑文献：计量分析" }),
-		).toBeNull();
-		fireEvent.click(screen.getByRole("button", { name: "管理文献库" }));
-		expect(useBibliographySelection.getState().entryId).toBeNull();
-	});
+
 });
 
 function openSectionMenu(name: string) {

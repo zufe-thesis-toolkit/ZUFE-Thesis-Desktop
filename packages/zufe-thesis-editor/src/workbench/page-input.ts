@@ -1,5 +1,5 @@
 import type { Editor } from '@tiptap/core';
-import { Fragment, Slice, DOMParser as PMDOMParser } from '@tiptap/pm/model';
+import { Fragment, Slice, DOMParser as PMDOMParser, type Node as PMNode } from '@tiptap/pm/model';
 import { NodeSelection, Selection, TextSelection, type SelectionBookmark, type Transaction } from '@tiptap/pm/state';
 import { chainCommands, createParagraphNear, deleteSelection, joinBackward, joinForward, liftEmptyBlock, newlineInCode, selectNodeBackward, selectNodeForward, splitBlockKeepMarks } from '@tiptap/pm/commands';
 import { closeHistory } from '@tiptap/pm/history';
@@ -12,11 +12,11 @@ export interface PageComposition {
   to: number;
 }
 export interface PageInputCallbacks {
-  onSelectionChanged: (change: { preserveVerticalColumn: boolean }) => void;
+  onSelectionChanged: (change: { preserveVerticalColumn: boolean; affinity?: -1 | 1 }) => void;
   onTextChanged?: () => void;
   onComposition?: (composition: PageComposition) => void;
   onMoveVertical?: (direction: -1 | 1, extend: boolean) => void;
-  onHomeEnd?: (edge: 'start' | 'end', extend: boolean) => void;
+  onHomeEnd?: (edge: 'start' | 'end', extend: boolean) => boolean | void;
   onRequestReference?: () => void;
 }
 export interface PageInputHandle {
@@ -53,6 +53,8 @@ export function createPageInput(editor: Editor, callbacks: PageInputCallbacks): 
   let tailTimer: ReturnType<typeof setTimeout> | null = null;
   let handledBeforeInput: { type: string; data: string | null } | null = null;
   let preserveVerticalColumn = false;
+  let navigationAffinity: -1 | 1 | undefined;
+  const navigationBoundaries = new WeakMap<PMNode, { graphemes: number[]; wordStarts: number[]; wordEnds: number[] }>();
 
   function resetNative(): void {
     element.value = '';
@@ -76,7 +78,7 @@ export function createPageInput(editor: Editor, callbacks: PageInputCallbacks): 
     if (destroyed) return;
     if (composition && transaction.docChanged) composition.bookmark = composition.bookmark.map(transaction.mapping);
     if (transaction.docChanged) callbacks.onTextChanged?.();
-    if (transaction.docChanged || transaction.selectionSet || transaction.storedMarksSet) callbacks.onSelectionChanged({ preserveVerticalColumn });
+    if (transaction.docChanged || transaction.selectionSet || transaction.storedMarksSet) callbacks.onSelectionChanged({ preserveVerticalColumn, ...(navigationAffinity === undefined ? {} : { affinity: navigationAffinity }) });
   }
   editor.on('transaction', onTransaction);
 
@@ -92,11 +94,15 @@ export function createPageInput(editor: Editor, callbacks: PageInputCallbacks): 
     if (allowReference && view.someProp('handleTextInput', handler => handler(view, from, to, text, () => state.tr.insertText(text, from, to)))) return;
     dispatch(state.tr.insertText(text, from, to));
   }
-  function select(anchor: number, head = anchor): void {
+  function select(anchor: number, head = anchor, bias: -1 | 1 = 1): void {
     const { doc } = editor.state;
     const low = Math.max(0, Math.min(doc.content.size, anchor));
     const high = Math.max(0, Math.min(doc.content.size, head));
-    dispatch(editor.state.tr.setSelection(TextSelection.between(doc.resolve(low), doc.resolve(high))));
+    dispatch(editor.state.tr.setSelection(TextSelection.between(doc.resolve(low), doc.resolve(high), bias)));
+  }
+  function withAffinity(affinity: -1 | 1, action: () => void): void {
+    navigationAffinity = affinity;
+    try { action(); } finally { navigationAffinity = undefined; }
   }
   function sectionSelection(): void {
     const point = editor.state.selection.$head;
@@ -105,34 +111,77 @@ export function createPageInput(editor: Editor, callbacks: PageInputCallbacks): 
     select(from, to);
   }
   function homeEnd(edge: 'start' | 'end', extend: boolean): void {
-    if (callbacks.onHomeEnd) { callbacks.onHomeEnd(edge, extend); return; }
+    if (callbacks.onHomeEnd && callbacks.onHomeEnd(edge, extend) !== false) return;
     const selection = editor.state.selection;
-    const position = edge === 'start' ? selection.$head.start() : selection.$head.end();
+    if (!selection.$head.parent.isTextblock) {
+      const direction = edge === 'start' ? -1 : 1;
+      const target = Selection.findFrom(direction < 0 ? selection.$from : selection.$to, direction, true);
+      if (target) select(extend ? selection.anchor : target.head, target.head, direction);
+      return;
+    }
+    const point = selection.$head;
+    let start = point.start(), end = point.end();
+    point.parent.forEach((node, offset) => {
+      if (node.type.name !== 'hardBreak') return;
+      if (offset < point.parentOffset) start = point.start() + offset + node.nodeSize;
+      else end = Math.min(end, point.start() + offset);
+    });
+    const position = edge === 'start' ? start : end;
     select(extend ? selection.anchor : position, position);
   }
-  function adjacent(direction: -1 | 1, word = false): number {
-    const selection = editor.state.selection;
-    if (selection instanceof NodeSelection) return direction < 0 ? selection.from : selection.to;
-    const point = selection.$head;
+  function textAdjacent(direction: -1 | 1, word = false): number | null {
+    const point = editor.state.selection.$head;
     if (point.parent.isTextblock) {
-      const text = point.parent.textBetween(0, point.parent.content.size, '', '\uFFFC');
+      let stops = navigationBoundaries.get(point.parent);
+      if (!stops) {
+        const text = point.parent.textBetween(0, point.parent.content.size, '', '\uFFFC');
+        const wordSegments = [...words.segment(text)].filter(segment => segment.isWordLike || /[\p{Extended_Pictographic}\p{Regional_Indicator}\uFFFC]/u.test(segment.segment));
+        stops = { graphemes: [0, ...Array.from(graphemes.segment(text), part => part.index + part.segment.length)], wordStarts: wordSegments.map(part => part.index), wordEnds: wordSegments.map(part => part.index + part.segment.length) };
+        navigationBoundaries.set(point.parent, stops);
+      }
       const offset = point.parentOffset;
-      const segments = [...(word ? words : graphemes).segment(text)];
-      const candidates = segments.flatMap(segment => word && !('isWordLike' in segment && segment.isWordLike) ? [] : [segment.index, segment.index + segment.segment.length]);
-      const target = direction < 0
-        ? candidates.filter(value => value < offset).at(-1)
-        : candidates.find(value => value > offset);
+      const candidates = word ? direction < 0 ? stops.wordStarts : stops.wordEnds : stops.graphemes;
+      let low = 0, high = candidates.length;
+      while (low < high) {
+        const middle = (low + high) >>> 1;
+        if (candidates[middle] < offset || (direction > 0 && candidates[middle] === offset)) low = middle + 1;
+        else high = middle;
+      }
+      const target = candidates[direction < 0 ? low - 1 : low];
       if (target !== undefined) return point.start() + target;
       if (direction < 0 && offset > 0) return point.start();
       if (direction > 0 && offset < point.parent.content.size) return point.end();
     }
-    const probe = Math.max(0, Math.min(editor.state.doc.content.size, selection.head + direction));
-    return Selection.findFrom(editor.state.doc.resolve(probe), direction, true)?.head ?? selection.head;
+    return null;
+  }
+  function nextHorizontal(direction: -1 | 1, word: boolean): Selection {
+    const { doc, selection } = editor.state;
+    if (selection instanceof NodeSelection) return Selection.findFrom(direction < 0 ? selection.$from : selection.$to, direction) ?? selection;
+    const position = textAdjacent(direction, word);
+    if (position !== null) return TextSelection.create(doc, position);
+    const probe = Math.max(0, Math.min(doc.content.size, selection.head + direction));
+    return Selection.findFrom(doc.resolve(probe), direction) ?? selection;
   }
   function moveHorizontal(direction: -1 | 1, extend: boolean, word = false): void {
     const selection = editor.state.selection;
-    const target = !extend && !selection.empty ? (direction < 0 ? selection.from : selection.to) : adjacent(direction, word);
-    select(extend ? selection.anchor : target, target);
+    if (!extend && !(selection instanceof NodeSelection) && !selection.empty) {
+      select(direction < 0 ? selection.from : selection.to, undefined, direction); return;
+    }
+    const target = nextHorizontal(direction, word);
+    if (!extend) { dispatch(editor.state.tr.setSelection(target)); return; }
+    const head = target instanceof NodeSelection
+      ? Selection.findFrom(direction < 0 ? target.$from : target.$to, direction, true)?.head
+      : target.head;
+    const anchor = selection instanceof NodeSelection
+      ? Selection.findFrom(direction < 0 ? selection.$to : selection.$from, -direction, true)?.head
+      : selection.anchor;
+    if (head !== undefined && anchor !== undefined) select(anchor, head, direction);
+  }
+  function documentEdge(direction: -1 | 1, extend: boolean): void {
+    const { doc, selection } = editor.state;
+    const target = direction < 0 ? Selection.atStart(doc) : Selection.atEnd(doc);
+    if (extend) select(selection.anchor, target.head, direction);
+    else dispatch(editor.state.tr.setSelection(target));
   }
   function remove(direction: -1 | 1, word = false): void {
     if (!editable()) return;
@@ -141,7 +190,7 @@ export function createPageInput(editor: Editor, callbacks: PageInputCallbacks): 
     const point = state.selection.$head;
     const inside = point.parent.isTextblock && (direction < 0 ? point.parentOffset > 0 : point.parentOffset < point.parent.content.size);
     if (inside) {
-      const target = adjacent(direction, word);
+      const target = textAdjacent(direction, word) ?? state.selection.head;
       dispatch(state.tr.delete(Math.min(target, state.selection.head), Math.max(target, state.selection.head)));
     } else {
       // No EditorView argument: its DOM end-of-line test is not the Typst layout.
@@ -159,7 +208,7 @@ export function createPageInput(editor: Editor, callbacks: PageInputCallbacks): 
   element.addEventListener('keydown', event => {
     if (destroyed || composition || event.isComposing || event.keyCode === 229) return;
     clearTail(); handledBeforeInput = null;
-    const mod = event.metaKey || event.ctrlKey;
+    const mod = (event.metaKey || event.ctrlKey) && !event.altKey;
     const key = event.key.toLowerCase();
     const handled = () => { event.preventDefault(); event.stopPropagation(); };
     if (mod && key === 'a') { handled(); sectionSelection(); return; }
@@ -172,23 +221,34 @@ export function createPageInput(editor: Editor, callbacks: PageInputCallbacks): 
     }
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       handled();
-      if (event.metaKey) homeEnd(event.key === 'ArrowLeft' ? 'start' : 'end', event.shiftKey);
-      else moveHorizontal(event.key === 'ArrowLeft' ? -1 : 1, event.shiftKey, event.altKey || event.ctrlKey);
+      const direction = event.key === 'ArrowLeft' ? -1 : 1;
+      withAffinity(direction < 0 ? 1 : -1, () => {
+        if (event.metaKey) homeEnd(direction < 0 ? 'start' : 'end', event.shiftKey);
+        else moveHorizontal(direction, event.shiftKey, event.altKey || event.ctrlKey);
+      });
       return;
     }
     if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       handled();
+      if (event.metaKey) { withAffinity(event.key === 'ArrowUp' ? 1 : -1, () => documentEdge(event.key === 'ArrowUp' ? -1 : 1, event.shiftKey)); return; }
       preserveVerticalColumn = true;
       try { callbacks.onMoveVertical?.(event.key === 'ArrowUp' ? -1 : 1, event.shiftKey); }
       finally { preserveVerticalColumn = false; }
       return;
     }
-    if (event.key === 'Home' || event.key === 'End') { handled(); homeEnd(event.key === 'Home' ? 'start' : 'end', event.shiftKey); return; }
+    if (event.key === 'Home' || event.key === 'End') {
+      handled();
+      withAffinity(event.key === 'Home' ? 1 : -1, () => {
+        if (mod) documentEdge(event.key === 'Home' ? -1 : 1, event.shiftKey);
+        else homeEnd(event.key === 'Home' ? 'start' : 'end', event.shiftKey);
+      });
+      return;
+    }
     if (event.key === 'Enter') { handled(); enter(event.shiftKey); resetNative(); return; }
     if (event.key === 'Backspace' || event.key === 'Delete') {
       handled();
       const direction = event.key === 'Backspace' ? -1 : 1;
-      if (event.metaKey) { homeEnd(direction < 0 ? 'start' : 'end', true); if (editable()) deleteSelection(editor.state, dispatch); }
+      if (event.metaKey && editor.state.selection.empty) { withAffinity(direction < 0 ? 1 : -1, () => homeEnd(direction < 0 ? 'start' : 'end', true)); if (editable()) deleteSelection(editor.state, dispatch); }
       else remove(direction, event.ctrlKey || event.altKey);
       resetNative(); return;
     }

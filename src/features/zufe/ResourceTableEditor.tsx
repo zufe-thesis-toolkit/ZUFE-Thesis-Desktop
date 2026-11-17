@@ -61,7 +61,7 @@ export function ResourceTableEditor({
     // This component is keyed by resource identity, not by each cell edit.
   }, []);
   useEffect(() => {
-    editor?.setEditable(!disabled);
+    editor?.setEditable(!disabled, false);
   }, [editor, disabled]);
   const command = (action: string) => {
     if (!editor || disabled) return;

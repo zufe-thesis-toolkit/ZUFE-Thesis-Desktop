@@ -10,7 +10,7 @@ export function ThesisDateField({ value, onChange }: Readonly<{
   const display = coverDateInfo(date);
   return <div className="col-span-2 grid gap-2 text-sm">
     <span>提交日期</span>
-    <DatePicker aria-label="提交日期" value={date} clearable onChange={next => onChange(coverDateInfo(next ?? ""))} />
+    <DatePicker aria-label="提交日期" value={date} onChange={next => { if (next) onChange(coverDateInfo(next)); }} />
     <span className="text-xs text-muted-foreground">
       {date ? `封面按学校格式显示为 ${display.dateCn} / ${display.dateEn}` : "选择年月日后，自动生成中文与英文封面日期。"}
     </span>

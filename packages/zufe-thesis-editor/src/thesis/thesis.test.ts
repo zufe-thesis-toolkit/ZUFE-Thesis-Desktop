@@ -33,6 +33,20 @@ describe('portable thesis data', () => {
     expect(findBrokenReferences(project)[0].reason).toBe('missing');
     expect(buildRegistry(project).some(target => 'number' in target)).toBe(false);
   });
+  it('reuses the current registry for anonymous, disabled and missing reference checks', () => {
+    const project = createProject();
+    const acknowledgement = project.sections.find(section => section.kind === 'acknowledgements')!;
+    acknowledgement.content = normalizeDocument({ type: 'doc', content: [{ type: 'heading', attrs: { id: 'thanks-target', level: 1 }, content: [{ type: 'text', text: '致谢内容' }] }] });
+    project.sections[2].content.content!.push({ type: 'paragraph', content: ['thanks-target', 'missing-target'].map(target => ({ type: 'reference', attrs: { target } })) });
+    for (const anonymous of [false, true]) {
+      const registry = Object.freeze(buildRegistry(project, anonymous));
+      const actual = findBrokenReferences(project, anonymous, registry);
+      expect(actual).toEqual(findBrokenReferences(project, anonymous));
+      expect(actual.map(item => [item.target, item.reason])).toEqual(anonymous ? [['thanks-target', 'disabled'], ['missing-target', 'missing']] : [['missing-target', 'missing']]);
+    }
+    acknowledgement.enabled = false;
+    expect(findBrokenReferences(project, false, buildRegistry(project))).toEqual(findBrokenReferences(project));
+  });
 });
 
 describe('BibTeX', () => {

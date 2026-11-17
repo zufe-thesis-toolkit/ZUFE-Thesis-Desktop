@@ -84,3 +84,7 @@
 .zufe-thesis-editor .zufe-cover-settings:hover { background:#f4f4f5; color:#27272a; }
 @keyframes zufe-caret-blink { 0%,45% { opacity:1; } 50%,95% { opacity:0; } }
 .zufe-section-drop-active > div { background:color-mix(in srgb,var(--primary,#3b82f6) 15%,transparent)!important; }
+
+/* The abstract dialog reuses semantic node views without the paper workspace frame. */
+.zufe-abstract-editor .tiptap>section { margin:0; }
+.zufe-abstract-editor .tiptap>section::before { display:none; }

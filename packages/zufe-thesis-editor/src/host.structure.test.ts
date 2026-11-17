@@ -46,14 +46,14 @@ describe('template structure is protected by editor transactions', () => {
 
   it('Cmd/Ctrl+A selects only the current section, supports replacement, and undoes in one step', () => {
     const { handle, onError } = mount(); const before = handle.getProject(); const beforeDocument = handle.editor.getJSON();
-    handle.focusBlock('p1'); press(handle, 'a', true);
+    handle.focusBlock('p2'); press(handle, 'a', true);
     expect(handle.editor.state.selection).toBeInstanceOf(TextSelection);
-    expect(handle.editor.state.selection.$from.node(1).attrs.kind).toBe('abstract-en');
-    expect(handle.editor.state.selection.$to.node(1).attrs.kind).toBe('abstract-en');
-    press(handle, 'a', true); handle.editor.commands.insertContent('New abstract');
+    expect(handle.editor.state.selection.$from.node(1).attrs.kind).toBe('body');
+    expect(handle.editor.state.selection.$to.node(1).attrs.kind).toBe('body');
+    press(handle, 'a', true); handle.editor.commands.insertContent('New body text');
     const after = handle.getProject(); expect(wrappers(after)).toEqual(wrappers(before));
-    expect(after.sections[1].content.content![0].content![0].text).toBe('New abstract');
-    expect(after.sections.filter((_, index) => index !== 1)).toMatchObject(before.sections.filter((_, index) => index !== 1));
+    expect(after.sections[2].content.content![0].content![0].text).toBe('New body text');
+    expect(after.sections.filter((_, index) => index !== 2)).toMatchObject(before.sections.filter((_, index) => index !== 2));
     expect(handle.dispatch({ type: 'undo' })).toBe(true); expect(handle.editor.getJSON()).toEqual(beforeDocument);
     expect(handle.dispatch({ type: 'redo' })).toBe(true); expect(handle.getProject().sections).toEqual(after.sections);
     expect(onError).not.toHaveBeenCalled();

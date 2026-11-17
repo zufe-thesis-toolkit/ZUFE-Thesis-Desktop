@@ -76,7 +76,7 @@ function setup(
 			documentPath: ".thesis/document.json",
 			project,
 		},
-		handle: { dispatch, flush: vi.fn() } as never,
+		handle: { dispatch, flush: vi.fn(), focus: vi.fn() } as never,
 	});
 	render(<ThesisDialogs />);
 	return { project, dispatch };
@@ -192,6 +192,7 @@ describe("thesis dialogs", () => {
 	it("does not report a failed bibliography edit as saved", async () => {
 		const { dispatch } = setup("bibliography");
 		dispatch.mockReturnValue(false);
+        fireEvent.change(screen.getByRole("textbox", { name: "标题" }), { target: { value: "触发保存" } });
 		fireEvent.click(screen.getByRole("button", { name: "保存" }));
 		expect(await screen.findByRole("alert")).toHaveTextContent(
 			"文献库未能应用",
@@ -203,6 +204,7 @@ describe("thesis dialogs", () => {
         setup("bibliography");
         let finish!: () => void;
         save.mockImplementation(() => new Promise<void>(resolve => { finish = resolve; }));
+        fireEvent.change(screen.getByRole("textbox", { name: "标题" }), { target: { value: "跨项目待保存" } });
         fireEvent.click(screen.getByRole("button", { name: "保存" }));
         expect(save).toHaveBeenCalledWith("paper");
         act(() => {
@@ -394,7 +396,8 @@ describe("thesis dialogs", () => {
 		const { project, dispatch } = setup("bibliography");
 		fireEvent.click(screen.getByRole("button", { name: "删除文献" }));
 		expect(screen.queryByRole("textbox", { name: "标题" })).toBeNull();
-		fireEvent.click(screen.getByRole("button", { name: "取消" }));
+		fireEvent.click(screen.getByRole("button", { name: "完成" }));
+        fireEvent.click(screen.getByRole("button", { name: "放弃未保存修改" }));
 		expect(project.bibliography).toHaveLength(1);
 		expect(project.bibliography[0].id).toBe("stable-reference");
 		expect(dispatch).not.toHaveBeenCalled();

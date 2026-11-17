@@ -73,6 +73,7 @@ describe("resource library", () => {
       target: { value: "新表格名" },
     });
     save.mockRejectedValueOnce(new Error("磁盘空间不足"));
+    expect(screen.getByRole("button", { name: "保存资源" })).not.toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "保存资源" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("磁盘空间不足");
     expect(handle.getProject().resources[0].name).toBe("新表格名");

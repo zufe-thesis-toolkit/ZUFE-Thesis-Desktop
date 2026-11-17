@@ -44,7 +44,7 @@ describe('resource transactions in the article host', () => {
     handle.editor.commands.insertContent('普通输入');
     const after = onChange.mock.lastCall![0];
     expect(after.resources).toBe(before.resources); expect(after.assets).toBe(before.assets);
-    expect(after.sections[2]).toBe(before.sections[2]);
+    expect(after.sections[0]).toBe(before.sections[0]);
     expect(after).not.toBe(before);
     expect(handle.flush({ snapshot: false })).toBe(after);
     expect(handle.flush()).not.toBe(after);

@@ -1,10 +1,10 @@
 import type { Editor } from '@tiptap/core';
-import type { BibliographyEntry, Project, Section, SectionKind, Target, ThesisInfo, ThesisResource } from './thesis';
+import type { BibliographyEntry, NodeJSON, Project, Section, SectionKind, Target, ThesisInfo, ThesisResource } from './thesis';
 import type { Compilation } from './workbench/native';
 import type { MathRenderer } from './typst';
 
 export type ThesisEditorMode = 'continuous' | 'accurate';
-export type ThesisEditorRequest = 'resource' | 'reference' | 'citation' | 'link' | 'object' | 'metadata';
+export type ThesisEditorRequest = 'resource' | 'reference' | 'citation' | 'link' | 'object' | 'metadata' | 'abstract';
 export interface ThesisEditorState {
   canUndo: boolean; canRedo: boolean;
   bold: boolean; italic: boolean; underline: boolean; strike: boolean; code: boolean;
@@ -29,6 +29,7 @@ export type ThesisCommand =
   | { type: 'insertFootnote'; content?: string }
   | { type: 'updateInfo'; patch: Partial<ThesisInfo> }
   | { type: 'setBibliography'; entries: BibliographyEntry[] }
+  | { type: 'setAbstracts'; abstractCn: NodeJSON; abstractEn: NodeJSON; keywordsCn: string[]; keywordsEn: string[] }
   | { type: 'updateObject'; id?: string; attrs: Record<string, unknown> }
   | { type: 'addSection'; kind: SectionKind; title?: string }
   | { type: 'updateSection'; id: string; patch: Partial<Pick<Section, 'title' | 'enabled'>> }
@@ -46,6 +47,8 @@ export type ThesisCommand =
 export interface ThesisEditorOptions {
   /** Optional local development measurement; never includes document text. */
   onInputPaint?: (revision: number, inputToPaintMs: number, timings?: Record<string, number>) => void;
+  /** Local visual feedback, independently measured from native compilation. */
+  onLocalInputPaint?: (revision: number, durationMs: number, mode: 'line' | 'paragraph') => void;
   project: Project;
   onChange?: (project: Project) => void;
   onState?: (state: ThesisEditorState) => void;

@@ -13,7 +13,7 @@ export interface ThesisSession {
   documentPath: ".thesis/document.json";
   project: Project;
 }
-export type ThesisDialog = "metadata" | "bibliography" | "resources" | "export" | "fonts";
+export type ThesisDialog = "metadata" | "abstract" | "bibliography" | "resources" | "export" | "fonts";
 export type ThesisEditorRequest = "reference" | "citation" | "resource" | "link" | "object" | "find";
 
 interface ThesisState {

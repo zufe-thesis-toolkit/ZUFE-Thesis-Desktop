@@ -45,6 +45,16 @@ function clickGlyph(container: HTMLElement, x: number, y: number) {
 }
 
 describe('compiler pages are the only text surface', () => {
+  it('does not turn a trailing end marker into a phantom continuation hit, but preserves real continuation glyphs',()=>{
+    const {handle,container}=mount();const frame=mapped(handle,2);handle.setCompilation(frame);
+    expect(container.querySelector('.zufe-paper[data-page="2"] .zufe-block-hit[data-block-id="a"]')).toBeNull();
+    const glyph=frame.layout!.pages[0].glyphs.filter(glyph=>glyph.blockId==='a').at(-1)!;
+    frame.layout!.pages[0].glyphs=frame.layout!.pages[0].glyphs.filter(item=>item!==glyph);
+    frame.layout!.pages[1].glyphs.push({...glyph,y:110,baselineY:120});
+    handle.setCompilation({...frame});
+    const continuation=container.querySelector<HTMLElement>('.zufe-paper[data-page="2"] .zufe-block-hit[data-block-id="a"]');
+    expect(continuation).not.toBeNull();expect(parseFloat(continuation!.style.top)).toBeCloseTo(110*4/3);
+  });
   it('puts Enter on a new line immediately, then aligns an empty line and its grip to the compiler caret', () => {
     const { handle, container } = mount(); handle.setCompilation(mapped(handle));
     const source = mapped(handle).sourceMap!.filter(entry => entry.blockId === 'a');
@@ -208,6 +218,18 @@ describe('compiler pages are the only text surface', () => {
 });
 
 describe('real block drag transactions', () => {
+  it('shows no insertion guide for the current logical boundary or distant page whitespace',()=>{
+    const {handle,container}=mount();handle.setCompilation(mapped(handle));
+    const source=container.querySelector('[data-block-id="b"].zufe-block-grip')!;
+    vi.spyOn(document,'elementFromPoint').mockReturnValue(hit(container,'a'));
+    source.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:9,button:0,clientX:65,clientY:300}));
+    document.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,pointerId:9,clientX:100,clientY:174*4/3}));
+    expect(container.querySelector<HTMLElement>('.zufe-page-drop')?.hidden ?? true).toBe(true);
+    document.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,pointerId:9,clientX:100,clientY:600}));
+    expect(container.querySelector<HTMLElement>('.zufe-page-drop')?.hidden ?? true).toBe(true);
+    document.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:9,clientX:100,clientY:600}));
+    expect(handle.getProject().sections[2].content.content!.map(node=>node.attrs!.id)).toEqual(['a','b']);
+  });
   it('extends a captured text selection into the block currently under the pointer', () => {
     const { handle, container } = mount(); const frame = mapped(handle); handle.setCompilation(frame);
     const source = frame.sourceMap!.filter(entry => entry.blockId === 'a');

@@ -13,7 +13,7 @@
 
 | 上游路径或组件 | 本项目路径 | 当前处理 |
 | --- | --- | --- |
-| `src/components/ui/` | 同名目录 | 复用 Button、Dialog/ModalShell、NavItem、Select、Tabs、Tooltip、ToolbarOverflow、Table、Calendar/DatePicker 等共享组件和交互动画；日历默认中文 |
+| `src/components/ui/` | 同名目录 | 复用 Button、Dialog/ModalShell、NavItem、Select、Tabs、Tooltip、ToolbarOverflow、Table、Calendar/DatePicker 等共享组件和交互动画；日历默认中文，Tabs 恢复上游核心实现用于资料管理和摘要语言切换（裁去横向滚动分支） |
 | `src/components/library/Book.tsx` | 同名文件 | 保留书本卡片外观及动效，显示本地论文 |
 | `src/components/editor/TypstToolbar.tsx` 与工具栏 primitives | 同名目录 | 保留紧凑分组和响应式溢出布局；正文移除直接创建图片、表格、公式的入口，改为“引入资源”，表格操作移到资源库 |
 | `src/components/tools/ToolWorkspace.tsx`、`EquationToolView.tsx`、`EquationPreviewPanel.tsx` | `src/features/zufe/ThesisResources.tsx` | 按实际源码的列表/编辑/预览分区组织资源管理，复用现有 Dialog、按钮、下拉菜单等组件；公式预览调用学校 Typst 服务，未搬入上游通用工具状态或远程服务 |

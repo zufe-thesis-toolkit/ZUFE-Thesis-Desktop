@@ -21,16 +21,22 @@ export const ThesisHost = memo(function ThesisHost({ projectId }: Readonly<{ pro
     const session = initial.session;
     if (!container.current || !session || session.projectId !== projectId) return;
     let mounted = true, compileQueued = false;
+    let compileFrame: number | undefined;
+    let compileTimer: ReturnType<typeof setTimeout> | undefined;
     const ownsSession = () => mounted && useThesisStore.getState().generation === generation && useThesisStore.getState().projectId === projectId;
-    // Queue after the semantic transaction, without waiting for a React render
-    // or a typing pause. The native store coalesces edits behind its one worker.
+    // Give the local text and caret a paint opportunity before whole-document
+    // serialization. Coalesce within a frame, without waiting for a typing pause.
     const queueCompile = () => {
       if (compileQueued) return;
       compileQueued = true;
-      void Promise.resolve().then(() => {
+      const compile = () => {
+        compileFrame = undefined;
+        compileTimer = undefined;
         compileQueued = false;
         if (ownsSession()) void compileThesisProject(projectId).catch(() => {});
-      });
+      };
+      if (document.hidden) compileTimer = setTimeout(compile, 0);
+      else compileFrame = requestAnimationFrame(() => { compileTimer = setTimeout(compile, 0); });
     };
     container.current.style.setProperty("--zufe-paper-fonts", "'ZUFE Times New Roman', 'ZUFE SimSun', 'Times New Roman', SimSun, serif");
     void refreshThesisFonts(projectId).catch(error => { if (ownsSession()) toast.error(`加载论文字体失败：${String(error)}`); });
@@ -47,6 +53,7 @@ export const ThesisHost = memo(function ThesisHost({ projectId }: Readonly<{ pro
       onRequest(action) {
         if (!ownsSession()) return;
         if (action === "metadata") requestThesisDialog("metadata");
+        else if (action === "abstract") requestThesisDialog("abstract");
         else if (action === "object" && useThesisStore.getState().editorState?.object?.type === "resourceBlock") {
           requestThesisResource(String(useThesisStore.getState().editorState!.object!.attrs.resourceId));
         }
@@ -55,6 +62,9 @@ export const ThesisHost = memo(function ThesisHost({ projectId }: Readonly<{ pro
       onError(error) { toast.error(String(error)); },
       onInputPaint: import.meta.env.VITE_ZUFE_INPUT_TIMING === "1"
         ? (revision, inputToPaintMs, timings) => { void invoke("zufe_record_input_latency", { revision, inputToPaintMs, timings }).catch(() => {}); }
+        : undefined,
+      onLocalInputPaint: import.meta.env.VITE_ZUFE_INPUT_TIMING === "1"
+        ? (revision, duration, mode) => { void invoke("zufe_record_input_latency", { revision, inputToPaintMs: duration, timings: { localFeedback: 1, paragraphReflow: mode === "paragraph" ? 1 : 0 } }).catch(() => {}); }
         : undefined,
       renderMath: source => invoke<string>("zufe_native_fragment", { source, projectId }),
     });
@@ -68,6 +78,8 @@ export const ThesisHost = memo(function ThesisHost({ projectId }: Readonly<{ pro
     return () => {
       handle.flush();
       mounted = false;
+      if (compileFrame !== undefined) cancelAnimationFrame(compileFrame);
+      clearTimeout(compileTimer);
       unsubscribe();
       if (useThesisStore.getState().handle === handle) setThesisEditor(null);
       handle.destroy();

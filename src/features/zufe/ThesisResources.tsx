@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import {
+  BookOpenText,
   Image as ImageIcon,
   Library,
   Plus,
@@ -14,6 +15,7 @@ import {
   createResource,
   resourceUsages,
   validateResource,
+  serializeBibTeX,
   type ThesisResource,
 } from "@zufe/thesis-editor/model";
 import { Button } from "@/components/ui/button";
@@ -37,6 +39,8 @@ import { closeThesisDialog, saveThesisProject, useThesisStore } from "./store";
 import { ResourceTableEditor } from "./ResourceTableEditor";
 import { importResourceTable } from "./resource-table-import";
 import { registerWindowCloseGuard } from "./window-close-guard";
+import { BibliographyManager } from "./BibliographyManager";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
 export const RESOURCE_LABELS = { image: "图片", table: "表格", equation: "公式" } as const;
 export const RESOURCE_ICONS = { image: ImageIcon, table: TableIcon, equation: Sigma };
@@ -58,6 +62,11 @@ function readImage(file: File): Promise<string> {
 /** Oleafly library rows and tool workspace panes, scoped to this paper's resources. */
 export function ThesisResources() {
   const session = useThesisStore((state) => state.session)!;
+  const dialog = useThesisStore(state => state.dialog);
+  const [tab, setTab] = useState(dialog === "bibliography" ? "bibliography" : "resources");
+  const [entries, setEntries] = useState(() => structuredClone(session.project.bibliography));
+  const [savedEntries, setSavedEntries] = useState(() => JSON.stringify(session.project.bibliography));
+  const bibliographyDirty = JSON.stringify(entries) !== savedEntries;
   const requested = useThesisStore((state) => state.resourceSelectionId);
   const handle = useThesisStore((state) => state.handle);
   const [resources, setResources] = useState(() => structuredClone(session.project.resources));
@@ -119,7 +128,7 @@ export function ThesisResources() {
     setClosing(false);
   };
   closeGuard.current = () => {
-    if (!busy && !dirty.length && !pendingWrite) return true;
+    if (!busy && !dirty.length && !bibliographyDirty && !pendingWrite) return true;
     if (windowClose.current) return windowClose.current.promise;
     let resolve!: (allow: boolean) => void;
     const promise = new Promise<boolean>((accept) => {
@@ -140,11 +149,11 @@ export function ThesisResources() {
   useEffect(() => {
     // A quit request can arrive during a file read or an already-running save.
     // Once that finishes cleanly, no extra confirmation is needed.
-    if (closing && windowClose.current && !busy && !dirty.length && !pendingWrite) finishClose();
-  }, [closing, busy, dirty.length, pendingWrite]);
+    if (closing && windowClose.current && !busy && !dirty.length && !bibliographyDirty && !pendingWrite) finishClose();
+  }, [closing, busy, dirty.length, bibliographyDirty, pendingWrite]);
   const close = () => {
     if (busy) return;
-    if (dirty.length || pendingWrite) setClosing(true);
+    if (dirty.length || bibliographyDirty || pendingWrite) setClosing(true);
     else finishClose();
   };
   const add = (kind: ThesisResource["kind"]) => {
@@ -155,7 +164,7 @@ export function ThesisResources() {
     setError("");
     setSavedNotice("");
   };
-  async function save(items: ThesisResource[], leave = false) {
+  async function save(items: ThesisResource[], leave = false, withBibliography = tab === "bibliography") {
     if (busy || !handle) return;
     setBusy(true);
     setError("");
@@ -163,6 +172,7 @@ export function ThesisResources() {
       const state = useThesisStore.getState();
       if (state.projectId !== session.projectId || state.handle !== handle)
         throw new Error("论文已切换，请重新打开资源库。");
+      if (withBibliography) serializeBibTeX(entries);
       for (const item of items) {
         validateResource(item);
         if (item.kind === "equation")
@@ -183,7 +193,12 @@ export function ThesisResources() {
           throw new Error(`资源“${item.name || "未命名"}”未能保存，请检查内容。`);
         setPendingWrite(true);
       }
-      const saved = handle.getProject().resources;
+      if (withBibliography && bibliographyDirty) {
+        if (!handle.dispatch({ type: "setBibliography", entries })) throw new Error("文献库未能应用，请检查文献信息。");
+        setSavedEntries(JSON.stringify(entries));
+        setPendingWrite(true);
+      }
+      const saved = items.length ? handle.getProject().resources : session.project.resources;
       setAssets((current) => {
         const remaining = { ...current };
         for (const item of items) delete remaining[String(item.content.attrs?.path ?? "")];
@@ -204,7 +219,7 @@ export function ThesisResources() {
         return;
       setPendingWrite(false);
       setSavedNotice(
-        items.length === 1 ? "资源已保存，正文中的使用位置会同步更新。" : "资源修改已保存。",
+        withBibliography && !items.length ? "文献库已保存。" : items.length === 1 ? "资源已保存，正文中的使用位置会同步更新。" : "资源与文献已保存。",
       );
       if (leave) finishClose();
     } catch (cause) {
@@ -252,6 +267,11 @@ export function ThesisResources() {
       setBusy(false);
     }
   }
+  async function run(action: () => Promise<void>) {
+    if (busy) return;
+    setBusy(true); setError("");
+    try { await action(); } catch (cause) { setError(String(cause)); } finally { setBusy(false); }
+  }
   return (
     <Dialog
       open
@@ -269,7 +289,7 @@ export function ThesisResources() {
           if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
             event.preventDefault();
             event.stopPropagation();
-            void save(resource && currentDirty ? [resource] : []);
+            void save(tab === "resources" && resource && currentDirty ? [resource] : []);
           }
         }}
         className="flex h-[min(48rem,90dvh)] max-w-5xl flex-col gap-0 overflow-hidden p-0"
@@ -277,13 +297,15 @@ export function ThesisResources() {
         <DialogHeader className="shrink-0 border-b px-5 py-4 pr-12">
           <DialogTitle className="flex items-center gap-2 text-sm">
             <Library className="size-4" />
-            资源库
+            资源与文献
           </DialogTitle>
           <DialogDescription className="text-xs">
-            在这里准备图片、表格和公式；保存后，从正文工具栏“引入资源”选择使用。
+            {tab === "resources" ? "在这里准备图片、表格和公式；保存后，从正文工具栏“引入资源”选择使用。" : "在这里录入或导入文献；保存后，从正文工具栏引用文献。"}
           </DialogDescription>
         </DialogHeader>
-        <div className="grid min-h-0 flex-1 grid-cols-[minmax(11rem,26%)_minmax(0,1fr)] overflow-hidden">
+        <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col">
+          <div className="shrink-0 border-b px-5 py-2"><TabsList aria-label="资料管理类别"><TabsTrigger value="resources" disabled={busy}><Library className="mr-1.5 size-4" />资源库</TabsTrigger><TabsTrigger value="bibliography" disabled={busy}><BookOpenText className="mr-1.5 size-4" />文献库</TabsTrigger></TabsList></div>
+          <TabsContent value="resources" forceMount className="grid min-h-0 flex-1 grid-cols-[minmax(11rem,26%)_minmax(0,1fr)] overflow-hidden data-[state=inactive]:hidden">
           <aside className="flex min-h-0 flex-col border-r bg-muted/20" aria-label="资源列表">
             <div className="flex items-center justify-between border-b px-3 py-2.5">
               <span className="text-xs text-muted-foreground">{resources.length} 个资源</span>
@@ -593,7 +615,9 @@ export function ThesisResources() {
               </>
             )}
           </section>
-        </div>
+          </TabsContent>
+          <TabsContent value="bibliography" forceMount className="min-h-0 flex-1 overflow-y-auto p-5 data-[state=inactive]:hidden"><fieldset disabled={busy}><BibliographyManager projectId={session.projectId} entries={entries} onChange={setEntries} busy={busy} run={run} /></fieldset></TabsContent>
+        </Tabs>
         <DialogFooter className="shrink-0 items-center border-t px-5 py-3">
           <div className="min-w-0 flex-1">
             {error ? (
@@ -604,11 +628,11 @@ export function ThesisResources() {
               <p className="text-xs">
                 {pendingWrite
                   ? "论文尚未成功写入磁盘，请重试保存。"
-                  : `还有 ${dirty.length} 个资源尚未保存。`}
+                  : bibliographyDirty ? "资源与文献还有尚未保存的修改。" : `还有 ${dirty.length} 个资源尚未保存。`}
               </p>
             ) : (
               <p role="status" className="text-xs text-muted-foreground">
-                {savedNotice || (currentDirty ? "修改尚未保存" : "资源编号由论文模板自动处理")}
+                {savedNotice || ((currentDirty || bibliographyDirty) ? "修改尚未保存" : tab === "bibliography" ? "文献引用编号由论文模板自动处理" : "资源编号由论文模板自动处理")}
               </p>
             )}
           </div>
@@ -622,7 +646,7 @@ export function ThesisResources() {
                   放弃未保存修改
                 </Button>
               )}
-              <Button size="sm" disabled={busy} onClick={() => void save(dirty, true)}>
+              <Button size="sm" disabled={busy} onClick={() => void save(dirty, true, true)}>
                 {pendingWrite ? "重试保存并关闭" : "保存并关闭"}
               </Button>
             </>
@@ -631,13 +655,13 @@ export function ThesisResources() {
               <Button size="sm" variant="outline" disabled={busy} onClick={close}>
                 完成
               </Button>
-              {(resource || pendingWrite) && (
+              {(tab === "bibliography" || resource || pendingWrite) && (
                 <Button
                   size="sm"
-                  disabled={busy || (!currentDirty && !pendingWrite)}
-                  onClick={() => void save(resource && currentDirty ? [resource] : [])}
+                  disabled={busy || (!(tab === "bibliography" ? bibliographyDirty : currentDirty) && !pendingWrite)}
+                  onClick={() => void save(tab === "resources" && resource && currentDirty ? [resource] : [])}
                 >
-                  {busy ? "正在处理…" : pendingWrite ? "重试保存" : "保存资源"}
+                  {busy ? "正在处理…" : pendingWrite ? "重试保存" : tab === "bibliography" ? "保存" : "保存资源"}
                 </Button>
               )}
             </>

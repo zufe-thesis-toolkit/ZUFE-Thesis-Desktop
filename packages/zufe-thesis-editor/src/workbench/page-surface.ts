@@ -25,6 +25,7 @@ interface SurfaceOptions {
   onMoveToSection(id: string, sectionId: string): void;
   renderDatePicker?: ThesisEditorOptions['renderDatePicker'];
   onInputPaint?: ThesisEditorOptions['onInputPaint'];
+  onLocalInputPaint?: ThesisEditorOptions['onLocalInputPaint'];
 }
 export interface PageSurface {
   applyTransaction(transaction: Transaction, revision: number): void;
@@ -90,27 +91,58 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
   });
   const renderedSources = new WeakMap<HTMLElement, string>();
   const blockElements = new Map<string, { hit: HTMLElement; grip: HTMLButtonElement | null }>();
+  const pageOffsets=new Map<number,{left:number;top:number}>();
+  let indexedDocument=editor.state.doc,indexedBlocks=editorBlocks(indexedDocument);
+  let positions=new Map<string,number>(),abstractIds=new Set<string>();
+  function indexDocument():void {
+    if(indexedDocument===editor.state.doc && positions.size)return;
+    indexedDocument=editor.state.doc;indexedBlocks=editorBlocks(indexedDocument);positions=new Map();abstractIds=new Set();
+    indexedDocument.descendants((node,pos)=>{if(node.attrs.id)positions.set(String(node.attrs.id),pos);});
+    for(const block of indexedBlocks)if(block.parentPos!==null && ['abstract-cn','abstract-en'].includes(String(indexedDocument.nodeAt(block.parentPos)?.attrs.kind)))abstractIds.add(String(block.node.attrs.id));
+  }
+  function documentBlocks(){indexDocument();return indexedBlocks;}
+  function pageOffset(number:number):{left:number;top:number}{
+    const existing=pageOffsets.get(number);if(existing)return existing;
+    const previous=number>1 ? pageOffset(number-1) : {left:0,top:0};
+    const value={left:previous.left,top:previous.top+(number>1 ? parseFloat(pageElement(number-1)?.style.height ?? '0')+20 : 0)};pageOffsets.set(number,value);return value;
+  }
   const input = createPageInput(editor, {
-    onSelectionChanged(change) { if (!change.preserveVerticalColumn) preferredX = undefined; refreshSelection(); },
+    onSelectionChanged(change) { if (!change.preserveVerticalColumn) preferredX = undefined; if (change.affinity) affinity=change.affinity; refreshSelection(); },
     onComposition(value) { compositionText = value.active ? value.text : ''; refreshSelection(); },
     onMoveVertical(direction, extend) {
       const positions = navigationPositions();
       preferredX ??= currentCaret()?.x;
-      const target = verticalGlyphPosition(positions, editor.state.selection.head, direction, preferredX);
+      const target = verticalGlyphPosition(positions, editor.state.selection.head, direction, preferredX, affinity);
       if (target !== null) select(extend ? editor.state.selection.anchor : target, target);
     },
     onHomeEnd(edge, extend) {
-      const target = lineEdgePosition(navigationPositions(), editor.state.selection.head, edge);
+      const target = lineEdgePosition(navigationPositions(), editor.state.selection.head, edge, affinity);
+      affinity=edge==='start' ? 1 : -1;
       if (target !== null) select(extend ? editor.state.selection.anchor : target, target);
+      refreshSelection();
+      return target!==null;
     },
     onRequestReference: () => options.onRequest('citation'),
   });
   root.append(input.element);
+  function abstractSelection():boolean {
+    const selected=editor.state.selection.$from;
+    for(let depth=selected.depth;depth>0;depth--)if(['abstract-cn','abstract-en'].includes(String(selected.node(depth).attrs.kind)))return true;
+    return false;
+  }
+  for(const type of ['beforeinput','input','paste','cut','keydown'])input.element.addEventListener(type,event=>{
+    if(!abstractSelection())return;
+    if(event instanceof KeyboardEvent && ((event.metaKey || event.ctrlKey) && event.key.toLowerCase()==='c'))return;
+    event.preventDefault();event.stopImmediatePropagation();
+  },{capture:true,signal:events.signal});
+  function abstractBlock(id:string):boolean {
+    indexDocument();return abstractIds.has(id);
+  }
   if (options.onInputPaint) for (const type of ['beforeinput', 'keydown', 'paste', 'cut', 'compositionend']) {
     input.element.addEventListener(type, () => { inputStartedAt = performance.now(); }, { capture: true, signal: events.signal });
   }
   function position(id: string): number {
-    let found = -1; editor.state.doc.descendants((node, pos) => { if (node.attrs.id === id) found = pos; }); return found;
+    indexDocument();return positions.get(id) ?? -1;
   }
   function select(from: number, to = from): void {
     const { doc } = editor.state;
@@ -139,7 +171,7 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
     return provisionalCarets.get(id) ?? null;
   }
   function navigationPositions(): PagePosition[] {
-    const empty = editorBlocks(editor.state.doc).flatMap(block => {
+    const empty = documentBlocks().flatMap(block => {
       if (!block.node.isTextblock || block.node.content.size) return [];
       const point = emptyCaret(String(block.node.attrs.id), block.pos);
       return point ? [{ ...point, from: block.pos + 1, to: block.pos + 1, width: 0, baselineX: point.x, baselineY: point.y + (point.baselineOffset ?? point.height * .8), advanceX: 0 }] : [];
@@ -149,7 +181,7 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
   function currentCaret(): CaretPoint | null {
     const selection = editor.state.selection;
     if (selection instanceof NodeSelection) return null;
-    const selected = editorBlocks(editor.state.doc).find(block => selection.head >= block.pos && selection.head <= block.pos + block.node.nodeSize);
+    const selected = documentBlocks().find(block => selection.head >= block.pos && selection.head <= block.pos + block.node.nodeSize);
     if (!selected) return null;
     const id = String(selected.node.attrs.id);
     // A split paragraph's old suffix still has its former visual coordinates.
@@ -161,13 +193,14 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
     if (destroyed) return;
     pages.querySelectorAll('.zufe-page-selection').forEach(node => node.remove());
     const selection = editor.state.selection;
+    input.element.readOnly=abstractSelection();
     if (!selection.empty) for (const rect of selectionRects(glyphs, selection.from, selection.to)) locate(div('zufe-page-selection'), rect);
     const focused = document.activeElement === input.element && !cover.isEditing;
     const point = currentCaret();
     if (point) {
       locate(caret, { ...point, width: 1.5 / (PX * scale) }); caret.hidden = !focused || !selection.empty;
-      const page = pageElement(point.page)!;
-      input.setPosition(page.offsetLeft + point.x * PX * scale, page.offsetTop + point.y * PX * scale, point.height * PX * scale);
+      const offset=pageOffset(point.page);
+      input.setPosition(offset.left + point.x * PX * scale, offset.top + point.y * PX * scale, point.height * PX * scale);
       locate(preedit, point);
       const font = compilation?.layout?.fonts.find(font => font.id === point.font);
       const family = point.fontFamily || font?.family;
@@ -178,6 +211,10 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
   input.element.addEventListener('blur', refreshSelection, { signal: events.signal });
   function focusInput(): void { cover.deactivate(); input.focus(); refreshSelection(); }
   function focusBlock(id: string): void {
+    const pos=position(id),node=pos>=0 ? editor.state.doc.nodeAt(pos) : null;
+    if(abstractBlock(id) || node && ['abstract-cn','abstract-en'].includes(String(node.attrs.kind))){
+      input.element.blur();const point=points.find(point=>point.id===id || point.id===node?.firstChild?.attrs.id);if(point){const paper=pageElement(point.page);if(paper)root.scrollTop=Math.max(0,paper.offsetTop-12);}return;
+    }
     affinity = 1; setBlockSelection(id); focusInput();
     const selected = editorBlocks(editor.state.doc).find(block => editor.state.selection.from >= block.pos && editor.state.selection.from < block.pos + block.node.nodeSize);
     const rect = blocks.find(block => block.id === selected?.node.attrs.id);
@@ -260,14 +297,24 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
     pointerPosition = { x:event.clientX,y:event.clientY };
     const target = document.elementFromPoint?.(event.clientX, event.clientY);
     sectionDrop = target?.closest<HTMLElement>('[data-zufe-section-drop]') ?? null;
+    if(sectionDrop){
+      const pos=position(sectionDrop.dataset.zufeSectionDrop ?? ''),section=pos>=0 ? editor.state.doc.nodeAt(pos) : null,source=dragId ? position(dragId) : -1;
+      if(!section || ['abstract-cn','abstract-en'].includes(String(section.attrs.kind)) || source<0 || !moveEditorBlock(editor.state,source,pos+section.nodeSize-1)){sectionDrop=null;stopAutoScroll();return;}
+    }
     if (sectionDrop) { stopAutoScroll(); sectionDrop.classList.add('zufe-section-drop-active'); return; }
     const point = pagePoint(event); if (!point) { stopAutoScroll(); return; }
+    const paper=pageElement(point.page), size=paper?.querySelector('svg')?.viewBox?.baseVal;
+    if (point.x < 45 || point.x > (size?.width || 595.28)-45 || point.y < 55 || point.y > (size?.height || 841.89)-55) { stopAutoScroll(); return; }
     const candidates = blocks.filter(block => block.page === point.page && block.id !== dragId);
     if (!candidates.length) return;
     // Choose an insertion edge, not the centre of an arbitrarily tall block.
     const edges = candidates.flatMap(block => [{ block, after: false, y: block.y }, { block, after: true, y: block.y + block.height }]);
     const nearestEdge = edges.reduce((a, b) => Math.abs(point.y - a.y) <= Math.abs(point.y - b.y) ? a : b);
     const nearest = nearestEdge.block, after = nearestEdge.after;
+    if (Math.abs(point.y-nearestEdge.y)>44 || point.x<nearest.x-24 || point.x>nearest.x+nearest.width) return;
+    const sourcePos=dragId ? position(dragId) : -1, targetPos=position(nearest.id);
+    const targetNode=targetPos>=0 ? editor.state.doc.nodeAt(targetPos) : null;
+    if (sourcePos<0 || !targetNode || !moveEditorBlock(editor.state,sourcePos,targetPos+(after ? targetNode.nodeSize : 0))) return;
     dropTarget = { id: nearest.id, after };
     locate(dropLine, { ...nearest, y: nearest.y + (after ? nearest.height : 0), height: 1.4 });
     scheduleAutoScroll();
@@ -340,12 +387,16 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
   function buildBlocks(): void {
     blocks = [];
     for (const start of points.filter(point => point.edge === 'start' && !point.id.startsWith('field:'))) {
+      if(abstractBlock(start.id))continue;
       const pos = position(start.id); if (pos < 0) continue;
       const node = editor.state.doc.nodeAt(pos); if (!node || node.type.name === 'thesisSection') continue;
       const end = points.find(point => point.id === start.id && point.edge === 'end');
       for (let page = start.page; page <= (end?.page ?? start.page); page++) {
         const pageGlyphs = glyphs.filter(glyph => glyph.blockId === start.id && glyph.page === page);
         const empty = emptyCaret(start.id, pos);
+        // A trailing metadata marker can flow to the next page even when the
+        // paragraph's last actual line remains on the preceding page.
+        if(node.isTextblock && page>start.page && !pageGlyphs.length && empty?.page!==page)continue;
         const top = pageGlyphs.length ? Math.min(...pageGlyphs.map(glyph => glyph.y)) : empty?.page === page ? empty.y : page === start.page ? start.y : 90;
         const bottom = pageGlyphs.length ? Math.max(...pageGlyphs.map(glyph => glyph.y + glyph.height)) : empty?.page === page ? empty.y + empty.height : end?.page === page ? Math.max(end.y, top + 14) : 755;
         const objectTop = node.isTextblock ? top : Math.min(top, page === start.page ? start.y : top);
@@ -354,16 +405,16 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
       }
     }
   }
-  function render(): void {
+  function render(local=false): void {
     if (!compilation || destroyed || pointerDrag?.active) return;
     const renderStarted = performance.now();
-    const readingIndex = [...pages.children].findIndex(page => (page as HTMLElement).offsetTop + (page as HTMLElement).offsetHeight > root.scrollTop);
+    const readingIndex = local ? -1 : [...pages.children].findIndex(page => (page as HTMLElement).offsetTop + (page as HTMLElement).offsetHeight > root.scrollTop);
     const reading = pages.children[readingIndex] as HTMLElement | undefined;
     const fraction = reading?.offsetHeight ? (root.scrollTop - reading.offsetTop) / reading.offsetHeight : 0;
     const oldScale = scale;
-    if (autoFit && container.clientWidth > 48) scale = Math.max(.2, Math.min(1.5, (container.clientWidth - 48) / (Math.max(595.28, ...compilation.pages.map(svg => pageSize(svg).width)) * PX)));
+    if (!local && autoFit && container.clientWidth > 48) scale = Math.max(.2, Math.min(1.5, (container.clientWidth - 48) / (Math.max(595.28, ...compilation.pages.map(svg => pageSize(svg).width)) * PX)));
     loading.hidden = true;
-    for (const [index, svg] of compilation.pages.entries()) {
+    if(!local) for (const [index, svg] of compilation.pages.entries()) {
       let page = pageElement(index + 1);
       if (!page) { page = div('zufe-paper'); page.dataset.page = String(index + 1); pages.append(page); }
       let rendered = page.querySelector<HTMLElement>('.zufe-paper-render');
@@ -373,11 +424,13 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
       }
       const size = pageSize(svg); style(page, 'width', size.width * PX * scale); style(page, 'height', size.height * PX * scale);
     }
-    while (pages.children.length > compilation.pages.length) pages.lastElementChild?.remove();
-    if (preparedCompilation !== compilation) {
-      liveText.prepare([...pages.children] as HTMLElement[],compilation.layout,glyphs); preparedCompilation=compilation;
-      delete root.dataset.localInputRevision; delete root.dataset.localInputDurationMs;
+    if(!local) while (pages.children.length > compilation.pages.length) pages.lastElementChild?.remove();
+    if (!local && preparedCompilation !== compilation) {
+      liveText.prepare([...pages.children] as HTMLElement[],compilation.layout,glyphs,points); preparedCompilation=compilation;
+      if(compilation.revision<options.getProject().revision)liveText.invalidate();
+      delete root.dataset.localInputRevision; delete root.dataset.localInputDurationMs;delete root.dataset.localInputMode;
     }
+    if(!local){pageOffsets.clear();for(const [index,page] of [...pages.children].entries())pageOffsets.set(index+1,{left:(page as HTMLElement).offsetLeft,top:(page as HTMLElement).offsetTop});}
     buildBlocks();
     const liveBlocks = new Set<string>();
     for (const rect of blocks) {
@@ -422,12 +475,17 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
     }
     const coverPage = pageElement(points.find(point => point.id.startsWith('field:'))?.page ?? 1);
     if (coverPage && !coverPage.querySelector('.zufe-cover-settings')) {
-      const settings = document.createElement('button'); settings.type = 'button'; settings.className = 'zufe-cover-settings'; settings.textContent = '编辑论文信息';
+      const settings = document.createElement('button'); settings.type = 'button'; settings.className = 'zufe-cover-settings'; settings.textContent = '编辑论文封面信息';
       settings.addEventListener('click', () => options.onRequest('metadata')); coverPage.append(settings);
     }
-    cover.update({ compilation, pages: [...pages.children] as HTMLElement[], scale: PX * scale });
-    refreshSelection();
-    if (options.onInputPaint && pendingInputs.size && typeof requestAnimationFrame !== 'undefined') {
+    for(const kind of ['abstract-cn','abstract-en']){
+      let id='';editor.state.doc.forEach(section=>{if(section.attrs.kind===kind)id=String(section.firstChild?.attrs.id ?? '');});
+      const point=points.find(point=>point.id===id),page=point && pageElement(point.page);
+      if(page && !page.querySelector('.zufe-abstract-settings')){const button=document.createElement('button');button.type='button';button.className='zufe-cover-settings zufe-abstract-settings';button.textContent='编辑摘要与关键词';button.addEventListener('click',()=>options.onRequest('abstract'));page.append(button);}
+    }
+    if(!local) cover.update({ compilation, pages: [...pages.children] as HTMLElement[], scale: PX * scale });
+    if(!local)refreshSelection();
+    if (!local && options.onInputPaint && pendingInputs.size && typeof requestAnimationFrame !== 'undefined') {
       const paintedRevision = compilation.revision;
       const paintedCompilation = compilation;
       const domReady = performance.now();
@@ -465,11 +523,14 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
         const change = transaction.steps[0]?.toJSON() as {from?:number} | undefined;
         const oldPoint = change?.from !== undefined ? transaction.before.resolve(change.from) : null;
         const empty = oldPoint?.depth ? emptyCaret(String(oldPoint.parent.attrs.id ?? ''),oldPoint.before()) : null;
-        const live = liveText.apply(transaction,glyphs,empty,revision);
+        const live = liveText.apply(transaction,glyphs,empty,revision) ?? liveText.reflow(transaction,glyphs,empty,revision,editor.state.doc,points);
         if (live) {
           glyphs=live.glyphs;
+          if(live.anchors)points=live.anchors;
           if (oldPoint?.parent.attrs.id) provisionalCarets.set(String(oldPoint.parent.attrs.id),live.caret);
-          root.dataset.localInputRevision=String(revision); root.dataset.localInputDurationMs=String(performance.now()-editStarted);
+          root.dataset.localInputRevision=String(revision); root.dataset.localInputDurationMs=String(performance.now()-editStarted);root.dataset.localInputMode=live.mode ?? 'line';
+          if(live.anchors)render(true);
+          if(options.onLocalInputPaint && typeof requestAnimationFrame!=='undefined')requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!destroyed)options.onLocalInputPaint?.(revision,performance.now()-editStarted,live.mode ?? 'line');}));
         } else { liveText.invalidate(); glyphs = glyphs.flatMap(glyph => {
           const from = transaction.mapping.mapResult(glyph.from, 1), to = transaction.mapping.mapResult(glyph.to, -1);
           return (from.deletedAcross && to.deletedAcross) || to.pos <= from.pos ? [] : [{ ...glyph, from: from.pos, to: to.pos }];
@@ -495,7 +556,7 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
       if (next && liveText.active && next.revision < options.getProject().revision) return;
       compilation = next;
       if (!next) { liveText.clear(); preparedCompilation=null; pages.replaceChildren(); blockElements.clear(); loading.hidden = false; glyphs = []; points = []; return; }
-      glyphs = mapPageGlyphs(next.layout, (next.sourceMap ?? []).filter(entry => !entry.blockId.startsWith('field:')));
+      glyphs = mapPageGlyphs(next.layout, (next.sourceMap ?? []).filter(entry => !entry.blockId.startsWith('field:') && !abstractBlock(entry.blockId)));
       for (const [revision, mapping] of history) {
         if (revision <= next.revision) { history.delete(revision); continue; }
         glyphs = glyphs.flatMap(glyph => {
