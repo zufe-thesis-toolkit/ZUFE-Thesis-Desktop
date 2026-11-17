@@ -80,5 +80,9 @@ bundle 只包括应用、`zufe-typst`、固定学校模板、图标和许可声�
 真实字形与输入坐标集成检查（需先构建专用编译器并准备 `.cache/fonts`）：
 
 ```sh
-ZUFE_NATIVE_TEST=1 pnpm exec vitest run packages/zufe-thesis-editor/src/workbench/page-native.test.ts --maxWorkers=1
+ZUFE_NATIVE_TEST=1 pnpm exec vitest run packages/zufe-thesis-editor/src/workbench/page-native.test.ts packages/zufe-thesis-editor/src/workbench/resources.native.test.ts --maxWorkers=1
 ```
+
+输入验收需要分开记录本地 SVG 更新、浏览器绘制和最终原生排版，覆盖普通输入、组合输入、换行、跨块选择与跨章节拖动。只统计编译时间、只检查 JSON 或只提取 PDF 文本，均不能证明字形落点正确、表格可见或交互流畅。
+
+需要减少本机调试缓存时，可为 Cargo/Tauri 检查设置 `CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0`，省去调试符号与增量编译缓存；这不替代正式优化构建。

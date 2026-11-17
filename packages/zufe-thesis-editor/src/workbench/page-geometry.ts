@@ -1,11 +1,12 @@
 import type { SourceMapEntry } from '../thesis/source-map';
 import type { GlyphLayout, LayoutGlyph } from './layout-types';
 
-export interface PageGlyph extends LayoutGlyph { page: number; from: number; to: number; blockId: string }
+export interface PageGlyph extends LayoutGlyph { page: number; from: number; to: number; blockId: string; /** Local SVG instance, never serialized. */ paintId?: number }
 export interface CaretPoint { page: number; x: number; y: number; height: number; fontSize: number; font: number; fontFamily?: string; baselineOffset?: number; position: number }
 export interface PageRect { page: number; x: number; y: number; width: number; height: number }
 /** A shaped glyph or a compiler-authored empty-line insertion point. */
 export interface PagePosition extends PageRect { from: number; to: number; fontSize: number; font: number; baselineX: number; baselineY?: number; advanceX: number }
+const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 
 /** A source-address join, not a text search: identical words in different cells
  * or chapters have distinct byte addresses and cannot steal each other's caret. */
@@ -47,9 +48,21 @@ export function hitGlyph(glyphs: readonly PagePosition[], page: number, x: numbe
   const candidates = glyphs.filter(glyph => glyph.page === page);
   if (!candidates.length) return null;
   const vertical = Math.min(...candidates.map(glyph => distance(y, glyph.y, glyph.height)));
-  const line = candidates.filter(glyph => distance(y, glyph.y, glyph.height) <= vertical + .25);
+  const nearest = candidates.filter(glyph => distance(y, glyph.y, glyph.height) <= vertical + .25);
+  // A Latin glyph has a different ascent/descent from the Chinese glyph next
+  // to it. Once a physical baseline is hit, consider the entire row; filtering
+  // each glyph by its ink box makes clicks above Latin text jump to Chinese.
+  const baseline = (glyph: PagePosition) => glyph.baselineY ?? glyph.y + glyph.height * .8;
+  const line = candidates.filter(glyph => nearest.some(item => Math.abs(baseline(item) - baseline(glyph)) < .75));
   const glyph = line.reduce((best, item) => distance(x, item.x, item.width) < distance(x, best.x, best.width) ? item : best);
   const rtl = glyph.advanceX < 0;
+  const text = (glyph as PagePosition & { text?: string }).text;
+  if (text && text.length === glyph.to-glyph.from && text.length > 1) {
+    const boundaries = [0,...Array.from(graphemes.segment(text),part => part.index+part.segment.length)];
+    const fraction = Math.max(0,Math.min(1,(x-glyph.x)/Math.max(.001,glyph.width)));
+    const index = Math.round((rtl ? 1-fraction : fraction)*(boundaries.length-1));
+    return { position:glyph.from+boundaries[index],affinity:index ? -1 : 1,glyph };
+  }
   const after = rtl ? x < glyph.x + glyph.width / 2 : x >= glyph.x + glyph.width / 2;
   return { position: after ? glyph.to : glyph.from, affinity: after ? -1 : 1, glyph };
 }

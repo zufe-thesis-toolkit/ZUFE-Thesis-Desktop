@@ -15,7 +15,11 @@
 | --- | --- | --- |
 | `src/components/ui/` | 同名目录 | 复用 Button、Dialog/ModalShell、NavItem、Select、Tabs、Tooltip、ToolbarOverflow、Table、Calendar/DatePicker 等共享组件和交互动画；日历默认中文 |
 | `src/components/library/Book.tsx` | 同名文件 | 保留书本卡片外观及动效，显示本地论文 |
-| `src/components/editor/TypstToolbar.tsx` 与工具栏 primitives | 同名目录 | 保留紧凑分组、表格尺寸选择和响应式溢出布局，仅派发论文写作命令 |
+| `src/components/editor/TypstToolbar.tsx` 与工具栏 primitives | 同名目录 | 保留紧凑分组和响应式溢出布局；正文移除直接创建图片、表格、公式的入口，改为“引入资源”，表格操作移到资源库 |
+| `src/components/tools/ToolWorkspace.tsx`、`EquationToolView.tsx`、`EquationPreviewPanel.tsx` | `src/features/zufe/ThesisResources.tsx` | 按实际源码的列表/编辑/预览分区组织资源管理，复用现有 Dialog、按钮、下拉菜单等组件；公式预览调用学校 Typst 服务，未搬入上游通用工具状态或远程服务 |
+| `src/components/layout/ImportReferenceLibraryDialog.tsx` 与共享 Table | `src/features/zufe/BibliographyManager.tsx` | 参考上游导入汇总和去重流程，保留共享表格样式；导入 BibTeX 后先预览，再跳过当前文献库已有键 |
+| `packages/conversion-registry/src/table.ts`、`src/components/editor/TableImportDialog.tsx` | `src/features/zufe/resource-table-import.ts`、`ThesisResources.tsx` | 直接保留 CSV/TSV 扫描器源码，转为资源表格节点；补充未闭合引号报错和论文表格规模限制，未引入 XLSX、链接数据或通用源码插入 |
+| 工具栏 primitives 与表格操作菜单 | `src/features/zufe/ResourceTableEditor.tsx` | 复用共享按钮、下拉菜单和已有 TipTap 表格命令，在资源库的原生单元格编辑区增删行列、合并和拆分 |
 | 设置布局与 SettingsRow/Note/OptionCards | `src/features/zufe/ThesisSettings.tsx`、`src/components/settings/` | 保留侧栏分类和内容面板组件，缩减为外观、保存与字体、关于 |
 | PDF 查看器 | `src/components/pdf/`、`packages/preview/` | 保留 PDF 页面渲染基础，由论文工作区提供预览字节、缩放和翻页 |
 | 应用 UI 样式 | `src/styles/globals.css` | 保留 Oleafly 的主题变量与公共视觉规则 |
@@ -32,12 +36,12 @@ AI、终端、云协作、科研工具、模板下载和多引擎的实现、依
 | --- | --- | --- |
 | `src/editor.ts` | `packages/zufe-thesis-editor/src/editor.ts` | TipTap/ProseMirror 文档、共享撤销；增加论文 section、稳定 ID 和引用节点 |
 | `bubble.ts`、`slash.ts`、`blockhandle.ts` | 包内同名文件 | 保留通用编辑模块；论文页面复用稳定 ID 的移动/复制/删除事务，使用字形定位的页面手柄，不挂载依赖隐藏 DOM 的浮动/斜杠菜单 |
-| math/image/footnote NodeView | 包内对应 `*view.ts` | 复用节点视图；数学渲染注入当前项目原生服务 |
+| math/image/footnote NodeView | 包内对应 `*view.ts` | 保留节点实现和脚注交互；论文模式不注册正文中的 image/table/mathBlock/mathInline 原始输入节点，改用原子资源位置，资源公式预览注入当前项目原生服务 |
 | `search.ts`、`tablesync.ts`、`highlight.ts` | 包内同名文件 | 查找替换、表格列宽同步与代码高亮 |
 | 编辑区域 CSS | `packages/zufe-thesis-editor/src/style.css` | 使用论文编辑器作用域，不覆盖应用公共主题 |
 | 新增论文适配 | 包内 `host.ts`、`host-types.ts`、`thesis/`、`workbench/page-surface.ts`、`page-input.ts`、`page-geometry.ts` | 结构化论文模型、Typst 生成、稳定引用、字形光标、原生输入、封面字段和宿主端口 |
 
-当前顶部工具栏使用 Oleafly 组件布局，编辑交互使用 typst-wysiwyg 核心；二者通过 `controller.ts` 和编辑器 handle 连接。
+当前顶部工具栏使用 Oleafly 组件布局，编辑交互使用 typst-wysiwyg 核心；二者通过 `controller.ts` 和编辑器 handle 连接。资源库分别派发 `upsertResource` / `deleteResource`，正文仅派发 `insertResource`，内容管理与放置位置共享撤销历史但职责分开。
 
 ## 模板和原生服务
 
@@ -51,7 +55,7 @@ AI、终端、云协作、科研工具、模板下载和多引擎的实现、依
 
 已研究其 `engine/session.rs`、`worker.rs`、`world.rs`、`map.rs`、`commands.rs`、`pages.rs` 和 `typst_engine/compile.rs`。本轮原生 `resources/typst-patches/zufe-layout.rs` 适配 `map.rs` 的 Frame 遍历、字形 advance 与 span 分类；保留 DBV MIT 许可。
 
-当前专用 CLI 在持久进程中保留 SystemWorld、字体和编译缓存。一次编译返回同一个 PagedDocument 的 SVG、字形坐标、锚点及引用查询。学校模板拆分中文/西文时通过非打印 provenance 保留源跨度；序列化器独立记录 UTF-8 字节到 ProseMirror 位置，封面通过字段身份及字符偏移排除固定标签。前端显示原始 SVG，以透明原生输入、独立光标与选区操作同一个语义文档，已移除活动块 HTML 覆盖与局部输入回退。
+当前专用 CLI 在持久进程中保留 SystemWorld、字体和编译缓存。一次编译返回同一个 PagedDocument 的 SVG、字形坐标、锚点及引用查询。学校模板拆分中文/西文时通过非打印 provenance 保留源跨度；序列化器独立记录 UTF-8 字节到 ProseMirror 位置，封面通过字段身份及字符偏移排除固定标签。前端以原生 SVG 为页面基础，通过透明原生输入、独立光标与选区操作同一个语义文档；没有活动块 HTML 覆盖。新增 `page-live-text.ts` 在可确定几何的段尾编辑中复用字形轮廓或实际编译字体，提前更新 SVG，最终由原生结果校准。这是本项目的实现，不是 Notion 源码；Notion 仅作为手柄、落点和跨块拖动的行为参考。
 
 PDF 在输入停顿后使用冻结快照单独生成，不阻塞逐字 SVG 更新。性能数字来自本仓库实测，未套用 DBV 的性能数据。
 

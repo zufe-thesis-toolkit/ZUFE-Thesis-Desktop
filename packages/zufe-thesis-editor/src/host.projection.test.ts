@@ -208,6 +208,39 @@ describe('compiler pages are the only text surface', () => {
 });
 
 describe('real block drag transactions', () => {
+  it('extends a captured text selection into the block currently under the pointer', () => {
+    const { handle, container } = mount(); const frame = mapped(handle); handle.setCompilation(frame);
+    const source = frame.sourceMap!.filter(entry => entry.blockId === 'a');
+    const target = frame.sourceMap!.filter(entry => entry.blockId === 'b');
+    const start = hit(container, 'a'), end = hit(container, 'b');
+    start.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 7, button: 0, clientX: 71 * 4 / 3, clientY: 145 * 4 / 3 }));
+    vi.spyOn(document, 'elementFromPoint').mockReturnValue(end);
+    // Pointer capture retains the initial event target despite crossing blocks.
+    start.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 7, clientX: 83 * 4 / 3, clientY: 245 * 4 / 3 }));
+    start.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 7 }));
+    expect(handle.editor.state.selection.anchor).toBe(source[0].from);
+    expect(handle.editor.state.selection.head).toBe(target[4].from);
+  });
+
+  it('cancels a drag with Escape and ignores the synthetic click after a completed drop', () => {
+    const { handle, container } = mount(); handle.setCompilation(mapped(handle));
+    const grip = container.querySelector('[data-block-id="a"].zufe-block-grip')!;
+    vi.spyOn(document, 'elementFromPoint').mockReturnValue(hit(container, 'b'));
+    const down = () => grip.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 9, button: 0, clientX: 65, clientY: 190 }));
+    const move = (type: string) => document.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 9, clientX: 100, clientY: 263 * 4 / 3 }));
+    down(); move('pointermove');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true })); move('pointerup');
+    expect(handle.getProject().sections[2].content.content!.map(node => node.attrs!.id)).toEqual(['a', 'b']);
+    expect(container.querySelector<HTMLElement>('.zufe-page-drop')!.hidden).toBe(true);
+    down(); move('pointermove'); move('pointerup');
+    expect(handle.getProject().sections[2].content.content!.map(node => node.attrs!.id)).toEqual(['b', 'a']);
+    const source = generateMappedProject(handle.getProject()).sourceMap.filter(entry => entry.blockId === 'a');
+    handle.editor.commands.setTextSelection(source.at(-1)!.to);
+    const head = handle.editor.state.selection.head;
+    grip.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(handle.editor.state.selection.head).toBe(head);
+  });
+
   it('moves using pointer capture without depending on native HTML drag events', () => {
     const { handle, container } = mount(); handle.setCompilation(mapped(handle));
     const target = hit(container, 'b');

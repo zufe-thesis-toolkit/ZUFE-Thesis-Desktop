@@ -9,6 +9,7 @@ import type { Compilation } from './native';
 import { createPageInput } from './page-input';
 import { createCoverPage } from './cover-page';
 import { paintPreedit } from './page-preedit';
+import { LivePageText } from './page-live-text';
 import { glyphCaret, hitGlyph, lineEdgePosition, mapPageGlyphs, selectionRects, verticalGlyphPosition, type CaretPoint, type PageGlyph, type PagePosition } from './page-geometry';
 
 const PX = 96 / 72;
@@ -60,6 +61,8 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
   const { root, pages, editor, container, loading } = options;
   const events = new AbortController();
   let compilation: Compilation | null = null;
+  let preparedCompilation: Compilation | null = null;
+  const liveText = new LivePageText();
   let glyphs: PageGlyph[] = [];
   let points: Anchor[] = [];
   let blocks: BlockRect[] = [];
@@ -76,6 +79,9 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
   let dropTarget: { id: string; after: boolean } | null = null;
   let pointerDrag: { id: string; pointerId: number; x: number; y: number; active: boolean } | null = null;
   let sectionDrop: HTMLElement | null = null;
+  let pointerPosition: { x: number; y: number } | null = null;
+  let scrollFrame: number | null = null;
+  let suppressGripClick: { id: string; until: number } | null = null;
   const caret = div('zufe-page-caret'); caret.hidden = true;
   const preedit = div('zufe-page-preedit'); preedit.hidden = true;
   const dropLine = div('zufe-page-drop'); dropLine.hidden = true;
@@ -142,6 +148,7 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
   }
   function currentCaret(): CaretPoint | null {
     const selection = editor.state.selection;
+    if (selection instanceof NodeSelection) return null;
     const selected = editorBlocks(editor.state.doc).find(block => selection.head >= block.pos && selection.head <= block.pos + block.node.nodeSize);
     if (!selected) return null;
     const id = String(selected.node.attrs.id);
@@ -183,19 +190,27 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
     else if (root.clientHeight && top + height > bottom - 12) root.scrollTop = Math.max(0, top - 12);
   }
   function pagePoint(event: MouseEvent): { page: number; x: number; y: number } | null {
-    const target = pointerDrag?.active ? document.elementFromPoint(event.clientX, event.clientY) : event.target;
+    const target = pointerDrag?.active || selecting ? document.elementFromPoint?.(event.clientX, event.clientY) ?? event.target : event.target;
     const element = target instanceof Element ? target.closest<HTMLElement>('.zufe-paper') : null;
     let page = element;
     if (!page || !pages.contains(page)) page = [...pages.children].find(child => {
       const rect = child.getBoundingClientRect(); return event.clientY >= rect.top && event.clientY <= rect.bottom && event.clientX >= rect.left && event.clientX <= rect.right;
     }) as HTMLElement | undefined ?? null;
+    if (!page && (pointerDrag?.active || selecting)) {
+      const candidates = [...pages.children].filter(child => { const rect = child.getBoundingClientRect(); return event.clientX >= rect.left - 40 && event.clientX <= rect.right + 40; });
+      page = candidates.sort((a,b) => {
+        const distance = (element: Element) => { const box = element.getBoundingClientRect(); return Math.max(box.top-event.clientY,0,event.clientY-box.bottom); };
+        return distance(a)-distance(b);
+      })[0] as HTMLElement | undefined ?? null;
+    }
     if (!page) return null;
     const rect = page.getBoundingClientRect();
     return { page: [...pages.children].indexOf(page) + 1, x: (event.clientX - rect.left) / (PX * scale), y: (event.clientY - rect.top) / (PX * scale) };
   }
   function pointerHit(event: MouseEvent) {
     const point = pagePoint(event); if (!point) return null;
-    const target = event.target instanceof Element ? event.target.closest<HTMLElement>('.zufe-block-hit')?.dataset.blockId : undefined;
+    const element = selecting ? document.elementFromPoint?.(event.clientX,event.clientY) ?? event.target : event.target;
+    const target = element instanceof Element ? element.closest<HTMLElement>('.zufe-block-hit')?.dataset.blockId : undefined;
     const pos = target ? position(target) : -1, node = pos >= 0 ? editor.state.doc.nodeAt(pos) : null;
     const pool = node ? navigationPositions().filter(glyph => glyph.from > pos && glyph.to < pos + node.nodeSize) : navigationPositions();
     const hit = hitGlyph(pool, point.page, point.x, point.y);
@@ -219,18 +234,18 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
   pages.addEventListener('pointermove', event => {
     if (!selecting || selecting.pointerId !== event.pointerId) return;
     const found = pointerHit(event); if (!found?.hit) return;
-    if (editor.state.selection instanceof NodeSelection) { options.onRequest('object'); return; }
     affinity = found.hit.affinity; select(selecting.anchor, found.hit.position);
-    const viewport = root.getBoundingClientRect();
-    if (event.clientY < viewport.top + 24) root.scrollTop -= 14;
-    else if (event.clientY > viewport.bottom - 24) root.scrollTop += 14;
+    pointerPosition = { x:event.clientX,y:event.clientY }; scheduleAutoScroll();
   }, { signal: events.signal });
-  const stopSelecting = () => { selecting = null; };
+  const stopSelecting = () => { selecting = null; if (!pointerDrag) stopAutoScroll(); };
   pages.addEventListener('pointerup', stopSelecting, { signal: events.signal });
   pages.addEventListener('pointercancel', stopSelecting, { signal: events.signal });
   pages.addEventListener('dblclick', event => {
     if (event.target instanceof Element && event.target.closest('.zufe-cover-hit,button')) return;
-    const found = pointerHit(event); if (!found?.hit) return;
+    const found = pointerHit(event); if (!found) return;
+    const blockPos = found.target ? position(found.target) : -1;
+    if (blockPos >= 0 && editor.state.doc.nodeAt(blockPos)?.isAtom) { setBlockSelection(found.target!); options.onRequest('object'); return; }
+    if (!found.hit) return;
     const point = editor.state.doc.resolve(found.hit.position);
     if (!point.parent.isTextblock) { options.onRequest('object'); return; }
     const text = point.parent.textBetween(0, point.parent.content.size, '', '\uFFFC');
@@ -242,10 +257,11 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
   function clearDrop(): void { dropTarget = null; dropLine.hidden = true; sectionDrop?.classList.remove('zufe-section-drop-active'); sectionDrop = null; }
   function updateDrop(event: MouseEvent): void {
     clearDrop();
+    pointerPosition = { x:event.clientX,y:event.clientY };
     const target = document.elementFromPoint?.(event.clientX, event.clientY);
     sectionDrop = target?.closest<HTMLElement>('[data-zufe-section-drop]') ?? null;
-    if (sectionDrop) { sectionDrop.classList.add('zufe-section-drop-active'); return; }
-    const point = pagePoint(event); if (!point) return;
+    if (sectionDrop) { stopAutoScroll(); sectionDrop.classList.add('zufe-section-drop-active'); return; }
+    const point = pagePoint(event); if (!point) { stopAutoScroll(); return; }
     const candidates = blocks.filter(block => block.page === point.page && block.id !== dragId);
     if (!candidates.length) return;
     // Choose an insertion edge, not the centre of an arbitrarily tall block.
@@ -254,10 +270,30 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
     const nearest = nearestEdge.block, after = nearestEdge.after;
     dropTarget = { id: nearest.id, after };
     locate(dropLine, { ...nearest, y: nearest.y + (after ? nearest.height : 0), height: 1.4 });
-    const viewport = root.getBoundingClientRect();
-    if (event.clientY < viewport.top + 40) root.scrollTop -= 20;
-    else if (event.clientY > viewport.bottom - 40) root.scrollTop += 20;
+    scheduleAutoScroll();
   }
+  function stopAutoScroll(): void {
+    if (scrollFrame !== null) cancelAnimationFrame(scrollFrame);
+    scrollFrame = null; pointerPosition = null;
+  }
+  function scheduleAutoScroll(): void {
+    if (scrollFrame !== null || typeof requestAnimationFrame === 'undefined' || (!pointerDrag?.active && !selecting)) return;
+    scrollFrame = requestAnimationFrame(() => {
+      scrollFrame = null;
+      if (!pointerPosition || (!pointerDrag?.active && !selecting)) return;
+      const viewport = root.getBoundingClientRect(), edge = 44;
+      const y = pointerPosition.y;
+      const delta = y < viewport.top+edge ? -Math.min(20,(viewport.top+edge-y)/2) : y > viewport.bottom-edge ? Math.min(20,(y-viewport.bottom+edge)/2) : 0;
+      if (!delta || !root.clientHeight) return;
+      const before = root.scrollTop; root.scrollTop += delta;
+      if (root.scrollTop === before) return;
+      const event = new MouseEvent('pointermove',{clientX:pointerPosition.x,clientY:pointerPosition.y});
+      if (pointerDrag?.active) updateDrop(event);
+      else if (selecting) { const hit = pointerHit(event)?.hit; if (hit && editor.state.selection.head !== hit.position) { affinity=hit.affinity; select(selecting.anchor,hit.position); } }
+      scheduleAutoScroll();
+    });
+  }
+  function cancelDrag(): void { pointerDrag = null; dragId = null; stopAutoScroll(); clearDrop(); render(); }
   function commitDrop(id: string): void {
     if (sectionDrop?.dataset.zufeSectionDrop) options.onMoveToSection(id, sectionDrop.dataset.zufeSectionDrop);
     else if (dropTarget) {
@@ -276,11 +312,13 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
   document.addEventListener('pointerup', event => {
     if (!pointerDrag || pointerDrag.pointerId !== event.pointerId) return;
     const moved = pointerDrag.active, id = pointerDrag.id;
-    if (moved) { updateDrop(event); commitDrop(id); }
-    pointerDrag = null;
-    if (moved) render();
+    if (moved) { updateDrop(event); commitDrop(id); suppressGripClick={id,until:performance.now()+250}; }
+    pointerDrag = null; stopAutoScroll();
+    render();
   }, { signal: events.signal });
-  document.addEventListener('pointercancel', () => { pointerDrag = null; dragId = null; clearDrop(); }, { signal: events.signal });
+  document.addEventListener('pointercancel', cancelDrag, { signal: events.signal });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && pointerDrag) { event.preventDefault(); cancelDrag(); } }, { signal: events.signal });
+  window.addEventListener('blur', () => { if (pointerDrag) cancelDrag(); stopSelecting(); }, { signal: events.signal });
   pages.addEventListener('dragover', event => {
     if (!dragId && !event.dataTransfer?.types.includes('application/x-zufe-block')) return;
     event.preventDefault(); if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
@@ -292,7 +330,7 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
       event.preventDefault(); commitDrop(id);
     } else {
       const image = [...event.dataTransfer?.files ?? []].find(file => file.type.startsWith('image/'));
-      if (image) { event.preventDefault(); const hit = pointerHit(event)?.hit; if (hit) select(hit.position); options.onImage(image); }
+      if (image) { event.preventDefault(); options.onRequest('resource'); }
     }
     dragId = null; clearDrop();
   }, { signal: events.signal });
@@ -317,7 +355,7 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
     }
   }
   function render(): void {
-    if (!compilation || destroyed || pointerDrag) return;
+    if (!compilation || destroyed || pointerDrag?.active) return;
     const renderStarted = performance.now();
     const readingIndex = [...pages.children].findIndex(page => (page as HTMLElement).offsetTop + (page as HTMLElement).offsetHeight > root.scrollTop);
     const reading = pages.children[readingIndex] as HTMLElement | undefined;
@@ -336,6 +374,10 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
       const size = pageSize(svg); style(page, 'width', size.width * PX * scale); style(page, 'height', size.height * PX * scale);
     }
     while (pages.children.length > compilation.pages.length) pages.lastElementChild?.remove();
+    if (preparedCompilation !== compilation) {
+      liveText.prepare([...pages.children] as HTMLElement[],compilation.layout,glyphs); preparedCompilation=compilation;
+      delete root.dataset.localInputRevision; delete root.dataset.localInputDurationMs;
+    }
     buildBlocks();
     const liveBlocks = new Set<string>();
     for (const rect of blocks) {
@@ -366,7 +408,10 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
         (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
       });
       grip.addEventListener('dragstart', event => { dragId = rect.id; event.dataTransfer?.setData('application/x-zufe-block', rect.id); if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'; });
-      grip.addEventListener('click', () => { setBlockSelection(rect.id); focusInput(); });
+      grip.addEventListener('click', event => {
+        if (suppressGripClick?.id === rect.id && performance.now() < suppressGripClick.until) { event.preventDefault(); suppressGripClick=null; return; }
+        setBlockSelection(rect.id); focusInput();
+      });
       }
       const firstLine = glyphs.find(glyph => glyph.blockId === rect.id && glyph.page === rect.page)
         ?? emptyCaret(rect.id, position(rect.id));
@@ -416,10 +461,19 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
         preferredX = undefined;
         const beforeGlyphs = glyphs;
         history.set(revision, transaction.mapping);
-        glyphs = glyphs.flatMap(glyph => {
+        const editStarted=performance.now();
+        const change = transaction.steps[0]?.toJSON() as {from?:number} | undefined;
+        const oldPoint = change?.from !== undefined ? transaction.before.resolve(change.from) : null;
+        const empty = oldPoint?.depth ? emptyCaret(String(oldPoint.parent.attrs.id ?? ''),oldPoint.before()) : null;
+        const live = liveText.apply(transaction,glyphs,empty,revision);
+        if (live) {
+          glyphs=live.glyphs;
+          if (oldPoint?.parent.attrs.id) provisionalCarets.set(String(oldPoint.parent.attrs.id),live.caret);
+          root.dataset.localInputRevision=String(revision); root.dataset.localInputDurationMs=String(performance.now()-editStarted);
+        } else { liveText.invalidate(); glyphs = glyphs.flatMap(glyph => {
           const from = transaction.mapping.mapResult(glyph.from, 1), to = transaction.mapping.mapResult(glyph.to, -1);
           return (from.deletedAcross && to.deletedAcross) || to.pos <= from.pos ? [] : [{ ...glyph, from: from.pos, to: to.pos }];
-        });
+        }); }
         const currentBlocks = editorBlocks(editor.state.doc);
         const ids = new Set(currentBlocks.map(block => String(block.node.attrs.id)));
         for (const id of provisionalCarets.keys()) if (!ids.has(id)) provisionalCarets.delete(id);
@@ -438,8 +492,9 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
     },
     refreshSelection,
     setCompilation(next) {
+      if (next && liveText.active && next.revision < options.getProject().revision) return;
       compilation = next;
-      if (!next) { pages.replaceChildren(); blockElements.clear(); loading.hidden = false; glyphs = []; points = []; return; }
+      if (!next) { liveText.clear(); preparedCompilation=null; pages.replaceChildren(); blockElements.clear(); loading.hidden = false; glyphs = []; points = []; return; }
       glyphs = mapPageGlyphs(next.layout, (next.sourceMap ?? []).filter(entry => !entry.blockId.startsWith('field:')));
       for (const [revision, mapping] of history) {
         if (revision <= next.revision) { history.delete(revision); continue; }
@@ -456,6 +511,6 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
     focusInput, focusBlock,
     focusCover() { cover.deactivate(); input.element.blur(); root.scrollTop = 0; },
     flush() { cover.flush(); },
-    destroy() { destroyed = true; resize?.disconnect(); events.abort(); cover.destroy(); input.destroy(); caret.remove(); preedit.remove(); dropLine.remove(); },
+    destroy() { destroyed = true; stopAutoScroll(); liveText.clear(); resize?.disconnect(); events.abort(); cover.destroy(); input.destroy(); caret.remove(); preedit.remove(); dropLine.remove(); },
   };
 }
