@@ -26,7 +26,11 @@ import { SettingsNote } from "@/components/settings/SettingsNote";
 import { SettingsOptionCards } from "@/components/settings/SettingsOptionCards";
 import { refreshThesisFonts } from "./fonts";
 import { pickOpenPath } from "./native-dialog";
-import { compileThesisProject, useThesisStore } from "./store";
+import {
+	compileThesisProject,
+	invalidateThesisCompilation,
+	useThesisStore,
+} from "./store";
 import {
 	setSettingsSection,
 	setTheme,
@@ -248,10 +252,16 @@ export function ThesisFontSettings({
 			});
 			if (!directory) return;
 			await invoke("zufe_project_set_fonts", { projectId, directory });
+			invalidateThesisCompilation();
+			const active = useThesisStore.getState();
+			const ownsRendering = () => {
+				const current = useThesisStore.getState();
+				return current.projectId === active.projectId && current.generation === active.generation;
+			};
 			setFonts(await invoke<FontStatus>("zufe_font_status", { projectId }));
-			if (projectId && useThesisStore.getState().projectId === projectId) {
-				await refreshThesisFonts(projectId);
-				await compileThesisProject(projectId);
+			if (active.projectId && ownsRendering()) {
+				await refreshThesisFonts(active.projectId);
+				if (ownsRendering()) await compileThesisProject(active.projectId);
 			}
 		} catch (cause) {
 			setError(String(cause));

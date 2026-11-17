@@ -50,6 +50,7 @@ let loadSequence = 0;
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
 let pdfTimer: ReturnType<typeof setTimeout> | undefined;
 let pdfRequestSequence = 0;
+let renderEpoch = 0;
 const writes = new Map<string, Promise<void>>();
 const compilations = new Map<number, { revision: number; promise: Promise<Compilation> }>();
 let compiledAssets: { generation: number; assets: Project["assets"] } | null = null;
@@ -171,12 +172,25 @@ function cancelPdfPreview(): void {
   ++pdfRequestSequence;
 }
 
+/** Fonts change rendered output without changing the document or save ownership. */
+export function invalidateThesisCompilation(): void {
+  ++renderEpoch;
+  cancelPdfPreview();
+  compilations.clear();
+  compiledAssets = null;
+  useThesisStore.setState({
+    compilation: null, pdfBytes: null, pdfRevision: null,
+    compiling: false, pdfLoading: false, compileError: null,
+  });
+}
+
 function schedulePdfPreview(projectId: string, generation: number, documentId: string, revision: number): void {
   cancelPdfPreview();
   const sequence = pdfRequestSequence;
+  const epoch = renderEpoch;
   const isCurrent = () => {
     const state = useThesisStore.getState();
-    return sequence === pdfRequestSequence && state.projectId === projectId &&
+    return epoch === renderEpoch && sequence === pdfRequestSequence && state.projectId === projectId &&
       state.generation === generation && state.session?.project.id === documentId &&
       state.session.project.revision === revision && state.compilation?.revision === revision;
   };
@@ -202,12 +216,14 @@ export async function compileThesisProject(projectId = useThesisStore.getState()
   const owner = useThesisStore.getState();
   if (!projectId || owner.projectId !== projectId || !owner.session) throw new Error("论文项目已切换。");
   const generation = owner.generation;
+  const epoch = renderEpoch;
   const pending = compilations.get(generation);
   if (pending) {
     let failure: unknown;
     try { await pending.promise; } catch (error) { failure = error; }
     const latest = useThesisStore.getState();
     if (latest.generation !== generation) throw new Error("论文会话已切换，排版请求已取消。");
+    if (epoch !== renderEpoch) throw new Error("字体设置已改变，排版请求已取消。");
     if (latest.compilation?.revision === latest.session?.project.revision) return latest.compilation!;
     // Many keystrokes can wait for one worker. A failure only warrants another
     // compile when the editable revision has changed, not once per waiter.
@@ -217,7 +233,7 @@ export async function compileThesisProject(projectId = useThesisStore.getState()
   const documentId = owner.session.project.id;
   const ownsSession = () => {
     const state = useThesisStore.getState();
-    return state.projectId === projectId && state.generation === generation && state.session?.project.id === documentId;
+    return epoch === renderEpoch && state.projectId === projectId && state.generation === generation && state.session?.project.id === documentId;
   };
   cancelPdfPreview();
   useThesisStore.setState({ compiling: true, compileError: null, pdfLoading: false });
@@ -277,8 +293,10 @@ export async function compileThesisProject(projectId = useThesisStore.getState()
     // The worker may have accepted new asset bytes before compilation failed.
     // Undo can then restore the previous assets object: it must be uploaded
     // again rather than reusing the worker's now different cache.
-    if (compiledAssets?.generation === generation) compiledAssets = null;
-    if (ownsSession()) useThesisStore.setState({ compileError: String(error) });
+    if (ownsSession()) {
+      if (compiledAssets?.generation === generation) compiledAssets = null;
+      useThesisStore.setState({ compileError: String(error) });
+    }
     throw error;
   } finally {
     if (compilations.get(generation) === entry) compilations.delete(generation);

@@ -1,8 +1,10 @@
 //! Native services for local thesis documents, independent of the application shell.
 pub mod compiler;
 pub mod library;
+mod preview_cache;
 pub mod project;
 mod worker;
+use preview_cache::{PreviewCache, PreviewIdentity};
 use serde::Serialize;
 use serde_json::Value;
 use std::{collections::HashMap, path::PathBuf, sync::Mutex};
@@ -23,7 +25,7 @@ fn session(project_id: String, project: Value) -> ThesisSession {
     }
 }
 #[derive(Default)]
-pub struct PreviewState(Mutex<HashMap<String, (u64, Vec<u8>)>>);
+pub struct PreviewState(Mutex<PreviewCache>);
 fn resource(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     app.path().resource_dir().map_err(|e| e.to_string())
 }
@@ -235,6 +237,7 @@ pub async fn zufe_compile_project(
         return Err("正常预览始终使用实名稿；匿名仅用于导出".into());
     }
     let resources = resource(&app)?;
+    let identity = PreviewIdentity::new(revision, compiler::font_generation());
     app.state::<compiler::CompilerState>()
         .latest
         .lock()
@@ -243,13 +246,15 @@ pub async fn zufe_compile_project(
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<compiler::CompilerState>();
         let mut workers = state.workers.lock().map_err(|e| e.to_string())?;
-        if state
-            .latest
-            .lock()
-            .map_err(|e| e.to_string())?
-            .get(&project_id)
-            != Some(&revision)
-        {
+        if !identity.is_current(
+            state
+                .latest
+                .lock()
+                .map_err(|e| e.to_string())?
+                .get(&project_id)
+                .copied(),
+            compiler::font_generation(),
+        ) {
             return Err("已跳过过期排版请求".into());
         }
         let root = require_thesis(&project_id)?;
@@ -282,13 +287,15 @@ pub async fn zufe_compile_project(
                 assets.as_ref(),
                 reuse_assets.unwrap_or(false),
             )?;
-        if state
-            .latest
-            .lock()
-            .map_err(|e| e.to_string())?
-            .get(&project_id)
-            != Some(&revision)
-        {
+        if !identity.is_current(
+            state
+                .latest
+                .lock()
+                .map_err(|e| e.to_string())?
+                .get(&project_id)
+                .copied(),
+            compiler::font_generation(),
+        ) {
             return Err("排版结果已过期".into());
         }
         Ok(result)
@@ -302,56 +309,58 @@ pub async fn zufe_read_compiled_pdf(
     project_id: String,
     revision: u64,
 ) -> Result<tauri::ipc::Response, String> {
+    let identity = PreviewIdentity::new(revision, compiler::font_generation());
     tauri::async_runtime::spawn_blocking(move || {
         let compiler = app.state::<compiler::CompilerState>();
-        if compiler
-            .latest
-            .lock()
-            .map_err(|e| e.to_string())?
-            .get(&project_id)
-            != Some(&revision)
-        {
+        let is_current = || {
+            compiler.latest.lock().is_ok_and(|latest| {
+                identity.is_current(
+                    latest.get(&project_id).copied(),
+                    compiler::font_generation(),
+                )
+            })
+        };
+        if !is_current() {
             return Err("预览版本已改变，请读取当前排版结果".into());
         }
-        {
+        let cached = {
             let previews = app.state::<PreviewState>();
             let previews = previews.0.lock().map_err(|e| e.to_string())?;
-            if let Some((actual, bytes)) = previews.get(&project_id) {
-                if *actual == revision {
-                    return Ok(tauri::ipc::Response::new(bytes.clone()));
-                }
+            previews.get(&project_id, identity)
+        };
+        if let Some(bytes) = cached {
+            if !is_current() {
+                return Err("预览版本或字体已改变，请读取当前排版结果".into());
             }
+            return Ok(tauri::ipc::Response::new(bytes));
         }
         let inputs = {
             let workers = compiler.workers.lock().map_err(|e| e.to_string())?;
             workers
                 .get(&project_id)
                 .ok_or("论文尚无准确预览，请先排版")?
-                .pdf_inputs(revision)?
+                .pdf_inputs(identity)?
         };
         let (binary, snapshot) = inputs.snapshot()?;
         let pdf_path = snapshot.path().join("zufe-preview.pdf");
-        compiler::export_while(&binary, snapshot.path(), false, &pdf_path, || {
-            compiler
-                .latest
-                .lock()
-                .is_ok_and(|latest| latest.get(&project_id) == Some(&revision))
-        })?;
+        compiler::export_while(&binary, snapshot.path(), false, &pdf_path, is_current)?;
         let bytes = std::fs::read(pdf_path).map_err(|e| e.to_string())?;
-        if compiler
-            .latest
-            .lock()
-            .map_err(|e| e.to_string())?
-            .get(&project_id)
-            != Some(&revision)
-        {
-            return Err("预览版本已改变，请读取当前排版结果".into());
-        }
-        app.state::<PreviewState>()
+        let latest = compiler.latest.lock().map_err(|e| e.to_string())?;
+        if !app
+            .state::<PreviewState>()
             .0
             .lock()
             .map_err(|e| e.to_string())?
-            .insert(project_id, (revision, bytes.clone()));
+            .publish(
+                project_id.clone(),
+                identity,
+                latest.get(&project_id).copied(),
+                compiler::font_generation(),
+                bytes.clone(),
+            )
+        {
+            return Err("预览版本或字体已改变，请读取当前排版结果".into());
+        }
         Ok(tauri::ipc::Response::new(bytes))
     })
     .await
