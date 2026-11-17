@@ -30,6 +30,7 @@ interface SurfaceOptions {
 export interface PageSurface {
   applyTransaction(transaction: Transaction, revision: number): void;
   refreshSelection(): void;
+  revealSelection(): void;
   setCompilation(compilation: Compilation | null): void;
   setZoom(zoom: number): void;
   focusInput(): void;
@@ -72,6 +73,9 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
   let inputStartedAt: number | null = null;
   let scale = 1, autoFit = true, destroyed = false;
   let affinity: -1 | 1 = 1;
+  let documentRevision = options.getProject().revision, geometryRevision = -1;
+  let viewportWidth = root.clientWidth, viewportHeight = root.clientHeight;
+  let pendingReveal: { revision: number; anchor: number; head: number; top: number; left: number } | null = null;
   let selecting: { pointerId: number; anchor: number } | null = null;
   let preferredX: number | undefined;
   const provisionalCarets = new Map<string, CaretPoint>();
@@ -107,7 +111,12 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
     const value={left:previous.left,top:previous.top+(number>1 ? parseFloat(pageElement(number-1)?.style.height ?? '0')+20 : 0)};pageOffsets.set(number,value);return value;
   }
   const input = createPageInput(editor, {
-    onSelectionChanged(change) { if (!change.preserveVerticalColumn) preferredX = undefined; if (change.affinity) affinity=change.affinity; refreshSelection(); },
+    onSelectionChanged(change) {
+      if (!change.preserveVerticalColumn) preferredX = undefined;
+      if (change.affinity) affinity=change.affinity;
+      if (change.revealCaret) requestReveal();
+      refreshSelection();
+    },
     onComposition(value) { compositionText = value.active ? value.text : ''; refreshSelection(); },
     onMoveVertical(direction, extend) {
       const positions = navigationPositions();
@@ -189,6 +198,37 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
     return glyphCaret(glyphs.filter(glyph => glyph.blockId === id), selection.head, affinity)
       ?? emptyCaret(id, selected.pos);
   }
+  function requestReveal(): void {
+    const { anchor, head } = editor.state.selection;
+    pendingReveal = { revision: documentRevision, anchor, head, top: root.scrollTop, left: root.scrollLeft };
+  }
+  function revealRequestedSelection(point: CaretPoint | null): void {
+    const request = pendingReveal;
+    if (!request) return;
+    const selection = editor.state.selection;
+    // A user may scroll away or select somewhere else while native layout is
+    // pending. A later compilation must never pull them back to an old edit.
+    if (selection.anchor !== request.anchor || selection.head !== request.head || root.scrollTop !== request.top || root.scrollLeft !== request.left) {
+      pendingReveal = null; return;
+    }
+    if (geometryRevision < request.revision || !viewportHeight) return;
+    const object = selection instanceof NodeSelection ? blocks.find(block => block.id === selection.node.attrs.id) : null;
+    const target = point ?? (object ? { ...object, height: Math.min(object.height, 24) } : null);
+    if (!target || !pageElement(target.page)) return;
+    const offset = pageOffset(target.page);
+    const top = offset.top + target.y * PX * scale, height = target.height * PX * scale;
+    const left = offset.left + target.x * PX * scale;
+    pendingReveal = null;
+    reveal(top, height);
+    if (viewportWidth) {
+      if (left < root.scrollLeft + 12) root.scrollLeft = Math.max(0, left - 12);
+      else if (left + 2 > root.scrollLeft + viewportWidth - 12) root.scrollLeft = Math.max(0, left + 2 - viewportWidth + 12);
+    }
+  }
+  for (const type of ['wheel', 'touchstart', 'pointerdown']) root.addEventListener(type, () => { pendingReveal = null; }, { capture: true, passive: true, signal: events.signal });
+  root.addEventListener('scroll', () => {
+    if (pendingReveal && (root.scrollTop !== pendingReveal.top || root.scrollLeft !== pendingReveal.left)) pendingReveal = null;
+  }, { passive: true, signal: events.signal });
   function refreshSelection(): void {
     if (destroyed) return;
     pages.querySelectorAll('.zufe-page-selection').forEach(node => node.remove());
@@ -206,9 +246,10 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
       const family = point.fontFamily || font?.family;
       paintPreedit(preedit, compositionText, { ...point, fontWeight: font?.weight, fontStyle: font?.style }, family ? `'ZUFE ${family}', '${family}', serif` : 'var(--zufe-paper-fonts)', PX * scale);
     } else { caret.hidden = true; preedit.hidden = true; }
+    revealRequestedSelection(point);
   }
   input.element.addEventListener('focus', refreshSelection, { signal: events.signal });
-  input.element.addEventListener('blur', refreshSelection, { signal: events.signal });
+  input.element.addEventListener('blur', () => { pendingReveal = null; refreshSelection(); }, { signal: events.signal });
   function focusInput(): void { cover.deactivate(); input.focus(); refreshSelection(); }
   function focusBlock(id: string): void {
     const pos=position(id),node=pos>=0 ? editor.state.doc.nodeAt(pos) : null;
@@ -222,9 +263,10 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
     if (rect && page) reveal(page.offsetTop + rect.y * PX * scale, Math.min(rect.height, 24) * PX * scale);
   }
   function reveal(top: number, height: number): void {
-    const bottom = root.scrollTop + root.clientHeight;
+    if (!viewportHeight) return;
+    const bottom = root.scrollTop + viewportHeight;
     if (top < root.scrollTop + 12) root.scrollTop = Math.max(0, top - 12);
-    else if (root.clientHeight && top + height > bottom - 12) root.scrollTop = Math.max(0, top - 12);
+    else if (top + height > bottom - 12) root.scrollTop = Math.max(0, top + height - viewportHeight + 12);
   }
   function pagePoint(event: MouseEvent): { page: number; x: number; y: number } | null {
     const target = pointerDrag?.active || selecting ? document.elementFromPoint?.(event.clientX, event.clientY) ?? event.target : event.target;
@@ -430,7 +472,7 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
       if(compilation.revision<options.getProject().revision)liveText.invalidate();
       delete root.dataset.localInputRevision; delete root.dataset.localInputDurationMs;delete root.dataset.localInputMode;
     }
-    if(!local){pageOffsets.clear();for(const [index,page] of [...pages.children].entries())pageOffsets.set(index+1,{left:(page as HTMLElement).offsetLeft,top:(page as HTMLElement).offsetTop});}
+    if(!local){pageOffsets.clear();for(const [index,page] of [...pages.children].entries())pageOffsets.set(index+1,{left:(page as HTMLElement).offsetLeft,top:(page as HTMLElement).offsetTop});viewportWidth=root.clientWidth;viewportHeight=root.clientHeight;}
     buildBlocks();
     const liveBlocks = new Set<string>();
     for (const rect of blocks) {
@@ -484,6 +526,7 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
       if(page && !page.querySelector('.zufe-abstract-settings')){const button=document.createElement('button');button.type='button';button.className='zufe-cover-settings zufe-abstract-settings';button.textContent='编辑摘要与关键词';button.addEventListener('click',()=>options.onRequest('abstract'));page.append(button);}
     }
     if(!local) cover.update({ compilation, pages: [...pages.children] as HTMLElement[], scale: PX * scale });
+    if (oldScale !== scale && reading?.isConnected) root.scrollTop = reading.offsetTop + fraction * reading.offsetHeight;
     if(!local)refreshSelection();
     if (!local && options.onInputPaint && pendingInputs.size && typeof requestAnimationFrame !== 'undefined') {
       const paintedRevision = compilation.revision;
@@ -504,13 +547,17 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
         }
       }));
     }
-    if (oldScale !== scale && reading?.isConnected) root.scrollTop = reading.offsetTop + fraction * reading.offsetHeight;
   }
-  const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => { if (autoFit) render(); });
+  const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+    viewportWidth=root.clientWidth;viewportHeight=root.clientHeight;
+    if (autoFit) render(); else refreshSelection();
+  });
   resize?.observe(container);
   return {
     applyTransaction(transaction, revision) {
+      if (transaction.docChanged || transaction.selectionSet) pendingReveal = null;
       if (transaction.docChanged) {
+        documentRevision = revision;
         if (options.onInputPaint) {
           const now = performance.now();
           pendingInputs.set(revision, inputStartedAt !== null && now - inputStartedAt < 100 ? inputStartedAt : now);
@@ -525,6 +572,7 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
         const empty = oldPoint?.depth ? emptyCaret(String(oldPoint.parent.attrs.id ?? ''),oldPoint.before()) : null;
         const live = liveText.apply(transaction,glyphs,empty,revision) ?? liveText.reflow(transaction,glyphs,empty,revision,editor.state.doc,points);
         if (live) {
+          geometryRevision = revision;
           glyphs=live.glyphs;
           if(live.anchors)points=live.anchors;
           if (oldPoint?.parent.attrs.id) provisionalCarets.set(String(oldPoint.parent.attrs.id),live.caret);
@@ -552,9 +600,11 @@ export function createPageSurface(options: SurfaceOptions): PageSurface {
       }
     },
     refreshSelection,
+    revealSelection() { requestReveal(); refreshSelection(); },
     setCompilation(next) {
       if (next && liveText.active && next.revision < options.getProject().revision) return;
       compilation = next;
+      geometryRevision = next?.revision ?? -1;
       if (!next) { liveText.clear(); preparedCompilation=null; pages.replaceChildren(); blockElements.clear(); loading.hidden = false; glyphs = []; points = []; return; }
       glyphs = mapPageGlyphs(next.layout, (next.sourceMap ?? []).filter(entry => !entry.blockId.startsWith('field:') && !abstractBlock(entry.blockId)));
       for (const [revision, mapping] of history) {

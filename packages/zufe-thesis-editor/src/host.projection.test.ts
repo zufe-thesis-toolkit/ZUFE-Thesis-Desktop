@@ -217,6 +217,97 @@ describe('compiler pages are the only text surface', () => {
   });
 });
 
+describe('explicit caret visibility without passive viewport jumps', () => {
+  function viewport(container: HTMLElement, height=200) {
+    const root=container.querySelector<HTMLElement>('.zufe-thesis-editor')!;
+    Object.defineProperties(root,{clientHeight:{value:height},clientWidth:{value:800}});
+    return root;
+  }
+  function pendingEnter() {
+    const {handle,container}=mount(),root=viewport(container),older=mapped(handle);
+    handle.setCompilation(older);
+    const source=older.sourceMap!.filter(entry=>entry.blockId==='a');
+    handle.editor.commands.setTextSelection(source.at(-1)!.to);handle.focus();
+    container.querySelector('.zufe-page-input')!.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',cancelable:true}));
+    const blank=handle.getProject().sections[2].content.content![1],latest=mapped(handle);
+    latest.mappings.push(
+      {'zufe-editor':blank.attrs!.id,role:'start',page:1,x:70,y:300},
+      {'zufe-editor':blank.attrs!.id,role:'caret',page:1,x:94,y:300,height:12},
+      {'zufe-editor':blank.attrs!.id,role:'end',page:1,x:70,y:322},
+    );
+    return{handle,root,older,latest};
+  }
+  it('waits for the edit revision, ignores older frames, then reveals just the offscreen caret',()=>{
+    const {handle,root,older,latest}=pendingEnter();
+    expect(root.scrollTop).toBe(0);
+    handle.setCompilation({...older});expect(root.scrollTop).toBe(0);
+    handle.setCompilation(latest);expect(root.scrollTop).toBeCloseTo((300+12)*4/3-200+12);
+    const top=root.scrollTop;
+    handle.setCompilation({...latest,mappings:latest.mappings.map(point=>({...point,y:Number(point.y)+200}))});
+    expect(root.scrollTop).toBe(top);
+  });
+  it.each(['wheel','touchstart','pointerdown','scroll','position'])('cancels a deferred reveal after manual %s',eventType=>{
+    const {handle,root,latest}=pendingEnter();
+    if(eventType==='position')root.scrollTop=40;
+    else if(eventType==='scroll'){
+      root.scrollTop=60;root.dispatchEvent(new Event('scroll'));
+      root.scrollTop=0;root.dispatchEvent(new Event('scroll'));
+    }else root.dispatchEvent(new Event(eventType));
+    const top=root.scrollTop;
+    handle.setCompilation(latest);
+    expect(root.scrollTop).toBe(top);
+  });
+  it('cancels a pending edit reveal on blur while still revealing an explicit unfocused search',()=>{
+    const {handle,root,latest}=pendingEnter();
+    root.querySelector<HTMLTextAreaElement>('.zufe-page-input')!.blur();
+    handle.setCompilation(latest);
+    expect(root.scrollTop).toBe(0);
+    handle.dispatch({type:'find',query:'第二段'});
+    expect(root.scrollTop).toBeCloseTo((220+12)*4/3-200+12);
+    expect(document.activeElement).not.toBe(root.querySelector('.zufe-page-input'));
+  });
+  it('retains keyboard navigation before the first native geometry arrives',()=>{
+    const {handle,container}=mount(),root=viewport(container,100),frame=mapped(handle);
+    const source=frame.sourceMap!.filter(entry=>entry.blockId==='a');
+    handle.editor.commands.setTextSelection(source[0].from);handle.focus();
+    container.querySelector('.zufe-page-input')!.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',cancelable:true}));
+    expect(root.scrollTop).toBe(0);
+    handle.setCompilation(frame);
+    expect(root.scrollTop).toBeCloseTo((140+12)*4/3-100+12);
+  });
+  it('reveals search results at the closest viewport edge and leaves visible results stationary',()=>{
+    const {handle,container}=mount(),root=viewport(container),frame=mapped(handle);
+    frame.layout!.pages[1].glyphs=frame.layout!.pages[0].glyphs.filter(glyph=>glyph.blockId==='b');
+    frame.layout!.pages[0].glyphs=frame.layout!.pages[0].glyphs.filter(glyph=>glyph.blockId!=='b');
+    frame.mappings=frame.mappings.map(point=>point['zufe-editor']==='b'?{...point,page:2}:point);
+    handle.setCompilation(frame);
+    Object.defineProperty(container.querySelector('.zufe-paper[data-page="2"]')!,'offsetTop',{value:1200});
+    handle.setCompilation({...frame});
+    handle.dispatch({type:'find',query:'正文'});
+    expect(root.scrollTop).toBeCloseTo((162+12)*4/3-200+12);
+    handle.dispatch({type:'findNext'});
+    expect(root.scrollTop).toBeCloseTo(1200+(242+12)*4/3-200+12);
+    const top=root.scrollTop;
+    handle.dispatch({type:'find',query:'第二段'});
+    expect(root.scrollTop).toBe(top);
+  });
+  it('reveals Ctrl/Cmd+End even when the destination is beyond all visible body blocks',()=>{
+    const {handle,container}=mount(),root=viewport(container);
+    let lastPos=0;handle.editor.state.doc.descendants((node,pos)=>{if(node.type.name==='paragraph')lastPos=pos;});
+    handle.editor.commands.setTextSelection(lastPos+1);handle.editor.commands.insertContent('末尾');
+    const id=String(handle.editor.state.selection.$head.parent.attrs.id),frame=mapped(handle);
+    const sources=frame.sourceMap!.filter(entry=>entry.blockId===id),sample=frame.layout!.pages[0].glyphs[0];
+    for(const [index,entry] of sources.entries())frame.layout!.pages[0].glyphs.push({...sample,blockId:id,text:'末',x:70+index*12,y:500,baselineX:70+index*12,baselineY:510,
+      source:{file:entry.file,start:entry.start,end:entry.end,kind:'text'}});
+    frame.mappings.push({'zufe-editor':id,role:'start',page:1,x:70,y:500},{'zufe-editor':id,role:'end',page:1,x:70,y:522});
+    handle.setCompilation(frame);
+    handle.editor.commands.setTextSelection(frame.sourceMap!.find(entry=>entry.blockId==='a')!.from);handle.focus();
+    container.querySelector('.zufe-page-input')!.dispatchEvent(new KeyboardEvent('keydown',{key:'End',ctrlKey:true,cancelable:true}));
+    expect(handle.editor.state.selection.$head.parent.attrs.id).toBe(id);
+    expect(root.scrollTop).toBeCloseTo((500+12)*4/3-200+12);
+  });
+});
+
 describe('real block drag transactions', () => {
   it('shows no insertion guide for the current logical boundary or distant page whitespace',()=>{
     const {handle,container}=mount();handle.setCompilation(mapped(handle));

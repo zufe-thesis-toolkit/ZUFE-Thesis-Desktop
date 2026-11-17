@@ -12,7 +12,7 @@ export interface PageComposition {
   to: number;
 }
 export interface PageInputCallbacks {
-  onSelectionChanged: (change: { preserveVerticalColumn: boolean; affinity?: -1 | 1 }) => void;
+  onSelectionChanged: (change: { preserveVerticalColumn: boolean; affinity?: -1 | 1; revealCaret?: boolean }) => void;
   onTextChanged?: () => void;
   onComposition?: (composition: PageComposition) => void;
   onMoveVertical?: (direction: -1 | 1, extend: boolean) => void;
@@ -54,7 +54,17 @@ export function createPageInput(editor: Editor, callbacks: PageInputCallbacks): 
   let handledBeforeInput: { type: string; data: string | null } | null = null;
   let preserveVerticalColumn = false;
   let navigationAffinity: -1 | 1 | undefined;
+  let userInput = false;
   const navigationBoundaries = new WeakMap<PMNode, { graphemes: number[]; wordStarts: number[]; wordEnds: number[] }>();
+
+  // Keep provenance synchronous: appended input-rule/history transactions are
+  // part of this user action, but later programmatic changes are not.
+  function onUserEvent<K extends keyof HTMLElementEventMap>(type: K, listener: (event: HTMLElementEventMap[K]) => void): void {
+    element.addEventListener(type, event => {
+      const previous = userInput; userInput = true;
+      try { listener(event); } finally { userInput = previous; }
+    }, { signal: events.signal });
+  }
 
   function resetNative(): void {
     element.value = '';
@@ -78,7 +88,7 @@ export function createPageInput(editor: Editor, callbacks: PageInputCallbacks): 
     if (destroyed) return;
     if (composition && transaction.docChanged) composition.bookmark = composition.bookmark.map(transaction.mapping);
     if (transaction.docChanged) callbacks.onTextChanged?.();
-    if (transaction.docChanged || transaction.selectionSet || transaction.storedMarksSet) callbacks.onSelectionChanged({ preserveVerticalColumn, ...(navigationAffinity === undefined ? {} : { affinity: navigationAffinity }) });
+    if (transaction.docChanged || transaction.selectionSet || transaction.storedMarksSet) callbacks.onSelectionChanged({ preserveVerticalColumn, ...(userInput && (transaction.docChanged || transaction.selectionSet) ? { revealCaret: true } : {}), ...(navigationAffinity === undefined ? {} : { affinity: navigationAffinity }) });
   }
   editor.on('transaction', onTransaction);
 
@@ -205,7 +215,7 @@ export function createPageInput(editor: Editor, callbacks: PageInputCallbacks): 
   }
   function history(redo = false): void { if (editable()) redo ? editor.commands.redo() : editor.commands.undo(); }
 
-  element.addEventListener('keydown', event => {
+  onUserEvent('keydown', event => {
     if (destroyed || composition || event.isComposing || event.keyCode === 229) return;
     clearTail(); handledBeforeInput = null;
     const mod = (event.metaKey || event.ctrlKey) && !event.altKey;
@@ -255,7 +265,7 @@ export function createPageInput(editor: Editor, callbacks: PageInputCallbacks): 
     if (event.key === 'Tab' && editor.isActive('table') && (event.shiftKey ? editor.commands.goToPreviousCell() : editor.commands.goToNextCell())) { handled(); return; }
     if (mod && ['c', 'x', 'v', 's'].includes(key)) return;
     if (editor.view.someProp('handleKeyDown', handler => handler(editor.view, event))) handled();
-  }, { signal: events.signal });
+  });
 
   function duplicateComposition(type: string, data: string | null): boolean {
     return compositionTail !== null && (type === 'insertFromComposition' || type === 'insertCompositionText' || (type === 'insertText' && data === compositionTail));
@@ -269,7 +279,7 @@ export function createPageInput(editor: Editor, callbacks: PageInputCallbacks): 
     if (['insertText', 'insertReplacementText', 'insertFromComposition'].includes(type) && data !== null) { insertText(data); return true; }
     return false;
   }
-  element.addEventListener('beforeinput', event => {
+  onUserEvent('beforeinput', event => {
     const input = event as InputEvent;
     handledBeforeInput = null;
     if (composition || input.isComposing) return;
@@ -278,8 +288,8 @@ export function createPageInput(editor: Editor, callbacks: PageInputCallbacks): 
     if (nativeEdit(input.inputType, input.data)) {
       input.preventDefault(); handledBeforeInput = { type: input.inputType, data: input.data }; resetNative();
     }
-  }, { signal: events.signal });
-  element.addEventListener('input', event => {
+  });
+  onUserEvent('input', event => {
     const input = event as InputEvent;
     if (composition || input.isComposing) {
       if (composition) { composition.text = element.value || input.data || ''; notifyComposition(true, composition.text); }
@@ -294,20 +304,20 @@ export function createPageInput(editor: Editor, callbacks: PageInputCallbacks): 
       if (value) pasteText(value);
     }
     resetNative();
-  }, { signal: events.signal });
+  });
 
-  element.addEventListener('compositionstart', () => {
+  onUserEvent('compositionstart', () => {
     if (!editable()) return;
     clearTail(); handledBeforeInput = null; resetNative();
     composition = { bookmark: editor.state.selection.getBookmark(), text: '' };
     notifyComposition(true, '');
-  }, { signal: events.signal });
-  element.addEventListener('compositionupdate', event => {
+  });
+  onUserEvent('compositionupdate', event => {
     if (!composition) return;
     composition.text = event.data;
     notifyComposition(true, event.data);
-  }, { signal: events.signal });
-  element.addEventListener('compositionend', event => {
+  });
+  onUserEvent('compositionend', event => {
     if (!composition) return;
     const current = composition;
     const text = event.data ?? current.text;
@@ -320,7 +330,7 @@ export function createPageInput(editor: Editor, callbacks: PageInputCallbacks): 
       compositionTail = text;
       tailTimer = setTimeout(clearTail, 250);
     }
-  }, { signal: events.signal });
+  });
 
   function pasteText(text: string): void {
     if (!editable()) return;
@@ -332,7 +342,7 @@ export function createPageInput(editor: Editor, callbacks: PageInputCallbacks): 
     const paragraphs = clean.split('\n').map(line => state.schema.nodes.paragraph.create(null, line ? state.schema.text(line, marks) : null));
     dispatch(closeHistory(state.tr.replaceSelection(new Slice(Fragment.fromArray(paragraphs), 1, 1))));
   }
-  for (const eventType of ['copy', 'cut'] as const) element.addEventListener(eventType, event => {
+  for (const eventType of ['copy', 'cut'] as const) onUserEvent(eventType, event => {
     if (editor.state.selection.empty || !event.clipboardData) return;
     const slice = editor.state.selection.content();
     const serialized = editor.view.serializeForClipboard(slice);
@@ -342,8 +352,8 @@ export function createPageInput(editor: Editor, callbacks: PageInputCallbacks): 
     event.preventDefault();
     if (eventType === 'cut' && editable()) dispatch(closeHistory(editor.state.tr.deleteSelection()));
     resetNative();
-  }, { signal: events.signal });
-  element.addEventListener('paste', event => {
+  });
+  onUserEvent('paste', event => {
     if (!editable() || !event.clipboardData) return;
     clearTail(); handledBeforeInput = null;
     const data = event.clipboardData;
@@ -364,7 +374,7 @@ export function createPageInput(editor: Editor, callbacks: PageInputCallbacks): 
       dispatch(closeHistory(editor.state.tr.replaceSelection(transformed)));
     } else pasteText(data.getData('text/plain'));
     resetNative();
-  }, { signal: events.signal });
+  });
 
   return {
     element,

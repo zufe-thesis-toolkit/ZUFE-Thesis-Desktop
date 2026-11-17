@@ -302,8 +302,8 @@ export function mountThesisEditor(container: HTMLElement, options: ThesisEditorO
         case 'setLink': return command.href ? chain.setLink({ href: command.href }).run() : chain.unsetLink().run();
         case 'color': return command.value ? chain.setColor(command.value).run() : chain.unsetColor().run();
         case 'highlight': return command.value ? chain.setHighlight({ color: command.value }).run() : chain.unsetHighlight().run();
-        case 'find': setSearch(editor, command.query); notifyState(); return true;
-        case 'findNext': searchNav(editor, command.direction ?? 1); notifyState(); return true;
+        case 'find': setSearch(editor, command.query); if (searchStatus(editor).count) surface?.revealSelection(); notifyState(); return true;
+        case 'findNext': searchNav(editor, command.direction ?? 1); if (searchStatus(editor).count) surface?.revealSelection(); notifyState(); return true;
         case 'replace': if (command.all) replaceAll(editor, command.replacement); else replaceCurrent(editor, command.replacement); notifyState(); return true;
       }
       return false;
