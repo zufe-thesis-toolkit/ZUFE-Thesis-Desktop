@@ -142,16 +142,27 @@ describe('Typst page native input transport', () => {
     // A renderer's vertical navigation changes the model selection synchronously.
     moveToNextLine = () => select(2);
     key(input, 'ArrowDown');
-    expect(selectionChanged).toHaveBeenLastCalledWith({ preserveVerticalColumn: true });
+    expect(selectionChanged).toHaveBeenLastCalledWith({ preserveVerticalColumn: true, revealCaret: true });
     key(input, 'ArrowRight');
-    expect(selectionChanged).toHaveBeenLastCalledWith({ preserveVerticalColumn: false, affinity: -1 });
+    expect(selectionChanged).toHaveBeenLastCalledWith({ preserveVerticalColumn: false, revealCaret: true, affinity: -1 });
     native(input, 'insertText', '字');
-    expect(selectionChanged).toHaveBeenLastCalledWith({ preserveVerticalColumn: false });
+    expect(selectionChanged).toHaveBeenLastCalledWith({ preserveVerticalColumn: false, revealCaret: true });
   });
   it('routes references and removes all input listeners on destruction', () => {
     const onRequestReference = vi.fn(); const { input, body } = setup('', { onRequestReference });
     native(input, 'insertText', '@'); expect(onRequestReference).toHaveBeenCalledOnce(); expect(body().textContent).toBe('');
     input.destroy(); native(input, 'insertText', 'after destroy'); expect(body().textContent).toBe('');
+  });
+  it('requests caret visibility for native keyboard actions, never for a later programmatic selection', () => {
+    const { input, select, selectionChanged } = setup('正文');
+    key(input, 'ArrowRight');
+    expect(selectionChanged).toHaveBeenLastCalledWith(expect.objectContaining({ revealCaret: true }));
+    select(0);
+    expect(selectionChanged).toHaveBeenLastCalledWith({ preserveVerticalColumn: false });
+    native(input, 'insertText', '字');
+    expect(selectionChanged).toHaveBeenLastCalledWith(expect.objectContaining({ revealCaret: true }));
+    select(2);
+    expect(selectionChanged).toHaveBeenLastCalledWith({ preserveVerticalColumn: false });
   });
   it('collapses a range toward the pressed arrow without moving one character beyond it', () => {
     const { editor, input, select, start } = setup('甲Ae\u0301👨‍👩‍👧‍👦乙');
@@ -228,10 +239,10 @@ describe('Typst page native input transport', () => {
     ] }]);
     select(5); key(input, 'ArrowLeft', { metaKey: true });
     expect(editor.state.selection.head).toBe(start() + 4);
-    expect(selectionChanged).toHaveBeenLastCalledWith({ preserveVerticalColumn: false, affinity: 1 });
+    expect(selectionChanged).toHaveBeenLastCalledWith({ preserveVerticalColumn: false, revealCaret: true, affinity: 1 });
     key(input, 'ArrowRight', { metaKey: true, shiftKey: true });
     expect(editor.state.selection.anchor).toBe(start() + 4); expect(editor.state.selection.head).toBe(start() + 7);
-    expect(selectionChanged).toHaveBeenLastCalledWith({ preserveVerticalColumn: false, affinity: -1 });
+    expect(selectionChanged).toHaveBeenLastCalledWith({ preserveVerticalColumn: false, revealCaret: true, affinity: -1 });
     select(2); key(input, 'End'); expect(editor.state.selection.head).toBe(start() + 3);
   });
   it('deletes an existing selection without expanding it to a line edge for Cmd+Backspace', () => {

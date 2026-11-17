@@ -53,6 +53,24 @@ function setup(text='甲乙丙',following?:string) {
 }
 
 describe('local feedback and native frame reconciliation', () => {
+  it('scrolls only the newly wrapped caret into view, leaving a visible caret and passive compilation still',()=>{
+    const {handle,frame,input,root,caret,type}=setup('甲'.repeat(34));
+    Object.defineProperties(root,{clientHeight:{value:180},clientWidth:{value:800}});
+    handle.setCompilation(frame);
+    type('甲');
+    expect(root.scrollTop).toBe(0);
+    type('甲');
+    expect(root.dataset.localInputMode).toBe('paragraph');
+    const bottom=parseFloat(caret.style.top)+parseFloat(caret.style.height);
+    expect(root.scrollTop).toBeCloseTo(bottom+12-180);
+    const scroll=root.scrollTop;
+    handle.setCompilation(nativeFrame(handle));
+    expect(root.scrollTop).toBe(scroll);
+    root.scrollTop=300;
+    input.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true}));
+    expect(root.scrollTop).toBeCloseTo(parseFloat(caret.style.top)-12);
+  });
+
   it('wraps immediately and reflows a replacement across three existing lines before native compilation',()=>{
     const {handle,container,root,caret,type,entries}=setup('甲乙'.repeat(40),'甲乙');
     const following=container.querySelector<HTMLElement>('.zufe-block-grip[data-block-id="following"]')!,oldTop=parseFloat(following.style.top);

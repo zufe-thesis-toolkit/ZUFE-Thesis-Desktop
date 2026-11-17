@@ -22,14 +22,16 @@ static FONT_GENERATION: AtomicU64 = AtomicU64::new(0);
 type SystemFontDirectories = HashMap<PathBuf, (u64, Vec<PathBuf>)>;
 static SYSTEM_FONT_DIRECTORIES: OnceLock<Mutex<SystemFontDirectories>> = OnceLock::new();
 pub fn font_generation() -> u64 {
-    FONT_GENERATION.load(Ordering::Relaxed)
+    FONT_GENERATION.load(Ordering::Acquire)
 }
 pub fn set_font_directory(path: Option<PathBuf>) -> Result<(), String> {
-    *FONT_DIRECTORY
+    let mut directory = FONT_DIRECTORY
         .get_or_init(|| Mutex::new(None))
         .lock()
-        .map_err(|e| e.to_string())? = path;
-    FONT_GENERATION.fetch_add(1, Ordering::Relaxed);
+        .map_err(|e| e.to_string())?;
+    *directory = path;
+    // Publish the generation before a reader can acquire the new directory.
+    FONT_GENERATION.fetch_add(1, Ordering::Release);
     Ok(())
 }
 pub fn font_directory() -> Option<PathBuf> {

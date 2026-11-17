@@ -1,5 +1,5 @@
 //! One persistent Typst process and fixed temporary workspace per active paper.
-use super::{compiler, project};
+use super::{compiler, preview_cache::PreviewIdentity, project};
 use serde_json::{json, Value};
 use std::{
     collections::HashMap,
@@ -38,6 +38,9 @@ impl CompilerWorker {
         files: &HashMap<String, String>,
         assets: Option<&Value>,
     ) -> Result<Self, String> {
+        // Capture this before resolving any font arguments. A font change
+        // during startup must not label an old-font process as the new one.
+        let font_generation = compiler::font_generation();
         let (version, compatible) = compiler::identity(binary)?;
         let workspace =
             compiler::snapshot(&project_root.to_string_lossy(), files, assets, template)?;
@@ -97,7 +100,7 @@ impl CompilerWorker {
                 }
             }
         });
-        Ok(Self {
+        let worker = Self {
             child,
             input,
             replies,
@@ -106,12 +109,16 @@ impl CompilerWorker {
             template: template.into(),
             version,
             compatible,
-            font_generation: compiler::font_generation(),
+            font_generation,
             files: files.clone(),
             assets: assets.cloned(),
             revision: None,
             pages: Vec::new(),
-        })
+        };
+        if font_generation != compiler::font_generation() {
+            return Err("字体配置已改变，请重新排版".into());
+        }
+        Ok(worker)
     }
 
     pub fn usable(&mut self, binary: &Path) -> bool {
@@ -136,6 +143,9 @@ impl CompilerWorker {
         assets: Option<&Value>,
         reuse_assets: bool,
     ) -> Result<compiler::Compilation, String> {
+        if self.font_generation != compiler::font_generation() {
+            return Err("字体配置已改变，请重新排版".into());
+        }
         let started = Instant::now();
         let changed = files
             .iter()
@@ -186,6 +196,9 @@ impl CompilerWorker {
         result.layout["milliseconds"] = reply["milliseconds"].clone();
         result.layout["readMilliseconds"] = json!(reading.elapsed().as_secs_f64() * 1000.0);
         result.layout["workerMilliseconds"] = json!(started.elapsed().as_secs_f64() * 1000.0);
+        if self.font_generation != compiler::font_generation() {
+            return Err("字体配置已改变，请重新排版".into());
+        }
         self.pages.clone_from(&result.pages);
         self.revision = Some(revision);
         Ok(result)
@@ -216,9 +229,11 @@ impl CompilerWorker {
 
     /// Capture immutable input references under the worker lock. Asset/font
     /// copying happens later, so PDF generation cannot stall an editing request.
-    pub fn pdf_inputs(&self, revision: u64) -> Result<PdfInputs, String> {
-        if self.revision != Some(revision) {
-            return Err("预览版本已改变，请读取当前排版结果".into());
+    pub fn pdf_inputs(&self, identity: PreviewIdentity) -> Result<PdfInputs, String> {
+        if !identity.is_current(self.revision, self.font_generation)
+            || identity.font_generation != compiler::font_generation()
+        {
+            return Err("预览版本或字体已改变，请读取当前排版结果".into());
         }
         Ok(PdfInputs {
             binary: self.binary.clone(),
@@ -259,6 +274,10 @@ impl Drop for CompilerWorker {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn preview(revision: u64) -> PreviewIdentity {
+        PreviewIdentity::new(revision, compiler::font_generation())
+    }
 
     #[test]
     #[ignore = "requires bundled glyph compiler and ZUFE_FONT_PATH with thesis fonts"]
@@ -333,15 +352,15 @@ mod tests {
             warm.layout["milliseconds"],
             edited.layout["milliseconds"]
         );
-        assert!(worker.pdf_inputs(2).is_err());
-        let (_, frozen) = worker.pdf_inputs(3).unwrap().snapshot().unwrap();
+        assert!(worker.pdf_inputs(preview(2)).is_err());
+        let (_, frozen) = worker.pdf_inputs(preview(3)).unwrap().snapshot().unwrap();
         assert!(std::fs::read_to_string(frozen.path().join("main.typ"))
             .unwrap()
             .contains("重甲复"));
 
         files.insert("main.typ".into(), format!("{main}\n#unknown_glyph_test()"));
         assert!(worker.compile(4, &files, None).is_err());
-        assert!(worker.pdf_inputs(3).is_err());
+        assert!(worker.pdf_inputs(preview(3)).is_err());
         files.insert(
             "main.typ".into(),
             format!("{main}{}", "\n#pagebreak()\n新增页面".repeat(8)),
@@ -385,7 +404,7 @@ mod tests {
             .compile_update(11, Some(10), &files, None, true)
             .unwrap();
         assert_eq!(worker.assets, Some(assets.clone()));
-        let (_, retained) = worker.pdf_inputs(11).unwrap().snapshot().unwrap();
+        let (_, retained) = worker.pdf_inputs(preview(11)).unwrap().snapshot().unwrap();
         assert_eq!(
             std::fs::read(retained.path().join("assets/cache-proof.png")).unwrap(),
             b"abc"
@@ -398,7 +417,7 @@ mod tests {
             .compile_update(13, Some(12), &files, None, true)
             .unwrap();
         assert_eq!(worker.assets, Some(replacement));
-        let (_, updated) = worker.pdf_inputs(13).unwrap().snapshot().unwrap();
+        let (_, updated) = worker.pdf_inputs(preview(13)).unwrap().snapshot().unwrap();
         assert_eq!(
             std::fs::read(updated.path().join("assets/cache-proof.png")).unwrap(),
             b"def"
@@ -412,7 +431,7 @@ mod tests {
             .path()
             .join("assets/cache-proof.png")
             .exists());
-        let (_, removed) = worker.pdf_inputs(14).unwrap().snapshot().unwrap();
+        let (_, removed) = worker.pdf_inputs(preview(14)).unwrap().snapshot().unwrap();
         assert!(!removed.path().join("assets/cache-proof.png").exists());
         assert!(worker.usable(&binary));
         worker.child.kill().unwrap();
