@@ -54,7 +54,14 @@ jobs:
           architecture: ${{ matrix.arch }}
           cache: npm
       - run: node --input-type=module -e "import {hostTarget} from './scripts/targets.mjs'; hostTarget()"
-      - run: npm ci --ignore-scripts
+      - name: Install locked dependencies
+        shell: bash
+        run: |
+          if ! npm ci --ignore-scripts --prefer-offline --no-audit 2>&1 | tee "$RUNNER_TEMP/npm-ci.log"; then
+            grep -Eq 'ECONNRESET|ETIMEDOUT|EAI_AGAIN|ECONNREFUSED' "$RUNNER_TEMP/npm-ci.log" || exit 1
+            sleep 5
+            npm ci --ignore-scripts --prefer-offline --no-audit
+          fi
       - run: npm run prepare:app
       - run: npm run typecheck
       - run: npm test

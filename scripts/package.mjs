@@ -13,6 +13,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, relative } from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { Arch, Platform, build } from 'electron-builder';
 import { checkBinary, checkRuntime, checkTheia, hostTarget, installer, sha256, targets } from './targets.mjs';
@@ -72,7 +73,7 @@ async function checkPackage({ appOutDir, packager }) {
   if (existsSync(join(app, 'node_modules'))) throw new Error('应用内意外包含了构建依赖。');
 }
 
-function signAndPackageMac(stage) {
+async function signAndPackageMac(stage) {
   const app = join(bundle, productName + '.app');
   run('codesign', ['--force', '--deep', '--sign', '-', '--timestamp=none', app]);
   run('codesign', ['--verify', '--deep', '--strict', app]);
@@ -83,7 +84,7 @@ function signAndPackageMac(stage) {
   run('ditto', [app, join(source, basename(app))]);
   symlinkSync('/Applications', join(source, 'Applications'));
   const dmg = join(output, filename);
-  run('hdiutil', [
+  const create = [
     'create',
     '-ov',
     '-volname',
@@ -95,7 +96,19 @@ function signAndPackageMac(stage) {
     '-format',
     'ULMO',
     dmg,
-  ]);
+  ];
+  // A background process on macOS can temporarily hold the staging volume.
+  // Only retry that error. A bad image or a failed signature must stop the build.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      execFileSync('hdiutil', create, { cwd: root, stdio: ['ignore', 'inherit', 'pipe'] });
+      break;
+    } catch (error) {
+      if (attempt >= 3 || !/Resource busy|资源忙/i.test(String(error.stderr))) throw error;
+      console.warn('磁盘映像正被占用，稍后重试。');
+      await wait(attempt * 5000);
+    }
+  }
   run('hdiutil', ['verify', dmg]);
   console.log(dmg);
 }
@@ -163,7 +176,7 @@ try {
       afterPack: checkPackage,
     },
   });
-  if (mac) signAndPackageMac(stage);
+  if (mac) await signAndPackageMac(stage);
   if (!directoryOnly) {
     const path = join(output, filename);
     const digest = await sha256(path);
