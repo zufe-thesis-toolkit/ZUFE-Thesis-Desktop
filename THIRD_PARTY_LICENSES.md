@@ -1,4 +1,7 @@
-# Third-Party Licenses
+# Historical licenses for the Oleafly-based desktop
+
+This report records the dependencies of the earlier implementation. See
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the current Theia build.
 
 Oleafly is distributed under the [GNU AGPL v3 or later](LICENSE). It bundles
 third-party open-source components, each under its own license, listed below.

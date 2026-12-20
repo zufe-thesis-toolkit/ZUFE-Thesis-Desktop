@@ -1,0 +1,277 @@
+// Usage: node scripts/smoke.mjs [packaged-executable]
+// Set ZUFE_FONT_PATH to a licensed font directory to exercise import and PDF export.
+import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, readFile, readdir, realpath, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { _electron } from 'playwright-core';
+
+const executablePath = process.argv[2] && resolve(process.argv[2]);
+const fontDir = process.env.ZUFE_FONT_PATH && resolve(process.env.ZUFE_FONT_PATH);
+const work = await mkdtemp(join(tmpdir(), 'zufe-smoke-'));
+const profile = join(work, 'profile');
+const project = join(work, '论文 ①');
+const intro = join(project, 'article', 'introduction.typ');
+const output = join(work, '论文 ①.pdf');
+const sentence = '数字化转型对学生的影响有待进一步研究。';
+const manuscript = '## 研究背景\n\n背景说明。\n\n### 研究思路\n\n' + sentence;
+const button = (scope, name) => scope.getByRole('button', { name, exact: true });
+
+async function checkFonts(page) {
+  await button(page.getByRole('navigation', { name: '论文工具' }), '设置').click();
+  const dialog = page.getByRole('dialog', { name: '设置' });
+  await button(dialog, '论文字体').click();
+  await dialog.getByText('SimSun', { exact: true }).waitFor();
+  const rows = dialog.locator('.zt-fonts .zt-row');
+  assert.equal(await rows.count(), 10);
+  assert.equal(await button(rows, '下载').count(), 10);
+  const builtins = rows.filter({ has: page.locator('[aria-label="已内置"]') });
+  assert.equal(await builtins.count(), 5);
+  assert.equal(await builtins.filter({ hasText: 'Times New Roman' }).count(), 1);
+  const times = dialog.getByLabel('Times New Roman 字体来源');
+  const choose = async (name) => {
+    await times.selectOption(name);
+    await dialog
+      .locator('[data-font="Times New Roman"] select:enabled option[value="' + name + '"]:checked')
+      .waitFor({ state: 'attached' });
+    assert.equal(await times.inputValue(), name);
+  };
+  await choose('bundled');
+  if (await times.locator('option[value="system"]').count()) await choose('system');
+  await choose('auto');
+  if (process.env.ZUFE_TEST_FONT_DOWNLOAD === '1') {
+    await button(dialog, '下载全部').click();
+    const result = dialog.getByRole('status').or(dialog.getByRole('alert'));
+    assert.match(await result.innerText({ timeout: 240000 }), /已启用下载版/);
+    assert.equal(await rows.locator('option[value="downloaded"]:checked').count(), 10);
+    assert.equal(await button(rows, '重新下载').count(), 10);
+    await choose('bundled');
+    await choose('downloaded');
+    console.log('PASS 全部十种字体下载、启用与切换来源');
+  }
+  if (fontDir) {
+    await button(dialog, '导入字体').click();
+    const result = dialog.getByRole('status').or(dialog.getByRole('alert'));
+    assert.equal(await result.innerText(), '已导入字体。');
+    assert.ok((await readdir(join(profile, 'fonts'))).length, '应在临时用户目录中找到导入的字体');
+  }
+  const missing = await rows.filter({ has: page.locator('[aria-label="缺少"]') }).allTextContents();
+  if (fontDir) assert.deepEqual(missing, [], '请检查 ZUFE_FONT_PATH 是否包含所有论文字体');
+  for (const font of missing) assert.match(font, /下载/);
+  await button(dialog, '关闭').click();
+  return missing.length === 0;
+}
+
+// The recovery copy is debounced. Wait for its contents, not a fixed number of frames.
+async function checkDraft() {
+  const dir = join(profile, 'drafts');
+  for (let i = 0; i < 100; i++) {
+    const files = await readdir(dir).catch((error) => {
+      if (error.code === 'ENOENT') return [];
+      throw error;
+    });
+    for (const file of files.filter((file) => file.endsWith('.json'))) {
+      const draft = JSON.parse(await readFile(join(dir, file), 'utf8'));
+      if (draft.paper.chapters.some((c) => c.text.includes(sentence))) return;
+    }
+    await delay(100);
+  }
+  assert.fail('关闭标签后没有找到含正文的本机草稿');
+}
+
+async function edit(page) {
+  const title = '教育数字化与大学生创新能力研究';
+  await button(page, '新建论文').click();
+  const dialog = page.getByRole('dialog', { name: '新建论文' });
+  await dialog.getByLabel('论文题目').fill(title);
+  await button(dialog, '选择保存位置').click();
+  const group = (n) => page.getByRole('region', { name: '源码编辑 ' + n });
+  const tab = (n, name) => group(n).getByRole('tab', { name, selected: true, exact: true });
+  const tree = page.getByRole('tree', { name: '论文大纲' });
+  const item = (name) => tree.getByRole('treeitem', { name, exact: true });
+  const status = page.locator('.zt-status');
+  const lines = (n) => group(n).locator('.monaco-editor .view-lines');
+  await tab(1, '引言').waitFor();
+  assert.ok((await readFile(join(project, 'index.typ'), 'utf8')).includes(title));
+  const before = await readFile(intro, 'utf8');
+  await lines(1).click();
+  await page.keyboard.insertText(manuscript);
+  await status.getByText('未保存', { exact: true }).waitFor();
+
+  const heading = '1.1.1 研究思路';
+  await item(heading).waitFor();
+  assert.equal(await item(heading).getAttribute('aria-level'), '3');
+  await button(tree, '折叠研究背景').click();
+  await item(heading).waitFor({ state: 'hidden' });
+  await button(tree, '展开研究背景').click();
+  await item(heading).click();
+  await status.getByText('行 5，列 1', { exact: true }).waitFor();
+  await button(group(1).getByRole('navigation', { name: '当前位置' }), '研究思路').waitFor();
+
+  await button(group(1), '向右拆分编辑器').click();
+  await tab(2, '引言').waitFor();
+  await lines(2).filter({ hasText: sentence }).waitFor();
+  // Verify the two views share a single live buffer. Insert a reference from
+  // the keyboard, accept the suggestion and leave it in the saved manuscript.
+  await lines(2).click();
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await page.keyboard.insertText('相关内容见');
+  await page.keyboard.type('@');
+  const chooser = group(2).locator('.suggest-widget.visible');
+  await chooser.waitFor();
+  await page.keyboard.press('Enter');
+  await chooser.waitFor({ state: 'hidden' });
+  await lines(1)
+    .filter({ hasText: /相关内容见@sec-/ })
+    .waitFor();
+  await item('摘要').click();
+  await tab(2, '摘要').waitFor();
+  await tab(1, '引言').waitFor();
+  await button(group(1), '关闭 引言').click();
+  await group(2).waitFor({ state: 'detached' });
+  await tab(1, '摘要').waitFor();
+  await button(group(1), '关闭 引言').click();
+  await page.getByRole('tab', { name: '引言' }).waitFor({ state: 'detached' });
+  await status.getByText('未保存', { exact: true }).waitFor();
+  await checkDraft();
+  assert.equal(await readFile(intro, 'utf8'), before, '关闭未保存的标签不应改写论文');
+
+  await item(heading).click();
+  await tab(1, '引言').waitFor();
+  await lines(1).filter({ hasText: sentence }).waitFor();
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+s' : 'Control+s');
+  await status.getByText('已保存', { exact: true }).waitFor();
+  const saved = await readFile(intro, 'utf8');
+  assert.match(saved, /^=== 研究思路/m);
+  assert.ok(saved.includes(sentence));
+  assert.match(saved, /相关内容见@sec-/);
+  await status.getByText('行 5，列 1', { exact: true }).waitFor();
+  assert.deepEqual(
+    (await readdir(join(profile, 'drafts'))).filter((name) => name.endsWith('.json')),
+    [],
+  );
+  console.log('PASS 新建、中文正文、大纲定位、分栏与标签关闭、草稿保护、手动保存');
+}
+
+async function checkChapters(page) {
+  const tree = page.getByRole('tree', { name: '论文大纲' });
+  const row = (name) => tree.getByRole('treeitem', { name, exact: true }).locator(':scope > .zt-outline-row');
+  const article = join(project, 'article');
+  const existing = new Set(await readdir(article));
+  const index = () => readFile(join(project, 'index.typ'), 'utf8');
+  const save = async () => {
+    const status = page.locator('.zt-status');
+    await status.getByText('未保存', { exact: true }).waitFor();
+    await button(page, '保存').click();
+    await status.getByText('已保存', { exact: true }).waitFor();
+  };
+  await button(page, '新建章节').click();
+  await page.getByPlaceholder('无需填写编号').fill('调查分析');
+  await button(page, '创建').click();
+  await row('调查分析').waitFor();
+  await page.locator('.monaco-editor .view-lines').click();
+  await page.keyboard.insertText('暂不纳入正文的内容。');
+  await save();
+  const additions = (await readdir(article)).filter((file) => !existing.has(file));
+  assert.equal(additions.length, 1);
+  const [file] = additions;
+  assert.match(await readFile(join(article, file), 'utf8'), /暂不纳入正文的内容/);
+  assert.ok(!(await index()).includes(file));
+  await button(page, '打开论文').click();
+  await page.getByRole('tab', { name: '引言', selected: true, exact: true }).waitFor();
+  await row('调查分析').click();
+  await page.locator('.monaco-editor .view-lines').filter({ hasText: '暂不纳入正文的内容' }).waitFor();
+  await row('调查分析').dragTo(row('1 引言'), { targetPosition: { x: 76, y: 21 } });
+  await row('2 调查分析').waitFor();
+  await save();
+  assert.equal((await index()).split(file).length, 2);
+  console.log('PASS 编辑未加入的章节、重开论文、拖入正文、自动编号');
+}
+
+async function checkPdf(page, available) {
+  if (!available) {
+    await button(page.locator('.zt-status'), '下载缺失字体').waitFor();
+    await button(page, '论文检查').click();
+    await page
+      .getByRole('dialog')
+      .getByText(/缺少 .*字体/)
+      .waitFor();
+    await button(page.getByRole('dialog'), '关闭').click();
+    console.log('PASS 缺字体提示。未指定 ZUFE_FONT_PATH，跳过 PDF 预览与导出。');
+    return;
+  }
+  await page.locator('.zt-pdf .zp-sheet canvas').first().waitFor();
+  await button(page, '导出 PDF').click();
+  const toast = page.locator('.zt-toast');
+  await toast.waitFor();
+  assert.match(await toast.innerText(), /已导出/);
+  const pdf = await readFile(output);
+  assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
+  assert.match(pdf.subarray(-32).toString(), /%%EOF\s*$/);
+  console.log('PASS 渲染预览、导出 PDF');
+}
+
+let app, page;
+try {
+  await mkdir(profile);
+  const env = { ...process.env };
+  // Even in development, exercise the same settings UI used in a packaged app.
+  delete env.ZUFE_FONT_PATH;
+  app = await _electron.launch({
+    executablePath,
+    args: [...(executablePath ? [] : [resolve('desktop')]), '--user-data-dir=' + profile],
+    env,
+    timeout: 60_000,
+  });
+  const paths = await app.evaluate(
+    ({ app, dialog }, { fontDir, project, output }) => {
+      dialog.showOpenDialog = async (...args) => {
+        const title = args.at(-1).title;
+        const folder = title.includes('字体') ? fontDir : title === '打开论文文件夹' ? project : undefined;
+        return { canceled: !folder, filePaths: folder ? [folder] : [] };
+      };
+      dialog.showSaveDialog = async (...args) => {
+        const title = args.at(-1).title;
+        const filePath = title === '新建论文文件夹' ? project : title === '导出 PDF' ? output : undefined;
+        return { canceled: !filePath, filePath };
+      };
+      return [app.getPath('userData'), process.env.ZUFE_DATA];
+    },
+    { fontDir, project, output },
+  );
+  for (const path of paths) assert.equal(await realpath(path), await realpath(profile));
+
+  page = await app.firstWindow({ timeout: 60_000 });
+  page.setDefaultTimeout(30_000);
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error' && /TypeError|ReferenceError/.test(message.text()))
+      errors.push(message.text().slice(0, 300));
+  });
+  const available = await checkFonts(page);
+  await edit(page);
+  await checkPdf(page, available);
+  await checkChapters(page);
+  assert.deepEqual(errors, [], '渲染进程出现未处理的错误');
+} catch (error) {
+  if (page && !page.isClosed()) {
+    console.error(
+      await page
+        .locator('.zt-workspace')
+        .innerText({ timeout: 1500 })
+        .catch(() => '未加载工作区'),
+    );
+  }
+  throw error;
+} finally {
+  // Bypass the unsaved-changes dialog if an assertion interrupted the test.
+  if (app) {
+    await app.evaluate(({ app }) => app.exit(0)).catch(() => {});
+    await app.close().catch(() => {});
+  }
+  await rm(work, { recursive: true, force: true, maxRetries: 5 });
+}

@@ -1,0 +1,223 @@
+import * as React from 'react';
+import { visibleChapters } from '../common/document';
+import { headingList } from './Structure';
+import type { Paper, Chapter } from '../common/protocol';
+import { IconButton } from './ui';
+import { bibFile, type Editors } from './groups';
+
+export function Icon({ name }: { name: string }) {
+  return <i aria-hidden="true" className={'codicon codicon-' + name} />;
+}
+type Navigation = {
+  paper: Paper;
+  editors: Editors;
+  select: (index: number, id: string, line?: number, title?: string) => void;
+  close: (index: number, id: string) => void;
+  dirty: Set<string>;
+};
+function label(paper: Paper, id: string) {
+  return id === bibFile ? 'references.bib' : (paper.chapters.find((c) => c.id === id)?.title ?? '未命名章节');
+}
+function FileIcon({ id }: { id: string }) {
+  return <Icon name={id === bibFile ? 'book' : 'markdown'} />;
+}
+function CloseTab({ name, dirty, close }: { name: string; dirty: boolean; close: () => void }) {
+  return (
+    <IconButton label={'关闭 ' + name} onClick={close}>
+      {dirty && <span className="zt-dot" title="未保存" />}
+      <Icon name="close" />
+    </IconButton>
+  );
+}
+const dragType = 'application/x-zufe-tab';
+export function TabBar({
+  paper,
+  editors,
+  select,
+  close,
+  dirty,
+  index,
+  split,
+  drop,
+}: Navigation & {
+  index: number;
+  split: () => void;
+  drop: (id: string, from: number, before?: string) => void;
+}) {
+  const { active, tabs } = editors.groups[index];
+  const ref = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    ref.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [active, tabs]);
+  return (
+    <div
+      className="zt-pane-bar"
+      onDragOver={(event) => {
+        if (event.dataTransfer.types.includes(dragType)) event.preventDefault();
+      }}
+      onDrop={(event) => {
+        const value = event.dataTransfer.getData(dragType);
+        if (!value) return;
+        event.preventDefault();
+        drop(
+          value.slice(1),
+          Number(value[0]),
+          (event.target as Element).closest<HTMLElement>('[data-tab]')?.dataset.tab,
+        );
+      }}
+    >
+      <div
+        className="zt-tab-list"
+        role="tablist"
+        aria-label={'编辑器组 ' + (index + 1)}
+        onWheel={(event) => {
+          event.currentTarget.scrollLeft += event.deltaY;
+        }}
+      >
+        {tabs.map((id) => (
+          <div
+            key={id}
+            data-tab={id}
+            data-active={id === active}
+            ref={id === active ? ref : null}
+            className="zt-tab"
+            draggable
+            onDragStart={(event) => event.dataTransfer.setData(dragType, String(index) + id)}
+            onAuxClick={(e) => {
+              if (e.button === 1) close(index, id);
+            }}
+          >
+            <button
+              role="tab"
+              aria-selected={id === active}
+              title={label(paper, id)}
+              onClick={() => select(index, id)}
+            >
+              <FileIcon id={id} />
+              <span className="zt-truncate">{label(paper, id)}</span>
+            </button>
+            <CloseTab name={label(paper, id)} dirty={dirty.has(id)} close={() => close(index, id)} />
+          </div>
+        ))}
+      </div>
+      {editors.groups.length === 1 && active && (
+        <IconButton label="向右拆分编辑器" onClick={split}>
+          <Icon name="split-horizontal" />
+        </IconButton>
+      )}
+    </div>
+  );
+}
+function sections(chapter: Chapter) {
+  return [{ line: 1, depth: 1, title: chapter.title }, ...headingList(chapter.text)];
+}
+export function Breadcrumbs({
+  chapter,
+  line,
+  visit,
+}: {
+  chapter: Chapter;
+  line: number;
+  visit: (line: number, title: string) => void;
+}) {
+  const crumbs = React.useMemo(() => {
+    const path: ReturnType<typeof sections> = [];
+    for (const item of sections(chapter)) {
+      if (item.line > line) break;
+      while (path.length && path[path.length - 1].depth >= item.depth) path.pop();
+      path.push(item);
+    }
+    return path;
+  }, [chapter, line]);
+  return (
+    <nav aria-label="当前位置" className="zt-crumbs">
+      {chapter.detached && (
+        <span className="zt-outside" title="拖到大纲中的正文位置即可加入">
+          <Icon name="warning" />
+          未进入文章
+        </span>
+      )}
+      {crumbs.map(({ line, title, depth }, i) => (
+        <React.Fragment key={depth}>
+          {i > 0 && <Icon name="chevron-right" />}
+          <button title={title} onClick={() => visit(line, title)}>
+            <Icon name={i ? 'symbol-key' : 'markdown'} />
+            <span className="zt-truncate">{title}</span>
+          </button>
+        </React.Fragment>
+      ))}
+    </nav>
+  );
+}
+export function JumpTo({
+  paper,
+  go,
+  close,
+}: {
+  paper: Paper;
+  go: (id: string, line: number, title: string) => void;
+  close: () => void;
+}) {
+  const dialog = React.useRef<HTMLDialogElement>(null);
+  const [query, search] = React.useState('');
+  const [active, choose] = React.useState(0);
+  const matches = React.useMemo(
+    () =>
+      [...visibleChapters(paper), ...paper.chapters.filter((c) => c.detached)]
+        .flatMap((c) => sections(c).map((s) => ({ ...s, id: c.id, chapter: c.title })))
+        .filter((s) => s.title.toLowerCase().includes(query.trim().toLowerCase())),
+    [paper, query],
+  );
+  React.useEffect(() => {
+    const node = dialog.current!;
+    node.showModal();
+    return () => node.close();
+  }, []);
+  React.useEffect(
+    () => dialog.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' }),
+    [active],
+  );
+  const select = (item: (typeof matches)[number]) => {
+    close();
+    go(item.id, item.line, item.title);
+  };
+  return (
+    <dialog
+      ref={dialog}
+      className="zt-modal zt-quick"
+      aria-label="转到章节"
+      onCancel={close}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) close();
+      }}
+    >
+      <input
+        autoFocus
+        placeholder="搜索论文中的章节"
+        value={query}
+        onChange={(e) => {
+          search(e.target.value);
+          choose(0);
+        }}
+        onKeyDown={(e) => {
+          if (e.nativeEvent.isComposing || !matches.length) return;
+          if (e.key === 'Enter') select(matches[active]);
+          if (['ArrowUp', 'ArrowDown'].includes(e.key)) {
+            e.preventDefault();
+            choose((active + (e.key === 'ArrowUp' ? -1 : 1) + matches.length) % matches.length);
+          }
+        }}
+      />
+      <div role="listbox" className="zt-scroll">
+        {matches.map((s, i) => (
+          <button key={i} role="option" aria-selected={i === active} onClick={() => select(s)}>
+            <Icon name={s.depth === 1 ? 'markdown' : 'symbol-key'} />
+            <span className="zt-truncate">{s.title}</span>
+            {s.depth > 1 && <small className="zt-truncate">{s.chapter}</small>}
+          </button>
+        ))}
+        {!matches.length && <p className="zt-empty">没有匹配的标题</p>}
+      </div>
+    </dialog>
+  );
+}

@@ -1,4 +1,7 @@
-# Native compiler attribution
+# Historical native compiler attribution
+
+This record applies to the previous patched compiler. The current application
+uses the upstream Typst release listed in [third-party notices](../THIRD_PARTY_NOTICES.md).
 
 - Typst 0.15.1: LICENSE and NOTICE are copied from the SHA-256-verified source archive used by scripts/build-typst.mjs. Upstream: https://github.com/typst/typst/tree/v0.15.1
 - Krilla 0.8.2: Cargo.toml declares MIT OR Apache-2.0. License texts and NOTICE.md are copied from https://github.com/LaurenzV/krilla/tree/3ffdf0588cf98050aad6edba51ca70162e1fb5b5, matching the published crate's .cargo_vcs_info.json. The ICC profile notice is preserved separately.

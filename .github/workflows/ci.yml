@@ -1,4 +1,4 @@
-name: Checks
+name: Desktop checks
 
 on:
   push:
@@ -13,33 +13,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  frontend:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env:
+      NODE_OPTIONS: --max-old-space-size=8192
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version-file: .nvmrc
-      - uses: pnpm/action-setup@f53f5227a9e83886ab598c617f3c170fab62f0d3 # v6
-        with:
-          cache: true
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm build
-
-  native:
-    runs-on: macos-15
-    timeout-minutes: 20
-    env:
-      # Unit checks do not package or run the renderer. Real app builds keep
-      # the normal sidecar list and require scripts/build-typst.mjs first.
-      TAURI_CONFIG: '{"bundle":{"externalBin":[]}}'
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Install the repository Rust toolchain
-        run: rustup show
-      - run: cargo fmt --all --check
-      - run: cargo clippy -p zufe-thesis-desktop --all-targets --locked -- -D warnings
-      - run: cargo test -p zufe-thesis-desktop --lib --locked
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run prepare:app
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run production
+      - run: node scripts/package.mjs
+      - name: Test the packaged macOS application
+        if: runner.os == 'macOS'
+        run: node scripts/smoke.mjs "release/mac-arm64/ZUFE Thesis Desktop.app/Contents/MacOS/ZUFE Thesis Desktop"
+      - name: Test the packaged Windows application
+        if: runner.os == 'Windows'
+        run: node scripts/smoke.mjs "release/win-unpacked/ZUFE Thesis Desktop.exe"

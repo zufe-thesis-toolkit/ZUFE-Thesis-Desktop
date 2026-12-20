@@ -1,6 +1,0 @@
-# Shared Rust version for local builds and CI. After updating it, run
-# cargo fmt --check, cargo clippy --all-targets -- -D warnings, and cargo test.
-[toolchain]
-channel = "1.100.0"
-components = ["rustfmt", "clippy"]
-profile = "minimal"

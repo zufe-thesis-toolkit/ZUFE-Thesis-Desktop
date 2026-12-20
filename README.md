@@ -1,103 +1,65 @@
 # ZUFE Thesis Desktop
 
-浙财论文桌面编辑器。沿用 **Oleafly 的界面组件、工具栏和桌面工作区设计**，结合 **typst-wysiwyg 的块编辑核心**与 **ZUFE-Thesis-Typst 学校模板**，完成本地写作、排版和 PDF 导出。
+面向浙江财经大学学生的本地论文编辑器。左侧按章节编辑 Markdown 源码，右侧实时预览 PDF。应用基于 Eclipse Theia、Electron 和 Monaco，直接使用 [ZUFE-Thesis-Typst](https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Typst) v2.0.7 模板。学生无需安装 Node.js、Quarto、Docker、Git 或 Typst。
 
-当前是开发中的 MVP。应用保留论文库、编辑工作区和独立设置窗口；功能范围收敛到学校论文，不再包含 AI、终端、云协作、模板下载或其他排版引擎。目前已在 Apple Silicon macOS 上进行原生交互检查，Windows/Linux 尚未实机验收；构建成功不代表全部平台已经验收。
+## 开始写作
 
-## 写一篇论文
+1. 在欢迎页点「新建论文」，填写题目、选择类型和存放位置。支持本科毕业论文、本科专业实践一和二、硕士及博士学位论文。已有论文请选择包含 `index.typ` 和 `.zufe` 的整个文件夹。旧版 `.thesis` 可视化工程暂不支持直接打开。
+2. 打开左侧「大纲」，选择已有章节，或点「新建章节」。**新章节先放在「未进入文章」**，可编辑、保存，暂不参与排版。把它拖到「已在文章内」的正文位置，或点「加入」放到正文末尾，章节会自动编号。需要暂时撤下一章时，选「移出文章」可保留内容。带锁的固定部分可编辑，不能移动或删除。附录在「附录」分组中单独添加和排序。
+3. 正文用 `##` 写节，用 `###` 写小节。点大纲中的标题可跳到源码，PDF 有对应书签时也会翻页。点窗口上方的论文题目可搜索标题。用「向右拆分编辑器」同时看两章，拖动标签可排序或移到另一栏。
+4. 在「资源」中管理图片、表格和公式，在「文献」中管理参考文献，在「属性」中填写论文信息。正文输入 `@` 选择引用，在空行输入 `@` 可插入已导入的图片。数学公式用 `$…$` 或 `$$…$$`。从表格软件粘贴制表符分隔的单元格会转换为表格。
+5. 点右上角「保存」或按 **⌘S** / **Ctrl+S** 将整篇论文写入项目。关闭标签会保留编辑内容。应用另在本机保存未写入项目的草稿，重新打开同一版本的论文时可恢复。
+6. 点右上角「导出 PDF」导出当前内容。导出不会替你保存论文。匿名稿如有独立评阅表，评阅表含真实信息，盲审时只提交主 PDF。
 
-1. 首次进入直接选择文档类型，名称可稍后填写。
-2. 封面题目、姓名、导师等字段可直接点击填写；右上角「编辑论文封面信息」打开完整表单。日期默认采用创建当天的本地日期，可用日历修改。摘要页通过「编辑摘要与关键词」窗口填写中英文摘要；纸张上的摘要与关键词只显示排版结果。正文区域可直接输入。
-3. 从顶部「资源与文献」打开独立管理窗口，在「资源库」页签准备图片、表格和公式：导入图片，编辑或导入 CSV / TSV 表格，填写并预览公式。先填写资源名称及图表题注、保存，再从正文工具栏「引入资源」选择使用；双击正文中的资源会返回资源库编辑。资源可重复使用，修改后各处同步更新，编号交给模板。代码块和引用仍由正文工具栏插入。
-4. 同一窗口的「文献库」页签用于录入或导入 BibTeX；导入前预览条目数量，已有引用键会跳过而不覆盖。保存后在正文引用。图表引用指向具体的放置位置，文献引用指向条目 ID，移动后的显示编号由排版结果更新。
-5. 从结构树跳转到摘要、正文、结论、附录等位置。右侧 PDF 支持连续滚动或单页翻页，也可输入页码跳转。
-6. 导出 PDF 时才选择是否匿名。新建、正常编辑和预览始终使用实名内容。
+### 历史版本
 
-固定模板实际支持 **5 种格式**：
+新建论文时默认勾选「启用本地版本记录」，也可以稍后在右上角「历史版本」中开启。
 
-| 学历 | 文档类型 |
+- 要**记录一个版本**，先保存论文，再打开「历史版本 → 当前改动」，查看已保存的修改，填写说明并点「提交版本」。日常保存不会自动生成历史版本。
+- 要**找回旧稿**，选中一条记录查看那次修改。点「恢复为副本」并选择新文件夹，当前论文会保留原样。
+- 要**备份论文**，请先保存，再复制整个论文文件夹，保留 `.git`、`.zufe` 等隐藏目录。版本记录保存在 `.git` 中，应用不会上传。
+
+### 字体与设置
+
+点左下角「设置 → 外观与编辑」可以调整主题、界面字号、源码字号、自动换行、行号和 PDF 缩放。这些设置只影响本机显示。
+
+「论文字体」列出两套模板 Docker 环境中使用的全部 10 种字体，含 9 种必需字体和示例图用的可选 Latin Modern Sans。当前本机非商业构建内置 Times New Roman、Latin Modern Math、Latin Modern Mono 9、Mono 12 和 Sans 10。宋体、黑体、楷体、仿宋和隶书不随安装包分发。
+
+缺字体时仍可写作和预览，排版可能有差异。正式导出前，请点底栏「下载缺失字体」或打开「设置 → 论文字体」。
+
+1. 每行都有「下载」按钮，内置或本机已有的字体也能下载。确认有权使用后，可以只下载缺失的必需字体，也可以点「下载全部」获取尚未下载的所有字体。下载成功会自动启用下载版。已有下载会先校验，需要时才重新获取。隶书来自模板指定的第三方镜像。
+2. 在每种字体旁的「使用来源」中随时切换。自动模式依次查找内置、项目、下载版、已导入和系统字体。选择会保存在本机。指定来源暂时不可用时，应用会标明回退结果，并保留你的偏好。
+3. 点「导入字体」可选择已有授权的本地字体文件夹。如果刚在系统中安装过字体，点「重新检测」。
+
+导入和下载的字体保存在本机应用数据目录，不写入论文或版本记录。字体和项目资源齐全后可离线排版。可在「设置 → 关于」查看 Times New Roman 许可原文。随包字体来源和分发条件见[第三方声明](THIRD_PARTY_NOTICES.md#论文字体)。
+
+## 开发
+
+面向 Apple Silicon macOS 和 x64 Windows 原生构建。使用 `.nvmrc` 指定的 Node.js、npm、Python 3 和平台 C++ 工具链。macOS 需要 Xcode Command Line Tools，Windows 需要带 C++ 桌面开发组件的 Visual Studio Build Tools。首次构建需要联网。
+
+```sh
+npm ci --ignore-scripts
+npm run dev
+```
+
+| 命令 | 用途 |
 | --- | --- |
-| 本科 | 本科毕业论文、专业实践一、专业实践二 |
-| 硕士 | 硕士学位论文 |
-| 博士 | 博士学位论文 |
+| `npm run prepare:app` | 安装 Electron，编译必要的原生模块，校验和解压固定运行组件 |
+| `npm run build` / `npm start` | 编译开发版 / 启动已构建的应用 |
+| `npm run typecheck` / `npm test` | 严格类型检查 / 文档、版本、存储和排版测试 |
+| `npm run smoke` | 在临时用户目录运行 Electron 窗口测试，需先构建 |
+| `npm run package` | 构建生产版并输出到 `release/`，macOS 生成本机签名的应用和 DMG，Windows 生成 NSIS 安装包 |
+| `npm run package -- --dir` | 仅生成展开的应用目录 |
 
-硕士、博士没有专业实践样式。论文的纸张、边距、字体和编号遵循固定模板；设置里的主题和界面字号只影响应用界面。
+通过 `node scripts/smoke.mjs "应用的可执行文件路径"` 检查打包版本。设置 `ZUFE_FONT_PATH` 指向测试用字体文件夹可覆盖字体导入、预览和 PDF 导出。设置 `ZUFE_TYPST_SAMPLE` 指向带有 `output/pdf/v2.0.7` 标样的模板源码目录可比较 15 份原生 PDF。确认有权使用相关字体后，可设置 `ZUFE_TEST_FONT_DOWNLOAD=1`，在 `npm test` 中验证全部 10 个字体家族的联网下载、校验和离线复用，在窗口测试中验证「下载全部」和切换来源。无相应资源时会跳过依赖它们的测试。
 
-## 字体
+### 实现边界
 
-打开「设置 → 保存与字体」，选择本机已有、具备使用权限的字体目录。程序会列出缺少的字体；不下载字体，也不安装系统字体。项目自己的 `.zufe/fonts/` 也可以提供字体。
+- `studio/src/browser` 是精简后的工作台。Theia 提供桌面生命周期、通信、Monaco 和扩展宿主，只加载随应用提供的 Tinymist。界面没有终端、插件管理、开发者命令面板或通用设置。
+- `studio/src/common` 将支持的 Typst 内容映射为 Markdown 和 LaTeX 供编辑，用 `tex2typst` 转换公式。项目仍使用 `index.typ`、`article/*.typ`、`references.bib` 和 `assets/`。复杂的原生代码以只读块保留。当前只覆盖模板约定的语法子集。
+- `studio/src/node` 负责文件、草稿、Git、字体和原生排版。预览使用独立临时目录和官方 Typst 0.15.1，PDF.js 按页显示。编译失败时保留最近一次成功的预览。
+- `resources/template` 固定到模板提交 `b9c2fba95dc958403607a7e728b31dfdb46f351b`。运行组件及随包字体的来源和校验值见 [runtime-lock.json](scripts/runtime-lock.json)。构建会排除开发机上的私有字体。
 
-当前模板需要：Times New Roman、SimSun、SimHei、KaiTi、FangSong、LiSu、ZUFE Native Math、Latin Modern Math、Latin Modern Mono 9、Latin Modern Mono 12。选择目录与编译器、编辑层共用，不能用外观设置里的界面字体代替。
+打包脚本只生成本地测试产物。构建保留两份完整的 CTAN 字体包、未经修改的原版 `times32.exe` 及其许可原文。应用在本机离线校验并解包 Times New Roman 的四种字形。商业分发需另行确认字体授权，参见[原始许可协议](https://corefonts.sourceforge.net/eula.htm)和[分发 FAQ](https://corefonts.sourceforge.net/faq8.htm)。
 
-私有论文字体不随仓库或安装包分发。配置与查找优先级见 [开发说明](docs/development.md#字体与本地数据)。
-
-## 本地运行
-
-工具链：Node.js 22.22.0（`.nvmrc`）、pnpm 11.9.0、Rust 1.100.0（`rust-toolchain.toml`）。macOS 需要 Xcode Command Line Tools；其他平台需要对应的 Tauri/Rust 原生构建环境。
-
-```sh
-pnpm install --frozen-lockfile
-pnpm zufe:compiler:build
-pnpm tauri dev
-```
-
-`zufe:compiler:build` 下载并校验固定源码、应用学校模板补丁，生成当前平台的 `zufe-typst`，版本为 **0.15.1+zufe.1**。只需准备这一份编译器。
-
-`pnpm dev` 只运行前端开发服务，适合检查页面；文件选择、本地论文库、字体、排版和导出需要 `pnpm tauri dev`。开发启动默认将项目存入 `~/.zufe-thesis-dev/projects`，与安装版数据隔离。
-
-## 保存与备份
-
-编辑内容自动保存；手动保存、切换论文、导出和关闭窗口共用保存流程。资源、文献与摘要中尚未应用的草稿在关闭管理窗口或退出应用时先确认保存或放弃；保存失败可直接重试，窗口保持打开。
-
-```text
-论文目录/
-├── project.json                 # 项目创建记录
-├── .thesis/document.json         # 可编辑论文数据
-├── .thesis/generated-hashes.json # 外部改动校验
-├── .thesis/recovery/             # 最近保存前的数据快照
-├── .zufe/                       # 固定学校模板
-├── main.typ                     # 自动生成
-├── chapters/                    # 自动生成
-├── references.bib               # 自动生成
-└── assets/                      # 图片资源
-```
-
-资源库与文献库保存在 `.thesis/document.json` 中；正文只保存资源的使用位置和 ID。图片文件随论文目录保存，不依赖最初导入图片的位置。
-
-备份时复制整个论文目录。「打开已有论文」选择包含 `.thesis/document.json` 的文件夹；它保留原位置，不导入任意 `.typ` 文件。仅接受当前格式，不提供旧版迁移。
-
-不要直接修改生成文件：当前没有任意 Typst 源码到块文档的反向转换。检测到外部修改后，程序会阻止覆盖；目前也没有图形化恢复和冲突合并流程。
-
-## 检查与打包
-
-```sh
-pnpm test
-pnpm build
-cargo test -p zufe-thesis-desktop --lib --locked
-cargo clippy -p zufe-thesis-desktop --all-targets --locked -- -D warnings
-```
-
-macOS 调试应用：
-
-```sh
-pnpm tauri build --debug --bundles app
-```
-
-产物位于 `src-tauri/target/debug/bundle/macos/`。正式构建使用 `pnpm tauri build`，但当前没有已发布、签名和公证的安装包。Windows 构建与实机交互尚未验收。各平台编译器准备、字体回归及打包边界见 [开发说明](docs/development.md)。
-
-## 当前能力边界
-
-编辑与阅读使用 Typst SVG 页面，选择内容不会改变字体、行距和断行。符合模板固定断行规则的中文段落，段中输入、跨行替换、回车拆段和退格合段先在本地更新 SVG 与光标，再由原生排版校准。模板使用原生段落排版的文字（如含中文引号、全角括号、斜体的段落），以及资源跨页等复杂重排，仍等待原生编译结果。透明原生输入负责键盘与组合输入；光标、选区和拖动位置使用编译器的字形坐标、源跨度和稳定 Block ID。封面文字单击直接填写，日期使用选择器；完整封面信息可从页面按钮或侧栏菜单打开，摘要与关键词在专用窗口编辑。
-
-排版进程保留 World、字体与编译缓存。本地反馈获得绘制机会后排队更新原生版面，忙碌时合并积压版本；SVG 只传变化页面，图片字节只在资源变化时传输，PDF 在停顿后单独生成。跨平台输入法、复杂重排与超长论文性能仍须分别实测，不能将单一输入场景的结果视为所有编辑的延迟。
-
-## 来源与许可
-
-本项目是 Oleafly 的 **AGPL-3.0-or-later 派生作品**，保留原 [LICENSE](LICENSE)、[NOTICE](NOTICE) 和 [第三方许可报告](THIRD_PARTY_LICENSES.md)。界面不是凭截图重新仿制；保留源码及适配位置见 [源码复用表](docs/upstream-source-map.md)。
-
-- [Oleafly](https://github.com/Oleafly/Oleafly/tree/c7589760b1153d2ee6a5b92849a8538c1bf9790c)：应用组件和视觉基础。
-- [typst-wysiwyg](https://github.com/ortic/typst-wysiwyg/tree/0464c04d70a360535703481fe0b97a21ff453708)：块编辑源码，原 MIT 许可保留。
-- [ZUFE-Thesis-Typst](https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Typst/tree/019b424a0509662f3e12fa2205864b195fb84d52)：固定学校模板及编译器补丁。
-- [dbv-typst-editor](https://github.com/davidbuenov/dbv-typst-editor/tree/575c8fb100679f2b95a970223393c7269091cf63)：Frame/Span 字形定位代码参考与适配，保留 MIT 许可。
-
-模板、CSL、字体和编译器各保留原许可，详见 [第三方声明](THIRD_PARTY_NOTICES.md)。图标使用项目提供的蓝色吉祥物。
+正式分发仍需处理平台签名、公证、许可证和对应源码。详见 [LICENSE](LICENSE)、[NOTICE](NOTICE) 和 [第三方声明](THIRD_PARTY_NOTICES.md)。

@@ -15,3 +15,14 @@ src-tauri/binaries/*
 output/
 coverage/
 .playwright-cli/
+studio/lib/
+desktop/lib/
+desktop/src-gen/
+desktop/webpack.config.js
+desktop/gen-webpack*.js
+runtime/
+release/
+.theia/
+desktop/gen-esbuild.*.mjs
+desktop/esbuild.mjs
+.browser_modules/

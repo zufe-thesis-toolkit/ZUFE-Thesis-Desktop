@@ -1,0 +1,20 @@
+#zufe-studio {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  background: #fff;
+}
+#zufe-studio,
+#zufe-studio * {
+  box-sizing: border-box;
+}
+#zufe-studio :is(button, input, textarea, select) {
+  letter-spacing: inherit;
+}
+#zufe-studio .monaco-editor * {
+  box-sizing: content-box;
+}
+#zufe-studio .monaco-editor .monaco-inputbox {
+  box-sizing: border-box;
+}

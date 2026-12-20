@@ -1,0 +1,55 @@
+{
+  "name": "zufe-desktop",
+  "productName": "ZUFE Thesis Desktop",
+  "description": "浙财论文写作与排版",
+  "author": "ZUFE Thesis Toolkit",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "version": "0.5.0",
+  "main": "bootstrap.cjs",
+  "scripts": {
+    "build": "theia build --mode development && node ../scripts/pdf-assets.mjs",
+    "production": "theia build --mode production && node ../scripts/pdf-assets.mjs"
+  },
+  "dependencies": {
+    "zufe-studio": "0.5.0"
+  },
+  "devDependencies": {
+    "electron": "45.4.1"
+  },
+  "theia": {
+    "target": "electron",
+    "frontend": {
+      "config": {
+        "applicationName": "ZUFE Thesis Desktop",
+        "defaultLocale": "zh-cn",
+        "preferences": {
+          "window.titleBarStyle": "native",
+          "files.autoSave": "off",
+          "telemetry.telemetryLevel": "off",
+          "tinymist.exportPdf": "never",
+          "tinymist.previewFeature": "disable",
+          "application.confirmExit": "ifRequired"
+        },
+        "electron": {
+          "windowOptions": {
+            "minWidth": 960,
+            "minHeight": 600,
+            "titleBarStyle": "hidden",
+            "titleBarOverlay": true,
+            "trafficLightPosition": {
+              "x": 14,
+              "y": 17
+            },
+            "backgroundColor": "#1f1f1f"
+          }
+        }
+      }
+    },
+    "backend": {
+      "config": {
+        "singleInstance": true
+      }
+    }
+  }
+}

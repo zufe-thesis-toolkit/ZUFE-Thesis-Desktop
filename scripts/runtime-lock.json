@@ -1,0 +1,44 @@
+{
+  "darwin-arm64": {
+    "typst": {
+      "url": "https://github.com/typst/typst/releases/download/v0.15.1/typst-aarch64-apple-darwin.tar.xz",
+      "checksum": "48f62ed034aa3a7978309579ac6ca00045e2ef0da73114e8af27cfd8e74dc05a"
+    },
+    "tinymist": {
+      "url": "https://github.com/Myriad-Dreamin/tinymist/releases/download/v0.15.14/tinymist-darwin-arm64.vsix",
+      "checksum": "0365f354e02e40b4f6a22e6e5df8a35321d9a44ac126a6b86484213e8f4f01b3"
+    },
+    "git": {
+      "url": "https://github.com/desktop/dugite-native/releases/download/v2.56.1-1/dugite-native-v2.56.1-43cd244-macOS-arm64.tar.gz",
+      "checksum": "50d3cc0c2370304a137f52083912607b458fd05b2e1fed323379a8d264b5582a"
+    }
+  },
+  "win32-x64": {
+    "typst": {
+      "url": "https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-pc-windows-msvc.zip",
+      "checksum": "19ce3551153c2fe7ee9fa2f95208310c8f4d3209fedb699e0333faf8913f6736"
+    },
+    "tinymist": {
+      "url": "https://github.com/Myriad-Dreamin/tinymist/releases/download/v0.15.14/tinymist-win32-x64.vsix",
+      "checksum": "00238ae8acae53ff162d8e941d51fd8612c40045a88efe6d83fca0340a6f05d4"
+    },
+    "git": {
+      "url": "https://github.com/desktop/dugite-native/releases/download/v2.56.1-1/dugite-native-v2.56.1-43cd244-windows-x64.tar.gz",
+      "checksum": "1f5d4b9bea63233fdf76edd66b5b9555da12e5ca6769fc5bed2937a7d9bd4725"
+    }
+  },
+  "fonts": {
+    "lm": {
+      "url": "https://mirrors.tuna.tsinghua.edu.cn/CTAN/fonts/lm.zip",
+      "checksum": "71c48809cb50fbfe09c8eddaa251398957c7b243acdf69f7f807268f0d42c939"
+    },
+    "math": {
+      "url": "https://mirrors.tuna.tsinghua.edu.cn/CTAN/fonts/lm-math.zip",
+      "checksum": "3d906317f27279af05eb095aa4db5e7f3f87312e69d672e8f8928b64adcd403c"
+    },
+    "times": {
+      "url": "https://downloads.sourceforge.net/corefonts/times32.exe",
+      "checksum": "db56595ec6ef5d3de5c24994f001f03b2a13e37cee27bc25c58f6f43e8f807ab"
+    }
+  }
+}

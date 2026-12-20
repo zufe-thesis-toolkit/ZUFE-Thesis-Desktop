@@ -1,0 +1,97 @@
+export type Files = Record<string, string>; // relative path => native UTF8 source: index.typ, article/**/*.typ, references.bib
+export interface Chapter {
+  id: string;
+  title: string;
+  kind: 'body' | 'abstract-cn' | 'abstract-en' | 'conclusion' | 'appendix' | 'acknowledgements';
+  text: string;
+  path: string;
+  readonly?: boolean;
+  /** The chapter has an article file but no #include in the thesis. */
+  detached?: boolean;
+}
+export type Info = Record<string, string | boolean | number | string[]>;
+export interface Paper {
+  info: Info;
+  chapters: Chapter[];
+  bib: string; /* opaque round-trip state, document.ts may add more optional fields */
+}
+export interface Issue {
+  message: string;
+  severity: 'error' | 'warning';
+  chapterId?: string;
+  line?: number;
+  path?: string;
+}
+export interface Target {
+  kind: 'figure' | 'table' | 'equation' | 'section' | 'bib';
+  key: string;
+  title: string;
+  chapterId?: string;
+  line?: number;
+}
+export interface Asset {
+  path: string;
+  name: string;
+  data?: string;
+} // path = assets/a.png; name e.g. a; data = raw base64 for newly added files only
+export interface Draft {
+  paper: Paper;
+  assets: Asset[];
+}
+export interface Project {
+  root: string;
+  files: Files;
+  assets: Asset[];
+  revision: string;
+  git: boolean;
+  draft?: Draft;
+}
+export interface Snapshot {
+  root: string;
+  files: Files;
+  assets: Asset[];
+  revision: string;
+}
+export interface Render {
+  pdf?: string;
+  issues: Issue[];
+  reviewPath?: string;
+} // raw base64, no prefix
+export interface Version {
+  hash: string;
+  message: string;
+  date: string;
+}
+export type FontSource = 'bundled' | 'project' | 'downloaded' | 'imported' | 'system';
+export interface Font {
+  name: string;
+  available: boolean;
+  bundled?: boolean;
+  optional?: boolean;
+  sources: FontSource[];
+  selected?: FontSource;
+  preference?: FontSource;
+}
+export interface ThesisService {
+  open(root: string): Promise<Project>;
+  create(root: string, files: Files, git: boolean): Promise<Project>; // root is new or empty
+  save(s: Snapshot): Promise<Project>;
+  draft(root: string, revision: string, data: Draft | null): Promise<void>;
+  render(s: Snapshot): Promise<Render>;
+  exportPdf(s: Snapshot, destination: string): Promise<Render>;
+  fonts(): Promise<Font[]>;
+  downloadFont(name: string): Promise<Font[]>;
+  selectFont(name: string, source: FontSource | 'auto'): Promise<Font[]>;
+  importFonts(directory: string): Promise<Font[]>;
+  enableGit(root: string): Promise<void>;
+  history(root: string): Promise<Version[]>;
+  diff(root: string, hash?: string): Promise<string>; // no hash = working tree
+  commit(root: string, message: string): Promise<void>;
+  restore(root: string, hash: string, destination: string): Promise<void>; // separate copy
+  asset(root: string, path: string): Promise<string>; // raw base64 for preview
+}
+export interface Dialogs {
+  folder(title: string): Promise<string | undefined>;
+  save(title: string, name: string): Promise<string | undefined>; // path picker for e.g. project directory / export PDF
+}
+export const SERVICE_PATH = '/services/zufe-thesis';

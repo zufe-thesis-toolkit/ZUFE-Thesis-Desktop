@@ -1,6 +1,5 @@
 *.ts text eol=lf
 *.tsx text eol=lf
-*.rs text eol=lf
 *.css text eol=lf
 *.json text eol=lf
 *.yml text eol=lf
@@ -11,7 +10,7 @@
 *.ico binary
 *.icns binary
 *.pdf binary
-# Keep pinned upstream payloads and compiler patches byte-identical.
+# Keep pinned upstream payloads byte-identical.
 resources/template/** -text
-resources/typst-patches/*.patch -text -whitespace
 licenses/krilla-NOTICE.md whitespace=-blank-at-eol
+licenses/current/** -text -whitespace
