@@ -13,6 +13,20 @@
       "checksum": "50d3cc0c2370304a137f52083912607b458fd05b2e1fed323379a8d264b5582a"
     }
   },
+  "darwin-x64": {
+    "typst": {
+      "url": "https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-apple-darwin.tar.xz",
+      "checksum": "7f9fdd9584866245de9a79e0add8f9236fae6f40a8a45e2c4771ccc14db4e0fa"
+    },
+    "tinymist": {
+      "url": "https://github.com/Myriad-Dreamin/tinymist/releases/download/v0.15.14/tinymist-darwin-x64.vsix",
+      "checksum": "01be016df4613a9eb776ef894b351e3e328382f8dc491d565b5d6b9ca5e3d7eb"
+    },
+    "git": {
+      "url": "https://github.com/desktop/dugite-native/releases/download/v2.56.1-1/dugite-native-v2.56.1-43cd244-macOS-x64.tar.gz",
+      "checksum": "4522e2bdcc52c8f205f5fe561d337a24fa0a16d190ac47eb85fcc09a5fdb9da4"
+    }
+  },
   "win32-x64": {
     "typst": {
       "url": "https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-pc-windows-msvc.zip",

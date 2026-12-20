@@ -19,6 +19,7 @@
     "dev": "npm run prepare:app && npm run build && npm start",
     "start": "electron desktop",
     "package": "npm run prepare:app && npm run production && node scripts/package.mjs",
+    "package:all": "node scripts/package-all.mjs",
     "prepare:native": "node scripts/native.mjs",
     "prepare:app": "npm run prepare:native && npm run prepare:runtime",
     "production": "npm run compile && npm run production -w desktop",

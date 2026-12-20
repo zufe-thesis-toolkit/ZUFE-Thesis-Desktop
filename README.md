@@ -52,7 +52,7 @@
 
 ## 开发
 
-面向 Apple Silicon macOS 和 x64 Windows 原生构建。使用 `.nvmrc` 指定的 Node.js、npm、Python 3 和平台 C++ 工具链。macOS 需要 Xcode Command Line Tools，Windows 需要带 C++ 桌面开发组件的 Visual Studio Build Tools。首次构建需要联网。
+支持 macOS Apple Silicon（arm64）、macOS Intel（x64）和 Windows x64 原生构建。使用 `.nvmrc` 指定的 Node.js、npm、Python 3 和平台 C++ 工具链。macOS 需要 Xcode Command Line Tools，Windows 需要带 C++ 桌面开发组件的 Visual Studio Build Tools。首次构建需要联网。
 
 ```sh
 npm ci --ignore-scripts
@@ -65,10 +65,29 @@ npm run dev
 | `npm run build` / `npm start` | 编译开发版 / 启动已构建的应用 |
 | `npm run typecheck` / `npm test` | 严格类型检查 / 文档、版本、存储和排版测试 |
 | `npm run smoke` | 在临时用户目录运行 Electron 窗口测试，需先构建 |
-| `npm run package` | 构建生产版并输出到 `release/`，macOS 生成本机签名的应用和 DMG，Windows 生成 NSIS 安装包 |
+| `npm run package` | 在 `release/` 生成当前平台的安装包和 SHA-256 校验文件，macOS 使用临时签名，Windows 使用未签名的 NSIS 安装包 |
 | `npm run package -- --dir` | 仅生成展开的应用目录 |
+| `npm run package:all` | 手动触发 GitHub Actions 并行构建三个平台，等待测试通过后下载和校验全部安装包 |
 
 通过 `node scripts/smoke.mjs "应用的可执行文件路径"` 检查打包版本。设置 `ZUFE_FONT_PATH` 指向测试用字体文件夹可覆盖字体导入、预览和 PDF 导出。设置 `ZUFE_TYPST_SAMPLE` 指向带有 `output/pdf/v2.0.7` 标样的模板源码目录可比较 15 份原生 PDF。确认有权使用相关字体后，可设置 `ZUFE_TEST_FONT_DOWNLOAD=1`，在 `npm test` 中验证五种中文字体的联网下载、校验和离线复用，在窗口测试中验证「下载全部」和切换来源。无相应资源时会跳过依赖它们的测试。
+
+### 同时打包三个平台
+
+三台原生构建机从同一提交分别安装依赖、编译原生模块、运行测试、打包并启动应用进行窗口测试。每台机器都会核对 Electron、FFmpeg、Theia 原生模块、Typst、Tinymist 和 Git 的二进制架构。
+
+1. 确认 [Desktop checks 工作流](.github/workflows/ci.yml) 已在默认分支上，使用有仓库 Actions 写权限的账号登录 [GitHub CLI](https://cli.github.com/)，把要构建的提交推送到远程分支或标签。
+2. 在干净的工作区运行 `npm run package:all`。默认使用当前分支，也可用 `npm run package:all -- --ref <远程分支或标签>` 指定。远程提交必须和本地 `HEAD` 一致。
+3. 全部通过后，到 `release/runs/<运行编号>/` 取出各平台安装包和同名的 `.sha256` 校验文件。
+
+| 平台 | 子目录 | 安装包 |
+| --- | --- | --- |
+| macOS Apple Silicon | `darwin-arm64/` | `ZUFE-Thesis-Desktop-<版本>-mac-arm64.dmg` |
+| macOS Intel | `darwin-x64/` | `ZUFE-Thesis-Desktop-<版本>-mac-x64.dmg` |
+| Windows x64 | `win32-x64/` | `ZUFE-Thesis-Desktop-<版本>-win-x64.exe` |
+
+也可在 GitHub 的「Actions → Desktop checks → Run workflow」选择远程分支，完成后从运行页的 Artifacts 下载。只有手动运行才会上传安装包，保留 7 天，有仓库读取权限的用户可以下载。推送和拉取请求仅运行检查。工作流不会创建 GitHub Release。
+
+**本机打包**只构建当前 Node.js 对应的平台和架构。运行过 `npm run prepare:app` 后，可用 `npm run production && node scripts/package.mjs` 在原目录重新打包。若在 Apple Silicon 上用 Rosetta 尝试构建 Intel 版，请使用独立目录和 x64 版 Node.js，先执行 `export TMPDIR=$(mktemp -d)` 隔离 Theia 的 FFmpeg 缓存，再从 `npm ci --ignore-scripts` 开始重新安装依赖。Windows 版需要 Windows x64 构建环境。
 
 ### 实现边界
 
@@ -77,6 +96,6 @@ npm run dev
 - `studio/src/node` 负责文件、草稿、Git、字体和原生排版。预览在独立临时目录内复用随应用分发的 Tinymist 增量编译进程，连续输入时合并请求。PDF.js 复用工作线程并按可见页绘制。空闲 90 秒后释放编译进程，预览异常时回退到官方 Typst 0.15.1。编译失败时保留最近一次成功的预览。正式导出仍使用 Typst 命令行。
 - `resources/template` 固定到模板提交 `b9c2fba95dc958403607a7e728b31dfdb46f351b`。运行组件及随包字体的来源和校验值见 [runtime-lock.json](scripts/runtime-lock.json)。构建会排除开发机上的私有字体。
 
-打包脚本只生成本地测试产物。构建保留两份完整的 CTAN 字体包、未经修改的原版 `times32.exe` 及其许可原文。应用在本机离线校验并解包 Times New Roman 的四种字形。商业分发需另行确认字体授权，参见[原始许可协议](https://corefonts.sourceforge.net/eula.htm)和[分发 FAQ](https://corefonts.sourceforge.net/faq8.htm)。
+打包脚本生成测试用安装包。构建保留两份完整的 CTAN 字体包、未经修改的原版 `times32.exe` 及其许可原文。应用在本机离线校验并解包 Times New Roman 的四种字形。商业分发需另行确认字体授权，参见[原始许可协议](https://corefonts.sourceforge.net/eula.htm)和[分发 FAQ](https://corefonts.sourceforge.net/faq8.htm)。
 
 正式分发仍需处理平台签名、公证、许可证和对应源码。详见 [LICENSE](LICENSE)、[NOTICE](NOTICE) 和 [第三方声明](THIRD_PARTY_NOTICES.md)。

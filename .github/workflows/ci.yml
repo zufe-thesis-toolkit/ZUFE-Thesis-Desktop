@@ -4,39 +4,72 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: 可选，指定应当构建的完整提交号
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: checks-${{ github.workflow }}-${{ github.ref }}
+  group: checks-${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
   cancel-in-progress: true
 
 jobs:
   desktop:
+    name: ${{ matrix.target }}
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, windows-latest]
+        include:
+          - os: macos-15
+            target: darwin-arm64
+            arch: arm64
+            executable: mac-arm64/ZUFE Thesis Desktop.app/Contents/MacOS/ZUFE Thesis Desktop
+          - os: macos-15-intel
+            target: darwin-x64
+            arch: x64
+            executable: mac/ZUFE Thesis Desktop.app/Contents/MacOS/ZUFE Thesis Desktop
+          - os: windows-2025
+            target: win32-x64
+            arch: x64
+            executable: win-unpacked/ZUFE Thesis Desktop.exe
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     env:
       NODE_OPTIONS: --max-old-space-size=8192
+      ZUFE_TARGET: ${{ matrix.target }}
     steps:
+      - name: Reject a changed remote ref
+        if: inputs.expected_sha && inputs.expected_sha != github.sha
+        run: exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version-file: .nvmrc
+          architecture: ${{ matrix.arch }}
           cache: npm
+      - run: node --input-type=module -e "import {hostTarget} from './scripts/targets.mjs'; hostTarget()"
       - run: npm ci --ignore-scripts
       - run: npm run prepare:app
       - run: npm run typecheck
       - run: npm test
       - run: npm run production
       - run: node scripts/package.mjs
-      - name: Test the packaged macOS application
-        if: runner.os == 'macOS'
-        run: node scripts/smoke.mjs "release/mac-arm64/ZUFE Thesis Desktop.app/Contents/MacOS/ZUFE Thesis Desktop"
-      - name: Test the packaged Windows application
-        if: runner.os == 'Windows'
-        run: node scripts/smoke.mjs "release/win-unpacked/ZUFE Thesis Desktop.exe"
+      - name: Test the packaged application
+        run: node scripts/smoke.mjs "release/${{ matrix.executable }}"
+      - name: Save the verified installer for this manual build
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zufe-${{ matrix.target }}
+          path: |
+            release/ZUFE-Thesis-Desktop-*.dmg
+            release/ZUFE-Thesis-Desktop-*.exe
+            release/ZUFE-Thesis-Desktop-*.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

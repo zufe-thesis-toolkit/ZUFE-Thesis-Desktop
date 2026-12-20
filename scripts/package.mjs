@@ -15,12 +15,12 @@ import { tmpdir } from 'node:os';
 import { basename, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Arch, Platform, build } from 'electron-builder';
+import { checkBinary, checkRuntime, checkTheia, hostTarget, installer, sha256, targets } from './targets.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+const platform = hostTarget();
 const mac = process.platform === 'darwin';
-if (!((mac && process.arch === 'arm64') || (process.platform === 'win32' && process.arch === 'x64'))) {
-  throw new Error('请在 macOS Apple Silicon 或 Windows x64 上打包。');
-}
+const arch = process.arch === 'arm64' ? Arch.arm64 : Arch.x64;
 const directoryOnly = process.argv.includes('--dir');
 const desktop = join(root, 'desktop');
 const runtime = join(root, 'runtime');
@@ -29,16 +29,28 @@ const electronDist = join(root, 'node_modules/electron/dist');
 const metadata = JSON.parse(readFileSync(join(desktop, 'package.json'), 'utf8'));
 const { name, productName, description, author, version, license, main } = metadata;
 const electronVersion = metadata.devDependencies.electron;
-const filename = 'ZUFE-Thesis-Desktop-' + version;
+const filename = installer(platform, version);
+const bundle = join(output, targets[platform].directory);
 const run = (executable, args) => execFileSync(executable, args, { stdio: 'inherit', cwd: root });
 
 function requireFile(path) {
   if (!existsSync(path)) throw new Error('缺少打包资源 ' + path);
 }
 
+function checkElectron(directory, name) {
+  checkBinary(join(directory, mac ? 'MacOS/' + name : name + '.exe'), platform);
+  // Theia replaces this library from a cache keyed by Electron version only.
+  const codec = mac ? 'Frameworks/Electron Framework.framework/Libraries/libffmpeg.dylib' : 'ffmpeg.dll';
+  checkBinary(join(directory, codec), platform);
+}
+
 async function checkPackage({ appOutDir, packager }) {
+  if (basename(appOutDir) !== targets[platform].directory) throw new Error('安装目录与目标架构不一致。');
   const resources = packager.getResourcesDir(appOutDir);
   const app = join(resources, 'app');
+  checkElectron(mac ? join(resources, '..') : appOutDir, productName);
+  checkRuntime(join(resources, 'runtime'), platform);
+  checkTheia(join(app, 'lib'), platform);
   for (const file of [
     main,
     'lib/backend/electron-main.js',
@@ -49,7 +61,6 @@ async function checkPackage({ appOutDir, packager }) {
     'lib/frontend/pdf.worker.min.mjs',
     'lib/frontend/editor.worker.js',
     'lib/frontend/preload.js',
-    ...['drivelist', 'keymapping', 'keytar', 'watcher'].map((n) => 'lib/backend/native/' + n + '.node'),
   ])
     requireFile(join(app, file));
   // A missing hidden template file can produce a functional editor that
@@ -62,7 +73,7 @@ async function checkPackage({ appOutDir, packager }) {
 }
 
 function signAndPackageMac(stage) {
-  const app = join(output, 'mac-arm64', productName + '.app');
+  const app = join(bundle, productName + '.app');
   run('codesign', ['--force', '--deep', '--sign', '-', '--timestamp=none', app]);
   run('codesign', ['--verify', '--deep', '--strict', app]);
   if (directoryOnly) return;
@@ -71,7 +82,7 @@ function signAndPackageMac(stage) {
   mkdirSync(source);
   run('ditto', [app, join(source, basename(app))]);
   symlinkSync('/Applications', join(source, 'Applications'));
-  const dmg = join(output, filename + '-mac-arm64.dmg');
+  const dmg = join(output, filename);
   run('hdiutil', [
     'create',
     '-ov',
@@ -91,6 +102,11 @@ function signAndPackageMac(stage) {
   console.log(dmg);
 }
 
+checkElectron(mac ? join(electronDist, 'Electron.app/Contents') : electronDist, mac ? 'Electron' : 'electron');
+if (readFileSync(join(electronDist, 'version'), 'utf8').trim().replace(/^v/, '') !== electronVersion)
+  throw new Error('Electron 版本与 desktop/package.json 不一致。');
+checkRuntime(runtime, platform);
+checkTheia(join(desktop, 'lib'), platform);
 requireFile(join(runtime, 'template/.zufe/lib.typ'));
 requireFile(join(runtime, 'template/.gitignore'));
 for (const file of ['lm.zip', 'lm-math.zip', 'times32.exe', 'corefonts.txt'])
@@ -124,8 +140,8 @@ try {
   await build({
     projectDir: app,
     targets: mac
-      ? Platform.MAC.createTarget('dir', Arch.arm64)
-      : Platform.WINDOWS.createTarget(directoryOnly ? 'dir' : 'nsis', Arch.x64),
+      ? Platform.MAC.createTarget('dir', arch)
+      : Platform.WINDOWS.createTarget(directoryOnly ? 'dir' : 'nsis', arch),
     publish: 'never',
     config: {
       appId: 'org.zufe-thesis-toolkit.studio',
@@ -143,11 +159,17 @@ try {
         category: 'public.app-category.education',
       },
       win: { icon: join(root, 'public/brand/icon.ico') },
-      nsis: { artifactName: filename + '-win-x64.exe', oneClick: true, perMachine: false },
+      nsis: { artifactName: filename, oneClick: true, perMachine: false },
       afterPack: checkPackage,
     },
   });
   if (mac) signAndPackageMac(stage);
+  if (!directoryOnly) {
+    const path = join(output, filename);
+    const digest = await sha256(path);
+    writeFileSync(path + '.sha256', digest + '  ' + filename + '\n');
+    console.log('SHA-256', digest, filename);
+  }
 } finally {
   rmSync(stage, { recursive: true, force: true });
 }

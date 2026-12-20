@@ -15,12 +15,12 @@ import {
   rmSync,
 } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { checkRuntime, hostTarget } from './targets.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const platform = process.platform + '-' + process.arch;
+const platform = hostTarget();
 const lock = JSON.parse(readFileSync(new URL('./runtime-lock.json', import.meta.url)));
 const manifest = lock[platform];
-if (!manifest) throw new Error('请在 macOS Apple Silicon 或 Windows x64 上构建');
 
 const windows = process.platform === 'win32';
 const cache = join(root, '.cache', 'runtime');
@@ -84,6 +84,7 @@ try {
   const typst = join(build, 'typst', 'typst' + exe);
   const git = join(gitRoot, windows ? 'cmd' : 'bin', 'git' + exe);
   if (!windows) chmodSync(tinymist, 0o755);
+  checkRuntime(build, platform);
   for (const [binary, version] of [
     [typst, '0.15.1'],
     [tinymist, '0.15.14'],
