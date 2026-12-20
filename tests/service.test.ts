@@ -8,6 +8,7 @@ import { test, type TestContext } from 'node:test';
 import type { Draft, Files } from '../studio/src/common/protocol';
 import { downloadFolder, supportsDownload } from '../studio/src/node/font-download';
 import { chooseFonts, families, type LocatedFace } from '../studio/src/node/font-sources';
+import { diagnostics } from '../studio/src/node/compiler';
 import { Service } from '../studio/src/node/service';
 
 const win = process.platform === 'win32';
@@ -16,6 +17,20 @@ const typst = resolve('runtime/typst', win ? 'typst.exe' : 'typst');
 const template = resolve('resources/template');
 const fonts = resolve(process.env.ZUFE_FONT_PATH || '.cache/fonts');
 const chapter = 'article/第一章.typ';
+test('Typst diagnostics match chapter paths on Windows and macOS', () => {
+  const location = ':3:1: error: unknown variable: broken';
+  for (const [work, file] of [
+    ['C:\\temp\\project', '\\\\?\\C:\\temp\\project\\article\\第一章.typ'],
+    ['C:/temp/project', '//?/c:/temp/project/' + chapter],
+    ['//server/share/project', '//?/UNC/server/share/project/' + chapter],
+    ['/tmp/project', '/tmp/project/' + chapter],
+    ['/tmp/project', chapter],
+  ]) {
+    assert.equal(diagnostics(file + location, work)[0].path, chapter);
+  }
+  assert.equal(diagnostics('/tmp/project2/x.typ' + location, '/tmp/project')[0].path, '/tmp/project2/x.typ');
+});
+
 const source = (review = 'none', anonymous = false): Files => ({
   'index.typ':
     '#import ".zufe/lib.typ": thesis\n' +

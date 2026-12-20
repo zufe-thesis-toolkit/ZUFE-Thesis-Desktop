@@ -27,7 +27,16 @@ interface Setup {
   fallback: string[];
 }
 
-function diagnostics(stderr: string): Issue[] {
+// Typst can report an absolute extended-length Windows path even when its
+// working directory is the temporary project. Match only this project's root.
+export function diagnostics(stderr: string, work: string): Issue[] {
+  const normalize = (path: string) =>
+    path
+      .replaceAll('\\', '/')
+      .replace(/^\/\/\?\/UNC\//i, '//')
+      .replace(/^\/\/\?\//, '');
+  const base = normalize(work) + '/';
+  const windows = /^(?:[a-z]:|\/\/)/i.test(base);
   const issues: Issue[] = [];
   for (const line of stderr.split(/\r?\n/)) {
     const m = /^(.+?):(\d+):\d+: (error|warning): (.+)$/.exec(line);
@@ -37,8 +46,10 @@ function diagnostics(stderr: string): Issue[] {
       .replace(/^unclosed delimiter$/, '括号没有闭合，请补上对应的右括号。')
       .replace(/^file not found \(searched at (.*)\)$/, '找不到文件 $1，请检查图片或章节路径。')
       .replace(/^expected (.*)$/, '此处需要 $1。');
+    const path = normalize(m[1]);
+    const inside = windows ? path.toLowerCase().startsWith(base.toLowerCase()) : path.startsWith(base);
     issues.push({
-      path: m[1].replaceAll('\\', '/'),
+      path: inside ? path.slice(base.length) : path,
       line: Number(m[2]),
       severity: m[3] === 'warning' ? 'warning' : 'error',
       message,
@@ -328,7 +339,7 @@ export class Compiler {
       }
       const compile = async (file: string, extra: string[] = []) => {
         const result = await this.run(['compile', ...options, ...extra, 'index.typ', file], work);
-        issues.push(...diagnostics(result.stderr));
+        issues.push(...diagnostics(result.stderr, work));
         return readFile(join(work, file));
       };
       const pdf = await compile('thesis.pdf');
@@ -338,7 +349,7 @@ export class Compiler {
       return { pdf: pdf.toString('base64'), issues, reviewPath };
     } catch (error) {
       const message = (error as Error).message;
-      const located = diagnostics(message);
+      const located = diagnostics(message, work);
       issues.push(...located);
       if (!located.some((i) => i.severity === 'error')) issues.push({ severity: 'error', message });
       return { issues };

@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { devNull, tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import type { GitChanges, GitSnapshot, Version } from '../common/protocol';
@@ -18,8 +18,9 @@ const diffOptions = [
   '--src-prefix=a/',
   '--dst-prefix=b/',
 ];
+// Git for Windows understands /dev/null, but rejects Node's Win32 device path.
 const settings = [
-  'core.hooksPath=' + devNull,
+  'core.hooksPath=/dev/null',
   'core.fsmonitor=false',
   'core.quotePath=false',
   'protocol.allow=never',
@@ -40,7 +41,7 @@ export class LocalHistory {
     this.env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
     Object.assign(this.env, {
       GIT_CONFIG_NOSYSTEM: '1',
-      GIT_CONFIG_GLOBAL: devNull,
+      GIT_CONFIG_GLOBAL: '/dev/null',
       GIT_TERMINAL_PROMPT: '0',
       GIT_LITERAL_PATHSPECS: '1',
       GIT_NO_LAZY_FETCH: '1',
