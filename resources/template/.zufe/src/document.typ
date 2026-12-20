@@ -1,11 +1,11 @@
 #import "config.typ": configure
-#import "styles/body.typ": body-style, section-kind, appendix-number, reset-objects
+#import "styles/body.typ": body-style, section-kind, appendix-number, reset-objects, special-title
 #import "pages/bachelor.typ": bachelor-cover, bachelor-statement
 #import "pages/graduate.typ": graduate-cover, graduate-statement, title-pages, backcover
 #import "pages/frontmatter.typ": abstracts, contents-page
+#import "pages/review.typ": review-form
 #import "styles/components.typ": code-listing
 #import "styles/citations.typ": citations
-#import "styles/fonts.typ": fonts
 #import "styles/prose.typ": typeset-prose
 #import "structure.typ": arrange, check-placement, flat
 
@@ -30,18 +30,60 @@
   sections
 }
 
-// 章标题字间距为 15.984 pt，目录项另用一字宽。
-#let special-title(first, last) = context {
-  if text.size == 16pt { box(width: 3em)[#set align(left); #first#h(15.984pt)#last] }
-  else { [#first#h(1em)#last] }
+// 导出器分次排正文与评阅表。FNV-1a 检测期间的编辑，命令行不传姓名、学号等原值。
+#let export-key(config) = {
+  let data = bytes(json.encode(config, pretty: false))
+  let checksum = array(data).fold(2166136261, (hash, byte) => calc.rem(hash.bit-xor(byte) * 16777619, 4294967296))
+  (repr(config.anonymous), config.review-form, str(checksum)).join("/")
+}
+
+#let reference-section(references, nocite) = {
+  heading(level: 1, numbering: none)[参考文献]
+  {
+    set par(first-line-indent: (amount: 2em, all: true), hanging-indent: 0pt)
+    set bibliography(style: "styles/gb7714-2015-numeric.csl", title: none, full: "@*" in nocite)
+    for key in nocite {
+      if key != "@*" { cite(label(key.trim("@", at: start)), form: none) }
+    }
+    // 字段间标点单独成形，避免跨字段字偶距。
+    show regex("[.,;: ]"): it => [#h(0pt)#it#h(0pt)]
+    show link: set text(kerning: false)
+    // 参考文献编号后额外留 0.5 mm。
+    show regex("\\[[0-9]+\\]"): it => [#it#h(.5mm)]
+    move(dy: -1.559pt, pad(left: 27pt, bibliography(references)))
+  }
+}
+
+#let special-section(title, body) = {
+  section-kind.update("special")
+  heading(level: 1, numbering: none, title)
+  counter(heading).update((0,))
+  set heading(numbering: (..ns) => ns.pos().slice(1).map(str).join(". "))
+  typeset-prose(body)
 }
 
 #let thesis(
   info: (:), abstract-cn: none, abstract-en: none, conclusion: none,
-  conclusion-title: special-title("结", "论"), references: none, appendices: (),
+  conclusion-title: special-title("结", "论"), bibliography: none, references: none, appendices: (),
   acknowledgements: none, acknowledgements-title: special-title("致", "谢"), body,
 ) = {
   let config = configure(info)
+  let output = sys.inputs.at("zufe-output", default: "thesis")
+  if output == "plan" {
+    return [#metadata((mode: config.review-form, anonymous: config.anonymous, key: export-key(config))) <zufe-review-plan>]
+  }
+  if "zufe-export-key" in sys.inputs {
+    assert(sys.inputs.zufe-export-key == export-key(config), message: "ZUFE: 论文信息在导出期间已更改，请重新导出")
+  }
+  if output == "review" {
+    return {
+      set document(date: none)
+      review-form(config)
+    }
+  }
+  assert(output == "thesis", message: "ZUFE: unknown output: " + output)
+  assert(bibliography == none or references == none, message: "ZUFE: bibliography 和 references 只能使用其一")
+  let references = if bibliography == none { references } else { bibliography }
   let parts = arrange(body)
   let body = parts.body
   let supplied = (abstract-cn: abstract-cn, abstract-en: abstract-en,
@@ -66,12 +108,17 @@
     assert(appendices.len() == 0, message: "ZUFE: 附录不能同时通过参数和内容块提供")
     appendices = parts.appendices
   }
+  assert(appendices.len() <= 26, message: "ZUFE: 附录按 A 至 Z 编号，最多 26 份")
   for appendix in appendices {
     assert(type(appendix) == dictionary and "title" in appendix and "body" in appendix,
       message: "ZUFE: each appendix needs title and body")
   }
   set document(title: config.title, author: if config.anonymous { () } else { config.author },
-    keywords: if config.provenance { ("ZUFE-Thesis-Typst", "ZUFE", "浙江财经大学学位论文") } else { () }, date: none)
+    keywords: if config.provenance { ("ZUFE-Thesis-Typst", "浙江财经大学学位论文", "https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Typst") } else { () }, date: none)
+  show: body => {
+    body
+    if config.review-form == "append" and not config.anonymous { review-form(config) }
+  }
   show: body-style.with(config)
   show: citations
   show metadata: check-placement
@@ -81,41 +128,21 @@
     if config.degree == "bachelor" { bachelor-statement(config) } else { graduate-statement(config) }
   }
   if config.degree != "bachelor" { title-pages(config) }
-  set page(numbering: "I")
-  if abstract-cn != none or abstract-en != none { abstracts(config, abstract-cn, abstract-en) }
-  else { counter(page).update(1) }
-  contents-page()
+  if abstract-cn != none or abstract-en != none or config.toc {
+    set page(numbering: "I")
+    counter(page).update(1)
+    if abstract-cn != none or abstract-en != none { abstracts(config, abstract-cn, abstract-en) }
+    if config.toc { contents-page(config.toc-depth) }
+  }
   set page(numbering: "1")
   counter(page).update(1)
   section-kind.update("main")
   typeset-prose(body)
   if conclusion != none {
-    section-kind.update("special")
-    heading(level: 1, numbering: none, conclusion-title)
-    counter(heading).update((0,))
-    {
-      set heading(numbering: (..ns) => ns.pos().slice(1).map(str).join(". "))
-      typeset-prose(conclusion)
-    }
+    special-section(conclusion-title, conclusion)
   }
-  if references != none {
-    heading(level: 1, numbering: none)[参考文献]
-    {
-      set par(first-line-indent: (amount: 2em, all: true), hanging-indent: 0pt)
-      set bibliography(style: "styles/gb7714-2015-numeric.csl", title: none)
-      // 字段间标点单独成形，避免跨字段字偶距。
-      show regex("[.,;: ]"): it => [#h(0pt)#it#h(0pt)]
-      show link: set text(kerning: false)
-      // 参考文献编号后额外留 0.5 mm。
-      show regex("\\[[0-9]+\\]"): it => [#it#h(.5mm)]
-      // 文献类型标记中的斜线使用等宽字体。
-      show regex("\\[[A-Z]+/[A-Z]+\\]"): it => {
-        let parts = it.text.split("/")
-        [#parts.first()#text(font: fonts.mono, "/")#parts.last()]
-      }
-      move(dy: -1.559pt, pad(left: 27pt, bibliography(references)))
-    }
-  }
+  assert(references != none or config.nocite.len() == 0, message: "ZUFE: nocite 需要 bibliography 文献库")
+  if references != none { reference-section(references, config.nocite) }
   for (i, appendix) in appendices.enumerate() {
     section-kind.update("appendix")
     appendix-number.update(i + 1)
@@ -129,13 +156,7 @@
     }
   }
   if config.include-acknowledgements and acknowledgements != none {
-    section-kind.update("special")
-    heading(level: 1, numbering: none, acknowledgements-title)
-    counter(heading).update((0,))
-    {
-      set heading(numbering: (..ns) => ns.pos().slice(1).map(str).join(". "))
-      typeset-prose(acknowledgements)
-    }
+    special-section(acknowledgements-title, acknowledgements)
   }
   if config.include-backcover { backcover(config) }
 }

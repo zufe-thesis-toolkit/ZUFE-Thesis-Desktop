@@ -1,0 +1,10 @@
+/index.pdf
+/_output/
+/output/
+/tmp/
+/.zufe/fonts/*
+!/.zufe/fonts/.gitkeep
+/.packages/
+/.DS_Store
+__pycache__/
+*.pyc

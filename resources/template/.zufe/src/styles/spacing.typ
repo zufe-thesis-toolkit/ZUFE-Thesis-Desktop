@@ -1,4 +1,3 @@
-
 // 英文句末空格按 TeX 权重伸缩，弱间距在行尾消失。
 #let english-spacing(body) = {
   set par(linebreaks: "simple", justification-limits: (
@@ -34,5 +33,3 @@
   show raw: it => { show regex(".+"): original => original; it }
   body
 }
-
-#let colon-space() = [#text(spacing: .5em, kerning: false, " ")#h(-1em / 6, weak: true)]

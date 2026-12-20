@@ -1,5 +1,5 @@
 #import "fonts.typ": fonts
-#import "code-layout.typ": code-glyphs, code-token
+#import "code-layout.typ": code-token, mono-advance
 #import "body.typ": section-kind, appendix-number
 
 #let thesis-table(columns: 1, align: left, ..cells) = {
@@ -10,10 +10,12 @@
     right: if calc.rem(i, count) == count - 1 { 0pt } else { 5.9776pt },
   )
   set text(font: fonts.song, size: 10.5pt)
-  set par(first-line-indent: 0pt, leading: 8.4pt)
+  set par(first-line-indent: 0pt, leading: 8.4pt, justify: false)
+  // 过长的编号在字符之间断行，避免被表格边界裁去。
+  show regex("[!-~]{33,}"): it => it.text.matches(regex(".{1,4}")).map(x => box(height: 1em, text(x.text))).join()
   // 裁去横线左右多出的半个线宽，保留上下边缘。
   show table: it => context pad(y: -1pt, block(above: 0pt, below: 0pt,
-    width: measure(it).width, clip: true, inset: (y: 1pt), it))
+    width: calc.min(160mm, measure(it, width: 160mm).width), clip: true, inset: (y: 1pt), it))
   table(columns: columns, align: align, stroke: none, inset: (x: 0pt, y: 4.2pt),
     table.hline(stroke: .96pt),
     table.header(..items.slice(0, count).enumerate().map(((i, x)) => table.cell(inset: (
@@ -28,7 +30,7 @@
   )
 }
 
-#let algorithm(caption: none, requirements: none, ensures: none, steps: ()) = {
+#let algorithm(caption: none, requirements: none, ensures: none, steps: (), numbers: auto) = {
   figure(
     block(width: 100%, stroke: (top: if caption == none { .797pt } else { .3985pt }, bottom: .3985pt), inset: (top: 2.389pt, bottom: 7.591pt))[
       #set par(first-line-indent: 0pt)
@@ -36,8 +38,9 @@
       #if ensures != none { [*Ensure:*#h(.5em)#ensures]; parbreak() }
       #v(10.032pt)
       #for (index, step) in steps.enumerate() {
+        let number = if numbers == auto { index + 1 } else { numbers.at(index) }
         block(above: 0pt, below: 10.032pt)[
-          #box(width: 20.4pt, align(right, text(size: 9pt)[#(index + 1):#h(6pt)]))#step
+          #box(width: 20.4pt, align(right, if number != none { text(size: 9pt)[#number:#h(6pt)] }))#step
         ]
       }
     ],
@@ -55,7 +58,7 @@
 
 #let numbered-code(source, lang: "python") = {
   set align(left)
-  set text(font: fonts.code, size: 9pt, tracking: 0pt, spacing: 4.5pt,
+  set text(font: fonts.code, size: 9pt, tracking: 0pt, spacing: 4.5pt, cjk-latin-spacing: none,
     kerning: false, ligatures: false, top-edge: 9pt, bottom-edge: 0pt)
   set text(costs: (widow: 0%, orphan: 0%))
   set par(first-line-indent: 0pt, leading: 7.524pt, spacing: 0pt, justify: false)
@@ -64,36 +67,34 @@
   ))
   show raw.where(block: false): set text(font: fonts.code, size: 9pt, tracking: 0pt,
     spacing: 4.5pt, kerning: false, ligatures: false)
-  show raw.line: it => box(width: 100%)[
+  let rule = (thickness: .3985pt, cap: "square")
+  // 跨页时保留基线以下的高度，让边框包住最后一行。
+  let depth = 16.524pt * .3
+  show linebreak: it => v(7.524pt - depth, weak: true)
+  // 与原稿一致，代码和行号共同内移一个等宽字符，边框仍按版心对齐。
+  show raw.line: it => block(width: 100%, breakable: true, spacing: 0pt,
+    inset: (left: mono-advance, bottom: depth))[
     #context {
       let number = str(it.number)
-      place(top + left, dx: -14.687pt - (number.len() - 1) * 4.725pt, code-glyphs(number, number.clusters().enumerate().map(((i, c)) => i * 4.725pt), measure(text(number)).width, reset: true))
+      place(top + left, dx: -9.962pt - measure(text(number)).width, text(number))
     }
     #if it.number == 1 {
-      place(top + left, dx: -3.188pt, dy: -5.756pt, line(length: 100% + 6.376pt, stroke: .3985pt))
-    }
-    #if it.number == it.count {
-      place(bottom + left, dx: -3.188pt, dy: 8.144pt, line(length: 100% + 6.376pt, stroke: .3985pt))
+      place(top + left, dx: -3.188pt - mono-advance, dy: -5.756pt,
+        line(length: 100% + 6.376pt + mono-advance, stroke: rule))
     }
     #if it.text == "" { [~] } else {
-      // 固定字格的宽度调整分配到词元两侧及字间，共 n+1 份。
-      show regex("[a-zA-Z_][a-zA-Z_0-9]*|[\\x22\\x27\\x5c]|[^a-zA-Z_\\s\\x22\\x27\\x5c)]*\\)|[^a-zA-Z_\\s\\x22\\x27\\x5c)]+"): token => context {
-        let count = token.text.clusters().len()
-        if count <= 80 {
-          code-token(token, source: it.text)
-        } else { token }
-      }
-      show regex("\\S{81,}"): token => token.text.clusters().map(c => text(tracking: 0pt, c)).join(h(-.225pt, weak: true))
+      show regex("[a-zA-Z_][a-zA-Z_0-9]*[<>,\\x60-]?|[\\x22\\x27\\x5c]|[^a-zA-Z_\\s\\x22\\x27\\x5c)]*\\)|[^a-zA-Z_\\s\\x22\\x27\\x5c)]+"): code-token
       it.body
     }
   ]
-  // 代码与正文左缘对齐，边框向外扩展；跨页处不补横线。
+  // 边框向两侧扩展，跨页处不补横线。
   pad(x: -3.188pt, block(width: 100%, breakable: true,
     stroke: (left: .3985pt, right: .3985pt),
     inset: (x: 3.188pt, top: 2.9254pt, bottom: 0pt), [
       #v(2.8526pt, weak: false)
       #raw(source.trim("\n"), lang: lang, block: false)
-      #v(8.144pt, weak: false)
+      #v(8.144pt - depth, weak: false)
+      #place(bottom + left, dx: -3.188pt, line(length: 100% + 6.376pt, stroke: rule))
     ]))
 }
 

@@ -1,0 +1,14 @@
+[package]
+name = "zufe-thesis"
+version = "2.0.7"
+entrypoint = ".zufe/lib.typ"
+authors = ["ZUFE Thesis Toolkit"]
+license = "Apache-2.0"
+description = "浙江财经大学本科、硕士、博士学位论文及专业实践报告。"
+repository = "https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Typst"
+compiler = "0.15.1"
+exclude = ["/_output", "/output", "/tmp", "/.zufe/fonts", "/.zufe/compile.py", "/tests", "/scripts", "/.packages", "/.docker", "/.devcontainer", "/.vscode"]
+
+[template]
+path = "."
+entrypoint = "index.typ"

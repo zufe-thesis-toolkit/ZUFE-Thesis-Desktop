@@ -1,7 +1,6 @@
 // 固定声明和普通正文共用中文断行规则。
 #import "fonts.typ": fonts
-#import "latin.typ": positioned-latin
-#import "../editor-mapping.typ": editor-source, editor-value, editor-length
+#import "latin.typ": positioned-latin, sp-per-pt
 
 #let cjk-paragraph(value, leading: 25.38pt, flow: false, font: fonts.song, english: false, fallback: none) = context {
   set text(font: font, cjk-latin-spacing: none)
@@ -18,9 +17,7 @@
   for run in runs {
     if run.at("atomic", default: false) { items.push(run); continue }
     for item in run.value.matches(regex("[^\\p{Han}，。；：、\\s]+|[\\p{Han}，。；：、]|\\s+")) {
-      items.push((..run, value: item.text, source-offset: run.at("source-offset", default: 0) + item.start,
-        field-offset: if run.at("field", default: none) == none { 0 }
-          else { run.at("field-offset", default: 0) + editor-length(run.value.slice(0, item.start)) }))
+      items.push((..run, value: item.text))
     }
   }
   let tokens = ()
@@ -49,10 +46,7 @@
     let space-size = if whitespace == none { size } else { whitespace.at("size", default: size) }
     let mono-space = spaced and whitespace.mono
     let plain = if atomic { item.body } else { text(font: family, size: item-size, weight: if item.bold { "bold" } else { "regular" }, item.value) }
-    let linked = if "link" in item { link(item.link, plain) } else { plain }
-    let body = editor-value(item.at("field", default: none),
-      editor-source(item.at("source", default: none), item.at("source-offset", default: 0), linked),
-      offset: item.at("field-offset", default: 0))
+    let body = if "link" in item { link(item.link, plain) } else { plain }
     let before = if punct != none or previous == none { 0pt }
       else if mono-space { measure(text(font: fonts.mono, " ")).width * whitespace.value.len() }
       else if ec or spaced { space-size / 4 + if factor >= 2 { space-size / 12 } else { 0pt } } else { 0pt }
@@ -61,8 +55,6 @@
     tokens.push((
       atomic: atomic, marker: marker, nobreak-before: marker or item.at("nobreak-before", default: false), value: item.value, font: family, bold: item.bold, body: body, latin: latin, font-key: (latin, family, item-size, item.bold, atomic), size: item-size, width: if latin { measure(body).width } else { item-size },
       before: before, stretch: stretch,
-      source: item.at("source", default: none), source-offset: item.at("source-offset", default: 0),
-      field: item.at("field", default: none), field-offset: item.at("field-offset", default: 0),
       shrink: if punct == none and (ec or spaced) and not mono-space { space-size / 12 / factor } else { 0pt },
       punct-shrink: if punct == none { 0pt } else { (256 - punct.sum()) / 256 * item-size },
       trim: if punct == none { 0pt } else { (256 - punct.last()) / 256 * item-size },
@@ -144,13 +136,12 @@
       let device = 0
       let written = 0pt
       let absolute-origin = here().position().x
-      let scale = 1.00375 * 65536
       let positioned = ()
       let inline = ()
       let drawn = 0pt
       for (i, token) in line.enumerate() {
         if i > 0 { x += token.before + ratio * if positive { token.stretch } else { token.shrink } }
-        let tex-size = calc.round(token.size / 1pt * scale)
+        let tex-size = calc.round(token.size / 1pt * sp-per-pt)
         if token.font-key != previous-font {
           run-start = x
           previous-font = token.font-key
@@ -161,23 +152,21 @@
           run-origin = target-origin
           written-origin = written
           // 逻辑坐标与 PDF 位移舍入分别累积，避免标点后跳一个字距单位。
-          device = calc.round(calc.round(target-origin / 1pt * 1000) / 1000 * scale)
+          device = calc.round(calc.round(target-origin / 1pt * 1000) / 1000 * sp-per-pt)
         }
         // 字面内推进按千分之一 em 量化。
         let units = (x - run-start) / (token.size / 1000)
         let quantized = run-start + (if ratio < 0 { calc.ceil(units - .00001) } else { calc.floor(units + .00001) }) * token.size / 1000
         if not token.latin {
-          let target = calc.round((absolute-origin + x) / 1pt * scale)
-          let delta = (target - device) / tex-size * 1000
-          let kern = if delta < 0 { calc.ceil(delta) } else { calc.floor(delta) }
-          device += if kern < 0 { calc.ceil(kern * tex-size / 1000) } else { calc.floor(kern * tex-size / 1000) }
+          let target = calc.round((absolute-origin + x) / 1pt * sp-per-pt)
+          let kern = calc.trunc((target - device) / tex-size * 1000)
+          device += calc.trunc(kern * tex-size / 1000)
           written += kern * token.size / 1000
           quantized = written - absolute-origin
           device += tex-size
           written += token.size
         }
-        if english { positioned.push((x: x, value: token.value, font: token.font, size: token.size, bold: token.bold,
-          source: token.source, source-offset: token.source-offset, field: token.field, field-offset: token.field-offset)) }
+        if english { positioned.push((x: x, value: token.value, font: token.font, size: token.size, bold: token.bold)) }
         else if flow {
           inline.push(h(quantized - drawn))
           let width = measure(token.body).width
