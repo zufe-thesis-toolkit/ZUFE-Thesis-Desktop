@@ -119,7 +119,8 @@ export const course: Lesson[] = [
             ? '红色标签表示语言不符。选择标签上的“×”可删除该词。'
             : '右侧预览会显示摘要页。重复此操作可添加更多关键词。'),
         example: i ? 'library' : '图书馆',
-        done: ({ paper }) => {
+        done: ({ paper }, el) => {
+          if ((el as HTMLInputElement | null)?.value) return false;
           const field = i ? 'keywords-en' : 'keywords-cn';
           const list = paper.info[field];
           return (
@@ -164,7 +165,7 @@ export const course: Lesson[] = [
         target: '.zt-join',
         panel: '大纲',
         recover: added,
-        body: '选择章名旁的“加入”，将新章节放到正文末尾。也可以将它拖到“引言”下方。章节会自动编号。',
+        body: '选择章名旁的“加入”，将新章节放到正文末尾。章节会自动编号。',
         done: ({ paper }) => paper.chapters.filter((c) => c.kind === 'body' && !c.detached).length > 1,
       },
       {
@@ -177,7 +178,7 @@ export const course: Lesson[] = [
         title: '定位到引言',
         target: '.zt-quick input',
         recover: goBack,
-        body: '输入“引言”，然后选择对应的搜索结果或按 Enter 键打开该章。按 Esc 键可关闭搜索框。',
+        body: '输入“引言”，然后选择对应的搜索结果或按 Enter 键打开该章。',
         done: ({ active }) => active?.title === '引言' && !document.querySelector('.zt-quick[open]'),
       },
     ],

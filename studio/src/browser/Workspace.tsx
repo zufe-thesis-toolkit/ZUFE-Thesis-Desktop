@@ -43,7 +43,7 @@ import { Outline, Properties } from './Structure';
 import { TableEditor } from './TableEditor';
 import { Resources, References, ResourceSettings } from './Library';
 import { Versions, useVersions } from './Versions';
-import { Course, useCourse, type Intro } from './Course';
+import { Course, type Intro } from './Course';
 import { PreferencesPanel } from './PreferencesPanel';
 import { safeName, useProject } from './useProject';
 import {
@@ -75,7 +75,7 @@ const mac = navigator.platform.startsWith('Mac');
 type View = (typeof views)[number][0];
 type Overlay = 'practice' | 'jump' | 'settings' | 'fonts' | 'new' | 'versions' | 'issues';
 type Recent = { root: string; title: string };
-type Start = 'new' | 'open' | 'practice' | 'resume';
+type Start = 'new' | 'open' | 'practice';
 
 function StatusMark() {
   return (
@@ -124,8 +124,6 @@ function StartPage({
   start,
   recent,
   forget,
-  learn,
-  resume,
   settings,
   settingsOpen,
   busy,
@@ -133,8 +131,6 @@ function StartPage({
   start: (action: Start, path?: string) => void;
   recent: Recent[];
   forget: (path: string) => void;
-  learn: () => void;
-  resume: boolean;
   settings: () => void;
   settingsOpen: boolean;
   busy: boolean;
@@ -176,10 +172,6 @@ function StartPage({
                 <Icon name="folder-opened" />
                 打开论文
               </button>
-              <button onClick={learn}>
-                <Icon name="mortar-board" />
-                新手教程
-              </button>
               <button onClick={settings}>
                 <Icon name="settings-gear" />
                 设置
@@ -200,13 +192,7 @@ function StartPage({
                   </div>
                 ))
               ) : (
-                <div className="zt-learn-welcome">
-                  <p>无需配置排版环境。检查字体后，即可跟随引导，在练习稿中插入图表、引用文献并导出 PDF。</p>
-                  <button className="zt-primary" onClick={learn}>
-                    {resume ? '继续学习' : '开始第一课'}
-                    <Icon name="arrow-right" />
-                  </button>
-                </div>
+                <p>选择“新建论文”开始写作。已有论文？选择“打开论文”，然后选择论文所在的文件夹。</p>
               )}
             </div>
           </section>
@@ -325,21 +311,17 @@ export function Workspace(props: WorkspaceProps) {
   const [settingsTarget, editResource] = React.useState<Target>();
   const [pasted, setPasted] = React.useState<string[][]>();
   const [overlay, show] = React.useState<Overlay>();
-  const study = useCourse();
+  const [seen, markSeen] = useStored('zufe.guide.seen', false);
+  const [preparing, prepare] = React.useState(!seen);
   const [following, follow] = React.useState(false);
-  const [preparing, prepare] = React.useState(false);
   const [exported, setExported] = React.useState(false);
-  const learn = (restart = false) => {
+  React.useEffect(() => {
+    if (!seen) markSeen(true);
+  }, [seen, markSeen]);
+  const learn = () => {
     close();
-    if (!restart && study.root && study.root === root) {
-      follow(true);
-      return;
-    }
-    if (!restart && study.root) void start('resume');
-    else {
-      follow(false);
-      prepare(true);
-    }
+    follow(false);
+    prepare(true);
   };
   const [removed, undoDelete] = React.useState<{ chapter: Chapter; index: number; label: string }>();
   const [pending, ask] = React.useState<Start>();
@@ -540,13 +522,10 @@ export function Workspace(props: WorkspaceProps) {
     }
     setOpening(true);
     try {
-      const root = action === 'resume' ? study.root : path || (await dialogs.folder('打开论文文件夹'));
-      if (root) {
-        loaded(await service.open(root));
-        if (action === 'resume') follow(true);
-      }
+      const root = path || (await dialogs.folder('打开论文文件夹'));
+      if (root) loaded(await service.open(root));
     } catch (err) {
-      report(action === 'resume' ? '未找到练习稿。可以在设置中从头学习。' + errorText(err) : errorText(err), true);
+      report(errorText(err), true);
     } finally {
       setOpening(false);
     }
@@ -579,7 +558,7 @@ export function Workspace(props: WorkspaceProps) {
   React.useEffect(() => {
     const shortcuts = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || event.isComposing) return;
-      if (document.querySelector('dialog[open]')) return;
+      if (document.querySelector('dialog[open], .zt-guide')) return;
       const key = event.key.toLowerCase();
       if (!['n', 's', 'o', ',', 'b', 'w', '\\'].includes(key)) return;
       if (!session && !['n', 'o', ','].includes(key)) return;
@@ -668,8 +647,10 @@ export function Workspace(props: WorkspaceProps) {
     ? (step: Intro) => (
         <Course
           intro={step}
-          study={study}
-          close={() => prepare(false)}
+          close={() => {
+            prepare(false);
+            close();
+          }}
           practice={() => {
             prepare(false);
             close();
@@ -696,8 +677,6 @@ export function Workspace(props: WorkspaceProps) {
         <StartPage
           start={start}
           recent={recent}
-          learn={() => learn()}
-          resume={!!study.root}
           settings={() => show('settings')}
           settingsOpen={overlay === 'settings' || overlay === 'fonts'}
           busy={blocked}
@@ -1103,20 +1082,22 @@ export function Workspace(props: WorkspaceProps) {
           body: '论文模板、Typst 排版引擎、PDF 预览和本地版本管理均已内置。无需安装其他软件或配置环境。选择左下角的“设置”，检查论文字体。',
           target: '.zt-rail [aria-label="设置"]',
         })}
-      {overlay === 'practice' && <Course key="setup" study={study} close={close} />}
+      {overlay === 'practice' && <Course key="setup" close={close} />}
       {following &&
         paper &&
         names &&
-        study.root === root &&
         !pending &&
         !['practice', 'new', 'settings', 'fonts'].includes(overlay ?? '') && (
           <Course
             key={root}
-            study={study}
             close={() => follow(false)}
             context={{
               paper,
               active: chapter,
+              writingError: snapshot
+                ? undefined
+                : issues.find((i) => i.severity === 'error' && (!i.chapterId || i.chapterId === chapter?.id))
+                    ?.message,
               dirty,
               targets: references,
               panel: visible ? panel : '',
@@ -1135,7 +1116,6 @@ export function Workspace(props: WorkspaceProps) {
             const exercise = overlay === 'practice';
             loaded(await service.create(root, blank(info), git, exercise));
             if (exercise) {
-              study.begin(root);
               follow(true);
             }
           }}
@@ -1177,9 +1157,6 @@ export function Workspace(props: WorkspaceProps) {
           initialFonts={overlay === 'fonts'}
           intro={intro}
           learn={learn}
-          completed={study.done.size}
-          total={study.total}
-          current={study.step.title}
         />
       )}
       {overlay === 'issues' && <Problems paper={paper} issues={issues} close={close} visit={visit} />}

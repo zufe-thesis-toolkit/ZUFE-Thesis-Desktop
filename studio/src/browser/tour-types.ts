@@ -7,6 +7,7 @@ export interface TourContext {
   panel: string;
   dirty: boolean;
   active?: Chapter;
+  writingError?: string;
   exported: boolean;
 }
 export interface CourseStep {

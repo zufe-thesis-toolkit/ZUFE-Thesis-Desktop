@@ -12,8 +12,7 @@ const input = (el: HTMLElement | null) => (el as HTMLInputElement | null)?.value
 const open = (el: HTMLElement | null, action: string, page: Resource) =>
   !!el?.ownerDocument.querySelector('dialog[open] ' + selector(action, page));
 
-function hasItem(ctx: TourContext, page: Resource) {
-  if (page === '图片') return !!ctx.paper.imagePaths?.length;
+function hasItem(ctx: TourContext, page: Exclude<Resource, '图片'>) {
   if (page === '表格') return !!ctx.paper.tables?.length;
   return !!ctx.paper.blocks?.some((b) => b.kind === kinds[page]);
 }
@@ -101,7 +100,7 @@ function place(page: Resource, body: string): CourseStep {
     body,
     target: selector('place', page),
     panel: page,
-    recover: page === '图片' ? '导入一张图片' : '新建' + page,
+    recover: page === '图片' ? undefined : '新建' + page,
     done: (ctx) => placements(ctx, page).length > 0,
   };
 }
@@ -204,14 +203,12 @@ export function resourceTour(sample: typeof import('./course-content').courseExa
       id: 'images',
       title: '放入图片，写图注，引用图号',
       steps: [
-        panel('图片', '在左侧选择“图片”。练习论文已包含“' + image.name + '”。黄色感叹号表示该图片尚未插入正文。'),
-        {
-          title: '导入一张图片',
-          body: '选择“导入图片”，然后打开一张 PNG 或 JPG 图片。输入简短的名称，然后选择“导入”。',
-          target: selector('create', '图片'),
-          panel: '图片',
-          done: (ctx) => hasItem(ctx, '图片'),
-        },
+        panel(
+          '图片',
+          '在左侧选择“图片”。练习论文已包含“' +
+            image.name +
+            '”。黄色感叹号表示该图片尚未插入正文。撰写自己的论文时，可选择“导入图片”添加图片。',
+        ),
         place(
           '图片',
           '在正文末尾按两次 Enter 键，将“图片库”中的图片拖到空行。编辑器中会显示 `{@入口示意图}`，PDF 中会显示整张图片。',

@@ -1,6 +1,5 @@
 import * as React from 'react';
 import {
-  BookOpen,
   ChevronRight,
   CircleAlert,
   CircleCheck,
@@ -245,7 +244,7 @@ function Fonts({ service, dialogs, changed, intro }: Controls & { changed: () =>
         number,
         target: '[data-guide="scan-fonts"]',
         title: '未能完成字体检查',
-        body: '请查看下方的提示，检查网络连接后重试。也可以选择“导入字体”，添加你有权使用的字体。',
+        body: '请检查网络连接，然后选择“重新检测”。你也可以稍后在“论文字体”中导入有权使用的字体。',
         action: '稍后处理',
       };
     if (missing.some((f) => f.bundled))
@@ -566,7 +565,7 @@ function TemplateSettings({ service }: Pick<Controls, 'service'>) {
   );
 }
 
-function About({ service }: Pick<Controls, 'service'>) {
+function About({ service, learn }: Pick<Controls, 'service'> & { learn: () => void }) {
   return (
     <>
       <div className="zt-pref-brand">
@@ -596,6 +595,10 @@ function About({ service }: Pick<Controls, 'service'>) {
         <dt>Electron</dt>
         <dd>45.4.1</dd>
       </dl>
+      <button type="button" className="zt-link zt-pref-learn" onClick={learn}>
+        <ChevronRight size={15} aria-hidden="true" />
+        重新运行新手教程
+      </button>
     </>
   );
 }
@@ -603,7 +606,6 @@ function About({ service }: Pick<Controls, 'service'>) {
 const panes = [
   ['外观与编辑', Monitor],
   ['论文字体', Type],
-  ['新手教程', BookOpen],
   ['关于', Info],
 ] as const;
 
@@ -613,19 +615,13 @@ export function PreferencesPanel({
   initialFonts,
   intro,
   learn,
-  completed,
-  current,
-  total,
   close,
   ...controls
 }: Controls &
   AppearanceProps & {
     initialFonts: boolean;
     intro?: IntroRenderer;
-    learn: (restart?: boolean) => void;
-    completed: number;
-    current: string;
-    total: number;
+    learn: () => void;
     close: () => void;
     changed: () => void;
   }) {
@@ -661,32 +657,7 @@ export function PreferencesPanel({
         <section key={page} aria-label={panes[page][0]} className="zt-scroll">
           {page === 0 && <Appearance prefs={prefs} setPrefs={setPrefs} />}
           {page === 1 && <Fonts {...controls} intro={intro} />}
-          {page === 2 && (
-            <>
-              <Heading icon={BookOpen}>新手教程</Heading>
-              <p>
-                跟随箭头，在独立的练习稿中操作。完成每项操作后，引导将自动继续。选择提示框顶部的课程名称可切换课程。
-              </p>
-              <div className="zt-lesson-task">
-                <strong>
-                  已完成 {completed} / {total} 步
-                </strong>
-                <p>{completed === total ? '已学完全部课程。' : current}</p>
-                <progress max={total} value={completed} aria-label="教程进度" />
-              </div>
-              <div className="zt-actions">
-                <button type="button" className="zt-primary" onClick={() => learn()}>
-                  {completed ? '继续学习' : '开始跟练'}
-                </button>
-                <button type="button" onClick={() => learn(true)}>
-                  <RotateCcw size={14} />
-                  从头学习
-                </button>
-              </div>
-              <small>学习进度保存在这台电脑上。选择“从头学习”将创建新练习稿，并保留现有文件。</small>
-            </>
-          )}
-          {page === 3 && <About service={controls.service} />}
+          {page === 2 && <About service={controls.service} learn={learn} />}
         </section>
       </div>
     </Modal>

@@ -217,7 +217,13 @@ export function JumpTo({
       />
       <div role="listbox" className="zt-scroll">
         {matches.map((s, i) => (
-          <button key={i} role="option" aria-selected={i === active} onClick={() => select(s)}>
+          <button
+            key={i}
+            data-heading={s.title}
+            role="option"
+            aria-selected={i === active}
+            onClick={() => select(s)}
+          >
             <Icon name={s.depth === 1 ? 'markdown' : 'symbol-key'} />
             <span className="zt-truncate">{s.label}</span>
             {s.depth > 1 && <small className="zt-truncate">{s.chapter}</small>}

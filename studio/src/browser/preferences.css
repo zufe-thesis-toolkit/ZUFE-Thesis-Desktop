@@ -234,7 +234,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  margin: 8px 0 26px;
+  margin: 3px 0 14px;
 }
 .zt-workspace .zt-pref-brand h2 {
   font-size: calc(var(--zt-size) + 8px);
@@ -253,12 +253,13 @@
 }
 .zt-settings dd {
   margin: 0;
-  padding: 8px 0;
+  padding: 4px 0;
   text-align: right;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-.zt-pref-license summary {
+.zt-pref-license summary,
+.zt-workspace .zt-settings section > button.zt-pref-learn {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -348,13 +349,8 @@
     min-height: 32px;
     padding-block: 2px;
   }
-  .zt-settings dd {
-    padding-block: 4px;
-  }
-  .zt-pref-brand {
-    margin: 3px 0 12px;
-  }
-  .zt-pref-license summary {
+  .zt-pref-license summary,
+  .zt-workspace .zt-settings section > button.zt-pref-learn {
     padding: 4px 0;
   }
 }
