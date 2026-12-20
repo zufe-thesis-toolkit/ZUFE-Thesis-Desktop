@@ -549,6 +549,9 @@ async function checkWalkthrough(app, page) {
   await openSettings();
   await button(settings, '关于').click();
   await settings.getByText('Copyright © 2026 Xinlei Zhou').waitFor();
+  const { version } = JSON.parse(await readFile(new URL('../desktop/package.json', import.meta.url), 'utf8'));
+  await settings.getByText(version, { exact: true }).waitFor();
+  if (executablePath) assert.equal(await app.evaluate(({ app }) => app.getVersion()), version);
   assert.equal(await settings.getByRole('progressbar').count(), 0);
   assert.equal(await button(settings, '新手教程').count(), 0);
   await button(settings, '重新运行新手教程').click();

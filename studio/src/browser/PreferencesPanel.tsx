@@ -19,6 +19,7 @@ import {
   Type,
   type LucideIcon,
 } from 'lucide-react';
+import { version as applicationVersion } from '../../package.json';
 import type { Dialogs, Font, FontSource, TemplateStatus, ThesisService } from '../common/protocol';
 import type { Intro } from './Course';
 import { defaults, errorText, Mark, Modal, Toggle, type Preferences } from './ui';
@@ -580,7 +581,7 @@ function About({ service, learn }: Pick<Controls, 'service'> & { learn: () => vo
       <Heading icon={Info}>应用信息</Heading>
       <dl>
         <dt>应用版本</dt>
-        <dd>0.5.0</dd>
+        <dd>{applicationVersion}</dd>
         <dt>软件许可</dt>
         <dd>AGPL-3.0-or-later</dd>
       </dl>

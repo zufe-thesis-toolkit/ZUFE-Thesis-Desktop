@@ -93,9 +93,7 @@ function signAndPackageMac(stage) {
     '-fs',
     'HFS+',
     '-format',
-    'UDZO',
-    '-imagekey',
-    'zlib-level=9',
+    'ULMO',
     dmg,
   ]);
   run('hdiutil', ['verify', dmg]);
@@ -147,6 +145,8 @@ try {
       appId: 'org.zufe-thesis-toolkit.studio',
       productName,
       electronVersion,
+      electronLanguages: ['zh', 'en'],
+      compression: 'maximum',
       electronDist,
       asar: false,
       npmRebuild: false,

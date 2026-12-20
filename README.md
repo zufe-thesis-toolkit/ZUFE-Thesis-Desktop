@@ -2,6 +2,12 @@
 
 面向浙江财经大学学生的本地论文编辑器。左侧按章节编辑 Markdown 源码，右侧实时预览 PDF。应用基于 Eclipse Theia、Electron 和 Monaco，直接使用 [ZUFE-Thesis-Typst](https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Typst) v2.0.7 模板。学生无需安装 Node.js、Quarto、Docker、Git 或 Typst。
 
+## 下载安装
+
+在 [GitHub Releases](https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases) 中选择最新的 Beta 版本。Windows 电脑下载 `win-x64.exe`。Mac 用户可在“关于本机”中查看芯片，Apple 芯片下载 `mac-arm64.dmg`，Intel 处理器下载 `mac-x64.dmg`。打开磁盘映像后，将应用拖到“应用程序”文件夹。
+
+Beta 版尚未通过 Apple 公证，Windows 安装包未签名。试用前请备份已有论文。
+
 ## 第一次使用
 
 首次启动时，新手教程会自动打开。选择左下角的“设置”，再选择“论文字体”。论文模板、Typst 排版引擎、PDF 预览和本地版本管理均已内置。建议在确认字体使用权限后选择“下载全部”，以便在不同电脑上使用相同版本的中文字体。也可以稍后再下载。
@@ -95,7 +101,7 @@ npm run dev
 | macOS Intel | `darwin-x64/` | `ZUFE-Thesis-Desktop-<版本>-mac-x64.dmg` |
 | Windows x64 | `win32-x64/` | `ZUFE-Thesis-Desktop-<版本>-win-x64.exe` |
 
-也可在 GitHub 的「Actions → Desktop checks → Run workflow」选择远程分支，完成后从运行页的 Artifacts 下载。只有手动运行才会上传安装包，保留 7 天，有仓库读取权限的用户可以下载。推送和拉取请求仅运行检查。工作流不会创建 GitHub Release。
+也可在 GitHub 的「Actions → Desktop checks → Run workflow」选择远程分支，完成后从运行页的 Artifacts 下载。手动运行和推送到 `main` 时，工作流会上传测试通过的安装包，保留 7 天。其他分支推送和拉取请求仅运行检查。工作流不会创建 GitHub Release。
 
 **本机打包**只构建当前 Node.js 对应的平台和架构。运行过 `npm run prepare:app` 后，可用 `npm run production && node scripts/package.mjs` 在原目录重新打包。若在 Apple Silicon 上用 Rosetta 尝试构建 Intel 版，请使用独立目录和 x64 版 Node.js，先执行 `export TMPDIR=$(mktemp -d)` 隔离 Theia 的 FFmpeg 缓存，再从 `npm ci --ignore-scripts` 开始重新安装依赖。Windows 版需要 Windows x64 构建环境。
 

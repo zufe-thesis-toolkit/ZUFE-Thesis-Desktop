@@ -13,6 +13,19 @@ function temporary(t: TestContext) {
   return path;
 }
 
+test('应用、工作区与锁文件使用一致的发行版本', () => {
+  const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+  const desktop = JSON.parse(readFileSync('desktop/package.json', 'utf8'));
+  const { version } = desktop;
+  assert.equal(lock.version, version);
+  assert.equal(desktop.dependencies['zufe-studio'], version);
+  assert.equal(lock.packages.desktop.dependencies['zufe-studio'], version);
+  for (const workspace of ['', 'studio', 'desktop']) {
+    assert.equal(JSON.parse(readFileSync(join(workspace, 'package.json'), 'utf8')).version, version);
+    assert.equal(lock.packages[workspace].version, version);
+  }
+});
+
 test('每个原生平台有独立的下载校验值和安装包名，拒绝用当前机器假冒其他平台', () => {
   const lock = JSON.parse(readFileSync('scripts/runtime-lock.json', 'utf8'));
   const ids = Object.keys(targets);
