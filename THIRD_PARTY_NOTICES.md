@@ -1,6 +1,6 @@
 # ZUFE Thesis Desktop 第三方组件与来源
 
-应用源码采用 AGPL-3.0-or-later，见 [LICENSE](LICENSE)。以下组件保留各自的许可和署名。[NOTICE](NOTICE) 和旧版依赖报告保留了早期 Oleafly 版本的来源记录。
+应用源码采用 AGPL-3.0-or-later，见 [LICENSE](LICENSE)。早期版本基于 Oleafly，原始署名见 [NOTICE](NOTICE)。以下组件保留各自的许可和署名。
 
 ## 桌面与编辑器
 
@@ -17,7 +17,7 @@
 
 ## 排版和本地版本管理
 
-- [Typst 0.15.1](https://github.com/typst/typst/tree/v0.15.1) 采用 Apache-2.0。随官方编译器保留 `typst/LICENSE` 和 `typst/NOTICE`。
+- [Typst 0.15.1](https://github.com/typst/typst/tree/v0.15.1) 采用 Apache-2.0。随官方编译器保留 `typst/LICENSE` 和 `typst/NOTICE`。[PDF 导出模块](https://github.com/typst/typst/blob/v0.15.1/crates/typst-pdf/Cargo.toml) 使用 [Krilla 0.8.2](https://github.com/LaurenzV/krilla/tree/3ffdf0588cf98050aad6edba51ca70162e1fb5b5)，采用 MIT 或 Apache-2.0。
 - [Tinymist 0.15.14](https://github.com/Myriad-Dreamin/tinymist/tree/v0.15.14) 由 Myriad Dreamin、Nathan Varner 和贡献者开发，采用 Apache-2.0。扩展附带 `plugins/tinymist/extension/LICENSE.txt`。
 - [ZUFE-Thesis-Typst 2.0.7](https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Typst/tree/v2.0.7) 采用 Apache-2.0。固定页面和学校资源的来源见模板内的 `.zufe/SOURCES.md` 与 `LICENSE-MIT`。GB/T 7714 引用样式保留牛耕田、Zeping Lee 的署名、修改说明及 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 许可。
 - [Git 2.56.1](https://github.com/git/git/tree/03b41523c576f26ad34085378717a0c1b287470f) 作为独立程序运行，采用 GPL-2.0-only，见 `current/git-2.56.1-COPYING`。构建脚本和依赖版本见 [dugite-native v2.56.1-1](https://github.com/desktop/dugite-native/tree/v2.56.1-1)。macOS 仅取该发行包中的 Git 主程序。Windows 发行包包含 [MinGit](https://github.com/git-for-windows/git/tree/v2.56.1.windows.1)、[Git LFS](https://github.com/git-lfs/git-lfs/tree/v3.8.1) 和 [Git Credential Manager](https://github.com/git-ecosystem/git-credential-manager/tree/v2.9.1)，其附加许可随二进制目录保留。
@@ -44,6 +44,6 @@ Microsoft 的[最终用户许可协议](https://corefonts.sourceforge.net/eula.h
 
 ## 构建和分发
 
-在准备好 Electron 和原生组件后运行 `node scripts/notices.mjs`。脚本按 `package-lock.json` 汇总本平台实际安装的生产依赖及原生模块，在 `runtime/licenses/` 输出 `npm.txt` 和配套声明。上文中以 `current/`、`electron/`、`typst/` 和 `plugins/` 开头的许可文件路径以该目录为基准。源码仓库中的补充许可位于 `licenses/current/`。
+在准备好 Electron 和原生组件后运行 `node scripts/notices.mjs`。脚本按 `package-lock.json` 汇总本平台实际安装的生产依赖及原生模块，在 `runtime/licenses/` 输出 `npm.txt` 和配套声明。上文中以 `current/`、`electron/`、`typst/` 和 `plugins/` 开头的许可文件路径以该目录为基准。脚本会复制源码仓库的 `licenses/current/` 目录。仓库的 `licenses/` 顶层另存 KaTeX、Typst 和 Krilla 的许可与声明。
 
 发布二进制时应保留上述声明，并与发行包一同提供匹配的应用、Git 及相关组件的对应源码和构建脚本。上游链接用于追溯版本。

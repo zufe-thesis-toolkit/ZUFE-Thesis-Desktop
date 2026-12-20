@@ -1,5 +1,4 @@
 node_modules/
-.pnpm-store/
 dist/
 *.log
 *.local
@@ -7,10 +6,6 @@ dist/
 .DS_Store
 .idea/
 .vscode/
-src-tauri/target/
-src-tauri/gen/
-src-tauri/binaries/*
-!src-tauri/binaries/.gitkeep
 .cache/
 output/
 coverage/
