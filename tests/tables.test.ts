@@ -33,6 +33,7 @@ const item: ThesisTable = {
     ['乙', '2'],
   ],
 };
+const aligned = { ...item, alignment: item.rows.map((row) => row.map(() => 'right' as const)) };
 function sample() {
   const files = blank({});
   files[path] = [
@@ -62,10 +63,10 @@ function sample() {
 test('native tables are one alias in the editor, retain every source byte and map lines following them', () => {
   const files = sample();
   const p = readPaper(files);
-  assert.deepEqual(p.tables, [item]);
-  assert.equal(body(p).text, '@tbl-files\n\n见 @tbl-files。\n\n$$x^2$$ {#eq-demo}\n\n后续文字。');
+  assert.deepEqual(p.tables, [aligned]);
+  assert.equal(body(p).text, '{@tbl-files}\n\n见 @tbl-files。\n\n{@eq-demo}\n\n后续文字。');
   assert.deepEqual(save(p), files);
-  assert.deepEqual(tables(p)[0].table, item);
+  assert.deepEqual(tables(p)[0].table, aligned);
   assert.equal(tables(p)[0].line, 1);
   assert.equal(targets(p).find((t) => t.key === 'eq-demo')?.line, 5);
   const map = (str: string) =>
@@ -93,7 +94,7 @@ test('library-only tables, names and aliases survive save and removal of the las
   const q = readPaper(files);
   assert.deepEqual(q.tables, [item]);
   assert.equal(tables(q).length, 0);
-  body(q).text = '@tbl-files\n\n如 @tbl-files所示。';
+  body(q).text = '{@tbl-files}\n\n如 @tbl-files所示。';
   const used = readPaper(save(q));
   assert.equal(tables(used)[0].title, item.name);
   const renamed = upsertTable(used, { ...item, name: '新库名' }, item.key);
@@ -105,13 +106,13 @@ test('library-only tables, names and aliases survive save and removal of the las
   assert.equal(tables(removed).length, 0);
   const native = readPaper(sample());
   body(native).text = '';
-  assert.deepEqual(readPaper(save(native)).tables, [item]);
+  assert.deepEqual(readPaper(save(native)).tables, [aligned]);
 });
 
 test('repeating the same data retains independent captions and labels through shared edits and renames', () => {
   const p = readPaper(sample());
   const next = newChapter('另一章');
-  next.text = '@tbl-files\n\n见 @tbl-files。';
+  next.text = '{@tbl-files}\n\n见 @tbl-files。';
   p.chapters.push(next);
   const [one, two] = tables(p);
   assert.notEqual(one.key, two.key);
@@ -126,6 +127,10 @@ test('repeating the same data retains independent captions and labels through sh
     {
       ...item,
       key: 'tbl-Study_2',
+      alignment: [
+        ['right', 'right'],
+        ['right', 'right'],
+      ],
       rows: [
         ['内容', '得分'],
         ['新数据', '99'],
@@ -169,12 +174,12 @@ test('clipboard import supports spreadsheet quotes, one column, Markdown, Unicod
     ['**数据**|*偏差*', '$x^2$'],
   ]);
   const p = upsertTable(readPaper(blank({})), { ...item, rows });
-  body(p).text = '@tbl-files';
+  body(p).text = '{@tbl-files}';
   const files = save(p);
   assert.ok(files[path].includes('[*数据*|_偏差_]'));
   assert.deepEqual(readPaper(files).tables?.[0].rows, rows);
   const single = upsertTable(readPaper(blank({})), { ...item, rows: [['中文'], ['表格']] });
-  body(single).text = '@tbl-files';
+  body(single).text = '{@tbl-files}';
   assert.deepEqual(readPaper(save(single)).tables, single.tables);
   for (const bad of ['', '无数据', '甲\t乙\n1', 'A,B\n"unfinished', '| 一 | 二 |\n| --- | --- |\n| 一 |'])
     assert.throws(() => parseTableRows(bad));
@@ -188,7 +193,7 @@ test('uncommitted pipe tables can be adjusted and adopted directly without repla
   assert.equal(target.table?.rows[1][1], '2');
   const changed = setTableCaption(p, target, '新表注');
   const adopted = upsertTable(changed, { ...item, key: 'tbl-analysis' }, target.key);
-  assert.equal(body(adopted).text, '@tbl-analysis\n\n参见 @tbl-analysis。\n\n' + literal);
+  assert.equal(body(adopted).text, '{@tbl-analysis}\n\n参见 @tbl-analysis。\n\n' + literal);
   const restored = readPaper(save(adopted));
   assert.equal(tables(restored)[0].title, '新表注');
   assert.deepEqual(restored.tables, adopted.tables);
@@ -200,7 +205,7 @@ test('native unlabeled tables are preserved until cited; unsupported custom tabl
   const p = readPaper(files);
   assert.deepEqual(save(p), files);
   const key = tables(p)[0].key;
-  assert.ok(body(p).text.startsWith('@' + key));
+  assert.ok(body(p).text.startsWith('{@' + key + '}'));
   body(p).text += '\n\n见 @' + key + '。';
   assert.ok(save(p)[path].includes('<' + key + '>'));
   const custom = sample();
@@ -254,7 +259,7 @@ test('pasting a table then dragging its alias before save keeps a shared definit
     body(p).text = '| A | B |\n| --- | --- |\n| 1 | 2 |\n: 第一张' + label;
     const key = tables(p)[0].key;
     const next = newChapter('补充');
-    next.text = '@' + key + '\n\n参考 @' + key + '。';
+    next.text = '{@' + key + '}\n\n参考 @' + key + '。';
     p.chapters.push(next);
     const [first, second] = tables(p);
     assert.notEqual(first.key, second.key);
@@ -269,9 +274,9 @@ test('pasting a table then dragging its alias before save keeps a shared definit
 
 test('a table can move chapters before save without losing the original cross-reference', () => {
   const p = readPaper(sample());
-  body(p).text = body(p).text.replace('@tbl-files\n\n', '');
+  body(p).text = body(p).text.replace('{@tbl-files}\n\n', '');
   const next = newChapter('附加');
-  next.text = '@tbl-files';
+  next.text = '{@tbl-files}';
   p.chapters.push(next);
   const q = readPaper(save(p));
   assert.equal(tables(q)[0].key, 'tbl-files');
@@ -283,4 +288,49 @@ test('a recovered pre-library draft still persists a new unused table', () => {
   delete (p as unknown as { source: { catalog?: unknown } }).source.catalog;
   delete p.tables;
   assert.deepEqual(readPaper(save(upsertTable(p, item))).tables, [item]);
+});
+
+test('unlabelled tables with the same caption retain their keys and unused data after a reorder or removal', () => {
+  const files = blank({});
+  const native = (value: string) =>
+    '#figure(thesis-table(columns: 1, [主题], [' + value + ']), caption: [同一标题])';
+  files[path] = '= 引言\n\n' + native('A') + '\n\n' + native('B') + '\n';
+  let p = readPaper(files);
+  assert.deepEqual(save(p), files);
+  for (const [i, table] of p.tables!.entries())
+    p = upsertTable(p, { ...table, name: '表格' + (i + 1) }, table.key);
+  const first = save(p);
+  assert.equal(first[path], files[path]);
+  const [one, two] = p.tables!.map((t) => '{@' + t.key + '}');
+  for (const text of [two, two + '\n\n' + one]) {
+    const draft = readPaper(first);
+    body(draft).text = text;
+    const changed = save(draft);
+    const reopened = readPaper(changed);
+    assert.equal(body(reopened).text, text);
+    assert.deepEqual(reopened.tables, p.tables);
+    assert.deepEqual(save(reopened), changed);
+    const updated = upsertTable(reopened, { ...p.tables![1], rows: [['主题'], ['C']] }, p.tables![1].key);
+    const edited = readPaper(save(updated));
+    assert.deepEqual(edited.tables, updated.tables);
+    assert.equal(edited.tables![0].rows[1][0], 'A');
+    assert.equal(body(edited).text, text);
+  }
+});
+
+test('unlabelled external additions never claim the data of an unused table with a matching old caption', () => {
+  const files = blank({});
+  const raw = '#figure(thesis-table(columns: 1, [主题], [A]), caption: [统计])';
+  files[path] = '= 引言\n\n' + raw + '\n';
+  const p = readPaper(files);
+  body(p).text = '';
+  const removed = save(p);
+  removed[path] += '\n' + raw.replace('[A]', '[B]') + '\n';
+  const reopened = readPaper(removed);
+  assert.deepEqual(
+    reopened.tables?.map((t) => t.rows[1][0]),
+    ['A', 'B'],
+  );
+  assert.equal(tables(reopened)[0].table?.rows[1][0], 'B');
+  assert.deepEqual(save(reopened), removed);
 });

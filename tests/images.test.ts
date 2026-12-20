@@ -36,14 +36,14 @@ function sample() {
 test('an editable alias keeps native figure labels, cross-references and captions independently of the asset name', () => {
   const files = sample();
   const paper = readPaper(files);
-  assert.equal(body(paper).text, '@fig-workflow\n\n参见 @fig-workflow所示。');
+  assert.equal(body(paper).text, '{@fig-workflow}\n\n参见 @fig-workflow所示。');
   assert.equal(figures(paper)[0].assetPath, file);
   assert.deepEqual(save(paper), files);
   const draft = setFigureCaption(paper, figures(paper)[0], '研究方法与流程');
   assert.equal(figures(paper)[0].title, '研究流程');
   assert.equal(body(draft).text, body(paper).text);
   const renamed = renameImage(JSON.parse(JSON.stringify(draft)), file, 'assets/研究 步骤.typ');
-  assert.equal(body(renamed).text, '@fig-workflow\n\n参见 @fig-workflow所示。');
+  assert.equal(body(renamed).text, '{@fig-workflow}\n\n参见 @fig-workflow所示。');
   const saved = save(renamed);
   assert.match(
     saved[intro],
@@ -61,26 +61,26 @@ test('newly added assets can be inserted by name and disambiguated as the galler
   const picture = { name: 'workflow', path: 'assets/workflow.png' };
   const p = withAssets(readPaper(blank({})), [asset]);
   assert.ok(!JSON.stringify(p).includes(asset.data));
-  body(p).text = '@fig-workflow\n\n参考 @fig-workflow。';
+  body(p).text = '{@fig-workflow}\n\n参考 @fig-workflow。';
   assert.equal(figures(p)[0].key, 'fig-workflow');
   const both = withAssets(p, [asset, picture]);
-  assert.equal(imageReference(file, [asset, picture]), '@fig-workflow');
-  assert.equal(body(both).text, '@fig-workflow\n\n参考 @fig-workflow。');
+  assert.equal(imageReference(file, [asset, picture]), '{@fig-workflow}');
+  assert.equal(body(both).text, '{@fig-workflow}\n\n参考 @fig-workflow。');
   assert.equal(figures(both)[0].key, 'fig-workflow');
-  body(both).text += '\n\n@fig-workflowa';
+  body(both).text += '\n\n{@fig-workflowa}';
   assert.deepEqual(
     figures(both).map((t) => t.assetPath),
     [file, picture.path],
   );
   const nested = 'assets/v2/workflow.png';
   const three = withAssets(both, [asset, picture, nested]);
-  assert.equal(imageReference(nested, three.imagePaths), '@fig-workflowb');
-  assert.ok(body(three).text.endsWith('@fig-workflowa'));
+  assert.equal(imageReference(nested, three.imagePaths), '{@fig-workflowb}');
+  assert.ok(body(three).text.endsWith('{@fig-workflowa}'));
   const named = renameImage(three, picture.path, 'assets/新 图片.png');
   const saved = save(named);
   assert.ok(saved[intro].includes('image("../assets/新 图片.png")'));
   assert.ok(saved[intro].includes('caption: [workflow]'));
-  assert.ok(body(named).text.endsWith('@fig-workflowa'));
+  assert.ok(body(named).text.endsWith('{@fig-workflowa}'));
   assert.deepEqual(figures(named), figures(readPaper(saved)));
   assert.throws(() => renameImage(named, file, nested), /同名/);
   assert.throws(() => renameImage(named, file, 'assets/../x.typ'), /文件名/);
@@ -89,7 +89,7 @@ test('newly added assets can be inserted by name and disambiguated as the galler
 
 test('two occurrences of the same file keep independent captions and keys, even after an earlier edit', () => {
   const p = withAssets(readPaper(blank({})), [file]);
-  body(p).text = '@fig-workflow\n\n@fig-workflow';
+  body(p).text = '{@fig-workflow}\n\n{@fig-workflow}';
   const [one, two] = figures(p);
   assert.notEqual(one.key, two.key);
   const second = setFigureCaption(p, two, '第二次出现');
@@ -119,13 +119,15 @@ test('legacy Markdown, draft chapters and literal examples are kept separate whe
   draft.text = '![附件](assets/workflow.typ){#fig-alt}';
   p.chapters.push(draft);
   const reopened = readPaper(save(p));
-  assert.equal(body(reopened).text, '@fig-demo\n\n' + code);
+  const alias = '{@' + reopened.blocks![0].key + '}';
+  assert.equal(reopened.blocks![0].source, code.split('\n').slice(1, -1).join('\n'));
+  assert.equal(body(reopened).text, '{@fig-demo}\n\n' + alias);
   const named = renameImage(reopened, file, 'assets/final.typ');
-  assert.equal(body(named).text, '@fig-demo\n\n' + code);
-  assert.equal(named.chapters.find((c) => c.detached)?.text, '@fig-demo');
+  assert.equal(body(named).text, '{@fig-demo}\n\n' + alias);
+  assert.equal(named.chapters.find((c) => c.detached)?.text, '{@fig-demo}');
   const restored = readPaper(save(named));
-  assert.equal(body(restored).text, '@fig-demo\n\n' + code);
-  assert.equal(restored.chapters.find((c) => c.detached)?.text, '@fig-demo');
+  assert.equal(body(restored).text, '{@fig-demo}\n\n' + alias);
+  assert.equal(restored.chapters.find((c) => c.detached)?.text, '{@fig-demo}');
   assert.deepEqual(
     figures(restored).map((t) => t.key),
     ['fig-demo'],
@@ -249,7 +251,7 @@ test('explicit references, legacy labels and generated alphabetic names are stab
   assert.equal(new Set(ids.map((a) => a.reference!.toLowerCase())).size, ids.length);
   assert.ok(ids.every((a) => /^[A-Za-z]+$/.test(a.reference!)));
   assert.deepEqual(assignReferences(ids), ids);
-  assert.equal(imageReference('assets/图2.jpg', ids), '@fig-workflow');
+  assert.equal(imageReference('assets/图2.jpg', ids), '{@fig-workflow}');
   const p = withAssets(readPaper(blank({})), ids);
   const pending = renameImage(p, 'assets/图1.png', 'assets/新图.png', 'intro');
   assert.equal(pending.imageReferences!['assets/新图.png'], 'intro');
@@ -267,7 +269,7 @@ test('a reference rename updates only real references across the manuscript whil
     '`@fig-workflow` 或 \\@fig-workflow 和 https://example.org/@fig-workflow。',
     '```text\n@fig-workflow\n见 @fig-workflow。\n```',
   ].join('\n\n');
-  c.text += '\n\n@fig-workflow\n\n' + literal;
+  c.text += '\n\n{@fig-workflow}\n\n' + literal;
   const [first, second] = figures(p);
   assert.equal(first.key, 'fig-workflow');
   assert.notEqual(first.key, second.key);
@@ -278,7 +280,7 @@ test('a reference rename updates only real references across the manuscript whil
   const revised = setFigureCaption(p, second, '重复图片');
   const renamed = renameImage(revised, file, 'assets/流程图.typ', 'process');
   const text = body(renamed).text;
-  assert.equal(text.split('\n').filter((l) => l === '@fig-process').length, 2);
+  assert.equal(text.split('\n').filter((l) => l === '{@fig-process}').length, 2);
   assert.ok(text.includes('参见 @fig-process所示。'));
   assert.ok(text.includes('参见 @fig-process、 @' + second.key + '。'));
   assert.ok(text.includes(literal));
@@ -319,7 +321,7 @@ test('withAssets synchronizes pending moves and references without modifying ori
   const p = readPaper(files, [{ path: file, name: 'workflow' }]);
   const moved = { originalPath: file, path: 'assets/图.typ', name: '图', reference: 'flow' };
   const q = withAssets(p, [moved]);
-  assert.equal(body(q).text, '@fig-flow\n\n参见 @fig-flow所示。');
+  assert.equal(body(q).text, '{@fig-flow}\n\n参见 @fig-flow所示。');
   assert.equal(figures(q)[0].key, 'fig-flow');
   assert.equal(figures(q)[0].assetPath, moved.path);
   assert.deepEqual(save(p), files);
@@ -334,10 +336,10 @@ test('recovering a draft using the old filename shorthand preserves its native i
   const draft = readPaper(sample());
   const c = body(draft);
   delete draft.imageReferences;
-  c.text = c.text.replace(/^@fig-workflow/, '@workflow');
+  c.text = c.text.replace(/^\{@fig-workflow\}/, '@workflow');
   c.figures![0].title = '未保存的图注';
   const recovered = withAssets(draft, [file]);
-  assert.equal(body(recovered).text, '@fig-workflow\n\n参见 @fig-workflow所示。');
+  assert.equal(body(recovered).text, '{@fig-workflow}\n\n参见 @fig-workflow所示。');
   assert.equal(figures(recovered)[0].title, '未保存的图注');
   assert.equal(figures(recovered)[0].key, 'fig-workflow');
   assert.deepEqual(figures(readPaper(save(recovered))), figures(recovered));
@@ -352,9 +354,9 @@ test('renaming a figure updates references in another picture caption and a code
   const q = readPaper(save(p));
   const changed = renameImage(q, file, file, 'process');
   assert.equal(figures(changed)[1].title, '详见 @fig-process。');
-  assert.ok(
-    changed.chapters.find((k) => k.path === c.path)!.text.includes('\n@fig-workflow\n```\n: 另见 @fig-process。'),
-  );
+  const listing = targets(changed).find((t) => t.key === 'lst-code')!;
+  assert.equal(listing.block?.source, '@fig-workflow');
+  assert.equal(listing.caption, '另见 @fig-process。');
   assert.deepEqual(figures(readPaper(save(changed))), figures(changed));
 });
 
@@ -373,7 +375,7 @@ test('old native labels with non-Latin characters are still rewritten in surroun
   const paper = readPaper(files);
   assert.deepEqual(save(paper), files);
   const renamed = renameImage(paper, file, file, 'process');
-  assert.equal(body(renamed).text, '@fig-process\n\n参见 @fig-process所示。');
+  assert.equal(body(renamed).text, '{@fig-process}\n\n参见 @fig-process所示。');
   assert.ok(!save(renamed)[intro].includes('fig-流程'));
 });
 
@@ -381,7 +383,7 @@ test('an unlabeled native image keeps its original bytes until its alias is cite
   const files = sample();
   files[intro] = files[intro].split(' <fig-workflow>')[0] + '\n';
   const p = readPaper(files);
-  assert.equal(body(p).text, '@fig-workflow');
+  assert.equal(body(p).text, '{@fig-workflow}');
   assert.equal(figures(p)[0].key, 'fig-workflow');
   assert.deepEqual(save(p), files);
   p.info.title = '新标题';

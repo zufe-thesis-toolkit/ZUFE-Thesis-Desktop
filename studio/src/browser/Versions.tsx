@@ -98,7 +98,7 @@ function ChangedFile({
 }) {
   const [open, toggle] = React.useState(expanded);
   const { path, added, removed, rows, kind } = file;
-  const catalog = path === tableCatalogPath;
+  const catalog = path === tableCatalogPath ? '表格库' : path === 'assets/zufe-blocks.json' ? '公式与代码' : '';
   const previousTitle =
     kind === 'deleted' && path.startsWith('article/')
       ? rows
@@ -107,16 +107,15 @@ function ChangedFile({
       : undefined;
   const title =
     previousTitle ||
-    (catalog
-      ? '表格库'
-      : path === 'index.typ'
-        ? '论文属性与结构'
-        : path === 'references.bib'
-          ? '参考文献'
-          : chapters
-              .filter((c) => c.path === path)
-              .map((c) => c.title)
-              .join('、'));
+    catalog ||
+    (path === 'index.typ'
+      ? '论文属性与结构'
+      : path === 'references.bib'
+        ? '参考文献'
+        : chapters
+            .filter((c) => c.path === path)
+            .map((c) => c.title)
+            .join('、'));
   const noun = title || path.split('/').at(-1);
   const action = (kind === 'deleted' ? '撤销删除' : kind === 'added' ? '撤销新增' : '撤销文件改动') + ' ' + noun;
   const partial = !!undo && !catalog && kind === 'modified' && !file.binary;

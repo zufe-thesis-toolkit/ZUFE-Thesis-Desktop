@@ -84,13 +84,24 @@ export function sections(paper: Paper, chapter: Chapter) {
   ];
 }
 
+export function sectionPath(paper: Paper, chapter: Chapter, line: number) {
+  const trail: ReturnType<typeof sections> = [];
+  for (const heading of sections(paper, chapter)) {
+    if (heading.depth > 1 && heading.line > line) break;
+    while (trail.length && trail.at(-1)!.depth >= heading.depth) trail.pop();
+    trail.push(heading);
+  }
+  return trail;
+}
+
 export function referenceLabels(paper: Paper, targets: Target[]): Target[] {
   const byId = new Map(paper.chapters.map((c) => [c.id, sections(paper, c)]));
   return targets.map((target) => {
     const headings = target.chapterId && byId.get(target.chapterId);
     if (!headings) return target;
     const chapterLabel = headings[0].label;
-    if (target.kind !== 'section') return { ...target, chapterLabel };
+    const sectionLabel = headings.findLast((s) => s.line <= (target.line ?? 1))?.label ?? chapterLabel;
+    if (target.kind !== 'section') return { ...target, chapterLabel: sectionLabel, sectionLabel };
     const heading = headings.find((s) => s.line === target.line && s.title === target.title);
     return { ...target, chapterLabel, title: heading?.label ?? target.title };
   });

@@ -64,7 +64,7 @@ export function referenceMap(assets: Gallery, hints?: References): References {
 }
 
 export function imageReference(path: string, assets: Gallery = []): string {
-  return '@fig-' + referenceMap([...assets, path])[path];
+  return '{@fig-' + referenceMap([...assets, path])[path] + '}';
 }
 
 /** Exclude literal code and math before looking for whole-line image references. */
@@ -135,7 +135,7 @@ export function projectImages(chapter: Chapter, refs: References): Chapter {
     const image = imageAt(row);
     if (!image) return;
     figures.push({ ...image, line: i + 1 });
-    lines[i] = '@fig-' + (refs[image.assetPath] ?? referenceMap([image.assetPath])[image.assetPath]);
+    lines[i] = '{@fig-' + (refs[image.assetPath] ?? referenceMap([image.assetPath])[image.assetPath]) + '}';
   });
   return figures.length ? { ...chapter, text: lines.join('\n'), figures } : chapter;
 }
@@ -144,7 +144,7 @@ export function expandImages(chapter: Chapter, refs: References, occupied?: Set<
   const { figures, ...base } = chapter;
   if (chapter.readonly || !chapter.text.includes('@')) return base;
   const lines = chapter.text.split('\n');
-  const byAlias = new Map(Object.entries(refs).map(([path, reference]) => ['@fig-' + reference, path]));
+  const byAlias = new Map(Object.entries(refs).map(([path, reference]) => ['{@fig-' + reference + '}', path]));
   // Earlier recovery drafts used a filename, with extension or folder only
   // when required to disambiguate it. Never interpret these as new shorthand.
   if (legacy) {

@@ -151,3 +151,43 @@
 .zt-workspace .zt-reference-table .zt-table-preview :is(th, td) + :is(th, td) {
   border-left: 1px solid var(--zt-line);
 }
+
+.zt-workspace .monaco-editor .zt-ref-token {
+  color: var(--zt-key) !important;
+}
+.zt-workspace .monaco-editor .zt-block-token {
+  color: var(--zt-ok) !important;
+}
+.zt-workspace[data-dark='true'] .monaco-editor .zt-block-token {
+  color: #4ec9b0 !important;
+}
+.zt-workspace .monaco-editor :is(.zt-caption-hint, .zt-caption-link) {
+  color: var(--zt-muted) !important;
+  font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei UI', sans-serif;
+  font-size: 0.82em;
+  font-weight: 400;
+}
+.zt-workspace .monaco-editor .zt-caption-hint {
+  opacity: 0.82;
+}
+.zt-workspace .monaco-editor .zt-caption-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.zt-workspace .monaco-editor .zt-caption-link:hover {
+  color: var(--zt-accent) !important;
+}
+.zt-workspace .zt-hover-code {
+  background: var(--zt-bg);
+  color: var(--zt-fg);
+  font:
+    12px/1.55 ui-monospace,
+    monospace;
+  padding: 8px;
+  max-height: 30vh;
+  overflow: hidden;
+}
+.zt-workspace .zt-refs small[data-action='insert'] {
+  color: var(--zt-accent);
+}

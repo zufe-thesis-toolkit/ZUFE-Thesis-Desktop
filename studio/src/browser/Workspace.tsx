@@ -12,10 +12,15 @@ import {
   FolderOpen,
   FileText,
   Image as ImageIcon,
+  Table2,
+  Sigma,
+  Code2,
   LibraryBig,
   SlidersHorizontal,
   Settings,
 } from 'lucide-react';
+import { manuscriptJump } from './sync';
+import { manuscriptNames, hideHeadingLabels, restoreHeadingLabels } from '../common/names';
 import { chapterLabel, referenceLabels } from '../common/numbering';
 import { Icon, TabBar, Breadcrumbs, JumpTo } from './Tabs';
 import { bibFile, single, openTab, closeTab, moveTab, split } from './groups';
@@ -27,16 +32,16 @@ import {
   visibleChapters,
   withAssets,
   renameImage,
-  setFigureCaption,
+  foldBlocks,
   unusedBibliography,
 } from '../common/document';
-import type { Asset, Info, Issue, Paper, Project, Chapter } from '../common/protocol';
+import type { Asset, Info, Issue, Paper, Project, Chapter, Target } from '../common/protocol';
 import type { PreviewProps, WorkspaceProps } from './props';
 import { Editor, closeBuffers } from './editor';
 import { Preview } from './Preview';
 import { Outline, Properties } from './Structure';
 import { TableEditor } from './TableEditor';
-import { Resources, References } from './Library';
+import { Resources, References, ResourceSettings } from './Library';
 import { Versions, useVersions } from './Versions';
 import { PreferencesPanel } from './PreferencesPanel';
 import { safeName, useProject } from './useProject';
@@ -58,7 +63,10 @@ import '../../src/browser/table-editor.css';
 
 const views = [
   ['outline', '大纲', FileText, '查看和调整章节顺序'],
-  ['resources', '资源', ImageIcon, '管理图片、表格、公式和代码'],
+  ['图片', '图片', ImageIcon, '管理图片和图注'],
+  ['表格', '表格', Table2, '管理表格和表注'],
+  ['公式', '公式', Sigma, '管理独立公式'],
+  ['代码', '代码', Code2, '管理代码和题注'],
   ['references', '文献', LibraryBig, '管理参考文献'],
   ['properties', '属性', SlidersHorizontal, '编辑论文题目、作者和排版选项'],
 ] as const;
@@ -299,6 +307,7 @@ export function Workspace(props: WorkspaceProps) {
     exportPdf,
     references: rawReferences,
   } = useProject(props, report, preview);
+  const [settingsTarget, editResource] = React.useState<Target>();
   const [pasted, setPasted] = React.useState<string[][]>();
   const [overlay, show] = React.useState<Overlay>();
   const [removed, undoDelete] = React.useState<{ chapter: Chapter; index: number; label: string }>();
@@ -317,10 +326,27 @@ export function Workspace(props: WorkspaceProps) {
   const [pdfJump, setPdfJump] = React.useState<PreviewProps['jump']>();
   const [insertion, setInsertion] = React.useState<{ text: string; index: number }>();
   const paper = session?.draft.paper;
-  const references = React.useMemo(
-    () => (paper ? referenceLabels(paper, rawReferences) : []),
+  const names = React.useMemo(
+    () => (paper ? manuscriptNames(paper, rawReferences) : undefined),
     [paper, rawReferences],
   );
+  const references = React.useMemo(
+    () =>
+      paper && names
+        ? referenceLabels(paper, rawReferences).map((t) => ({ ...t, displayName: names.displayName(t.key) }))
+        : [],
+    [paper, rawReferences, names],
+  );
+  const [pendingFold, requestFold] = React.useState<string>();
+  React.useEffect(() => {
+    if (!pendingFold || !paper) return;
+    const timeout = setTimeout(() => {
+      requestFold(undefined);
+      const folded = foldBlocks(paper, pendingFold);
+      if (folded !== paper) modify({ paper: folded });
+    }, 280);
+    return () => clearTimeout(timeout);
+  }, [paper, pendingFold, modify]);
   const root = session?.project.root;
   React.useEffect(
     () => () => {
@@ -351,7 +377,13 @@ export function Workspace(props: WorkspaceProps) {
       if (paper.tables !== original.tables) {
         const saved = new Map(original.tables?.map((t) => [t.key, t]));
         for (const t of paper.tables ?? [])
-          if (JSON.stringify(saved.get(t.key)?.rows) !== JSON.stringify(t.rows)) changedTables.add(t.key);
+          if (JSON.stringify(saved.get(t.key)) !== JSON.stringify(t)) changedTables.add(t.key);
+      }
+      const changedBlocks = new Set<string>();
+      if (paper.blocks !== original.blocks) {
+        const saved = new Map(original.blocks?.map((b) => [b.key, b]));
+        for (const b of paper.blocks ?? [])
+          if (JSON.stringify(saved.get(b.key)) !== JSON.stringify(b)) changedBlocks.add(b.key);
       }
       for (const c of paper.chapters) {
         const saved = original.chapters.find((x) => x.id === c.id);
@@ -359,12 +391,14 @@ export function Workspace(props: WorkspaceProps) {
           !saved ||
           saved.text !== c.text ||
           JSON.stringify(saved.figures) !== JSON.stringify(c.figures) ||
+          JSON.stringify(saved.blockUses) !== JSON.stringify(c.blockUses) ||
+          (changedBlocks.size > 0 && c.blockUses?.some((u) => changedBlocks.has(u.blockKey))) ||
           JSON.stringify(saved.tableUses) !== JSON.stringify(c.tableUses) ||
           (changedTables.size > 0 &&
             (c.tableUses?.some((use) => changedTables.has(use.tableKey)) ||
               c.text
                 .split('\n')
-                .some((line) => line.trim().startsWith('@') && changedTables.has(line.trim().slice(1))))) ||
+                .some((line) => line.trim().startsWith('{@') && changedTables.has(line.trim().slice(2, -1))))) ||
           saved.title !== c.title ||
           !!saved.detached !== !!c.detached
         )
@@ -405,7 +439,7 @@ export function Workspace(props: WorkspaceProps) {
   const activate = (view: View) => {
     if (source && view !== 'references') editBib(false);
     if (view === 'properties') setPdfJump({ title: '__cover__' });
-    else if (panel === 'properties' && chapter) setPdfJump({ title: chapter.title });
+    else if (panel === 'properties' && chapter && paper) setPdfJump(manuscriptJump(paper, chapter, cursor.line));
     select(view);
     toggle(true);
     setInsertion(undefined);
@@ -415,8 +449,10 @@ export function Workspace(props: WorkspaceProps) {
     setInsertion(undefined);
     setJump(line ? { index, line, column } : undefined);
     const selected = paper?.chapters.find((c) => c.id === id);
-    const target = selected?.detached ? undefined : (titleHint ?? selected?.title);
-    if (target) setPdfJump({ title: target });
+    if (selected && !selected.detached && paper) {
+      const headingOnly = line === 1 && titleHint === selected.title;
+      setPdfJump(manuscriptJump(paper, selected, headingOnly ? 0 : (line ?? 0)));
+    } else if (!selected && titleHint) setPdfJump({ title: titleHint });
   };
   const go = (id: string, line?: number, title?: string, column?: number) =>
     selectTab(editors.focus, id, line, title, column);
@@ -426,7 +462,7 @@ export function Workspace(props: WorkspaceProps) {
     const next = closeTab(editors, id, index);
     setEditors(next);
     const target = paper?.chapters.find((c) => c.id === next.groups[next.focus].active);
-    if (target && !target.detached) setPdfJump({ title: target.title });
+    if (paper && target && !target.detached) setPdfJump(manuscriptJump(paper, target, 0));
   };
   const editBib = (on: boolean, line?: number) => {
     if (on) go(bibFile, line);
@@ -446,6 +482,9 @@ export function Workspace(props: WorkspaceProps) {
   };
   const loaded = (project: Project) => {
     undoDelete(undefined);
+    requestFold(undefined);
+    editResource(undefined);
+    setPasted(undefined);
     const next = load(project);
     activate('outline');
     const initial = visibleChapters(next).find((c) => c.kind === 'body') ?? next.chapters[0];
@@ -532,7 +571,8 @@ export function Workspace(props: WorkspaceProps) {
             if (id !== bibFile && !visible.has(id)) nextState = closeTab(nextState, id, i);
           }
         }
-        if (!nextState.groups[0].active) return single(visibleChapters(next)[0]?.id);
+        if (old.groups.some((g) => g.tabs.length) && !nextState.groups[0].active)
+          return single(visibleChapters(next)[0]?.id);
         return nextState;
       });
     }
@@ -552,8 +592,9 @@ export function Workspace(props: WorkspaceProps) {
     const resolved = assignReferences(assets, next.imageReferences);
     modify({ paper: withAssets(next, resolved), assets: resolved });
   };
-  const rename = (asset: Asset, name: string, reference: string) => {
-    if (!paper || !session || (name === asset.name && reference === asset.reference)) return;
+  const rename = (asset: Asset, name: string) => {
+    if (!paper || !session || name === asset.name) return;
+    const reference = asset.reference;
     const path =
       asset.path.slice(0, asset.path.lastIndexOf('/') + 1) + name + asset.path.slice(asset.path.lastIndexOf('.'));
     const next = renameImage(paper, asset.path, path, reference);
@@ -600,7 +641,7 @@ export function Workspace(props: WorkspaceProps) {
         if (event.defaultPrevented) event.stopPropagation();
       }}
     >
-      {!session || !paper ? (
+      {!session || !paper || !names ? (
         <StartPage
           start={start}
           recent={recent}
@@ -720,8 +761,12 @@ export function Workspace(props: WorkspaceProps) {
                       }}
                     />
                   )}
-                  {panel === 'resources' && (
+                  {panel !== 'outline' && panel !== 'references' && panel !== 'properties' && (
                     <Resources
+                      key={panel}
+                      page={panel}
+                      displayName={names.displayName}
+                      validateName={names.validateName}
                       {...shared}
                       paper={paper}
                       go={go}
@@ -731,7 +776,6 @@ export function Workspace(props: WorkspaceProps) {
                       add={(items) => updateImages([...session.draft.assets, ...items], paper)}
                       change={change}
                       renameImage={rename}
-                      setFigureCaption={(target, caption) => change(setFigureCaption(paper, target, caption))}
                     />
                   )}
                   {panel === 'references' && (
@@ -795,7 +839,10 @@ export function Workspace(props: WorkspaceProps) {
                             <Editor
                               id={session.project.root + '/' + group.active}
                               group={index}
-                              value={bib ? paper.bib : current!.text}
+                              names={names}
+                              chapterId={group.active}
+                              onSettings={editResource}
+                              value={bib ? paper.bib : hideHeadingLabels(names.display(current!.text))}
                               onSave={submit}
                               onFocus={() => {
                                 if (!focused) selectTab(index, group.active);
@@ -807,19 +854,23 @@ export function Workspace(props: WorkspaceProps) {
                                     : old.map((p, i) => (i === index ? { line, column } : p)),
                                 )
                               }
-                              onChange={(value) => {
-                                if (current && !current.detached)
-                                  setPdfJump((j) => (j?.title === current.title ? j : { title: current.title }));
-                                change(
-                                  bib
-                                    ? { ...paper, bib: value }
-                                    : {
-                                        ...paper,
-                                        chapters: paper.chapters.map((c) =>
-                                          c.id === current!.id ? { ...c, text: value } : c,
-                                        ),
-                                      },
+                              onChange={(value, line, column, undo) => {
+                                if (bib) return change({ ...paper, bib: value });
+                                if (!current) return;
+                                const text = restoreHeadingLabels(
+                                  current.text,
+                                  names.encodeManuscript(value),
+                                  names.referencedHeadings(current.id),
                                 );
+                                const edited = { ...current, text };
+                                if (!current.detached)
+                                  setPdfJump(manuscriptJump(paper, edited, line, true, column));
+                                if (!undo && /\$\$|^```/m.test(text)) requestFold(current.id);
+                                else requestFold(undefined);
+                                change({
+                                  ...paper,
+                                  chapters: paper.chapters.map((c) => (c.id === current.id ? edited : c)),
+                                });
                               }}
                               dark={dark}
                               fontSize={prefs.fontSize}
@@ -830,6 +881,7 @@ export function Workspace(props: WorkspaceProps) {
                               root={session.project.root}
                               service={service}
                               tables={paper.tables ?? []}
+                              blocks={paper.blocks ?? []}
                               onTablePaste={setPasted}
                               targets={references}
                               assets={session.draft.assets}
@@ -932,7 +984,18 @@ export function Workspace(props: WorkspaceProps) {
               pasted={pasted}
               close={() => setPasted(undefined)}
               change={change}
-              insert={(key) => insert('\n\n@' + key + '\n\n')}
+              validateName={names.validateName}
+              insert={(key) => insert('\n\n{@' + key + '}\n\n')}
+            />
+          )}
+          {settingsTarget && (
+            <ResourceSettings
+              paper={paper}
+              target={settingsTarget}
+              images={{ root: session.project.root, service, assets: session.draft.assets }}
+              validateName={names.validateName}
+              close={() => editResource(undefined)}
+              change={change}
             />
           )}
           {overlay === 'jump' && <JumpTo paper={paper} close={close} go={go} />}

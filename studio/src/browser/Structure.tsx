@@ -680,7 +680,7 @@ export function Outline({ paper, active, change, go, issues, targets, cursorLine
           id="outside"
           title="未进入文章"
           actions={
-            <button type="button" className="zt-new-chapter zt-primary" onClick={() => edit({ kind: 'body' })}>
+            <button type="button" className="zt-new-chapter zt-link" onClick={() => edit({ kind: 'body' })}>
               新建章节
             </button>
           }

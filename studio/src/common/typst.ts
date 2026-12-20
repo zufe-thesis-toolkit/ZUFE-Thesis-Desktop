@@ -1,6 +1,7 @@
 import type { SyntaxNode } from '@lezer/common';
 import { typstParser } from 'codemirror-lang-typst/lezer';
 import { latexMath } from './equations';
+import { alignmentLine, nativeAlignment } from './tables';
 import type { OriginalBlock } from './markdown';
 
 export type Node = SyntaxNode;
@@ -100,10 +101,6 @@ export function toMarkdown(
     }
     if (raw(object.firstChild) !== 'thesis-table') return unsupported();
     const width = Number(raw(named(source, options, 'columns')));
-    const align = raw(named(source, options, 'align'))
-      .replace(/[()\s]/g, '')
-      .split(',')
-      .filter(Boolean);
     const values = options.getChildren('ContentBlock').map((cell) => markup(cell).replace(/\|/g, '\\|'));
     if (
       !Number.isInteger(width) ||
@@ -119,20 +116,19 @@ export function toMarkdown(
       children(options).some(
         (n) => !['LeftParen', 'RightParen', 'Comma', 'Space', 'Named', 'ContentBlock'].includes(n.name),
       ) ||
-      options.getChildren('Named').some((n) => !['columns', 'align'].includes(raw(n.firstChild))) ||
-      align.some((a) => !['left', 'center', 'right'].includes(a))
+      options.getChildren('Named').some((n) => !['columns', 'align'].includes(raw(n.firstChild)))
     )
       return unsupported();
     const rows: string[] = [];
     for (let i = 0; i < values.length; i += width) {
       rows.push('| ' + values.slice(i, i + width).join(' | ') + ' |');
-      if (!i) {
-        const rules = Array.from({ length: width }, (_, j) => {
-          const a = align[j % align.length];
-          return a === 'right' ? '---:' : a === 'center' ? ':---:' : '---';
-        });
-        rows.push('| ' + rules.join(' | ') + ' |');
-      }
+      if (!i)
+        rows.push(
+          alignmentLine(
+            width,
+            nativeAlignment(raw(named(source, options, 'align')), width, values.length / width),
+          ),
+        );
     }
     return rows.join('\n') + '\n: ' + caption;
   }

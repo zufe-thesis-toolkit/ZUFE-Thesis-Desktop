@@ -2,7 +2,7 @@ import { nativeMath } from './equations';
 import { captionAt, fenceAt, labeled } from './code-blocks';
 import { nativeReferences, parse, part } from './typst';
 import { proseLines } from './images';
-import { markdownTable } from './tables';
+import { markdownTable, typstAlignment } from './tables';
 import type { Chapter, Issue, Target } from './protocol';
 
 export type ObjectKind = Exclude<Target['kind'], 'bib'>;
@@ -115,7 +115,7 @@ export function fromMarkdown(
   originals: OriginalBlock[] = [],
   unicodeKeys: string[] = [],
   claimFigure?: (path: string) => string | undefined,
-  implicitTables?: Map<number, string>,
+  implicitBlocks?: Map<number, string>,
 ) {
   const issues: Issue[] = [];
   const targets: Target[] = [];
@@ -165,7 +165,11 @@ export function fromMarkdown(
   function target(kind: ObjectKind, title: string, key?: string, identity = title): string {
     if (!key) {
       const preferred =
-        kind === 'figure' ? claimFigure?.(identity) : kind === 'table' ? implicitTables?.get(line) : undefined;
+        kind === 'figure'
+          ? claimFigure?.(identity)
+          : ['equation', 'table', 'code'].includes(kind)
+            ? implicitBlocks?.get(line)
+            : undefined;
       key = preferred ?? provisionalLabel(path, kind, identity, reserved);
       if (preferred) reserved.add(preferred);
       implicitKey = key;
@@ -345,15 +349,12 @@ export function fromMarkdown(
       rendered = '#figure(' + element + ', caption: [' + inline(title) + '])' + target('figure', title, key, file);
     } else if (tableBlock) {
       imports.add('thesis-table');
-      const { rows, rules, caption, end, valid } = tableBlock;
+      const { rows, rules, caption, end, valid, alignment } = tableBlock;
       i = end;
       const title = caption?.title ?? '';
       if (!valid || rows.length < 2)
         issue('表格需要一行表头和至少一行数据。每行列数应相同，第二行请使用 | --- | 分隔。');
-      const alignments = rules.map((rule) =>
-        rule.endsWith(':') ? (rule.startsWith(':') ? 'center' : 'right') : 'left',
-      );
-      const align = alignments.every((v) => v === 'left') ? '' : ', align: (' + alignments.join(', ') + ',)';
+      const align = typstAlignment(alignment);
       rendered =
         '#figure(\n  thesis-table(columns: ' +
         rules.length +
@@ -365,7 +366,7 @@ export function fromMarkdown(
         '],\n)' +
         target('table', title, caption?.key, title || JSON.stringify(rows));
       const entry = targets[targets.length - 1];
-      entry.table = { key: entry.key, name: title || entry.key, rows };
+      entry.table = { key: entry.key, name: title || '表格 ' + line, rows, ...(alignment && { alignment }) };
     } else if (list) {
       rendered = list[1] + (list[2].endsWith('.') ? list[2] : '-') + ' ' + inline(list[3]);
     } else if (/^>\s/.test(row)) {

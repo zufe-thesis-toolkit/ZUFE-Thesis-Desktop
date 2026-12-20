@@ -41,7 +41,8 @@
   line-height: 20px;
   font-size: 12px;
   font-weight: 500;
-  color: #fff;
+  color: var(--zt-accent);
+  background: transparent;
 }
 .zt-workspace .zt-tree-view :is(.zt-outline-bar, .zt-outline-row) button.zt-icon {
   padding: 0;

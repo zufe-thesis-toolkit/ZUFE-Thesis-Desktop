@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createElement } from 'react';
+import { createElement, createRef, type DragEvent } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { CitationList } from '../studio/src/browser/CitationList';
 import { ImageLibrary } from '../studio/src/browser/ImageLibrary';
-import { equationProblem } from '../studio/src/browser/EquationSettings';
+import { formulaSource, BlockEditor } from '../studio/src/browser/BlockEditor';
+import { Equations } from '../studio/src/browser/EquationSettings';
+import { CodeLibrary } from '../studio/src/browser/CodeLibrary';
 import {
   filterResources,
   resourceItems,
-  resourcePayload,
   libraryTables,
-  libraryPayload,
+  libraryBlocks,
+  startReferenceDrag,
   LibraryEntry,
 } from '../studio/src/browser/ResourceItems';
 import {
@@ -21,61 +23,97 @@ import {
   targets,
   upsertTable,
   withAssets,
+  upsertBlock,
+  setBlockCaption,
+  foldBlocks,
 } from '../studio/src/common/document';
+import { manuscriptNames } from '../studio/src/common/names';
+import type { Paper, ThesisBlock } from '../studio/src/common/protocol';
 
 function manuscript(text: string) {
   const paper = readPaper(blank({}));
-  paper.chapters.find((c) => c.kind === 'body')!.text = text;
-  return paper;
+  const intro = paper.chapters.find((c) => c.kind === 'body')!;
+  intro.text = text;
+  return foldBlocks(paper, intro.id);
 }
 
-test('only display equations appear in document order, including repeated expressions', () => {
-  const paper = manuscript('甲 $x$ 与 $y$。\n\n$$x$$ {#eq-first}\n\n$$x$$ {#eq-next}\n\n`$ignore$`');
-  const all = resourceItems(paper, targets(paper), '公式');
-  const { resources, rows } = filterResources(all, '');
-  assert.deepEqual(resources, []);
+function props(paper: Paper) {
+  const list = targets(paper);
+  const { displayName, validateName } = manuscriptNames(paper, list);
+  return { paper, targets: list, filter: '', displayName, validateName, change: () => {} };
+}
+
+test('one equation list keeps unused blocks and all placements but excludes inline expressions', () => {
+  const eq: ThesisBlock = { kind: 'equation', key: 'eq-sample', name: '样本均值', source: 'x' };
+  const paper = upsertBlock(
+    upsertBlock(manuscript('甲 $x$ 与 $y$。\n\n{@eq-sample}\n\n{@eq-sample}\n\n`$ignore$`'), {
+      ...eq,
+      key: 'eq-unused',
+      name: '方差',
+      source: 'y',
+    }),
+    eq,
+  );
+  const options = props(paper);
+  const items = resourceItems(paper, options.targets, '公式');
+  const list = libraryBlocks(paper, items, 'equation', '');
   assert.deepEqual(
-    rows.map(({ item }) => [item.line, item.target?.key]),
+    list.map((entry) => [entry.block.name, entry.placements.map((row) => row.line)]),
     [
-      [3, 'eq-first'],
-      [5, 'eq-next'],
+      ['样本均值', [3, 5]],
+      ['方差', []],
     ],
   );
-  assert.deepEqual(
-    filterResources(all, '@EQ-next').rows.map(({ index }) => index),
-    [2],
+  assert.deepEqual(libraryBlocks(paper, items, 'equation', '@方差'), [list[1]]);
+  const html = renderToStaticMarkup(createElement(Equations, { ...options, items, go: () => {} }));
+  assert.match(html, /公式设置 样本均值/);
+  assert.match(html, /预览公式 方差/);
+  assert.match(html, /正文尚未使用这条公式/);
+  assert.doesNotMatch(html, /eq-sample|eq-unused|公式库|正文中的公式|aria-expanded/);
+});
+
+test('formula editor keeps LaTeX editable and hides internal labels even when pasting display syntax', () => {
+  assert.equal(formulaSource('$$x^2$$ {#eq-first}'), 'x^2');
+  assert.equal(formulaSource('\\[x^2\\]'), 'x^2');
+  assert.equal(formulaSource('\\frac{a}{b}'), '\\frac{a}{b}');
+  const paper = manuscript('$$x^2$$ {#eq-123}');
+  const block = paper.blocks![0];
+  const options = props(paper);
+  const html = renderToStaticMarkup(
+    createElement(BlockEditor, { ...options, kind: 'equation', block, close: () => {} }),
   );
-  assert.deepEqual(resourcePayload(rows[0].item, false), { key: 'eq-first', image: false });
+  assert.match(html, /公式名称/);
+  assert.match(html, /LaTeX 源码/);
+  assert.match(html, /x\^2/);
+  assert.doesNotMatch(html, /eq-123|引用名/);
+  assert.equal(options.validateName(block.name, block.key), '');
+  assert.notEqual(options.validateName(block.name, 'new'), '');
 });
 
-test('formula settings permit legacy keys unchanged and guard new suffixes and conflicts', () => {
-  const paper = manuscript('$$x$$ {#eq-123}\n\n$$y$$ {#eq-next}');
-  const keys = targets(paper);
-  const target = keys.find((t) => t.key === 'eq-123')!;
-  assert.equal(equationProblem(target, '123', keys), '');
-  assert.equal(equationProblem(target, 'regression_1-A', keys), '');
-  for (const invalid of ['', '123a', '名字', 'a b', 'x.y', '@eq-abc', 'Next']) {
-    assert.notEqual(equationProblem(target, invalid, keys), '');
-  }
-});
-
-test('chapter labels update after a chapter leaves the article, preserving appendix numbering', () => {
-  const paper = manuscript('$$x$$ {#eq-one}');
+test('each placement uses its own section and a chapter move updates the chapter fallback', () => {
+  const paper = manuscript('$$x$$ {#eq-one}\n\n$$x^2$$ {#eq-alt}');
   const intro = paper.chapters.find((c) => c.kind === 'body')!;
   const later = newChapter('方法与实现', 'body');
-  later.text = '$$y$$ {#eq-two}';
+  later.text = '{@eq-one}';
   const appendix = newChapter('验证', 'appendix');
-  appendix.text = '$$z$$ {#eq-three}';
+  appendix.text = '{@eq-alt}';
   paper.chapters.push(later, appendix);
   const labels = () => resourceItems(paper, targets(paper), '公式').map((item) => item.chapterLabel);
-  assert.deepEqual(labels(), ['1 引言', '2 方法与实现', '附录 A 验证']);
+  assert.deepEqual(labels(), ['1 引言', '1 引言', '2 方法与实现', '附录 A 验证']);
+  const active = targets(paper);
+  active.filter((t) => t.kind === 'equation')[1].chapterLabel = '1.2 研究假设';
+  const located = filterResources(resourceItems(paper, active, '公式'), '研究假设');
+  assert.deepEqual(
+    located.map((i) => [i.index, i.chapterLabel]),
+    [[2, '1.2 研究假设']],
+  );
   intro.detached = true;
   assert.deepEqual(labels(), ['1 方法与实现', '附录 A 验证']);
 });
 
-test('the table gallery distinguishes the stored table, repeated captions and unused tables', () => {
+test('tables distinguish a shared definition, its captions and unused tables without showing keys', () => {
   let paper = manuscript(
-    '@tbl-methods\n\n@tbl-methods\n\n| 项目 | 数量 |\n| --- | --- |\n| 样本 | 25 |\n: 手动录入 {#tbl-new}',
+    '{@tbl-methods}\n\n{@tbl-methods}\n\n| 项目 | 数量 |\n| --- | --- |\n| 样本 | 25 |\n: 手动录入 {#tbl-new}',
   );
   const table = {
     key: 'tbl-methods',
@@ -87,11 +125,10 @@ test('the table gallery distinguishes the stored table, repeated captions and un
   };
   const unused = { ...table, key: 'tbl-unused', name: '待用表格' };
   paper = upsertTable(upsertTable(paper, table), unused);
-  const tables = () => targets(paper).filter((t) => t.kind === 'table');
-  paper = setTableCaption(paper, tables()[0], '表注0');
-  paper = setTableCaption(paper, tables()[1], '表注1');
-  const placed = tables();
-  const entries = libraryTables(paper, placed, '');
+  const placed = () => targets(paper).filter((t) => t.kind === 'table');
+  paper = setTableCaption(paper, placed()[0], '表注0');
+  paper = setTableCaption(paper, placed()[1], '表注1');
+  const entries = libraryTables(paper, placed(), '');
   assert.deepEqual(
     entries.map(({ table, used }) => [table.key, used]),
     [
@@ -100,15 +137,12 @@ test('the table gallery distinguishes the stored table, repeated captions and un
       ['tbl-new', true],
     ],
   );
-  assert.deepEqual(libraryTables(paper, placed, '@TBL-methods'), [entries[0]]);
-  assert.deepEqual(libraryTables(paper, placed, '待用'), [entries[1]]);
-  const rows = resourceItems(paper, placed, '表格');
+  assert.deepEqual(libraryTables(paper, placed(), '待用'), [entries[1]]);
+  const rows = resourceItems(paper, placed(), '表格');
   assert.deepEqual(
-    filterResources(rows, '样本说明').rows.map(({ item }) => item.title),
+    filterResources(rows, '样本说明').map((row) => row.title),
     ['表注0', '表注1'],
   );
-  assert.deepEqual(libraryPayload('表格', table.key), { key: 'tbl-methods', table: true });
-  assert.deepEqual(resourcePayload(rows[1], false), { key: 'tbl-methods-2', image: false });
   const html = renderToStaticMarkup(
     createElement(LibraryEntry, {
       kind: '表格',
@@ -123,45 +157,59 @@ test('the table gallery distinguishes the stored table, repeated captions and un
   assert.match(html, /预览表格 待用表格/);
   assert.match(html, /表格设置 待用表格/);
   assert.match(html, /正文尚未使用这张表格/);
-  assert.match(html, /@tbl-unused/);
+  assert.doesNotMatch(html, /tbl-unused/);
 });
 
-test('code copies get fresh labels and manuscript entries link to existing labels', () => {
-  const paper = manuscript('');
-  const appendix = newChapter('复现', 'appendix');
-  appendix.text = '```python\nprint(1)\n```\n: 样本代码 {#lst-demo}\n\n```r\nsummary(x)\n```';
-  const draft = newChapter('草稿', 'body', true);
-  draft.text = '```java\nreturn;\n```\n: 草稿代码 {#lst-draft}';
-  paper.chapters.push(appendix, draft);
-  const active = targets(paper);
-  const code = filterResources(resourceItems(paper, active, '代码'), '');
-  assert.deepEqual(
-    code.rows.map(({ item }) => item.title),
-    ['样本代码', 'summary(x)'],
+test('code library keeps raw code separate from per-placement captions and the visible resource name', () => {
+  let paper = manuscript('```python\nprint(1)\n```\n: 训练代码 {#lst-demo}\n\n```r\nsummary(x)\n```');
+  const source = paper.blocks![0];
+  assert.equal(source.source, 'print(1)');
+  paper = upsertBlock(paper, { ...source, key: 'lst-unused', name: '预测方法' });
+  paper = setBlockCaption(
+    paper,
+    targets(paper).find((t) => t.key === 'lst-demo')!,
+    '模型训练过程',
   );
-  assert.equal(code.resources.length, 3);
-  assert.deepEqual(resourcePayload(code.rows[0].item, false), { key: 'lst-demo', image: false });
-  assert.deepEqual(resourcePayload(code.rows[1].item, false), { text: '\n\n```r\nsummary(x)\n```\n\n' });
-  for (const original of [code.resources[0], code.resources[2]]) {
-    const copy = resourcePayload(original, true);
-    assert.ok('text' in copy);
-    assert.ok(copy.text.includes(original.title));
-    assert.match(copy.text, /\{#lst-/);
-    assert.doesNotMatch(copy.text, /-demo|-draft|其他内容/);
-  }
+  const options = props(paper);
+  const items = resourceItems(paper, options.targets, '代码');
+  assert.equal(items.length, 2);
+  assert.equal(items[0].title, '模型训练过程');
+  assert.equal(items[0].target.block?.name, '训练代码');
+  const html = renderToStaticMarkup(createElement(CodeLibrary, { ...options, items }));
+  assert.match(html, /预览代码 训练代码/);
+  assert.match(html, /代码设置 预测方法/);
+  assert.match(html, /Python/);
+  assert.match(html, /正文尚未使用这段代码/);
+  assert.doesNotMatch(html, /lst-|模型训练过程/);
 });
 
-test('the image gallery shows preview and rename controls, preserving native thumbnails and distinguishing duplicate names', () => {
+test('only a library drag has the block flag and the payload never stores a display name', () => {
+  let transfer = '';
+  const dataTransfer = {
+    effectAllowed: '',
+    setData: (type: string, value: string) => {
+      assert.equal(type, 'application/x-zufe-reference');
+      transfer = value;
+    },
+  };
+  const event = { dataTransfer } as unknown as DragEvent;
+  startReferenceDrag(event, { key: 'lst-demo', block: true });
+  assert.deepEqual(JSON.parse(transfer), { key: 'lst-demo', block: true });
+  startReferenceDrag(event, { key: 'lst-demo-2' });
+  assert.deepEqual(JSON.parse(transfer), { key: 'lst-demo-2' });
+  assert.equal(dataTransfer.effectAllowed, 'copy');
+});
+
+test('the gallery preserves native thumbnails and exposes only names, even with duplicate file stems', () => {
   const assets = [
-    { name: 'workflow', reference: 'workflow', path: 'assets/workflow.typ', data: 'data:image/png;base64,QUFB' },
-    { name: 'workflow', reference: 'workflowPng', path: 'assets/workflow.png', data: 'QkJC' },
+    { name: '流程图', reference: 'workflow', path: 'assets/流程图.typ', data: 'data:image/png;base64,QUFB' },
+    { name: '流程图', reference: 'workflowPng', path: 'assets/流程图.png', data: 'QkJC' },
   ];
-  const paper = withAssets(manuscript('@fig-workflow\n\n@fig-workflow'), assets);
-  const active = targets(paper);
-  const placed = resourceItems(paper, active, '图片');
+  const paper = withAssets(manuscript('{@fig-workflow}\n\n{@fig-workflow}'), assets);
+  const options = props(paper);
+  const placed = resourceItems(paper, options.targets, '图片');
   assert.equal(placed.length, 2);
-  assert.notEqual(placed[0].target?.key, placed[1].target?.key);
-  assert.deepEqual(resourcePayload(placed[1], false), { key: placed[1].target!.key, image: false });
+  assert.notEqual(placed[0].target.key, placed[1].target.key);
   const gallery = (filter: string) =>
     renderToStaticMarkup(
       createElement(ImageLibrary, {
@@ -170,22 +218,21 @@ test('the image gallery shows preview and rename controls, preserving native thu
           root: '',
           service: { asset: async () => '' },
           renameImage: () => {},
-          setFigureCaption: () => {},
+          validateName: options.validateName,
         },
-        targets: active,
+        input: createRef<HTMLInputElement>(),
+        targets: options.targets,
         filter,
         add: () => {},
         report: () => {},
       }),
     );
   const native = gallery('.typ');
-  assert.deepEqual(libraryPayload('图片', 'fig-workflow'), { key: 'fig-workflow', image: true });
-  assert.match(native, /预览图片 workflow/);
-  assert.match(native, /图片设置 workflow/);
+  assert.match(native, /预览图片 流程图/);
+  assert.match(native, /图片设置 流程图/);
   assert.match(native, /draggable="true"/);
-  assert.match(native, /@fig-workflow/);
   assert.match(native, /src="data:image\/png;base64,QUFB"/);
-  assert.doesNotMatch(native, /正文尚未使用/);
+  assert.doesNotMatch(native, /正文尚未使用|fig-workflow|workflowPng/);
   assert.match(gallery('.png'), /正文尚未使用/);
 });
 

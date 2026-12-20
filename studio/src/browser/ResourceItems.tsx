@@ -1,121 +1,95 @@
 import * as React from 'react';
 import { Settings } from 'lucide-react';
-import { codeBlocks, newKey, visibleChapters } from '../common/document';
-import { labeled } from '../common/code-blocks';
+import { visibleChapters } from '../common/document';
 import { chapterLabel } from '../common/numbering';
-import type { Chapter, Paper, Target, ThesisTable } from '../common/protocol';
-import { languageLabel } from './CodeLibrary';
+import type { Chapter, Paper, Target, ThesisBlock, ThesisTable } from '../common/protocol';
 import { IconButton } from './ui';
 
 export const resourcePages = ['图片', '表格', '公式', '代码'] as const;
 export type ResourcePage = (typeof resourcePages)[number];
-export type ResourceItem = {
-  page: ResourcePage;
+export type ValidateName = (name: string, key: string) => string;
+export type LibraryProps = {
+  paper: Paper;
+  targets: Target[];
+  change: (paper: Paper) => void;
+  filter: string;
+  displayName: (key: string) => string;
+  validateName: ValidateName;
+};
+
+export interface ResourceItem {
   chapter: Chapter;
   chapterLabel: string;
   line: number;
   title: string;
-  target?: Target;
-  source?: string;
-  language?: string;
-};
+  target: Target;
+  index: number;
+}
 
-type Payload = { key: string; image: boolean } | { key: string; table: true } | { text: string };
+type Payload = { key: string; block?: boolean };
 
-export function startReferenceDrag(event: React.DragEvent, payload: Payload) {
+export function startReferenceDrag(event: React.DragEvent, payload: Payload | { key: string; image: false }) {
   event.dataTransfer.effectAllowed = 'copy';
-  event.dataTransfer.setData('application/x-zufe-reference', JSON.stringify(payload));
+  const value: Payload = { key: payload.key };
+  if ('block' in payload && payload.block) value.block = true;
+  event.dataTransfer.setData('application/x-zufe-reference', JSON.stringify(value));
 }
 
-export function libraryPayload(kind: '图片' | '表格', key: string): Payload {
-  return kind === '表格' ? { key, table: true } : { key, image: true };
-}
-
-// Manuscript rows reference their exact occurrence. An uncaptioned code
-// block has no label, so dragging it always copies the original source.
-export function resourcePayload(item: ResourceItem, copy: boolean): Payload {
-  if (item.page === '代码' && (copy || !item.target)) {
-    let body = (item.source ?? '').replace(labeled, '');
-    if (/\n:\s+[^\n]+$/.test(body)) body += ' {#' + newKey('code') + '}';
-    return { text: '\n\n' + body + '\n\n' };
-  }
-  return { key: item.target!.key, image: false };
+export function containsResource(filter: string, ...fields: (string | undefined)[]) {
+  const query = filter.trim().normalize('NFKC').toLowerCase().replace(/^@/, '');
+  return !query || fields.some((field) => field?.normalize('NFKC').toLowerCase().includes(query));
 }
 
 const kinds = { 图片: 'figure', 表格: 'table', 公式: 'equation', 代码: 'code' } as const;
 
+// Each occurrence has its own caption and section location. Number before
+// filtering and never use an object's internal key as its display title.
 export function resourceItems(paper: Paper, targets: Target[], page: ResourcePage) {
   const byChapter = new Map<string, Target[]>();
   for (const target of targets) {
     if (target.kind !== kinds[page] || !target.chapterId) continue;
-    const items = byChapter.get(target.chapterId) ?? [];
-    items.push(target);
-    byChapter.set(target.chapterId, items);
+    const group = byChapter.get(target.chapterId) ?? [];
+    group.push(target);
+    byChapter.set(target.chapterId, group);
   }
-  const ordered = visibleChapters(paper);
-  if (page === '代码') ordered.push(...paper.chapters.filter((c) => c.detached));
-  return ordered.flatMap((chapter): ResourceItem[] => {
-    const targets = byChapter.get(chapter.id) ?? [];
-    const title = targets[0]?.chapterLabel ?? chapterLabel(paper, chapter);
-    if (page === '代码') {
-      const lines = chapter.text.split('\n');
-      const keyed = new Map(targets.map((t) => [t.line, t]));
-      return codeBlocks(chapter).map((block) => ({
-        page,
+  const items: ResourceItem[] = [];
+  for (const chapter of visibleChapters(paper)) {
+    const group = byChapter.get(chapter.id) ?? [];
+    group.sort((a, b) => (a.line ?? 1) - (b.line ?? 1));
+    for (const target of group) {
+      const title =
+        target.kind === 'equation'
+          ? target.block?.name || target.displayName
+          : target.caption || (target.kind === 'code' ? target.block?.name : target.title) || target.displayName;
+      items.push({
         chapter,
-        chapterLabel: title,
-        line: block.line,
-        target: keyed.get(block.line),
-        language: languageLabel(block.language),
-        title: block.title || block.text.trim().split('\n', 1)[0] || '空代码块',
-        source: lines.slice(block.line - 1, block.endLine).join('\n'),
-      }));
-    }
-    return targets
-      .map((target) => ({
-        page,
-        chapter,
-        chapterLabel: title,
+        chapterLabel: target.sectionLabel || target.chapterLabel || chapterLabel(paper, chapter),
         line: target.line ?? 1,
+        title: title && title !== target.key ? title.replace(' · ' + target.key, '') : '未命名' + page,
         target,
-        title: target.title,
-      }))
-      .sort((a, b) => a.line - b.line);
-  });
-}
-
-// Number before filtering. The manuscript keeps repeated uses of the same
-// object. The code library holds one reusable copy of each distinct source.
-export function filterResources(all: ResourceItem[], filter: string) {
-  const query = filter.trim().toLowerCase();
-  const library = new Map<string, ResourceItem>();
-  const rows: { item: ResourceItem; index: number }[] = [];
-  let position = 0;
-  for (const item of all) {
-    if (!item.chapter.detached) position++;
-    const { target } = item;
-    if (
-      query &&
-      ![
-        item.title,
-        item.source,
-        target && '@' + target.key,
-        target?.assetPath,
-        target?.table?.name,
-        target?.table && '@' + target.table.key,
-        item.chapterLabel,
-        item.language,
-      ].some((field) => field?.toLowerCase().includes(query))
-    )
-      continue;
-    if (!item.chapter.detached) rows.push({ item, index: position });
-    if (item.page !== '代码' || !item.source) continue;
-    const key = item.source.replace(labeled, '');
-    if (!library.has(key)) library.set(key, item);
+        index: items.length + 1,
+      });
+    }
   }
-  return { resources: [...library.values()], rows };
+  return items;
 }
 
+export function filterResources(all: ResourceItem[], filter: string) {
+  return all.filter(({ target, title, chapterLabel }) =>
+    containsResource(
+      filter,
+      title,
+      target.displayName,
+      target.block?.name,
+      target.block?.source,
+      target.block?.language,
+      target.table?.name,
+      chapterLabel,
+    ),
+  );
+}
+
+// Draft objects can already be placed in the manuscript before the first save.
 export function libraryTables(paper: Paper, targets: Target[], filter: string) {
   const tables = new Map<string, ThesisTable>((paper.tables ?? []).map((table) => [table.key, table]));
   const used = new Set<string>();
@@ -125,10 +99,37 @@ export function libraryTables(paper: Paper, targets: Target[], filter: string) {
     used.add(key);
     if (target.table && !tables.has(key)) tables.set(key, target.table);
   }
-  const query = filter.trim().toLowerCase();
   return [...tables.values()]
-    .filter((table) => [table.name, '@' + table.key].some((part) => part.toLowerCase().includes(query)))
+    .filter((table) => containsResource(filter, table.name))
     .map((table) => ({ table, used: used.has(table.key) }));
+}
+
+export function libraryBlocks(paper: Paper, items: ResourceItem[], kind: ThesisBlock['kind'], filter: string) {
+  const blocks = new Map(
+    (paper.blocks ?? []).filter((block) => block.kind === kind).map((block) => [block.key, block]),
+  );
+  const uses = new Map<string, ResourceItem[]>();
+  for (const item of items) {
+    if (item.target.kind !== kind) continue;
+    const block = item.target.block;
+    const key = block?.key ?? item.target.key;
+    if (block && !blocks.has(key)) blocks.set(key, block);
+    const group = uses.get(key) ?? [];
+    group.push(item);
+    uses.set(key, group);
+  }
+  const entries = [...blocks.values()]
+    .map((block) => ({ block, placements: uses.get(block.key) ?? [] }))
+    .filter(
+      ({ block, placements }) =>
+        containsResource(filter, block.name, block.source, block.language) ||
+        placements.some((item) => containsResource(filter, item.chapterLabel, item.title)),
+    );
+  if (kind === 'equation')
+    entries.sort(
+      (a, b) => (a.placements[0]?.index ?? items.length + 1) - (b.placements[0]?.index ?? items.length + 1),
+    );
+  return entries;
 }
 
 export function Unused({ label }: { label: string }) {
@@ -147,15 +148,18 @@ export function LibraryEntry({
   settings,
   used,
   children,
+  detail,
 }: {
-  kind: '图片' | '表格';
+  kind: '图片' | '表格' | '代码';
   name: string;
   reference?: string;
   preview: () => void;
   settings: () => void;
   used: boolean;
   children: React.ReactNode;
+  detail?: string;
 }) {
+  const classes = { 图片: 'zt-picture', 表格: 'zt-table-link', 代码: 'zt-code-link' };
   return (
     <div
       className="zt-resource-row"
@@ -166,21 +170,21 @@ export function LibraryEntry({
     >
       <button
         type="button"
-        className={kind === '图片' ? 'zt-picture' : 'zt-table-link'}
+        className={classes[kind]}
         draggable={!!reference}
-        title={'预览「' + name + '」' + (reference ? ' · 拖到编辑区或输入 @' + reference + ' 插入' : '')}
+        title={'预览「' + name + '」' + (reference ? ' · 拖到编辑区插入' : '')}
         aria-label={'预览' + kind + ' ' + name}
         onClick={preview}
         onDragStart={(event) => {
-          if (reference) startReferenceDrag(event, libraryPayload(kind, reference));
+          if (reference) startReferenceDrag(event, { key: reference, block: true });
         }}
       >
         <span className="zt-library-thumb">{children}</span>
         <span className="zt-resource-body">
           <span className="zt-resource-name">{name}</span>
-          {reference && <small className="zt-resource-key">@{reference}</small>}
+          {detail && <small className="zt-truncate">{detail}</small>}
         </span>
-        {!used && <Unused label={'正文尚未使用这张' + kind} />}
+        {!used && <Unused label={'正文尚未使用这' + (kind === '代码' ? '段' : '张') + kind} />}
       </button>
       <IconButton label={kind + '设置 ' + name} onClick={settings}>
         <Settings size={15} />

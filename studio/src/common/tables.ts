@@ -1,6 +1,6 @@
 import { captionAt } from './code-blocks';
 import { proseLines, replaceReferences } from './images';
-import type { Chapter, Files, Issue, Paper, TableUse, ThesisTable } from './protocol';
+import type { CellAlignment, Chapter, Files, Issue, Paper, TableUse, ThesisTable } from './protocol';
 
 export const tableCatalogPath = 'assets/zufe-tables.json';
 const format = 'zufe-tables-v1';
@@ -8,6 +8,7 @@ type Bindings = Record<string, string>;
 export interface TableCatalog {
   tables: ThesisTable[];
   bindings: Bindings;
+  implicit?: Bindings;
   inserted: string[];
   invalid?: boolean;
 }
@@ -21,7 +22,74 @@ export function checkedTable(table: ThesisTable, originalKey?: string): ThesisTa
   )
     throw new Error('表格引用名请以英文字母开头，后面可用字母、数字、下划线或连字符。');
   validateRows(table.rows);
-  return { key: table.key, name: table.name.trim(), rows: table.rows.map((row) => row.slice()) };
+  const { alignment, rows } = table;
+  if (
+    alignment !== undefined &&
+    (!Array.isArray(alignment) ||
+      alignment.length !== rows.length ||
+      alignment.some(
+        (row, i) => !Array.isArray(row) || row.length !== rows[i].length || row.some((a) => !isAlignment(a)),
+      ))
+  )
+    throw new Error('表格对齐方式与单元格不一致。');
+  return {
+    key: table.key,
+    name: table.name.trim(),
+    rows: rows.map((row) => row.slice()),
+    ...(alignment?.some((row) => row.some((a) => a !== 'left')) && {
+      alignment: alignment.map((row) => row.slice()),
+    }),
+  };
+}
+
+export const isAlignment = (value: string): value is CellAlignment =>
+  value === 'left' || value === 'center' || value === 'right';
+const code = { left: 'l', center: 'c', right: 'r' };
+const sameColumns = (grid: CellAlignment[][]) => grid.every((row) => row.every((a, j) => a === grid[0][j]));
+
+// Column-wide settings map directly to Markdown separators. Only the private
+// expanded representation needs a marker for individual cell overrides. It
+// keeps the same line count, and never reaches the editor or the Typst source.
+export function alignmentLine(width: number, grid?: CellAlignment[][]) {
+  const rule = Array.from({ length: width }, (_, i) => {
+    const align = grid?.[0][i];
+    return align === 'center' ? ':---:' : align === 'right' ? '---:' : '---';
+  });
+  let line = '| ' + rule.join(' | ') + ' |';
+  if (grid && !sameColumns(grid))
+    line += ' <!--zufe-align:' + grid.map((row) => row.map((a) => code[a]).join('')).join(',') + '-->';
+  return line;
+}
+
+export function typstAlignment(grid?: CellAlignment[][]) {
+  if (!grid) return '';
+  const tuple = (row: string[]) => '(' + row.join(', ') + ',)';
+  return (
+    ', align: ' + (sameColumns(grid) ? tuple(grid[0]) : '(x, y) => ' + tuple(grid.map(tuple)) + '.at(y).at(x)')
+  );
+}
+
+/** Recognize only our own indexed tuple and the template's native column
+ * values. Unknown functions and expressions stay in a raw Typst block. */
+export function nativeAlignment(value: string, width: number, height: number): CellAlignment[][] | undefined {
+  const compact = value.replace(/\s/g, '');
+  if (!compact) return;
+  const indexed = /^\(x,y\)=>\(\(((?:left|center|right|[,()])+)\),\)\.at\(y\)\.at\(x\)$/.exec(compact);
+  if (indexed) {
+    const grid = indexed[1].split('),(').map((row) => row.replace(/,$/, '').split(','));
+    if (grid.length === height && grid.every((row) => row.length === width && row.every(isAlignment)))
+      return grid as CellAlignment[][];
+  } else {
+    const values = compact
+      .replace(/^\((.*)\)$/, '$1')
+      .replace(/,$/, '')
+      .split(',');
+    if (values.every(isAlignment))
+      return Array.from({ length: height }, () =>
+        Array.from({ length: width }, (_, i) => values[i % values.length]),
+      );
+  }
+  throw new Error('保留自定义表格的原始排版。');
 }
 
 function validateRows(rows: string[][]) {
@@ -48,15 +116,28 @@ const separator = /^\s*\|?\s*:?-+:?\s*\|/;
 export function markdownTable(lines: string[], start: number) {
   if (!lines[start]?.includes('|') || !separator.test(lines[start + 1] ?? '')) return;
   const rows = [splitCells(lines[start])];
-  const rules = splitCells(lines[start + 1]);
+  const marker = /\s*<!--zufe-align:([lcr,]+)-->$/.exec(lines[start + 1]);
+  const rules = splitCells(lines[start + 1].slice(0, marker?.index));
   let end = start + 1;
   while (lines[end + 1]?.includes('|') && !/^:\s/.test(lines[end + 1])) rows.push(splitCells(lines[++end]));
   const caption =
     captionAt(lines, end + 1) ??
     (/^:\s*$/.test(lines[end + 1] ?? '') ? { index: end + 1, title: '', key: undefined } : undefined);
   if (caption) end = caption.index;
-  const valid = rules.every((s) => /^:?-+:?$/.test(s)) && rows.every((row) => row.length === rules.length);
-  return { rows, rules, valid, caption, end };
+  const columns = rules.map((rule): CellAlignment =>
+    rule.endsWith(':') ? (rule.startsWith(':') ? 'center' : 'right') : 'left',
+  );
+  const matrix = marker?.[1]
+    .split(',')
+    .map((row) => Array.from(row, (c): CellAlignment => (c === 'r' ? 'right' : c === 'c' ? 'center' : 'left')));
+  const valid =
+    rules.every((s) => /^:?-+:?$/.test(s)) &&
+    rows.every((row) => row.length === rules.length) &&
+    (!matrix || (matrix.length === rows.length && matrix.every((row) => row.length === rules.length)));
+  const alignment = valid
+    ? (matrix ?? (columns.some((a) => a !== 'left') ? rows.map(() => columns.slice()) : undefined))
+    : undefined;
+  return { rows, rules, valid, caption, end, alignment };
 }
 
 /** Accept the standard spreadsheet clipboard format, CSV or a Markdown table. */
@@ -116,17 +197,22 @@ export function readCatalog(files: Files): TableCatalog {
       if (!/^tbl-[\p{L}\p{N}_.:-]+$/u.test(id) || typeof key !== 'string' || !keys.has(key)) throw new Error();
       bindings[id] = key;
     }
-    return { tables, bindings, inserted: [] };
+    const implicit: Bindings = {};
+    for (const [id, key] of Object.entries(saved.implicit ?? {})) {
+      if (!/^tbl-[a-z0-9-]+$/.test(id) || typeof key !== 'string' || !keys.has(key)) throw new Error();
+      implicit[id] = key;
+    }
+    return { tables, bindings, implicit: saved.implicit ? implicit : undefined, inserted: [] };
   } catch {
     return { ...empty, invalid: true };
   }
 }
 
-function appearance(rows: string[][], title: string, key: string | undefined, rules: string[]) {
+function appearance({ rows, alignment }: ThesisTable, title: string, key: string | undefined) {
   const line = (row: string[]) => '| ' + row.map((cell) => cell.replace(/\|/g, '\\|')).join(' | ') + ' |';
   return [
     line(rows[0]),
-    line(rules),
+    alignmentLine(rows[0].length, alignment),
     ...rows.slice(1).map(line),
     ': ' + title + (key ? ' {#' + key + '}' : ''),
   ].join('\n');
@@ -137,7 +223,7 @@ function appearance(rows: string[][], title: string, key: string | undefined, ru
 export function projectTables(
   chapter: Chapter,
   catalog: TableCatalog,
-  automatic: (identity: string) => string,
+  automatic: (identity: string, original: string) => string,
 ): Chapter {
   if (chapter.readonly || !chapter.text.includes('|')) return chapter;
   const lines = chapter.text.split('\n');
@@ -148,16 +234,18 @@ export function projectTables(
     if (i < from || !row.includes('|')) return;
     const table = markdownTable(lines, i);
     if (!table?.valid || table.rows.length < 2 || !table.caption) return;
-    const { caption, rules, rows, end } = table;
+    const { caption, rules, rows, end, alignment } = table;
     const key = caption.key;
     if (key && !key.startsWith('tbl-')) return;
-    const id = key ?? automatic(caption.title || JSON.stringify(rows));
-    let tableKey = catalog.bindings[id] ?? id;
+    const original = lines.slice(i, end + 1).join('\n');
+    const id = key ?? automatic(caption.title || JSON.stringify(rows), original);
+    let tableKey = key ? (catalog.bindings[id] ?? id) : id;
     let definition = catalog.tables.find((t) => t.key === tableKey);
     if (
       definition &&
       catalog.inserted.includes(tableKey) &&
-      JSON.stringify(definition.rows) !== JSON.stringify(rows)
+      (JSON.stringify(definition.rows) !== JSON.stringify(rows) ||
+        JSON.stringify(definition.alignment) !== JSON.stringify(alignment))
     ) {
       // An external edit split a previously shared table. Keep both versions.
       if (tableKey === id || catalog.tables.some((t) => t.key === id)) return;
@@ -165,18 +253,27 @@ export function projectTables(
       definition = undefined;
     }
     if (!definition) {
-      definition = { key: tableKey, name: caption.title || tableKey, rows };
+      definition = {
+        key: tableKey,
+        name: caption.title || '表格 ' + (catalog.tables.length + 1),
+        rows,
+        ...(alignment && { alignment }),
+      };
       catalog.tables.push(definition);
-    } else if (!catalog.inserted.includes(tableKey)) definition.rows = rows;
+    } else if (!catalog.inserted.includes(tableKey)) {
+      definition.rows = rows;
+      if (alignment) definition.alignment = alignment;
+      else delete definition.alignment;
+    }
     catalog.inserted.push(tableKey);
-    out.push(...lines.slice(from, i), '@' + tableKey);
+    out.push(...lines.slice(from, i), '{@' + tableKey + '}');
     uses.push({
       line: out.length,
       tableKey,
       key,
       title: caption.title,
       rules,
-      original: lines.slice(i, end + 1).join('\n'),
+      original,
     });
     from = end + 1;
   });
@@ -194,8 +291,8 @@ export function expandTables(chapter: Chapter, tables: ThesisTable[], occupied: 
   const occurrences = new Map<number, ThesisTable>();
   proseLines(lines, (row, i) => {
     const marker = row.trim();
-    if (!marker.startsWith('@tbl-')) return;
-    const table = catalog.get(marker.slice(1));
+    if (!marker.startsWith('{@tbl-') || !marker.endsWith('}')) return;
+    const table = catalog.get(marker.slice(2, -1));
     if (table) occurrences.set(i, table);
   });
   if (!occurrences.size) return { chapter, map, uses };
@@ -226,14 +323,14 @@ export function expandTables(chapter: Chapter, tables: ThesisTable[], occupied: 
       occupied.add(key);
     }
     const use: TableUse = { ...saved, line: i + 1, key, tableKey: table.key, title: saved?.title ?? table.name };
-    const rules = table.rows[0].map((_, j) => use.rules?.[j] ?? '---');
     const old = use.original && markdownTable(use.original.split('\n'), 0);
     const same =
       old &&
       old.caption?.key === key &&
       old.caption?.title === use.title &&
+      JSON.stringify(old.alignment) === JSON.stringify(table.alignment) &&
       JSON.stringify(old.rows) === JSON.stringify(table.rows);
-    const content = same ? use.original! : appearance(table.rows, use.title, key, rules);
+    const content = same ? use.original! : appearance(table, use.title, key);
     uses.push(use);
     for (const line of content.split('\n')) {
       out.push(line);
@@ -248,7 +345,9 @@ export function persistTables(
   paper: Paper,
   original: TableCatalog | undefined,
   uses: TableUse[],
+  implicit: Bindings,
   issues: Issue[],
+  materialize = false,
 ) {
   if (!paper.tables) return;
   // Recovery drafts created before the library was introduced lack a snapshot.
@@ -261,9 +360,11 @@ export function persistTables(
     !Object.hasOwn(files, tableCatalogPath) &&
     uses.some((u) => u.original && markdownTable(u.original.split('\n'), 0)?.caption?.title !== u.title);
   const changed =
+    (materialize && tables.length > 0 && !Object.hasOwn(files, tableCatalogPath)) ||
     customCaption ||
     JSON.stringify(original.tables) !== JSON.stringify(tables) ||
     JSON.stringify(bindings) !== JSON.stringify(original.bindings) ||
+    JSON.stringify(implicit) !== JSON.stringify(original.implicit ?? {}) ||
     original.inserted.some((k) => !uses.some((u) => u.tableKey === k));
   if (!changed) return;
   if (original.invalid) {
@@ -274,7 +375,8 @@ export function persistTables(
     });
     return;
   }
-  files[tableCatalogPath] = JSON.stringify({ format, tables, bindings }, null, 2) + '\n';
+  const saved = { format, tables, bindings, implicit };
+  files[tableCatalogPath] = JSON.stringify(saved, null, 2) + '\n';
 }
 
 export function updateTableReferences(paper: Paper, old: string, next: string): Paper {

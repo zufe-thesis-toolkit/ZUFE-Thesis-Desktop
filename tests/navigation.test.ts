@@ -22,7 +22,7 @@ test('chapter numbers update throughout navigation and reference previews withou
   );
   assert.equal(chapterLabel(paper, outside), '备选');
   assert.equal(chapterLabel(paper, appendix), '附录 A 问卷');
-  assert.ok(display().every((t) => t.chapterLabel === '2 方法与实现'));
+  assert.equal(display().at(-1)?.chapterLabel, '2.1.1 参数');
   paper.chapters = [outside, method, intro, appendix];
   assert.deepEqual(
     sections(paper, method).map((h) => [h.label, h.line]),
@@ -33,7 +33,7 @@ test('chapter numbers update throughout navigation and reference previews withou
     ],
   );
   assert.equal(display().find((t) => t.key === 'sec-parameters')?.title, '1.1.1 参数');
-  assert.ok(display().every((t) => t.chapterLabel === '1 方法与实现'));
+  assert.equal(display().at(-1)?.chapterLabel, '1.1.1 参数');
   assert.equal(method.title, '方法与实现');
   assert.equal(base.find((t) => t.key === 'sec-parameters')?.title, '参数');
 });

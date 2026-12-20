@@ -2,7 +2,7 @@ import * as React from 'react';
 import { ImagePlus } from 'lucide-react';
 import type { Asset, Target, ThesisService } from '../common/protocol';
 import { Empty, errorText, Modal } from './ui';
-import { LibraryEntry } from './ResourceItems';
+import { containsResource, LibraryEntry, type ValidateName } from './ResourceItems';
 
 function checkName(name: string) {
   if (!name || /^[.]|[@$<>:"/\\|?*()\[\]]|^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(name))
@@ -33,11 +33,13 @@ function ImportImage({
   assets,
   close,
   apply,
+  validateName,
 }: {
   files: File[];
   assets: Asset[];
   close: () => void;
   apply: (items: Asset[]) => void;
+  validateName: ValidateName;
 }) {
   const [names, update] = React.useState(() => {
     const taken = new Set(assets.map((a) => a.name.toLowerCase()));
@@ -64,6 +66,8 @@ function ImportImage({
             for (const [i, file] of files.entries()) {
               const name = names[i].trim();
               checkName(name);
+              const problem = validateName(name, '');
+              if (problem) throw new Error(problem);
               const key = name.normalize().toLowerCase();
               if (seen.has(key)) throw new Error('已有同名图片，请修改名称。');
               seen.add(key);
@@ -153,70 +157,51 @@ export function Thumbnail({
   );
 }
 
-type Images = {
+export type ImageSource = {
   root: string;
   assets: Asset[];
   service: Pick<ThesisService, 'asset'>;
-  renameImage: (asset: Asset, name: string, reference: string) => void;
-  setFigureCaption: (target: Target, caption: string) => void;
 };
 
-export function ImageEditor({
+type Images = ImageSource & {
+  renameImage: (asset: Asset, name: string) => void;
+  validateName: ValidateName;
+};
+
+function ImageEditor({
   root,
   service,
   assets,
   renameImage,
-  setFigureCaption,
+  validateName,
   asset,
-  target,
-  targets = [],
   close,
 }: Images & {
-  asset?: Asset;
-  target?: Target;
-  targets?: Target[];
+  asset: Asset;
   close: () => void;
 }) {
-  const [value, edit] = React.useState(target?.title ?? asset?.name ?? '');
-  const [reference, setReference] = React.useState(asset?.reference ?? '');
+  const [value, edit] = React.useState(asset.name);
   const [error, report] = React.useState('');
-  const referenceError = () => {
-    if (target) return '';
-    if (!reference) return '请填写引用名。';
-    if (!/^[A-Za-z]+$/.test(reference)) return '引用名只能包含英文字母，无需填写 @fig-。';
-    const id = reference.toLowerCase();
-    if (
-      assets.some((a) => a.path !== asset?.path && a.reference?.toLowerCase() === id) ||
-      targets.some(
-        (t) => t.key.toLowerCase() === 'fig-' + id && !(t.kind === 'figure' && t.assetPath === asset?.path),
-      )
-    )
-      return '引用名 @fig-' + reference + ' 已被使用，请换一个。';
-    return '';
-  };
-  const problem = referenceError();
+  const name = value.trim();
+  const problem =
+    name && name !== asset.name ? validateName(name, asset.reference ? 'fig-' + asset.reference : '') : '';
   return (
-    <Modal title={target ? '编辑图注' : '图片设置'} onClose={close}>
+    <Modal title="图片设置" onClose={close}>
       <form
-        onSubmit={(e) => {
-          e.preventDefault();
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!name || problem) return;
           try {
-            const name = value.trim();
-            if (target) {
-              if (name !== target.title) setFigureCaption(target, name);
-            } else if (asset) {
-              if (problem) return;
-              if (name !== asset.name) {
-                checkName(name);
-                if (
-                  assets.some(
-                    (a) =>
-                      a.path !== asset.path && a.name.normalize().toLowerCase() === name.normalize().toLowerCase(),
-                  )
+            if (name !== asset.name) {
+              checkName(name);
+              if (
+                assets.some(
+                  (a) =>
+                    a.path !== asset.path && a.name.normalize().toLowerCase() === name.normalize().toLowerCase(),
                 )
-                  throw new Error('已有同名图片，请修改名称。');
-              }
-              if (name !== asset.name || reference !== asset.reference) renameImage(asset, name, reference);
+              )
+                throw new Error('已有同名图片，请修改名称。');
+              renameImage(asset, name);
             }
             close();
           } catch (err) {
@@ -225,62 +210,36 @@ export function ImageEditor({
         }}
       >
         <div className="zt-modal-body zt-stack">
-          {asset && (
-            <div className="zt-image-edit">
-              <Thumbnail root={root} asset={asset} service={service} />
-            </div>
-          )}
+          <div className="zt-image-edit">
+            <Thumbnail root={root} asset={asset} service={service} />
+          </div>
           <label className="zt-field">
-            {target ? '图注' : '图片名称'}
+            图片名称
             <input
               data-focus
               required
+              aria-invalid={!!(problem || error)}
               value={value}
               onChange={(event) => {
                 edit(event.currentTarget.value);
                 report('');
               }}
-              onFocus={(e) => e.currentTarget.select()}
+              onFocus={(event) => event.currentTarget.select()}
             />
           </label>
-          {!target && (
-            <label className="zt-field">
-              引用名
-              <span className="zt-image-reference">
-                <span aria-hidden="true">@fig-</span>
-                <input
-                  aria-label="引用名"
-                  aria-invalid={!!problem}
-                  required
-                  autoCapitalize="off"
-                  autoComplete="off"
-                  spellCheck={false}
-                  placeholder="workflow"
-                  value={reference}
-                  onChange={(event) => {
-                    setReference(event.currentTarget.value);
-                    report('');
-                  }}
-                  onFocus={(event) => event.currentTarget.select()}
-                />
-              </span>
-            </label>
-          )}
           {problem || error ? (
             <p className="zt-error" role="alert">
               {problem || error}
             </p>
           ) : (
-            <span className="zt-muted">
-              {target ? '只修改正文中这一处的图注。' : '引用名只需填写英文字母。修改后，正文中的引用会同步更新。'}
-            </span>
+            <span className="zt-muted">修改名称会同步重命名图片文件，正文中的图注保持不变。</span>
           )}
         </div>
         <footer>
           <button type="button" onClick={close}>
             取消
           </button>
-          <button type="submit" className="zt-primary" disabled={!value.trim() || !!problem}>
+          <button type="submit" className="zt-primary" disabled={!name || !!problem}>
             确定
           </button>
         </footer>
@@ -295,8 +254,10 @@ export function ImageLibrary({
   filter,
   add,
   report,
+  input,
 }: {
   images: Images;
+  input: React.RefObject<HTMLInputElement | null>;
   targets: Target[];
   filter: string;
   add: (images: Asset[]) => void;
@@ -307,12 +268,8 @@ export function ImageLibrary({
   const [rename, edit] = React.useState<Asset>();
   const [files, setFiles] = React.useState<File[]>([]);
   const [drag, dragging] = React.useState(false);
-  const input = React.useRef<HTMLInputElement>(null);
   const paths = new Set(targets.filter((t) => t.kind === 'figure').map((t) => t.assetPath));
-  const query = filter.trim().toLowerCase();
-  const pictures = assets.filter((a) =>
-    [a.name, a.path, a.reference && '@fig-' + a.reference].join(' ').toLowerCase().includes(query),
-  );
+  const pictures = assets.filter((a) => containsResource(filter, a.name, a.path));
   const receive = (list: FileList | null) => {
     const incoming = Array.from(list ?? []);
     if (incoming.some((f) => !f.size || !imageExtensions.includes(f.name.split('.').at(-1)!.toLowerCase()))) {
@@ -352,10 +309,12 @@ export function ImageLibrary({
           event.currentTarget.value = '';
         }}
       />
-      <button type="button" className="zt-drop" onClick={() => input.current?.click()}>
-        <ImagePlus size={17} />
-        点击或拖入图片
-      </button>
+      {!assets.length && (
+        <button type="button" className="zt-drop" onClick={() => input.current?.click()}>
+          <ImagePlus size={16} />
+          点击或拖入图片
+        </button>
+      )}
       {pictures.map((asset) => (
         <LibraryEntry
           key={asset.path}
@@ -377,8 +336,16 @@ export function ImageLibrary({
           </div>
         </Modal>
       )}
-      {rename && <ImageEditor {...images} targets={targets} asset={rename} close={() => edit(undefined)} />}
-      {!!files.length && <ImportImage files={files} assets={assets} apply={add} close={() => setFiles([])} />}
+      {rename && <ImageEditor {...images} asset={rename} close={() => edit(undefined)} />}
+      {!!files.length && (
+        <ImportImage
+          validateName={images.validateName}
+          files={files}
+          assets={assets}
+          apply={add}
+          close={() => setFiles([])}
+        />
+      )}
     </div>
   );
 }

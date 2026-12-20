@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { FileText } from 'lucide-react';
 import { getDocument, GlobalWorkerOptions, PDFWorker, type PDFDocumentProxy, type RenderTask } from 'pdfjs-dist';
+import { manuscriptLocation } from './sync';
 import type { PreviewProps } from './props';
 import '../../src/browser/preview.css';
 
@@ -77,7 +78,11 @@ const coverLabels: Record<string, RegExp> = {
 };
 // Resolve against the PDF itself. A long abstract may move the keywords onto
 // the next page, and undergraduate abstracts often share a single page.
-async function locate(pdf: PDFDocumentProxy, jump: NonNullable<PreviewProps['jump']>) {
+async function locate(pdf: PDFDocumentProxy, jump: NonNullable<PreviewProps['jump']>, active: () => boolean) {
+  if (jump.trail) {
+    const result = await manuscriptLocation(pdf, jump, active);
+    if (result) return result;
+  }
   const { title, field, value } = jump;
   const keyword = field === 'keywords-cn' || field === 'keywords-en';
   const english = field === 'keywords-en';
@@ -118,7 +123,10 @@ export function Preview({ pdf: encoded, page, jump, zoom }: PreviewProps) {
   const [mode, setMode] = useState(zoom);
   const [current, setCurrent] = useState(1);
   const [typed, setTyped] = useState<string>();
-  const lastJump = useRef<object | undefined>(undefined);
+  const manual = useRef<PreviewProps['jump']>(undefined);
+  const userScrolled = () => {
+    manual.current = jump;
+  };
   const pages = pdf?.numPages ?? 0;
   const full = 794;
   const width = Math.max(
@@ -204,18 +212,17 @@ export function Preview({ pdf: encoded, page, jump, zoom }: PreviewProps) {
   }, [page]);
   useEffect(() => {
     if (!pdf || !jump) return;
-    if (!jump.field && lastJump.current === jump) return;
+    if (manual.current === jump) return;
     let active = true;
-    void locate(pdf, jump)
+    void locate(pdf, jump, () => active && manual.current !== jump)
       .then(({ num, ratio }) => {
-        if (!active || !num || !viewport.current) return;
+        if (!active || !num || !viewport.current || manual.current === jump) return;
         go(num);
         const child = viewport.current.children[num - 1] as HTMLElement | undefined;
         if (child && ratio) {
           const offset = Math.max(0, ratio * child.offsetHeight - viewport.current.clientHeight * 0.45);
           viewport.current.scrollTop = child.offsetTop - 16 + offset;
         }
-        lastJump.current = jump;
       })
       .catch(() => {
         /* canceled during recompile */
@@ -227,13 +234,20 @@ export function Preview({ pdf: encoded, page, jump, zoom }: PreviewProps) {
   const adjust = (step: number) => setCustom(Math.min(2 * full, Math.max(200, width + step * 0.1 * full)));
   return (
     <section className="zp-preview" aria-label="PDF 预览">
-      <header>
+      <header onPointerDown={userScrolled}>
         <span className="zp-title">
           <i className="codicon codicon-file-pdf" />
           PDF 预览
         </span>
         <div>
-          <button title="上一页" disabled={current <= 1} onClick={() => go(current - 1)}>
+          <button
+            title="上一页"
+            disabled={current <= 1}
+            onClick={() => {
+              userScrolled();
+              go(current - 1);
+            }}
+          >
             <i className="codicon codicon-arrow-up" />
           </button>
           <input
@@ -244,7 +258,10 @@ export function Preview({ pdf: encoded, page, jump, zoom }: PreviewProps) {
             onChange={(e) => setTyped(e.target.value.replace(/\D/g, ''))}
             onFocus={(e) => e.target.select()}
             onBlur={() => {
-              if (typed) go(Number(typed));
+              if (typed) {
+                userScrolled();
+                go(Number(typed));
+              }
               setTyped(undefined);
             }}
             onKeyDown={(e) => {
@@ -252,7 +269,14 @@ export function Preview({ pdf: encoded, page, jump, zoom }: PreviewProps) {
             }}
           />
           <span>/ {pages}</span>
-          <button title="下一页" disabled={current >= pages} onClick={() => go(current + 1)}>
+          <button
+            title="下一页"
+            disabled={current >= pages}
+            onClick={() => {
+              userScrolled();
+              go(current + 1);
+            }}
+          >
             <i className="codicon codicon-arrow-down" />
           </button>
         </div>
@@ -290,6 +314,9 @@ export function Preview({ pdf: encoded, page, jump, zoom }: PreviewProps) {
       <div
         className="zp-pages"
         ref={viewport}
+        onWheel={userScrolled}
+        onPointerDown={userScrolled}
+        onTouchStart={userScrolled}
         onScroll={(e) => {
           if (pages)
             setCurrent(

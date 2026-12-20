@@ -15,6 +15,8 @@ import {
   newKey,
   readPaper,
   renameImage,
+  setBlockCaption,
+  upsertBlock,
   setFigureCaption,
   targets,
   upsertTable,
@@ -230,7 +232,7 @@ test('native round trip preserves whitespace, unrelated files, comments, and cod
   const paper = readPaper(files);
   const chapter = get(paper);
   assert.ok(!chapter.readonly);
-  assert.ok(chapter.text.includes('\n@fig-plot\n'));
+  assert.ok(chapter.text.includes('\n{@fig-plot}\n'));
   assert.ok(targets(paper).find((t) => t.key === 'fig-plot' && t.title === '示意图'));
   assert.deepEqual(save(paper), files);
   chapter.text = chapter.text.replace('正文甲', '正文乙');
@@ -489,8 +491,9 @@ test('Markdown and LaTeX produce editable native Typst including code, reference
   const chapter = get(opened);
   assert.ok(!chapter.readonly);
   assert.ok(!chapter.text.includes('只读原文'));
-  assert.ok(chapter.text.includes('$$\\frac{1}{2} + \\sqrt{x}$$ {#eq-mean}'));
-  assert.ok(chapter.text.includes('\n@fig-demo\n'));
+  assert.ok(chapter.text.includes('{@eq-mean}'));
+  assert.equal(opened.blocks?.find((b) => b.key === 'eq-mean')?.source, '\\frac{1}{2} + \\sqrt{x}');
+  assert.ok(chapter.text.includes('\n{@fig-demo}\n'));
   assert.ok(chapter.text.includes('**粗体**和*斜体*'));
   assert.ok(chapter.text.includes('1. 第一项\n2. 第二项'));
   assert.ok(chapter.text.includes('a@example.org'));
@@ -639,25 +642,23 @@ test('the code library indexes plain and captioned fences, nested ticks, algorit
   assert.ok(files[intro].includes('#h(1.5em)'));
   assert.ok(files[intro].includes('<tbl-demo>'));
   const reopened = readPaper(files);
-  const after = codeBlocks(get(reopened));
-  assert.equal(after[0].text, before[0].text);
-  assert.equal(after[1].text, before[1].text);
-  assert.equal(after[1].language, 'c++');
-  assert.match(after[1].key!, /^lst-/);
-  assert.equal(after[2].text, before[2].text);
-  assert.equal(targets(reopened).filter((t) => t.kind === 'code').length, 2);
+  const after = targets(reopened).filter((t) => t.kind === 'code');
+  assert.equal(after[0].block!.source, before[0].text);
+  assert.equal(after[1].block!.source, before[1].text);
+  assert.equal(after[1].block!.language, 'c++');
+  assert.match(after[1].key, /^lst-/);
+  assert.equal(after[2].block!.source, before[2].text);
+  assert.equal(after.length, 3);
   assert.equal(targets(reopened).find((t) => t.kind === 'algorithm')?.key, 'alg-demo');
   assert.ok(!get(reopened).text.includes('{=typst}'));
-  get(reopened).text = get(reopened)
-    .text.replace('取值', '计算')
-    .replace('value = 3', 'value = 9')
-    .replace('示例算法', '求和');
-  const updated = save(reopened);
+  get(reopened).text = get(reopened).text.replace('示例算法', '求和');
+  const edited = upsertBlock(reopened, { ...after[1].block!, source: 'int value = 9;' });
+  const updated = save(setBlockCaption(edited, after[1], '计算'));
   const next = readPaper(updated);
-  const renamed = codeBlocks(get(next))[1];
+  const renamed = targets(next).filter((t) => t.kind === 'code')[1];
   assert.equal(renamed.key, after[1].key);
-  assert.equal(renamed.title, '计算');
-  assert.equal(renamed.text, 'int value = 9;');
+  assert.equal(renamed.caption, '计算');
+  assert.equal(renamed.block!.source, 'int value = 9;');
   assert.equal(targets(next).find((t) => t.kind === 'algorithm')?.title, '求和');
   assert.deepEqual(save(next), updated);
 });
@@ -690,37 +691,40 @@ test(
       chapter.text = original;
     }
     const appendix = get(p, 'appendix');
-    assert.equal(codeBlocks(appendix).length, 4);
+    assert.equal(targets(p).filter((t) => t.kind === 'code' && t.chapterId === appendix.id).length, 4);
     const method = p.chapters.find((c) => c.path.endsWith('/method.typ'))!;
     const results = p.chapters.find((c) => c.path.endsWith('/results.typ'))!;
-    assert.ok(method.text.includes('\n@fig-workflow\n'));
-    assert.ok(results.text.includes('\\sum_{i = 1}'));
+    assert.ok(method.text.includes('\n{@fig-workflow}\n'));
+    const equation = p.blocks!.find((b) => b.key === 'eq-squared-deviation')!;
+    assert.ok(equation.source.includes('\\sum_{i = 1}'));
+    assert.ok(results.text.includes('{@eq-squared-deviation}'));
     assert.ok(get(p).text.includes('[@typst-docs; @knuth1984]'));
     assert.ok(get(p).text.includes('[^1]: 附录中的代码'));
     get(p).text =
       get(p).text.replace('Typst 与 TeX', '$Typst$ 与 $TeX$') +
       '\n\nH~2~O，x^2^。[^demo] 再次引用[^demo]及[^1]。\n\n[^demo]: 说明。';
-    assert.ok(method.text.includes('\n@tbl-files'));
+    assert.ok(method.text.includes('\n{@tbl-files}'));
     assert.ok(!method.text.includes('分工写作'));
-    results.text = results.text.replace('= 2.', '= 3.');
+    const program = p.blocks!.find((b) => b.key === 'lst-demo-python')!;
     appendix.text =
-      appendix.text
-        .replace('计算一组数值', '计算示例数值')
-        .replace('print(mean)', 'print(mean + 1)')
-        .replace('楷体示例。', '示例用楷体。') + '\n\n见 @lst-demo-python。';
+      appendix.text.replace('计算一组数值', '计算示例数值').replace('楷体示例。', '示例用楷体。') +
+      '\n\n见 @lst-demo-python。';
     const figure = targets(p).find((t) => t.key === 'fig-workflow')!;
     const renamed = setFigureCaption(p, figure, figure.title.replace('到 PDF 成品', '到 PDF 结果'));
     const table = p.tables!.find((t) => t.key === 'tbl-files')!;
     const updated = save(
       upsertTable(
-        renamed,
+        upsertBlock(upsertBlock(renamed, { ...equation, source: equation.source.replace('= 2.', '= 3.') }), {
+          ...program,
+          source: program.source.replace('print(mean)', 'print(mean + 1)'),
+        }),
         { ...table, rows: table.rows.map((r) => r.map((c) => c.replace('分工写作', '共同写作'))) },
         table.key,
       ),
     );
     const reopened = readPaper(updated);
     assert.ok(get(reopened).text.includes('$Typst$ 与 $TeX$'));
-    assert.ok(codeBlocks(get(reopened, 'appendix'))[0].text.includes('print(mean + 1)'));
+    assert.ok(reopened.blocks?.find((b) => b.key === program.key)?.source.includes('print(mean + 1)'));
     assert.ok(updated[appendix.path].includes('#kaishu[示例用楷体。]'));
     assert.ok(updated[method.path].includes('到 PDF 结果'));
     assert.ok(updated[method.path].includes('共同写作'));
@@ -754,9 +758,9 @@ test('adding a first captioned code listing to an already saved draft keeps that
   const next = readPaper(detached);
   const stillThere = next.chapters.find((c) => c.id === draft.id)!;
   assert.ok(stillThere.detached);
-  assert.equal(stillThere.text, draft.text);
+  assert.equal(stillThere.text, '{@lst-print}');
   stillThere.detached = false;
   const actual = readPaper(save(next));
   assert.equal(targets(actual).find((t) => t.key === 'lst-print')!.kind, 'code');
-  assert.equal(codeBlocks(actual.chapters.find((c) => c.id === draft.id)!)[0].text, 'print("hello")');
+  assert.equal(actual.blocks?.find((b) => b.key === 'lst-print')?.source, 'print("hello")');
 });

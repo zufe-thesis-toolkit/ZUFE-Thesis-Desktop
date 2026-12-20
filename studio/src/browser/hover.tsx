@@ -21,7 +21,8 @@ function Preview({
   hit,
   root,
   service,
-}: Pick<EditorProps, 'root' | 'service'> & { hit: NonNullable<ReturnType<typeof referenceAt>> }) {
+  names,
+}: Pick<EditorProps, 'root' | 'service' | 'names'> & { hit: NonNullable<ReturnType<typeof referenceAt>> }) {
   const { item, asset, table } = hit;
   const [label, icon] = types[item.kind];
   // A pasted spreadsheet can be thousands of rows. A tooltip only needs a
@@ -35,12 +36,15 @@ function Preview({
       <div className="zt-reference-heading">
         <i aria-hidden className={'codicon codicon-' + icon} />
         {label}
-        <code>@{item.key}</code>
+        <code>@{item.displayName}</code>
       </div>
       {item.kind === 'equation' ? (
         <Equation latex={item.title} />
       ) : (
-        <div className="zt-reference-title">{item.title}</div>
+        <div className="zt-reference-title">{names.display(item.title)}</div>
+      )}
+      {item.block?.kind === 'code' && (
+        <pre className="zt-hover-code">{item.block.source.split('\n').slice(0, 10).join('\n')}</pre>
       )}
       {asset && (
         <div className="zt-reference-image">
@@ -49,7 +53,7 @@ function Preview({
       )}
       {sample && (
         <div className="zt-reference-table">
-          <TablePreview table={sample} />
+          <TablePreview table={sample} display={names.display} />
         </div>
       )}
       {table && sample !== table && (
@@ -139,7 +143,7 @@ export function editorHover(
         current = math;
         location = formula.start;
       } else {
-        const hit = referenceAt(model.getLineContent(pos.lineNumber), pos.column - 1, props());
+        const hit = referenceAt(model.getLineContent(pos.lineNumber), pos.column - 1, props(), pos.lineNumber);
         if (!hit) return hide();
         const start = offset - pos.column + 1 + hit.offset;
         if (current === reference && location === start) return;
@@ -149,7 +153,15 @@ export function editorHover(
         location = start;
         reference.dataset.key = hit.item.key;
         reference.dataset.kind = hit.item.kind;
-        root.render(<Preview key={hit.item.key} hit={hit} root={props().root} service={props().service} />);
+        root.render(
+          <Preview
+            names={props().names}
+            key={hit.item.key}
+            hit={hit}
+            root={props().root}
+            service={props().service}
+          />,
+        );
       }
       x = e.event.browserEvent.clientX;
       y = e.event.browserEvent.clientY;

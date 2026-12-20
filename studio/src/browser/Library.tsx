@@ -1,25 +1,29 @@
 import * as React from 'react';
-import { ClipboardPaste, FileUp, Search, Settings, Code2 } from 'lucide-react';
+import { ClipboardPaste, FileUp, Search, Settings, Plus } from 'lucide-react';
 import { deleteBib, mergeBib } from '../common/bibliography';
-import { Formula, EquationSettings } from './EquationSettings';
-import { TableLibrary } from './TableLibrary';
-import { TableEditor } from './TableEditor';
+import { manuscriptNames } from '../common/names';
 import type { Asset, Paper, Target, ThesisService } from '../common/protocol';
 import { Confirm, Empty, errorText, IconButton, Modal, Tabs, useStored } from './ui';
 import { CitationList } from './CitationList';
-import { NewCode } from './CodeLibrary';
-import { ImageEditor, ImageLibrary } from './ImageLibrary';
+import { BlockEditor } from './BlockEditor';
+import { CodeLibrary } from './CodeLibrary';
+import { Equations } from './EquationSettings';
+import { ImageLibrary } from './ImageLibrary';
+import { TableLibrary } from './TableLibrary';
+import { TableEditor } from './TableEditor';
+import { ResourceSettings } from './ResourceSettings';
 import {
   filterResources,
   resourceItems,
-  resourcePages,
-  resourcePayload,
   startReferenceDrag,
-  type ResourceItem,
   type ResourcePage,
+  type ValidateName,
 } from './ResourceItems';
 import { SidebarSection, SectionDivider } from './SidebarSection';
 import '../../src/browser/library.css';
+
+export { ResourceSettings };
+export type { ResourcePage };
 
 type Common = {
   paper: Paper;
@@ -48,144 +52,95 @@ function matches(q: string, t: Target) {
   return (t.title + ' ' + t.key).toLowerCase().includes(q.trim().toLowerCase());
 }
 
-type ResourcesProps = Common & {
+type ResourcesProps = Pick<Common, 'paper' | 'targets' | 'report'> & {
+  page: ResourcePage;
   change: (next: Paper) => void;
+  displayName: (key: string) => string;
+  validateName: ValidateName;
   assets: Asset[];
   go: (id: string, line?: number, title?: string, column?: number) => void;
   root: string;
   service: ThesisService;
   add: (images: Asset[]) => void;
-  renameImage: (asset: Asset, name: string, reference: string) => void;
-  setFigureCaption: (target: Target, caption: string) => void;
+  renameImage: (asset: Asset, name: string) => void;
 };
 
 export function Resources(props: ResourcesProps) {
-  const [page, select] = React.useState<ResourcePage>('图片');
-  const [filter, change] = React.useState('');
-  return (
-    <>
-      <div className="zt-side-title">
-        <h2>资源管理</h2>
-      </div>
-      <Tabs
-        labels={resourcePages}
-        active={page}
-        select={(p) => {
-          select(p);
-          change('');
-        }}
-      />
-      <Filter query={filter} change={change} />
-      <ResourcePanels key={page} {...props} page={page} filter={filter} reset={() => change('')} />
-    </>
-  );
+  return <ResourcePanels key={props.page} {...props} />;
 }
 
-function settingsLabel(target: Target | undefined, title: string) {
-  if (!target) return;
+function settingsLabel(target: Target, title: string) {
   if (target.kind === 'figure' && target.assetPath) return '编辑图注 ' + title;
   if (target.kind === 'table' && target.table) return '编辑表注 ' + title;
-  if (target.kind === 'equation') return '公式设置 @' + target.key;
+  if (target.kind === 'code' && target.block) return '编辑代码题注 ' + title;
 }
 
 function ResourcePanels({
   page,
-  filter,
-  reset,
   paper,
   targets,
   assets,
-  insert,
   report,
   go,
   root,
   service,
   add,
-  readOnly,
   renameImage,
-  setFigureCaption,
   change,
-}: ResourcesProps & { page: ResourcePage; filter: string; reset: () => void }) {
+  displayName,
+  validateName,
+}: ResourcesProps) {
+  const [filter, search] = React.useState('');
   const initialHeight = 46;
   const [height, resize] = useStored('zufe.resources.height.' + page, initialHeight);
   const [topClosed, closeTop] = React.useState(false);
   const [bottomClosed, closeBottom] = React.useState(false);
-  const [preview, view] = React.useState<ResourceItem>();
+  const [creating, create] = React.useState(false);
   const [selection, edit] = React.useState<Target>();
-  const images = { root, service, assets, renameImage, setFigureCaption };
-  const all = React.useMemo(() => resourceItems(paper, targets, page), [paper, targets, page]);
-  const { resources, rows } = React.useMemo(() => filterResources(all, filter), [all, filter]);
-  const hasLibrary = page !== '公式';
-  const close = () => edit(undefined);
-  const saveResource = (next: Paper) => {
+  const input = React.useRef<HTMLInputElement>(null);
+  const source = { root, service, assets };
+  const reset = () => search('');
+  const save = (next: Paper) => {
     change(next);
     reset();
   };
-  const entry = (item: ResourceItem, index?: number) => {
-    const copy = index === undefined;
-    const { chapter, line, target, chapterLabel } = item;
-    const title = item.title || '未命名' + item.page;
-    const dragHint = copy || !target ? '拖到编辑区复用' : '拖到编辑区引用 @' + target.key;
-    const location = chapterLabel + ' · 第 ' + line + ' 行';
-    const tip = copy ? '预览「' + title + '」' : '转到' + location;
-    const settings = !chapter.readonly && settingsLabel(target, title);
-    return (
-      <div
-        key={chapter.id + '/' + line + '/' + (target?.key ?? '')}
-        className="zt-resource-row"
-        onContextMenu={(event) => {
-          if (!settings) return;
-          event.preventDefault();
-          edit(target);
-        }}
-      >
-        <button
-          type="button"
-          className="zt-resource-link"
-          draggable
-          onDragStart={(event) => startReferenceDrag(event, resourcePayload(item, copy))}
-          title={tip + ' · ' + dragHint}
-          onClick={() => (copy ? view(item) : go(chapter.id, line))}
-        >
-          {copy ? (
-            <span className="zt-code-icon">
-              <Code2 size={17} />
-            </span>
-          ) : (
-            <span className="zt-resource-index">{index}.</span>
-          )}
-          <span className="zt-resource-body">
-            {page === '公式' && !chapter.readonly ? (
-              <Formula tex={title} />
-            ) : (
-              <span className="zt-resource-name">{title}</span>
-            )}
-            {(item.language || target) && (
-              <small className="zt-resource-labels">
-                {item.language && <span>{item.language}</span>}
-                {target && <span className="zt-resource-key">@{target.key}</span>}
-              </small>
-            )}
-            {!copy && (
-              <small className="zt-resource-location" title={location}>
-                <span className="zt-truncate">{chapterLabel}</span>
-                <span>第 {line} 行</span>
-              </small>
-            )}
-          </span>
-        </button>
-        {settings && (
-          <IconButton label={settings} onClick={() => edit(target)}>
-            <Settings size={15} />
-          </IconButton>
-        )}
-      </div>
-    );
+  const shared = { paper, targets, change: save, filter, displayName, validateName };
+  const items = React.useMemo(() => {
+    const all = resourceItems(paper, targets, page);
+    if (!all.some((item) => item.title.includes('@'))) return all;
+    const names = manuscriptNames(paper, targets);
+    return all.map((item) => ({ ...item, title: names.display(item.title) }));
+  }, [paper, targets, page]);
+  const rows = React.useMemo(() => filterResources(items, filter), [items, filter]);
+  const action = page === '图片' ? '导入图片' : '新建' + page;
+  const start = () => {
+    closeTop(false);
+    if (page === '图片') input.current?.click();
+    else create(true);
   };
+  const done = () => create(false);
   return (
     <div className="zt-tree-view zt-resources">
-      <div className="zt-outline-tree">
-        {hasLibrary && (
+      <div className="zt-resource-bar">
+        <label className="zt-filter">
+          <Search size={14} />
+          <input
+            type="search"
+            placeholder={'搜索' + page}
+            aria-label={'搜索' + page}
+            value={filter}
+            onChange={(event) => search(event.currentTarget.value)}
+          />
+        </label>
+        <button type="button" className="zt-primary zt-add-resource" onClick={start}>
+          <Plus size={15} />
+          {action}
+        </button>
+      </div>
+      {page === '公式' ? (
+        <Equations {...shared} items={items} go={go} />
+      ) : (
+        <div className="zt-outline-tree">
           <SidebarSection
             id="library"
             title={page + '库'}
@@ -196,111 +151,110 @@ function ResourcePanels({
           >
             {page === '图片' && (
               <ImageLibrary
-                images={images}
+                images={{
+                  ...source,
+                  renameImage: (asset, name) => {
+                    renameImage(asset, name);
+                    reset();
+                  },
+                  validateName,
+                }}
+                input={input}
                 targets={targets}
                 filter={filter}
-                add={(items) => {
-                  add(items);
+                add={(images) => {
+                  add(images);
                   reset();
                 }}
                 report={report}
               />
             )}
-            {page === '表格' && (
-              <TableLibrary paper={paper} targets={targets} filter={filter} change={saveResource} />
-            )}
-            {page === '代码' && (
-              <>
-                <NewCode
-                  readOnly={readOnly}
-                  insert={(text) => {
-                    reset();
-                    closeBottom(false);
-                    insert(text);
-                  }}
-                />
-                {resources.map((item) => entry(item))}
-                {!resources.length && <Empty>{filter.trim() ? '未找到匹配结果' : '暂无可复用的代码'}</Empty>}
-              </>
-            )}
+            {page === '表格' && <TableLibrary {...shared} />}
+            {page === '代码' && <CodeLibrary {...shared} items={items} />}
           </SidebarSection>
-        )}
-        {hasLibrary && !topClosed && !bottomClosed && (
-          <SectionDivider
-            label={'调整' + page + '分区高度'}
-            initialHeight={initialHeight}
-            height={height}
-            resize={resize}
-          />
-        )}
-        <SidebarSection
-          id="manuscript"
-          title={'正文中的' + page}
-          count={rows.length}
-          height={hasLibrary ? 100 - height : 100}
-          closed={bottomClosed}
-          otherClosed={topClosed}
-          toggle={() => closeBottom(!bottomClosed)}
-        >
-          <div className={page === '代码' ? 'zt-code-section' : undefined}>
-            {rows.map(({ item, index }) => entry(item, index))}
-            {!rows.length && (
-              <Empty>
-                {filter.trim()
-                  ? '未找到匹配结果'
-                  : page === '公式'
-                    ? '正文中暂无独立公式。可在编辑区用 $$…$$ 输入。'
-                    : '正文中暂无' + page}
-              </Empty>
-            )}
-          </div>
-        </SidebarSection>
-      </div>
-      {selection?.kind === 'figure' && (
-        <ImageEditor
-          {...images}
-          target={selection}
-          asset={assets.find((a) => a.path === selection.assetPath)}
-          close={close}
-        />
+          {!topClosed && !bottomClosed && (
+            <SectionDivider
+              label={'调整' + page + '分区高度'}
+              initialHeight={initialHeight}
+              height={height}
+              resize={resize}
+            />
+          )}
+          <SidebarSection
+            id="manuscript"
+            title={'正文中的' + page}
+            count={rows.length}
+            height={100 - height}
+            closed={bottomClosed}
+            otherClosed={topClosed}
+            toggle={() => closeBottom(!bottomClosed)}
+          >
+            {rows.map(({ index, title, target, chapter, chapterLabel, line }) => {
+              const settings = !chapter.readonly && settingsLabel(target, title);
+              const name = target.displayName || displayName(target.key);
+              const location = chapterLabel + ' · 第 ' + line + ' 行';
+              const hint = name && name !== target.key ? ' @' + name : '';
+              return (
+                <div
+                  key={chapter.id + '/' + line + '/' + target.key}
+                  className="zt-resource-row"
+                  onContextMenu={(event) => {
+                    if (settings) {
+                      event.preventDefault();
+                      edit(target);
+                    }
+                  }}
+                >
+                  <button
+                    type="button"
+                    className="zt-resource-link"
+                    draggable
+                    onDragStart={(event) => startReferenceDrag(event, { key: target.key })}
+                    title={'转到' + location + ' · 拖到编辑区引用' + hint}
+                    onClick={() => go(chapter.id, line)}
+                  >
+                    <span className="zt-resource-index">{index}.</span>
+                    <span className="zt-resource-body">
+                      <span className="zt-resource-name">{title}</span>
+                      <small className="zt-resource-location">
+                        <span className="zt-truncate">{chapterLabel}</span>
+                        <span>第 {line} 行</span>
+                      </small>
+                    </span>
+                  </button>
+                  {settings && (
+                    <IconButton label={settings} onClick={() => edit(target)}>
+                      <Settings size={15} />
+                    </IconButton>
+                  )}
+                </div>
+              );
+            })}
+            {!rows.length && <Empty>{filter.trim() ? '未找到匹配结果' : '正文中暂无' + page}</Empty>}
+          </SidebarSection>
+        </div>
       )}
-      {selection?.kind === 'table' && (
-        <TableEditor
+      {creating && page === '表格' && (
+        <TableEditor paper={paper} change={save} validateName={validateName} mode="create" close={done} />
+      )}
+      {creating && (page === '代码' || page === '公式') && (
+        <BlockEditor
           paper={paper}
-          change={saveResource}
-          mode="caption"
-          table={selection.table}
-          target={selection}
-          close={close}
+          change={save}
+          validateName={validateName}
+          kind={page === '公式' ? 'equation' : 'code'}
+          close={done}
         />
       )}
-      {selection?.kind === 'equation' && (
-        <EquationSettings paper={paper} change={saveResource} targets={targets} target={selection} close={close} />
-      )}
-      {preview && (
-        <Modal title="代码预览" onClose={() => view(undefined)} wide>
-          <div className="zt-modal-body zt-stack zt-resource-preview">
-            <pre>{preview.source}</pre>
-            <span className="zt-muted">
-              {preview.chapterLabel} · 第 {preview.line} 行
-            </span>
-          </div>
-          <footer>
-            <button type="button" onClick={() => view(undefined)}>
-              关闭
-            </button>
-            <button
-              type="button"
-              className="zt-primary"
-              onClick={() => {
-                view(undefined);
-                go(preview.chapter.id, preview.line);
-              }}
-            >
-              查看原文
-            </button>
-          </footer>
-        </Modal>
+      {selection && (
+        <ResourceSettings
+          paper={paper}
+          target={selection}
+          images={source}
+          validateName={validateName}
+          change={save}
+          close={() => edit(undefined)}
+        />
       )}
     </div>
   );

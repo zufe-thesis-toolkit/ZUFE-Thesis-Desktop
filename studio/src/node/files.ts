@@ -1,12 +1,13 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { lstat, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
+import { readBlocks } from '../common/blocks';
 import { readCatalog, tableCatalogPath } from '../common/tables';
 import type { Asset, Files, Snapshot } from '../common/protocol';
 
 // Only these paths belong to an editable thesis. In particular, never copy a
 // project's .git, private fonts, old Desktop data, build results or user config.
-const source = /^(?:index\.typ|references\.bib|article\/.+\.typ|assets\/zufe-tables\.json)$/;
+const source = /^(?:index\.typ|references\.bib|article\/.+\.typ|assets\/zufe-(?:tables|blocks)\.json)$/;
 export const isSource = (path: string) => safe(path) && source.test(path);
 const image = /^assets\/.+\.(?:png|jpe?g|svg|webp)$/i;
 const resource = /^assets\/.+\.(?:typ|csv|json|yaml|yml|pdf|txt|xml|toml|gif)$/i;
@@ -180,13 +181,14 @@ export function compose(entries: Entries, { files, assets }: Pick<Snapshot, 'fil
   if (!Object.hasOwn(files, 'index.typ')) throw new Error('论文缺少入口文件 index.typ。');
   // A pre-library draft may omit this path entirely. Never replace an
   // unrelated project asset just because it happens to use our filename.
-  const previous = entries.get(tableCatalogPath)?.toString('utf8');
-  if (
-    previous !== undefined &&
-    previous !== files[tableCatalogPath] &&
-    readCatalog({ [tableCatalogPath]: previous }).invalid
-  )
-    throw new Error('已有同名文件，请先备份并检查 ' + tableCatalogPath + '。');
+  for (const [path, read] of [
+    [tableCatalogPath, readCatalog],
+    ['assets/zufe-blocks.json', readBlocks],
+  ] as const) {
+    const previous = entries.get(path)?.toString('utf8');
+    if (previous !== undefined && previous !== files[path] && read({ [path]: previous }).invalid)
+      throw new Error('已有同名文件，请先备份并检查 ' + path + '。');
+  }
   const result = new Map(entries);
   for (const path of entries.keys()) {
     if (source.test(path) && !Object.hasOwn(files, path)) result.delete(path);

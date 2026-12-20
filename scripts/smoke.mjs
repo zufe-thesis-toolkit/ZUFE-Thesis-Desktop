@@ -135,19 +135,21 @@ async function edit(page) {
   await page.keyboard.type('@');
   const chooser = page.getByRole('listbox', { name: '插入引用' });
   await chooser.waitFor();
-  await page.keyboard.type('sec-introq');
+  await page.keyboard.insertText('引言q');
   await chooser.locator('.zt-refs-empty').waitFor();
   await page.keyboard.press('Backspace');
   await chooser.locator('[data-key="sec-introduction"]').waitFor();
   await page.keyboard.press('Space');
   await chooser.waitFor({ state: 'hidden' });
-  for (let i = 0; i < '@sec-intro '.length; i++) await page.keyboard.press('Backspace');
-  await page.keyboard.type('@sec-intro', { delay: 35 });
+  for (let i = 0; i < '@引言 '.length; i++) await page.keyboard.press('Backspace');
+  await page.keyboard.type('@');
+  await page.keyboard.insertText('引');
+  await page.keyboard.insertText('言');
   await chooser.locator('[data-key="sec-introduction"]').waitFor();
   await page.keyboard.press('Enter');
   await chooser.waitFor({ state: 'hidden' });
   await lines(1)
-    .filter({ hasText: /相关内容见\s@sec-/ })
+    .filter({ hasText: /相关内容见\s@引言/ })
     .waitFor();
   await item('摘要').click();
   await tab(2, '摘要').waitFor();
@@ -269,22 +271,31 @@ async function checkHistoryAndResources(page) {
   await button(page, '保存').click();
   await status.getByText('已保存', { exact: true }).waitFor();
   await status.getByText('行 5，列 4', { exact: true }).waitFor();
-  await button(page, '资源').click();
   await button(page, '代码').click();
-  await button(page, '插入代码块').click();
+  await button(page, '新建代码').click();
   await page.getByPlaceholder('例如 数据清洗步骤').fill('课堂示例');
   await page.getByPlaceholder('在这里粘贴或输入代码').fill('print("$literal$")');
-  await button(page, '插入').click();
-  const item = page.locator('.zt-resource-link').filter({ hasText: '课堂示例' }).last();
+  await button(page, '添加代码').click();
+  await button(page, '预览代码 课堂示例').waitFor();
+  assert.doesNotMatch(await source.innerText(), /课堂示例/);
+  await source.click({ position: { x: 12, y: 10 } });
+  await page.keyboard.press(end);
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('{@');
+  await page.getByRole('option', { name: '插入代码 @课堂示例' }).click();
+  const item = page.locator('[data-section=manuscript] .zt-resource-link').filter({ hasText: '课堂示例' });
   await item.waitFor();
-  assert.match(await item.innerText(), /Python.*@lst-/s);
+  await source.filter({ hasText: '{@课堂示例}' }).waitFor();
+  assert.doesNotMatch(await source.innerText(), /lst-|\$literal\$/);
   await button(page, '保存').click();
   await status.getByText('已保存', { exact: true }).waitFor();
   await pending.waitFor();
   await history.click();
   await page.locator('.zt-pending').filter({ hasText: '当前改动未被版本化管理' }).waitFor();
-  const header = page.locator('.zt-file-summary').first();
-  const diff = page.locator('.zt-file-diff').first();
+  const articleFile = page.locator('.zt-change-file[data-path^="article/"]').first();
+  const header = articleFile.locator('.zt-file-summary');
+  const diff = articleFile.locator('.zt-file-diff');
   await diff.locator('[data-kind=add]').filter({ hasText: '$literal$' }).first().waitFor();
   await header.click();
   await diff.waitFor({ state: 'hidden' });
@@ -293,7 +304,6 @@ async function checkHistoryAndResources(page) {
   await page.keyboard.press('Escape');
   await button(page, '打开论文').click();
   await page.getByRole('tab', { name: '1 引言', selected: true, exact: true }).waitFor();
-  await button(page, '资源').click();
   await button(page, '代码').click();
   await item.click();
   await source.filter({ hasText: '完整脚注内容。' }).waitFor();
@@ -301,16 +311,22 @@ async function checkHistoryAndResources(page) {
   await button(page, '公式').click();
   assert.equal(await page.locator('[data-section=library]').count(), 0);
   assert.equal(await page.locator('.zt-equation-preview .katex').count(), 0);
-  await source.click();
+  await source.click({ position: { x: 12, y: 10 } });
   await page.keyboard.press(end);
-  await page.keyboard.insertText('\n\n$$x_1^2$$ {#eq-old}\n\n见 @eq-old。');
+  await page.keyboard.insertText('\n\n$$x_1^2$$');
+  await source.filter({ hasText: '{@公式1}' }).waitFor();
   await page.locator('.zt-equation-preview .katex').waitFor();
-  await button(page, '公式设置 @eq-old').click();
+  await button(page, '公式设置 公式1').click();
   const dialog = page.getByRole('dialog', { name: '公式设置' });
-  await dialog.getByLabel('引用名', { exact: true }).fill('result');
+  await dialog.getByLabel('公式名称').fill('样本方差');
+  await dialog.getByLabel('LaTeX 源码').fill('x_2^2');
   await button(dialog, '确定').click();
-  await source.getByText('@eq-result', { exact: true }).last().hover();
-  await page.locator('.zt-reference-popup[data-key="eq-result"] .katex').waitFor();
+  await source.filter({ hasText: '{@样本方差}' }).waitFor();
+  await source.click({ position: { x: 12, y: 10 } });
+  await page.keyboard.press(end);
+  await page.keyboard.insertText('\n\n见 @样本方差。');
+  await source.getByText('@样本方差', { exact: true }).last().hover();
+  await page.locator('.zt-reference-popup[data-kind="equation"] .katex').waitFor();
   await page.mouse.move(15, 150);
   await button(page, '保存').click();
   await status.getByText('已保存', { exact: true }).waitFor();
@@ -318,7 +334,7 @@ async function checkHistoryAndResources(page) {
 }
 
 async function checkPictures(page) {
-  await button(page, '资源').click();
+  await button(page, '图片').click();
   await page.locator('.zt-gallery input[type=file]').setInputFiles({
     name: 'workflow.svg',
     mimeType: 'image/svg+xml',
@@ -334,36 +350,37 @@ async function checkPictures(page) {
   await page.keyboard.press('Escape');
   const lines = page.locator('.monaco-editor .view-lines');
   assert.doesNotMatch(await lines.innerText(), /@fig-workflow/);
-  await lines.click();
+  await lines.click({ position: { x: 12, y: 10 } });
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End');
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
   await page.keyboard.type('@');
-  await page.getByRole('option', { name: '插入图片 workflow @fig-workflow' }).click();
+  await page.getByRole('option', { name: '插入图片 @workflow' }).click();
   await page.locator('[data-section=manuscript] .zt-resource-link').first().waitFor();
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
-  await page.keyboard.insertText('见 @fig-workflow。');
+  await page.keyboard.insertText('见 @workflow。');
   await picture.click({ button: 'right' });
   const dialog = page.getByRole('dialog', { name: '图片设置' });
   await dialog.getByLabel('图片名称').fill('研究流程');
-  const suffix = dialog.getByLabel('引用名', { exact: true });
-  assert.equal(await suffix.inputValue(), 'workflow');
-  await suffix.fill('流程1');
-  assert.equal(await button(dialog, '确定').isDisabled(), true);
-  await suffix.fill('process');
+  assert.equal(await dialog.getByLabel('引用名', { exact: true }).count(), 0);
   await button(dialog, '确定').click();
   await button(page, '预览图片 研究流程').waitFor();
+  await lines.filter({ hasText: '{@研究流程}' }).waitFor();
+  await lines.locator('.zt-caption-link').last().click();
+  const caption = page.getByRole('dialog', { name: '编辑图注' });
+  await caption.getByLabel('图注').fill('研究流程示意图');
+  await button(caption, '确定').click();
   await button(page, '保存').click();
   await page.locator('.zt-status').getByText('已保存', { exact: true }).waitFor();
   const article = join(project, 'article');
   const bodies = await Promise.all((await readdir(article)).map((name) => readFile(join(article, name), 'utf8')));
   const edited = bodies.find((s) => s.includes('assets/研究流程.svg'));
   assert.ok(edited);
-  assert.equal(edited.split('fig-process').length - 1, 2);
-  assert.doesNotMatch(edited, /fig-workflow/);
+  assert.equal(edited.split('fig-workflow').length - 1, 2);
+  assert.ok(edited.includes('研究流程示意图'));
   assert.ok((await readdir(join(project, 'assets'))).includes('研究流程.svg'));
-  console.log('PASS 导入、预览、插图、独立设置文件名和英文引用名、批量更新交叉引用');
+  console.log('PASS 导入、预览、插图、中文名称与题注、内部引用兼容');
 }
 
 async function checkTables(page) {
@@ -376,13 +393,16 @@ async function checkTables(page) {
     buffer: Buffer.from('项目,人数\n本科生,57\n研究生,26'),
   });
   await modal.getByText('2 行数据 · 2 列').waitFor();
-  await modal.getByLabel('引用名', { exact: true }).fill('survey');
+  assert.equal(await modal.getByLabel('引用名').count(), 0);
   const cell = modal.getByLabel('B2', { exact: true });
   assert.equal(await cell.inputValue(), '57');
   await cell.fill('59');
   await button(modal, '加列').click();
   await modal.getByLabel('C2', { exact: true }).waitFor();
   await button(modal, '撤销').click();
+  await modal.getByLabel('A2', { exact: true }).dragTo(modal.getByLabel('B3', { exact: true }));
+  assert.equal(await modal.locator('td[data-selection=true]').count(), 4);
+  await button(modal, '右对齐').click();
   await button(modal, '添加到表格库').click();
   const preview = button(page, '预览表格 调查结果');
   await preview.locator('.zt-unused').waitFor();
@@ -391,13 +411,14 @@ async function checkTables(page) {
   await button(modal, '关闭').last().click();
   const lines = page.locator('.monaco-editor .view-lines');
   assert.doesNotMatch(await lines.innerText(), /@tbl-survey/);
-  await lines.click();
+  await lines.click({ position: { x: 12, y: 10 } });
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End');
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
-  await page.keyboard.type('@tbl-sur');
-  await page.getByRole('option', { name: /插入表格.*@tbl-survey/ }).click();
-  await page.keyboard.insertText('\n\n见 @tbl-survey。');
+  await page.keyboard.type('@');
+  await page.keyboard.insertText('调查结');
+  await page.getByRole('option', { name: /插入表格.*@调查结果/ }).click();
+  await page.keyboard.insertText('\n\n见 @调查结果。');
   const entry = page.locator('[data-section=manuscript] .zt-resource-link').first();
   await entry.waitFor();
   assert.match(await entry.innerText(), /2 调查分析/);
@@ -405,30 +426,30 @@ async function checkTables(page) {
   await modal.getByLabel('表注', { exact: true }).fill('各组人数');
   await button(modal, '确定').click();
   await button(page, '表格设置 调查结果').click();
-  await modal.getByLabel('引用名', { exact: true }).fill('group');
+  await modal.getByLabel('表格名称').fill('调查人数');
   await button(modal, '确定').click();
-  await lines.getByText('@tbl-group', { exact: true }).last().hover();
-  await page.locator('.zt-reference-popup[data-key="tbl-group"] table').getByText('59').waitFor();
+  await lines.getByText('@调查人数', { exact: true }).last().hover();
+  await page.locator('.zt-reference-popup[data-kind="table"] table').getByText('59').waitFor();
   await page.mouse.move(15, 150);
   await button(page, '保存').click();
   await page.locator('.zt-status').getByText('已保存', { exact: true }).waitFor();
   const data = JSON.parse(await readFile(join(project, 'assets', 'zufe-tables.json'), 'utf8'));
-  assert.equal(data.tables[0].key, 'tbl-group');
+  assert.equal(data.tables[0].name, '调查人数');
+  const key = data.tables[0].key;
   const article = join(project, 'article');
   const bodies = await Promise.all((await readdir(article)).map((name) => readFile(join(article, name), 'utf8')));
-  const edited = bodies.find((s) => s.includes('<tbl-group>'));
-  assert.ok(edited?.includes('各组人数') && edited.includes('59') && edited.includes('@tbl-group'));
-  assert.doesNotMatch(edited, /tbl-survey/);
+  const edited = bodies.find((s) => s.includes('<' + key + '>'));
+  assert.ok(edited?.includes('各组人数') && edited.includes('59') && edited.includes('@' + key));
+  assert.doesNotMatch(edited, /@调查人数/);
   await button(page, '打开论文').click();
   await page.getByRole('tab', { name: '1 引言', selected: true, exact: true }).waitFor();
-  await button(page, '资源').click();
   await button(page, '表格').click();
   await button(page, '编辑表注 各组人数').waitFor();
-  await preview.click();
+  await button(page, '预览表格 调查人数').click();
   await modal.getByRole('cell', { name: '59' }).waitFor();
   await button(modal, '关闭').last().click();
   // Dispatch the clipboard payload directly, without touching the system clipboard.
-  await lines.click();
+  await lines.click({ position: { x: 12, y: 10 } });
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End');
   await page
     .locator('.monaco-editor textarea')
@@ -442,13 +463,12 @@ async function checkTables(page) {
       el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: data }));
     });
   await modal.getByLabel('表格名称').fill('分组统计');
-  await modal.getByLabel('引用名', { exact: true }).fill('counts');
   await button(modal, '下一页数据').click();
   assert.equal(await modal.getByLabel('B102', { exact: true }).inputValue(), '100');
   await button(modal, '插入表格').click();
-  await lines.getByText('@tbl-counts', { exact: true }).first().waitFor();
+  await lines.filter({ hasText: '{@分组统计}' }).waitFor();
   await button(page, '预览表格 分组统计').waitFor();
-  console.log('PASS 表格导入、网格编辑与撤销、插入与引用、单独改表注、改键、悬浮预览、重开及粘贴大表');
+  console.log('PASS 表格导入、网格编辑与撤销、插入与引用、多格对齐、单独改表注、改名、悬浮预览、重开及粘贴大表');
 }
 
 async function checkPdf(page, available) {
@@ -471,7 +491,21 @@ async function checkPdf(page, available) {
   const pdf = await readFile(output);
   assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
   assert.match(pdf.subarray(-32).toString(), /%%EOF\s*$/);
-  console.log('PASS 渲染预览、导出 PDF');
+  const heading = page.getByRole('treeitem', { name: '1.1.1 研究思路', exact: true });
+  await heading.locator(':scope > .zt-outline-row').click();
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End');
+  await page.keyboard.insertText('。首次定位。');
+  await page.waitForFunction(() => Number(document.querySelector('.zp-preview input').value) > 1);
+  const expected = await page.getByLabel('跳转到页', { exact: true }).inputValue();
+  await page.locator('.zp-pages').hover();
+  await page.mouse.wheel(0, -100000);
+  await page.waitForFunction(() => document.querySelector('.zp-preview input').value === '1');
+  await page.keyboard.insertText('返回编辑位置。');
+  await page.waitForFunction((n) => document.querySelector('.zp-preview input').value === n, expected);
+  await button(page, '保存').click();
+  await page.locator('.zt-status').getByText('已保存', { exact: true }).waitFor();
+  assert.match(await readFile(intro, 'utf8'), /返回编辑位置/);
+  console.log('PASS 渲染预览、导出 PDF、从封面跟随正文再次编辑');
 }
 
 let app, page;
@@ -517,6 +551,9 @@ try {
   await checkPdf(page, available);
   await checkChapters(page);
   await checkHistoryAndResources(page);
+  await button(page, '关闭 2 调查分析').click();
+  await button(page, '关闭 1 引言').click();
+  await button(page, '打开章节').waitFor();
   await button(page, '属性').click();
   const keyword = page.getByLabel('中文关键词', { exact: true });
   await keyword.fill('invalid');
@@ -533,9 +570,34 @@ try {
   await button(page, '移除 invalid').click();
   await page.locator('.zt-status').getByText('已保存', { exact: true }).waitFor();
   assert.doesNotMatch(await readFile(join(project, 'index.typ'), 'utf8'), /invalid/);
-  console.log('PASS 关键词校验、撤销重做与属性自动保存');
+  assert.equal(await page.getByRole('tab').count(), 0, '关键词自动保存不应重新打开摘要');
+  await button(page, '大纲').click();
+  await page
+    .getByRole('treeitem', { name: '2 调查分析', exact: true })
+    .locator(':scope > .zt-outline-row')
+    .click();
+  console.log('PASS 关键词校验、撤销重做与属性自动保存，关闭全部标签后保持空白');
   await checkPictures(page);
   await checkTables(page);
+  await button(page, '大纲').click();
+  const firstChapter = page.getByRole('treeitem', { name: '1 引言', exact: true });
+  await firstChapter.locator(':scope > .zt-outline-row').click({ button: 'right' });
+  await button(page.getByRole('dialog'), '重命名').click();
+  await page.getByPlaceholder('无需填写编号').fill('研究缘起');
+  await button(page.getByRole('dialog'), '确定').click();
+  const manuscript = page.locator('.monaco-editor .view-lines');
+  await manuscript.filter({ hasText: '@研究缘起' }).waitFor();
+  await manuscript.click({ position: { x: 12, y: 10 } });
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End');
+  await page.keyboard.insertText('\n\n$$a^2+b^2$$');
+  await page.keyboard.press(modifier + '+s');
+  await page.locator('.zt-status').getByText('已保存', { exact: true }).waitFor();
+  const result = await readFile(intro, 'utf8');
+  assert.match(result, /研究缘起 <sec-introduction>/);
+  assert.match(result, /@sec-introduction/);
+  const blocks = JSON.parse(await readFile(join(project, 'assets', 'zufe-blocks.json'), 'utf8')).blocks;
+  assert.ok(blocks.some((b) => b.source === 'a^2+b^2'));
+  console.log('PASS 章节改名保留引用，快速保存也会收录独立公式');
   const labels = await app.evaluate(
     ({ Menu }) => Menu.getApplicationMenu()?.items.map((item) => item.label) ?? [],
   );

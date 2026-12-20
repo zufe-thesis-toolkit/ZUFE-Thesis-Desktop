@@ -1,4 +1,5 @@
-import type { Dialogs, ThesisService, Asset, Issue, Target, ThesisTable } from '../common/protocol';
+import type { ManuscriptNames } from '../common/names';
+import type { Dialogs, ThesisService, Asset, Issue, Target, ThesisTable, ThesisBlock } from '../common/protocol';
 export interface WorkspaceProps {
   setDirty: (dirty: boolean) => void;
   setFlush: (flush: () => Promise<void>) => void;
@@ -9,13 +10,17 @@ export interface EditorProps {
   root: string;
   service: Pick<ThesisService, 'asset'>;
   tables: ThesisTable[];
+  blocks: ThesisBlock[];
   onTablePaste: (rows: string[][]) => void;
   id: string;
   group: number;
   onCursor: (line: number, column: number) => void;
   onFocus: () => void;
   value: string;
-  onChange: (value: string) => void;
+  onChange: (value: string, line: number, column: number, undo: boolean) => void;
+  chapterId: string;
+  names: ManuscriptNames;
+  onSettings: (target: Target) => void;
   onSave: () => void;
   dark: boolean;
   fontSize: number;
@@ -31,7 +36,13 @@ export interface EditorProps {
 }
 export interface PreviewProps {
   pdf?: string;
-  jump?: { title: string; field?: string; value?: string };
+  jump?: {
+    title: string;
+    field?: string;
+    value?: string;
+    trail?: { label: string; title: string }[];
+    anchors?: string[];
+  };
   page?: number;
   zoom: 'width' | 'page' | '100';
 }

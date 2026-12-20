@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { visibleChapters } from '../common/document';
-import { chapterLabel, sections } from '../common/numbering';
+import { chapterLabel, sections, sectionPath } from '../common/numbering';
 import type { Paper, Chapter } from '../common/protocol';
 import { IconButton } from './ui';
 import { bibFile, type Editors } from './groups';
@@ -121,15 +121,7 @@ export function Breadcrumbs({
   line: number;
   visit: (line: number, title: string) => void;
 }) {
-  const crumbs = React.useMemo(() => {
-    const path: ReturnType<typeof sections> = [];
-    for (const item of sections(paper, chapter)) {
-      if (item.line > line) break;
-      while (path.length && path[path.length - 1].depth >= item.depth) path.pop();
-      path.push(item);
-    }
-    return path;
-  }, [paper, chapter, line]);
+  const crumbs = React.useMemo(() => sectionPath(paper, chapter, line), [paper, chapter, line]);
   return (
     <nav aria-label="当前位置" className="zt-crumbs">
       {chapter.detached && (

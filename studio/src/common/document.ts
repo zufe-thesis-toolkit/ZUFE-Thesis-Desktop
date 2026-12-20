@@ -1,4 +1,16 @@
-import type { Asset, Chapter, Files, Info, Issue, Paper, Target, TableUse, ThesisTable } from './protocol';
+import type {
+  Asset,
+  BlockUse,
+  Chapter,
+  Files,
+  Info,
+  Issue,
+  Paper,
+  Target,
+  TableUse,
+  ThesisTable,
+  ThesisBlock,
+} from './protocol';
 import {
   expandImages,
   gallery,
@@ -11,6 +23,17 @@ import {
   proseLines,
 } from './images';
 import { bibTargets } from './bibliography';
+import {
+  blockBindings,
+  checkedBlock,
+  expandBlocks,
+  foldBlocks,
+  persistBlocks,
+  projectBlocks,
+  readBlocks,
+  updateBlockReferences,
+  type BlockCatalog,
+} from './blocks';
 import {
   checkedTable,
   expandTables,
@@ -49,6 +72,7 @@ import {
   type Span,
 } from './typst';
 
+export { foldBlocks };
 export { parseTableRows } from './tables';
 export { mergeBib, deleteBib } from './bibliography';
 export { newKey, inlineEquations } from './markdown';
@@ -199,6 +223,7 @@ interface Source {
   includes: (Span & { path: string })[];
   sections: Section[];
   catalog?: TableCatalog;
+  blockCatalog?: BlockCatalog;
 }
 interface NativePaper extends Paper {
   source?: Source;
@@ -345,6 +370,70 @@ function readSections(path: string, raw: string, bibKeys = new Set<string>()): S
   return [{ original, content: { from: 0, to: raw.length }, blocks: [] }];
 }
 
+// An unlabelled native item has no stable position: the first of two tables
+// with the same caption, or two identical equations, can be removed. Bind a
+// fingerprint of its complete spelling (plus the occurrence for exact twins)
+// to the library key, without adding a caption or label to the Typst file.
+function implicitSlots(id: string) {
+  const seen = new Set<string>();
+  return (kind: 'table' | ThesisBlock['kind'], original: string) => provisionalLabel(id, kind, original, seen);
+}
+
+function automaticKeys(chapters: Chapter[], blocks: BlockCatalog, tables?: TableCatalog) {
+  const reserved = new Set(chapters.flatMap((c) => explicitKeys(c.text)));
+  const implicit = { ...tables?.implicit, ...blocks.implicit };
+  const available = new Set(Object.values(implicit).filter((key) => !reserved.has(key)));
+  // New catalogs distinguish items in the article from unused ones. A new
+  // native item must never inherit an unused item's provisional key.
+  if (tables?.implicit) for (const table of tables.tables) reserved.add(table.key);
+  if (blocks.implicit) for (const block of blocks.blocks) reserved.add(block.key);
+  const forChapter = (chapter: Chapter) => {
+    const slot = implicitSlots(chapter.id);
+    return (kind: 'table' | ThesisBlock['kind'], identity: string, text: string) => {
+      const key = implicit[slot(kind, text)];
+      if (key && available.delete(key)) return key;
+      return provisionalLabel(chapter.path, kind, identity, reserved);
+    };
+  };
+  return { reserved, forChapter };
+}
+
+function implicitBindings(
+  entries: { chapter: Chapter; tableUses?: TableUse[]; blockUses?: BlockUse[] }[],
+  files?: Files,
+) {
+  const tables: Record<string, string> = {};
+  const blocks: Record<string, string> = {};
+  for (const { chapter, tableUses, blockUses } of entries) {
+    const slot = implicitSlots(chapter.id);
+    const raw = files?.[chapter.path];
+    // An edit or the first citation can give a formerly implicit item a
+    // real label. Do not count it towards its still-unlabelled twins.
+    let labels: Set<string> | undefined;
+    function labelled(key: string) {
+      if (!raw?.includes('<' + key + '>')) return false;
+      if (!labels) {
+        labels = new Set();
+        const cursor = parse(raw).cursor();
+        do {
+          if (cursor.name === 'Label' && cursor.node.parent?.name !== 'Args')
+            labels.add(part(raw, cursor).slice(1, -1));
+        } while (cursor.next());
+      }
+      return labels.has(key);
+    }
+    for (const use of tableUses ?? []) {
+      if (use.key || !use.original || labelled(use.tableKey)) continue;
+      tables[slot('table', use.original)] = use.tableKey;
+    }
+    for (const use of blockUses ?? []) {
+      if (use.key || !use.original || labelled(use.blockKey)) continue;
+      blocks[slot(use.blockKey.startsWith('eq-') ? 'equation' : 'code', use.original)] = use.blockKey;
+    }
+  }
+  return { tables, blocks };
+}
+
 export function readPaper(files: Files, assets: Asset[] = []): Paper {
   const source = readIndex(files);
   const bibKeys = new Set(bibTargets(files['references.bib'] ?? '', []).map((entry) => entry.key));
@@ -375,13 +464,24 @@ export function readPaper(files: Files, assets: Asset[] = []): Paper {
   const imagePaths = [...paths];
   const imageReferences = referenceMap([...assets, ...imagePaths], labels);
   const catalog = readCatalog(files);
-  const reserved = new Set(source.sections.flatMap((section) => explicitKeys(section.original.text)));
+  const blockCatalog = readBlocks(files);
+  const { reserved, forChapter } = automaticKeys(
+    source.sections.map((s) => s.original),
+    blockCatalog,
+    catalog,
+  );
   const chapters = source.sections.map(({ original }) => {
-    const projected = projectTables({ ...original }, catalog, (identity) =>
-      provisionalLabel(original.path, 'table', identity, reserved),
+    const automatic = forChapter(original);
+    const projected = projectTables({ ...original }, catalog, (identity, text) =>
+      automatic('table', identity, text),
     );
-    return projectImages(projected, imageReferences);
+    return projectImages(projectBlocks(projected, blockCatalog, reserved, true, automatic), imageReferences);
   });
+  const projected = implicitBindings(
+    chapters.map((chapter) => ({ chapter, tableUses: chapter.tableUses, blockUses: chapter.blockUses })),
+  );
+  catalog.implicit = projected.tables;
+  blockCatalog.implicit = projected.blocks;
   catalog.bindings = Object.fromEntries(
     chapters
       .flatMap((c) => c.tableUses ?? [])
@@ -389,11 +489,14 @@ export function readPaper(files: Files, assets: Asset[] = []): Paper {
       .map((u) => [u.key!, u.tableKey]),
   );
   source.catalog = structuredClone(catalog);
+  blockCatalog.bindings = blockBindings(chapters.flatMap((c) => c.blockUses ?? []));
+  source.blockCatalog = structuredClone(blockCatalog);
   const paper: NativePaper = {
     source,
     info: structuredClone(source.info),
     chapters,
     tables: catalog.tables,
+    blocks: blockCatalog.blocks,
     imagePaths,
     imageReferences,
     bib: files['references.bib'] ?? '',
@@ -494,10 +597,46 @@ function expandedChapters(paper: NativePaper, bib: Target[]) {
   return paper.chapters.map((c) => expandImages(c, refs, occupied, !paper.imageReferences));
 }
 
+/** Convert only pre-library recovery data, never bare references in new drafts. */
+export function migrateDraft(paper: Paper, saved?: Files): Paper {
+  if (paper.blocks !== undefined) return paper;
+  const aliases = new Set([
+    ...Object.values(gallery(paper)).map((s) => '@fig-' + s),
+    ...(paper.tables?.map((t) => '@' + t.key) ?? []),
+  ]);
+  const chapters = paper.chapters.map((chapter) => {
+    if (chapter.readonly) return chapter;
+    const lines = chapter.text.split('\n');
+    proseLines(lines, (row, i) => {
+      if (aliases.has(row.trim())) lines[i] = '{' + row.trim() + '}';
+    });
+    return { ...chapter, text: lines.join('\n') };
+  });
+  // The previous editor kept the block catalog on disk but did not include it
+  // in draft snapshots. Recover unused entries as well as blocks in the text.
+  const path = 'assets/zufe-blocks.json';
+  const { source } = paper as NativePaper;
+  if (source && saved && Object.hasOwn(saved, path)) {
+    const catalog = readBlocks(saved);
+    const original = structuredClone(catalog);
+    const { reserved, forChapter } = automaticKeys(chapters, catalog);
+    const restored: NativePaper = {
+      ...paper,
+      source: { ...source, files: { ...source.files, [path]: saved[path] }, blockCatalog: original },
+      chapters: chapters.map((c) => projectBlocks(c, catalog, reserved, true, forChapter(c))),
+      blocks: catalog.blocks,
+    };
+    return restored;
+  }
+  let next: Paper = { ...paper, chapters, blocks: [] };
+  for (const c of chapters) next = foldBlocks(next, c.id);
+  return next;
+}
+
 export function withAssets(paper: Paper, assets: Gallery): Paper {
   // A pending disk move may already be reflected in the manuscript. Apply it
   // only once, keeping references stable when just the filename changes.
-  let current = paper;
+  let current = migrateDraft(paper);
   for (const item of assets) {
     if (typeof item === 'string') continue;
     const refs = current.imageReferences ?? {};
@@ -528,7 +667,7 @@ function draftTables(chapters: Chapter[], tables: ThesisTable[], occupied: Set<s
   const pending = new Set<string>();
   for (const chapter of chapters) {
     if (chapter.readonly || !chapter.text.includes('@tbl-')) continue;
-    for (const m of chapter.text.matchAll(/^[ \t]*@(tbl-[\p{L}\p{N}_.:-]+)[ \t]*$/gmu)) pending.add(m[1]);
+    for (const m of chapter.text.matchAll(/^[ \t]*\{@(tbl-[\p{L}\p{N}_.:-]+)\}[ \t]*$/gmu)) pending.add(m[1]);
   }
   for (const table of tables) pending.delete(table.key);
   if (!pending.size) return tables;
@@ -545,7 +684,12 @@ function draftTables(chapters: Chapter[], tables: ThesisTable[], occupied: Set<s
         block.caption?.key ??
         provisionalLabel(chapter.path, 'table', block.caption?.title || JSON.stringify(block.rows), local);
       if (!pending.delete(key)) return;
-      result.push({ key, name: block.caption?.title || key, rows: block.rows });
+      result.push({
+        key,
+        name: block.caption?.title || key,
+        rows: block.rows,
+        ...(block.alignment && { alignment: block.alignment }),
+      });
       occupied.add(key);
     });
   }
@@ -553,6 +697,15 @@ function draftTables(chapters: Chapter[], tables: ThesisTable[], occupied: Set<s
 }
 
 function inspect(paper: NativePaper) {
+  const result = inspectContent(paper, new Set());
+  // Raw fences have no native label. Only a real cross-reference requires
+  // promoting one to a numbered listing. Literal examples must stay literal.
+  if (result.targets.some((t) => t.kind === 'code' && t.block && !t.caption && result.used.has(t.key)))
+    return inspectContent(paper, result.used);
+  return result;
+}
+
+function inspectContent(paper: NativePaper, codeCitations: Set<string>) {
   const issues: Issue[] = [];
   const targets = bibTargets(paper.bib, issues);
   const references: Reference[] = [];
@@ -565,12 +718,15 @@ function inspect(paper: NativePaper) {
     ...targets.map((t) => t.key),
     ...chapters.flatMap((c) => {
       const keys = explicitKeys(c.text);
-      if (!c.tableUses?.length) return keys;
+      if (!c.tableUses?.length && !c.blockUses?.length) return keys;
       // A cut-and-pasted occurrence must be free to use its original key
       // in the destination chapter, even before the next save.
       const aliases = new Set<string>();
       proseLines(c.text.split('\n'), (row) => aliases.add(row.trim()));
-      for (const use of c.tableUses) if (aliases.has('@' + use.tableKey)) keys.push(use.key ?? use.tableKey);
+      for (const use of c.tableUses ?? [])
+        if (aliases.has('{@' + use.tableKey + '}')) keys.push(use.key ?? use.tableKey);
+      for (const use of c.blockUses ?? [])
+        if (aliases.has('{@' + use.blockKey + '}')) keys.push(use.key ?? use.blockKey);
       return keys;
     }),
     ...Array.from(sections.values()).flatMap((s) => (s.key ? [s.key] : [])),
@@ -616,12 +772,22 @@ function inspect(paper: NativePaper) {
       }
       return { chapter, section };
     }
-    const expanded = expandTables(chapter, tables, occupied);
-    const locations = new Map(expanded.uses.map((u) => [u.line, u]));
+    const tableExpansion = expandTables(chapter, tables, occupied);
+    const expanded = expandBlocks(
+      tableExpansion.chapter,
+      paper.blocks ?? [],
+      occupied,
+      tableExpansion.map,
+      codeCitations,
+    );
+    const locations = new Map(tableExpansion.uses.map((u) => [u.line, u]));
+    const blockLocations = new Map(expanded.uses.map((u) => [u.line, u]));
     const implicit = new Map<number, string>();
     for (const [i, line] of expanded.map.entries()) {
       const use = locations.get(line);
       if (use && !use.key) implicit.set(i + 1, use.tableKey);
+      const blockUse = blockLocations.get(line);
+      if (blockUse && !blockUse.key) implicit.set(i + 1, blockUse.blockKey);
     }
     const body = fromMarkdown(expanded.chapter, section?.blocks, unicodeKeys, claimFigure, implicit);
     if (expanded.map.length) {
@@ -634,13 +800,40 @@ function inspect(paper: NativePaper) {
         if (target.kind === 'table' && use) target.table = tables.find((t) => t.key === use.tableKey);
       }
     }
+    for (const use of expanded.uses) {
+      const block = paper.blocks!.find((b) => b.key === use.blockKey)!;
+      let target = body.targets.find((t) => t.line === use.line && t.kind === block.kind);
+      if (!target && block.kind === 'code') {
+        target = {
+          kind: 'code',
+          key: use.key ?? block.key,
+          chapterId,
+          line: use.line,
+          title: use.caption ?? block.name,
+        };
+        body.targets.push(target);
+      }
+      if (target) {
+        target.block = block;
+        target.caption = use.caption;
+        if (block.kind === 'equation') target.title = block.source;
+      }
+    }
+    if (expanded.uses.length) body.targets.sort((a, b) => (a.line ?? 0) - (b.line ?? 0));
     if (visible.has(chapterId)) {
       targets.push(...body.targets);
       references.push(...body.references);
       for (const key of body.customReferences) used.add(key);
     }
     issues.push(...body.issues);
-    return { chapter, section, body, expandedText: expanded.chapter.text, tableUses: expanded.uses };
+    return {
+      chapter,
+      section,
+      body,
+      expandedText: expanded.chapter.text,
+      tableUses: tableExpansion.uses,
+      blockUses: expanded.uses,
+    };
   });
   const known = new Set<string>();
   for (const t of targets) {
@@ -714,7 +907,9 @@ function editImages(
       : projectImages({ ...chapter, text }, imageReferences);
   });
   const result = { ...paper, chapters, imageReferences, imagePaths: Object.keys(imageReferences) };
-  return rewriting ? updateTableReferences(result, oldKey, nextKey) : result;
+  return rewriting
+    ? updateBlockReferences(updateTableReferences(result, oldKey, nextKey), oldKey, nextKey)
+    : result;
 }
 
 export function renameImage(paper: Paper, oldPath: string, newPath: string, reference?: string): Paper {
@@ -769,7 +964,7 @@ function rewriteReferences(paper: Paper, old: string, next: string): Paper {
     });
     return { ...c, text: lines.join('\n'), figures };
   });
-  return updateTableReferences({ ...paper, chapters }, old, next);
+  return updateBlockReferences(updateTableReferences({ ...paper, chapters }, old, next), old, next);
 }
 
 type Inspection = ReturnType<typeof inspect>;
@@ -780,7 +975,15 @@ function ensureFreeKey(state: Inspection, key: string, previous?: string) {
 }
 
 export function upsertTable(paper: Paper, table: ThesisTable, oldKey?: string): Paper {
-  const item = checkedTable(table, oldKey);
+  const previous = paper.tables?.find((t) => t.key === oldKey);
+  const alignment =
+    table.alignment ??
+    (previous?.alignment &&
+    previous.rows.length === table.rows.length &&
+    previous.rows[0].length === table.rows[0]?.length
+      ? previous.alignment
+      : undefined);
+  const item = checkedTable({ ...table, alignment }, oldKey);
   const state = inspect(paper);
   const tables = [...(paper.tables ?? [])];
   const index = tables.findIndex((t) => t.key === oldKey);
@@ -805,7 +1008,7 @@ export function upsertTable(paper: Paper, table: ThesisTable, oldKey?: string): 
       const block = markdownTable(lines, inline.line - 1);
       if (block?.valid) {
         const delta = block.end - inline.line + 1;
-        lines.splice(inline.line - 1, delta + 1, '@' + item.key);
+        lines.splice(inline.line - 1, delta + 1, '{@' + item.key + '}');
         const adjust = <T extends { line: number }>(t: T) =>
           t.line > block.end + 1 ? { ...t, line: t.line - delta } : t;
         const tableUses: TableUse[] = uses.map(adjust);
@@ -818,7 +1021,13 @@ export function upsertTable(paper: Paper, table: ThesisTable, oldKey?: string): 
         });
         tableUses.sort((a, b) => a.line - b.line);
         found = true;
-        return { ...chapter, text: lines.join('\n'), tableUses, figures: chapter.figures?.map(adjust) };
+        return {
+          ...chapter,
+          text: lines.join('\n'),
+          tableUses,
+          figures: chapter.figures?.map(adjust),
+          blockUses: chapter.blockUses?.map(adjust),
+        };
       }
     }
     return uses.length ? { ...chapter, tableUses: uses } : chapter;
@@ -857,6 +1066,41 @@ export function setTableCaption(paper: Paper, target: Target, caption: string): 
   return { ...paper, chapters };
 }
 
+export function upsertBlock(paper: Paper, block: ThesisBlock): Paper {
+  const item = checkedBlock(block);
+  const blocks = [...(paper.blocks ?? [])];
+  const index = blocks.findIndex((b) => b.key === item.key);
+  if (index < 0) {
+    ensureFreeKey(inspect(paper), item.key);
+    blocks.push(item);
+    return { ...paper, blocks };
+  }
+  const previous = blocks[index];
+  blocks[index] = item;
+  if (previous.name === item.name) return { ...paper, blocks };
+  // Capture captions of as-yet unsaved occurrences before changing the name.
+  const state = inspect(paper);
+  const chapters = paper.chapters.map((c, i) => {
+    const uses = state.entries[i].blockUses;
+    return uses?.length ? { ...c, blockUses: uses } : c;
+  });
+  return { ...paper, blocks, chapters };
+}
+
+export function setBlockCaption(paper: Paper, target: Target, caption: string): Paper {
+  if (target.kind !== 'code' || !caption.trim() || /[\r\n]/.test(caption)) throw new Error('请填写单行代码题注。');
+  const index = paper.chapters.findIndex((c) => c.id === target.chapterId);
+  const entry = inspect(paper).entries[index];
+  const current = entry?.body?.targets.find((t) => t.key === target.key && t.kind === 'code');
+  if (!current?.block || !entry.blockUses) throw new Error('找不到要修改的代码。');
+  const chapters = paper.chapters.slice();
+  chapters[index] = {
+    ...chapters[index],
+    blockUses: entry.blockUses.map((u) => (u.line === current.line ? { ...u, caption: caption.trim() } : u)),
+  };
+  return { ...paper, chapters };
+}
+
 export function renameEquation(paper: Paper, target: Target, key: string): Paper {
   if (target.kind !== 'equation') throw new Error('请选择独立公式。');
   if (key === target.key) return paper;
@@ -868,6 +1112,22 @@ export function renameEquation(paper: Paper, target: Target, key: string): Paper
   const index = chapters.findIndex((c) => c.id === target.chapterId);
   const current = state.entries[index]?.body?.targets.find((t) => t.kind === 'equation' && t.key === target.key);
   if (!current?.line) throw new Error('找不到要修改的公式。');
+  if (current.block) {
+    const blocks = paper.blocks!.map((b) => (b.key === target.key ? { ...b, key } : b));
+    for (const [i, c] of chapters.entries()) {
+      const uses = state.entries[i].blockUses;
+      if (uses?.length)
+        chapters[i] = {
+          ...c,
+          blockUses: uses.map((u) => ({
+            ...u,
+            blockKey: u.blockKey === target.key ? key : u.blockKey,
+            key: (u.key ?? u.blockKey) === target.key ? key : u.key,
+          })),
+        };
+    }
+    return rewriteReferences({ ...paper, blocks, chapters }, target.key, key);
+  }
   const chapter = chapters[index];
   const lines = chapter.text.split('\n');
   let i = current.line - 1;
@@ -879,7 +1139,10 @@ export function renameEquation(paper: Paper, target: Target, key: string): Paper
   return rewriteReferences({ ...paper, chapters }, target.key, key);
 }
 
-export function writePaper(paper: Paper): { files: Files; issues: Issue[]; references: Target[] } {
+export function writePaper(
+  paper: Paper,
+  materialize = false,
+): { files: Files; issues: Issue[]; references: Target[] } {
   const { source } = paper as NativePaper;
   if (!source) throw new Error('缺少论文原文件，请重新打开论文。');
   const { issues, entries, used, targets: references, tables } = inspect(paper);
@@ -987,12 +1250,24 @@ export function writePaper(paper: Paper): { files: Files; issues: Issue[]; refer
   }
   files['index.typ'] = editIndex(source, paper, issues);
   if (paper.bib !== (files['references.bib'] ?? '')) files['references.bib'] = paper.bib;
+  const implicit = implicitBindings(entries, files);
   persistTables(
     files,
     { ...paper, tables },
     source.catalog,
     entries.flatMap((e) => e.tableUses ?? []),
+    implicit.tables,
     issues,
+    materialize,
+  );
+  persistBlocks(
+    files,
+    paper.blocks ?? [],
+    source.blockCatalog,
+    entries.flatMap((e) => e.blockUses ?? []),
+    implicit.blocks,
+    issues,
+    materialize,
   );
   // Never hand off a partial conversion, even if a caller ignores diagnostics.
   return { files: issues.some((i) => i.severity === 'error') ? { ...source.files } : files, issues, references };
@@ -1017,7 +1292,8 @@ export function mapNativeIssue(paper: Paper, issue: Issue, files?: Files): Issue
   if (!chapter) return issue;
   const offset = Math.max(0, at - closest.start);
   const original = (paper as NativePaper).source?.sections.find((s) => s.original.id === chapter.id);
-  const expanded = expandTables(expandImages(chapter, gallery(paper)), paper.tables ?? [], new Set());
+  const table = expandTables(expandImages(chapter, gallery(paper)), paper.tables ?? [], new Set());
+  const expanded = expandBlocks(table.chapter, paper.blocks ?? [], new Set(), table.map, new Set());
   const mapping = chapter.readonly
     ? []
     : fromMarkdown(expanded.chapter, original?.blocks).editorLines.map((n) => expanded.map[n - 1] ?? n);

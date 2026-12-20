@@ -1,12 +1,15 @@
 import * as React from 'react';
 import {
   assignReferences,
+  foldBlocks,
   mapNativeIssue,
+  migrateDraft,
   readPaper,
   withAssets,
   visibleChapters,
   writePaper,
 } from '../common/document';
+import { manuscriptNames } from '../common/names';
 import { keywordProblem } from '../common/keywords';
 import type { Draft, Issue, Project, Render, Snapshot, ThesisService } from '../common/protocol';
 import type { WorkspaceProps } from './props';
@@ -17,7 +20,7 @@ type Notify = (message: string, error?: boolean) => void;
 
 function opened(project: Project): Session {
   const { draft, ...saved } = project;
-  const paper = draft?.paper ?? readPaper(saved.files, saved.assets);
+  const paper = draft ? migrateDraft(draft.paper, saved.files) : readPaper(saved.files, saved.assets);
   const assets = assignReferences(draft?.assets ?? saved.assets, paper.imageReferences);
   return {
     project: saved,
@@ -27,9 +30,17 @@ function opened(project: Project): Session {
   };
 }
 
-function prepare({ project, draft }: Session) {
+function prepare({ project, draft, bodyDirty }: Session) {
   try {
-    const { files, issues, references } = writePaper(draft.paper);
+    // Build catalogs on the first manuscript edit, never just for opening or
+    // previewing a native project. Keep diagnostics in the visible vocabulary.
+    const { files, issues, references } = writePaper(draft.paper, bodyDirty);
+    if (issues.some((i) => i.message.includes('@') || i.message.includes('引用键'))) {
+      const names = manuscriptNames(draft.paper, references);
+      for (const issue of issues) {
+        issue.message = names.display(issue.message.replace(/引用键 (\S+) 重复/, '引用 @$1 重复'));
+      }
+    }
     const snapshot: Snapshot = { files, root: project.root, assets: draft.assets, revision: project.revision };
     return { snapshot, issues, references };
   } catch (e) {
@@ -267,7 +278,15 @@ export function useProject(
     const last = current.current;
     if (!last || busy) return false;
     if (!last.dirty) return true;
-    const next = last === deferred ? compiled! : prepare(last);
+    // A save shortcut can arrive before the editor's block-folding timer.
+    // Compile that same transformation now, without losing edits made in flight.
+    const paper = last.draft.paper.chapters.reduce((p, c) => foldBlocks(p, c.id), last.draft.paper);
+    const next =
+      paper !== last.draft.paper
+        ? prepare({ ...last, draft: { ...last.draft, paper } })
+        : last === deferred
+          ? compiled!
+          : prepare(last);
     const problem = next.issues.find((i) => i.severity === 'error');
     if (!next.snapshot || problem) {
       report((problem?.message ?? '请检查论文内容。') + ' 修正后可保存。', true);

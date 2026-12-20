@@ -7,6 +7,7 @@ import { fenceAt } from '../common/code-blocks';
 import type { EditorProps } from './props';
 import { spreadsheetRows } from './paste';
 import { referenceMenu } from './references';
+import { mentionHints } from './mentions';
 import { editorHover } from './hover';
 
 const thesis = 'zufe-writing';
@@ -161,8 +162,18 @@ function preserveViews(model: monaco.editor.ITextModel, text: string) {
   function lineNumber(line: number) {
     const original = model.getLineContent(line);
     if (!original.trim() || lines[line - 1] === original) return line;
+    if (line > lines.length && lines.at(-1)?.startsWith('{@')) return lines.length;
     const index = lines.indexOf(original);
-    return index >= 0 && lines.lastIndexOf(original) === index ? index + 1 : line;
+    if (index >= 0 && lines.lastIndexOf(original) === index) return index + 1;
+    if (lines.length < model.getLineCount()) {
+      const adjusted = line + lines.length - model.getLineCount();
+      if (adjusted > 0 && lines[adjusted - 1]?.startsWith('{@')) return adjusted;
+    }
+    return line;
+  }
+  function column(line: number, col: number) {
+    const target = lines[lineNumber(line) - 1];
+    return target?.startsWith('{@') && target !== model.getLineContent(line) && col > 1 ? target.length + 1 : col;
   }
   const views = monaco.editor
     .getEditors()
@@ -176,9 +187,9 @@ function preserveViews(model: monaco.editor.ITextModel, text: string) {
           (s) =>
             new monaco.Selection(
               lineNumber(s.selectionStartLineNumber),
-              s.selectionStartColumn,
+              column(s.selectionStartLineNumber, s.selectionStartColumn),
               lineNumber(s.positionLineNumber),
-              s.positionColumn,
+              column(s.positionLineNumber, s.positionColumn),
             ),
         ),
     }));
@@ -239,14 +250,16 @@ export function Editor(props: EditorProps) {
     editor.onDidFocusEditorText(() => last.current.onFocus());
     cursor();
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => last.current.onSave());
-    const sub = editor.onDidChangeModelContent(() => {
+    const sub = editor.onDidChangeModelContent((event) => {
       if (syncing || !editor.hasTextFocus()) return;
       const value = editor.getValue();
       const pending = pendingValues.get(model) ?? new Set<string>();
       if (pending.size >= 32) pending.delete(pending.values().next().value!);
       pending.add(value);
       pendingValues.set(model, pending);
-      last.current.onChange(value);
+      const change = event.changes[0];
+      const end = change ? model.getPositionAt(change.rangeOffset + change.text.length) : editor.getPosition()!;
+      last.current.onChange(value, end.lineNumber, end.column, event.isUndoing || event.isRedoing);
     });
     if (!initial.bib) menu.current = referenceMenu(editor, () => last.current, insideFence);
     const removeHover = initial.bib
@@ -319,6 +332,11 @@ export function Editor(props: EditorProps) {
     });
   }, [props.id, props.dark, props.fontSize, props.lineNumbers, props.wrap, props.readOnly]);
   useEffect(() => {
+    const editor = instance.current;
+    if (!editor || props.bib) return;
+    return mentionHints(editor, props);
+  }, [props.id, props.value, props.targets, props.bib, props.fontSize, props.readOnly]);
+  useEffect(() => {
     const model = instance.current?.getModel();
     if (!model) return;
     monaco.editor.setModelMarkers(
@@ -347,7 +365,8 @@ export function Editor(props: EditorProps) {
     editor.focus();
   }, [props.jump]);
   useEffect(() => {
-    if (props.insert && !last.current.readOnly) insert(instance.current!, props.insert.text);
+    if (props.insert && !last.current.readOnly)
+      insert(instance.current!, props.bib ? props.insert.text : props.names.display(props.insert.text));
   }, [props.insert]);
   return (
     <div ref={container} style={{ height: '100%', width: '100%', overflow: 'hidden', minHeight: 0, flex: 1 }} />

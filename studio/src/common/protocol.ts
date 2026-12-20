@@ -1,5 +1,20 @@
-export type Files = Record<string, string>; // Editable UTF-8 sources and the optional table library.
-export type ThesisTable = { key: string; name: string; rows: string[][] };
+export type Files = Record<string, string>; // Editable UTF-8 sources and resource catalogs.
+export type CellAlignment = 'left' | 'center' | 'right';
+export type ThesisTable = { key: string; name: string; rows: string[][]; alignment?: CellAlignment[][] };
+export type ThesisBlock = {
+  kind: 'code' | 'equation';
+  key: string;
+  name: string;
+  source: string;
+  language?: string;
+};
+export interface BlockUse {
+  line: number;
+  blockKey: string;
+  key?: string;
+  caption?: string;
+  original?: string;
+}
 export interface TableUse {
   line: number;
   tableKey: string;
@@ -20,6 +35,7 @@ export interface Chapter {
   /** Captions and stable labels omitted from single-line image references in the editor. */
   figures?: { line: number; assetPath: string; title: string; key?: string }[];
   tableUses?: TableUse[];
+  blockUses?: BlockUse[];
 }
 export type Info = Record<string, string | boolean | number | string[]>;
 export interface Paper {
@@ -29,6 +45,7 @@ export interface Paper {
   imagePaths?: string[];
   imageReferences?: Record<string, string>;
   tables?: ThesisTable[];
+  blocks?: ThesisBlock[];
   bib: string; /* opaque round-trip state, document.ts may add more optional fields */
 }
 export interface Issue {
@@ -43,8 +60,12 @@ export interface Target {
   key: string;
   title: string;
   chapterLabel?: string;
+  displayName?: string;
+  sectionLabel?: string;
   assetPath?: string;
   table?: ThesisTable;
+  block?: ThesisBlock;
+  caption?: string;
   chapterId?: string;
   line?: number;
 }

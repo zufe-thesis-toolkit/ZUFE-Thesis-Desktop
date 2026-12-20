@@ -4,7 +4,7 @@ import { render } from './math';
 import { queryAt, referenceChoices, referenceText, types, type Choice } from './reference-hover';
 
 const transfer = 'application/x-zufe-reference';
-type Payload = { text: string } | { key: string; image?: boolean; table?: boolean };
+type Payload = { text: string } | { key: string; block?: boolean };
 
 export function referenceMenu(
   editor: monaco.editor.IStandaloneCodeEditor,
@@ -39,8 +39,8 @@ export function referenceMenu(
       'text' in payload
         ? payload.text
         : referenceText(
-            payload.key,
-            !!(payload.image || payload.table),
+            props().names.displayName(payload.key),
+            !!payload.block,
             line.slice(0, range.startColumn - 1),
             line.slice(range.endColumn - 1),
           );
@@ -59,12 +59,12 @@ export function referenceMenu(
   function select(i: number) {
     const item = items[i],
       end = editor.getPosition();
-    if (start && end && item)
-      apply(monaco.Range.fromPositions(start, end), {
-        key: item.key,
-        image: item.kind === 'image',
-        table: item.kind === 'insert-table',
-      });
+    if (!start || !end || !item) return;
+    const line = model.getLineContent(start.lineNumber);
+    const braced = !!item.insert && line[start.column - 2] === '{';
+    const from = braced ? start.delta(0, -1) : start;
+    const to = braced && line[end.column - 1] === '}' ? end.delta(0, 1) : end;
+    apply(monaco.Range.fromPositions(from, to), { key: item.key, block: item.insert });
   }
   // Layout and editor scrolling only reposition the panel. Neither changes the
   // active query, highlighted row, scroll position or composition session.
@@ -86,7 +86,7 @@ export function referenceMenu(
       const empty = document.createElement('div');
       empty.className = 'zt-refs-empty';
       empty.setAttribute('role', 'status');
-      empty.textContent = '没有匹配的引用，试试其他名称或引用名。';
+      empty.textContent = '没有匹配的引用，试试其他名称。';
       fragment.append(empty);
     }
     for (const [index, item] of items.entries()) {
@@ -95,7 +95,8 @@ export function referenceMenu(
       row.dataset.key = item.key;
       row.setAttribute('role', 'option');
       row.setAttribute('aria-selected', String(index === active));
-      row.setAttribute('aria-label', label + ' ' + item.title + ' @' + item.key);
+      const action = (item.insert ? '插入' : '引用') + label;
+      row.setAttribute('aria-label', action + ' @' + item.displayName);
       const glyph = document.createElement('i');
       glyph.className = 'codicon codicon-' + icon;
       glyph.style.color = color;
@@ -103,10 +104,18 @@ export function referenceMenu(
       const title = document.createElement('span');
       title.className = 'zt-ref-text zt-truncate';
       if (item.kind !== 'equation' || !render(title, { latex: item.title, start: 0, end: 0, display: false }))
-        title.textContent = item.title;
+        title.textContent = item.kind === 'section' || item.kind === 'bib' ? item.title : item.displayName!;
       const key = document.createElement('small');
       key.className = 'zt-truncate';
-      key.textContent = '@' + item.key;
+      key.textContent =
+        item.kind === 'bib'
+          ? '@' + item.displayName
+          : item.kind === 'equation'
+            ? item.insert
+              ? '{@' + item.displayName + '}'
+              : '@' + item.displayName
+            : action;
+      key.dataset.action = item.insert ? 'insert' : 'reference';
       row.append(glyph, title, key);
       row.onmousedown = (e) => {
         e.preventDefault();
@@ -131,12 +140,17 @@ export function referenceMenu(
     const at = new monaco.Position(pos.lineNumber, query.offset + 1);
     if (start ? !at.equals(start) : fenced(model, pos.lineNumber)) return close();
     start = at;
-    const next = referenceChoices(props(), query.text, query.blank);
+    const next = referenceChoices(props(), query.text, query.blank, query.block);
     const changed =
       picker.hidden ||
       items.length !== next.length ||
       next.some(
-        (item, i) => item.key !== items[i].key || item.title !== items[i].title || item.kind !== items[i].kind,
+        (item, i) =>
+          item.insert !== items[i].insert ||
+          item.displayName !== items[i].displayName ||
+          item.key !== items[i].key ||
+          item.title !== items[i].title ||
+          item.kind !== items[i].kind,
       );
     items = next;
     if (changed) {
@@ -216,7 +230,7 @@ export function referenceMenu(
     editor.onDidChangeModelContent((e) => {
       if (applying) return;
       if (e.isUndoing || e.isRedoing || e.isFlush || e.changes.length !== 1) return close();
-      if (/^@[^@\s]*$/u.test(e.changes[0].text)) {
+      if (/^\{?@[^@{}\s]*$/u.test(e.changes[0].text)) {
         start = undefined;
         schedule();
       } else refresh();
