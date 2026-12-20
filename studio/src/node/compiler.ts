@@ -303,7 +303,9 @@ export class Compiler {
         // Typst CLI also provides source positions when an edit cannot compile.
       }
     }
-    const temp = await mkdtemp(join(tmpdir(), 'zufe-'));
+    // Windows TEMP may contain an 8.3 alias (e.g. RUNNER~1), while Typst
+    // returns the long path in diagnostics. Use the same root for both.
+    const temp = await mkdtemp(join(await realpath(tmpdir()), 'zufe-'));
     const work = join(temp, 'project');
     const directory = join(temp, 'fonts');
     try {

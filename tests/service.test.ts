@@ -184,7 +184,18 @@ test(
   'preview uses unsaved native sources and reports a chapter error without touching disk',
   { skip: !existsSync(typst) && 'run npm run prepare:runtime' },
   async (t) => {
-    const { service, project, root } = await fixture(t);
+    const { service, project, root, work } = await fixture(t);
+    const actualTemp = join(work, 'temporary directory');
+    const alias = join(work, 'alias');
+    await mkdir(actualTemp);
+    await symlink(actualTemp, alias, win ? 'junction' : 'dir');
+    const key = win ? 'TEMP' : 'TMPDIR';
+    const previous = process.env[key];
+    process.env[key] = alias;
+    t.after(() => {
+      if (previous === undefined) delete process.env[key];
+      else process.env[key] = previous;
+    });
     const preview = await service.render({
       ...project,
       files: { ...source(), [chapter]: '= 第一章\n\n修改后。' },
