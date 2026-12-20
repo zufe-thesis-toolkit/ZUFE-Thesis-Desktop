@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { ImagePlus } from 'lucide-react';
-import type { Asset, Target, ThesisService } from '../common/protocol';
-import { Empty, errorText, Modal } from './ui';
-import { containsResource, LibraryEntry, type ValidateName } from './ResourceItems';
+import type { Asset, ThesisService } from '../common/protocol';
+import { errorText, Modal } from './ui';
+import { LibraryEntry, ResourceEmpty, type libraryPictures, type ValidateName } from './ResourceItems';
 
 function checkName(name: string) {
   if (!name || /^[.]|[@$<>:"/\\|?*()\[\]]|^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(name))
@@ -10,6 +10,13 @@ function checkName(name: string) {
 }
 
 const imageExtensions = ['png', 'jpg', 'jpeg', 'webp', 'svg'];
+
+function imageType(path: string) {
+  const ext = path.split('.').at(-1)?.toLowerCase();
+  if (ext === 'typ') return 'Typst';
+  if (ext === 'webp') return 'WebP';
+  return ext?.toUpperCase() || '图片';
+}
 
 function imageUrl(asset: Asset, data: string) {
   // Native Typst figures are rendered by the backend before they reach the library.
@@ -250,7 +257,7 @@ function ImageEditor({
 
 export function ImageLibrary({
   images,
-  targets,
+  entries,
   filter,
   add,
   report,
@@ -258,7 +265,7 @@ export function ImageLibrary({
 }: {
   images: Images;
   input: React.RefObject<HTMLInputElement | null>;
-  targets: Target[];
+  entries: ReturnType<typeof libraryPictures>;
   filter: string;
   add: (images: Asset[]) => void;
   report: (message: string, error?: boolean) => void;
@@ -268,8 +275,6 @@ export function ImageLibrary({
   const [rename, edit] = React.useState<Asset>();
   const [files, setFiles] = React.useState<File[]>([]);
   const [drag, dragging] = React.useState(false);
-  const paths = new Set(targets.filter((t) => t.kind === 'figure').map((t) => t.assetPath));
-  const pictures = assets.filter((a) => containsResource(filter, a.name, a.path));
   const receive = (list: FileList | null) => {
     const incoming = Array.from(list ?? []);
     if (incoming.some((f) => !f.size || !imageExtensions.includes(f.name.split('.').at(-1)!.toLowerCase()))) {
@@ -309,26 +314,28 @@ export function ImageLibrary({
           event.currentTarget.value = '';
         }}
       />
-      {!assets.length && (
+      {!assets.length && !filter.trim() ? (
         <button type="button" className="zt-drop" onClick={() => input.current?.click()}>
-          <ImagePlus size={16} />
+          <ImagePlus size={16} aria-hidden="true" />
           点击或拖入图片
         </button>
+      ) : (
+        !entries.length && <ResourceEmpty page="图片" filter={filter} />
       )}
-      {pictures.map((asset) => (
+      {entries.map(({ asset, used }) => (
         <LibraryEntry
           key={asset.path}
           kind="图片"
           name={asset.name}
+          detail={imageType(asset.path)}
           reference={asset.reference && 'fig-' + asset.reference}
-          used={paths.has(asset.path)}
+          used={used}
           preview={() => view(asset)}
           settings={() => edit(asset)}
         >
           <Thumbnail asset={asset} root={root} service={service} />
         </LibraryEntry>
       ))}
-      {!pictures.length && !!filter && <Empty>未找到匹配图片</Empty>}
       {preview && (
         <Modal wide title={'图片预览 · ' + preview.name} onClose={() => view(undefined)}>
           <div className="zt-modal-body zt-image-preview">

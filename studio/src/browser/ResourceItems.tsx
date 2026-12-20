@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Settings } from 'lucide-react';
 import { visibleChapters } from '../common/document';
 import { chapterLabel } from '../common/numbering';
-import type { Chapter, Paper, Target, ThesisBlock, ThesisTable } from '../common/protocol';
+import type { Asset, Chapter, Paper, Target, ThesisBlock, ThesisTable } from '../common/protocol';
 import { IconButton } from './ui';
 
 export const resourcePages = ['图片', '表格', '公式', '代码'] as const;
@@ -10,10 +10,8 @@ export type ResourcePage = (typeof resourcePages)[number];
 export type ValidateName = (name: string, key: string) => string;
 export type LibraryProps = {
   paper: Paper;
-  targets: Target[];
   change: (paper: Paper) => void;
   filter: string;
-  displayName: (key: string) => string;
   validateName: ValidateName;
 };
 
@@ -89,6 +87,13 @@ export function filterResources(all: ResourceItem[], filter: string) {
   );
 }
 
+export function libraryPictures(assets: Asset[], targets: Target[], filter: string) {
+  const used = new Set(targets.filter((t) => t.kind === 'figure').map((t) => t.assetPath));
+  return assets
+    .filter((asset) => containsResource(filter, asset.name, asset.path))
+    .map((asset) => ({ asset, used: used.has(asset.path) }));
+}
+
 // Draft objects can already be placed in the manuscript before the first save.
 export function libraryTables(paper: Paper, targets: Target[], filter: string) {
   const tables = new Map<string, ThesisTable>((paper.tables ?? []).map((table) => [table.key, table]));
@@ -140,6 +145,35 @@ export function Unused({ label }: { label: string }) {
   );
 }
 
+export function ResourceLocation({ chapterLabel, line }: Pick<ResourceItem, 'chapterLabel' | 'line'>) {
+  return (
+    <small className="zt-resource-location">
+      <span className="zt-truncate">{chapterLabel}</span>
+      <span>第 {line} 行</span>
+    </small>
+  );
+}
+
+export function ResourceEmpty({
+  page,
+  filter,
+  manuscript = false,
+}: {
+  page: ResourcePage;
+  filter: string;
+  manuscript?: boolean;
+}) {
+  const label = page === '公式' ? '独立公式' : page;
+  let text = '暂无' + label;
+  if (filter.trim()) text = manuscript ? '正文中没有匹配项' : '未找到匹配的' + label;
+  else if (manuscript) text = '将' + page + '拖到编辑区即可插入';
+  return (
+    <div className="zt-resource-empty" role="status">
+      {text}
+    </div>
+  );
+}
+
 export function LibraryEntry({
   kind,
   name,
@@ -157,9 +191,10 @@ export function LibraryEntry({
   settings: () => void;
   used: boolean;
   children: React.ReactNode;
-  detail?: string;
+  detail: string;
 }) {
   const classes = { 图片: 'zt-picture', 表格: 'zt-table-link', 代码: 'zt-code-link' };
+  const warning = used ? '' : '正文尚未使用这' + (kind === '代码' ? '段' : '张') + kind;
   return (
     <div
       className="zt-resource-row"
@@ -171,9 +206,11 @@ export function LibraryEntry({
       <button
         type="button"
         className={classes[kind]}
+        data-guide={'place-' + kind}
         draggable={!!reference}
         title={'预览「' + name + '」' + (reference ? ' · 拖到编辑区插入' : '')}
         aria-label={'预览' + kind + ' ' + name}
+        aria-description={warning ? detail + '，' + warning : detail}
         onClick={preview}
         onDragStart={(event) => {
           if (reference) startReferenceDrag(event, { key: reference, block: true });
@@ -182,9 +219,9 @@ export function LibraryEntry({
         <span className="zt-library-thumb">{children}</span>
         <span className="zt-resource-body">
           <span className="zt-resource-name">{name}</span>
-          {detail && <small className="zt-truncate">{detail}</small>}
+          <small className="zt-truncate">{detail}</small>
         </span>
-        {!used && <Unused label={'正文尚未使用这' + (kind === '代码' ? '段' : '张') + kind} />}
+        {warning && <Unused label={warning} />}
       </button>
       <IconButton label={kind + '设置 ' + name} onClick={settings}>
         <Settings size={15} />

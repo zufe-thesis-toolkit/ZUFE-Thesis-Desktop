@@ -1,5 +1,6 @@
 import * as React from 'react';
 import {
+  BookOpen,
   ChevronRight,
   CircleAlert,
   CircleCheck,
@@ -20,9 +21,11 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { Dialogs, Font, FontSource, TemplateStatus, ThesisService } from '../common/protocol';
+import type { Intro } from './Course';
 import { defaults, errorText, Mark, Modal, Toggle, type Preferences } from './ui';
 import '../../src/browser/preferences.css';
 
+type IntroRenderer = (intro: Intro) => React.ReactNode;
 type Controls = { service: ThesisService; dialogs: Dialogs };
 type AppearanceProps = { prefs: Preferences; setPrefs: (pref: Preferences) => void };
 
@@ -145,7 +148,7 @@ function provider(name: string) {
 type FontAction = 'initial' | 'scan' | 'import' | 'select';
 type Progress = { kind: 'single' | 'missing' | 'all'; name: string; current: number; total: number };
 
-function Fonts({ service, dialogs, changed }: Controls & { changed: () => void }) {
+function Fonts({ service, dialogs, changed, intro }: Controls & { changed: () => void; intro?: IntroRenderer }) {
   const [fonts, setFonts] = React.useState<Font[]>([]);
   const [action, setAction] = React.useState<FontAction | null>('initial');
   const [progress, setProgress] = React.useState<Progress>();
@@ -221,6 +224,61 @@ function Fonts({ service, dialogs, changed }: Controls & { changed: () => void }
   const needed = missing.filter((font) => !font.bundled);
   const showMissing = needed.length > 0 || progress?.kind === 'missing';
 
+  function fontGuide(): Intro {
+    const target = '.zt-pref-font-head h3';
+    const number = 3;
+    if (busy)
+      return {
+        number,
+        target,
+        title: progress ? '正在准备中文字体' : '正在检查字体',
+        body: progress
+          ? '正在下载第 ' +
+            progress.current +
+            ' 种字体，共 ' +
+            progress.total +
+            ' 种。下载完成后将自动启用。请保持网络连接。'
+          : '正在检查内置字体和这台电脑上的字体。你无需指定字体文件夹。',
+      };
+    if (!required.length || error)
+      return {
+        number,
+        target: '[data-guide="scan-fonts"]',
+        title: '未能完成字体检查',
+        body: '请查看下方的提示，检查网络连接后重试。也可以选择“导入字体”，添加你有权使用的字体。',
+        action: '稍后处理',
+      };
+    if (missing.some((f) => f.bundled))
+      return {
+        number,
+        target,
+        title: '内置字体不完整',
+        body: '请重新安装应用以恢复内置字体。你仍可练习写作，排版可能有所不同。',
+        action: '继续练习',
+      };
+    if (remaining.length)
+      return {
+        number,
+        target: '[data-guide="download-fonts"]',
+        title: missing.length ? '还需准备 ' + missing.length + ' 种字体' : '所需字体均已可用',
+        body:
+          (missing.length ? '我们已自动检测这台电脑上的字体。' : '已检测到这台电脑上的字体。') +
+          '建议选择“下载全部”。使用相同版本的中文字体，有助于在不同电脑上保持分页一致。请仅下载你有权使用的字体。' +
+          (missing.length ? '缺少字体可能会影响排版。' : ''),
+        secondary: true,
+        action: missing.length ? '稍后下载，先练习' : '使用现有字体练习',
+      };
+    const active = editable.every((f) => f.selected === 'downloaded');
+    return {
+      number,
+      target: '.zt-pref-font-head .zt-success',
+      title: '所需字体均已可用',
+      body: active
+        ? '已启用下载版中文字体。内置字体由应用统一管理。现在可以离线写作和预览 PDF。'
+        : '中文字体已下载。要使用下载的版本，请在“使用来源”中选择“下载版”。内置字体由应用统一管理。',
+      action: '新建练习论文',
+    };
+  }
   function group(title: string, items: Font[]) {
     if (!items.length) return null;
     return (
@@ -298,6 +356,7 @@ function Fonts({ service, dialogs, changed }: Controls & { changed: () => void }
 
   return (
     <>
+      {intro?.(fontGuide())}
       <div className="zt-pref-font-head">
         <h3>论文字体</h3>
         {required.length > 0 && (
@@ -309,7 +368,7 @@ function Fonts({ service, dialogs, changed }: Controls & { changed: () => void }
           {showMissing && (
             <button
               type="button"
-              className="zt-primary"
+              className={intro ? undefined : 'zt-primary'}
               disabled={busy}
               onClick={() => void download(needed, 'missing')}
             >
@@ -321,6 +380,8 @@ function Fonts({ service, dialogs, changed }: Controls & { changed: () => void }
             <button
               type="button"
               disabled={busy}
+              className={intro ? 'zt-primary' : undefined}
+              data-guide="download-fonts"
               title="下载并启用尚未下载的中文字体"
               onClick={() => void download(remaining, 'all')}
             >
@@ -331,7 +392,7 @@ function Fonts({ service, dialogs, changed }: Controls & { changed: () => void }
             <FolderOpen size={15} />
             {action === 'import' ? '正在导入…' : '导入字体'}
           </button>
-          <button type="button" onClick={() => void load('scan')} disabled={busy}>
+          <button type="button" data-guide="scan-fonts" onClick={() => void load('scan')} disabled={busy}>
             <RefreshCw className={scanning ? 'zt-spin' : ''} size={14} />
             {scanning ? '正在检测…' : '重新检测'}
           </button>
@@ -513,6 +574,7 @@ function About({ service }: Pick<Controls, 'service'>) {
         <div>
           <h2>ZUFE Thesis Desktop</h2>
           <p className="zt-muted">浙江财经大学论文写作工具</p>
+          <small lang="en">Copyright © 2026 Xinlei Zhou</small>
         </div>
       </div>
       <TemplateSettings service={service} />
@@ -541,6 +603,7 @@ function About({ service }: Pick<Controls, 'service'>) {
 const panes = [
   ['外观与编辑', Monitor],
   ['论文字体', Type],
+  ['新手教程', BookOpen],
   ['关于', Info],
 ] as const;
 
@@ -548,21 +611,44 @@ export function PreferencesPanel({
   prefs,
   setPrefs,
   initialFonts,
+  intro,
+  learn,
+  completed,
+  current,
+  total,
   close,
   ...controls
 }: Controls &
   AppearanceProps & {
     initialFonts: boolean;
+    intro?: IntroRenderer;
+    learn: (restart?: boolean) => void;
+    completed: number;
+    current: string;
+    total: number;
     close: () => void;
     changed: () => void;
   }) {
   const [page, switchPage] = React.useState(initialFonts ? 1 : 0);
   return (
     <Modal title="设置" onClose={close} wide>
+      {page !== 1 &&
+        intro?.({
+          number: 2,
+          title: '检查论文字体',
+          body: '选择“论文字体”。应用已内置 Times New Roman 和数学字体，还会自动查找这台电脑上的中文字体。',
+          target: '[data-guide="fonts"]',
+        })}
       <div className="zt-split-dialog zt-settings">
         <nav aria-label="设置分类">
           {panes.map(([label, Icon], i) => (
-            <button type="button" aria-current={page === i} key={label} onClick={() => switchPage(i)}>
+            <button
+              type="button"
+              aria-current={page === i}
+              data-guide={i === 1 ? 'fonts' : undefined}
+              key={label}
+              onClick={() => switchPage(i)}
+            >
               <Icon size={16} />
               {label}
             </button>
@@ -574,8 +660,33 @@ export function PreferencesPanel({
         </nav>
         <section key={page} aria-label={panes[page][0]} className="zt-scroll">
           {page === 0 && <Appearance prefs={prefs} setPrefs={setPrefs} />}
-          {page === 1 && <Fonts {...controls} />}
-          {page === 2 && <About service={controls.service} />}
+          {page === 1 && <Fonts {...controls} intro={intro} />}
+          {page === 2 && (
+            <>
+              <Heading icon={BookOpen}>新手教程</Heading>
+              <p>
+                跟随箭头，在独立的练习稿中操作。完成每项操作后，引导将自动继续。选择提示框顶部的课程名称可切换课程。
+              </p>
+              <div className="zt-lesson-task">
+                <strong>
+                  已完成 {completed} / {total} 步
+                </strong>
+                <p>{completed === total ? '已学完全部课程。' : current}</p>
+                <progress max={total} value={completed} aria-label="教程进度" />
+              </div>
+              <div className="zt-actions">
+                <button type="button" className="zt-primary" onClick={() => learn()}>
+                  {completed ? '继续学习' : '开始跟练'}
+                </button>
+                <button type="button" onClick={() => learn(true)}>
+                  <RotateCcw size={14} />
+                  从头学习
+                </button>
+              </div>
+              <small>学习进度保存在这台电脑上。选择“从头学习”将创建新练习稿，并保留现有文件。</small>
+            </>
+          )}
+          {page === 3 && <About service={controls.service} />}
         </section>
       </div>
     </Modal>

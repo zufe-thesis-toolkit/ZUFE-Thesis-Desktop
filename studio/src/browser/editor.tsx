@@ -72,17 +72,18 @@ function setup() {
     },
   });
   for (const dark of [false, true]) {
+    const heading = { foreground: dark ? '569CD6' : '000080', fontStyle: 'bold' };
     monaco.editor.defineTheme(dark ? 'zufe-night' : 'zufe-day', {
       base: dark ? 'vs-dark' : 'vs',
       inherit: true,
       rules: [
-        { token: 'keyword', foreground: dark ? '569CD6' : '000080', fontStyle: 'bold' },
+        { token: 'keyword', ...heading },
         { token: 'annotation', foreground: dark ? '89D185' : '187344' },
         { token: 'tag', foreground: dark ? 'DCDCAA' : '7837AA' },
         { token: 'type', foreground: dark ? '4EC9B0' : '007367' },
         { token: 'string', foreground: dark ? 'CE9178' : '157751' },
         { token: 'number', foreground: dark ? 'B5CEA8' : 'A34F14' },
-        { token: 'strong', fontStyle: 'bold' },
+        { token: 'strong', ...heading },
         { token: 'emphasis', fontStyle: 'italic' },
       ],
       colors: {

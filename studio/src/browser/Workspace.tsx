@@ -43,6 +43,7 @@ import { Outline, Properties } from './Structure';
 import { TableEditor } from './TableEditor';
 import { Resources, References, ResourceSettings } from './Library';
 import { Versions, useVersions } from './Versions';
+import { Course, useCourse, type Intro } from './Course';
 import { PreferencesPanel } from './PreferencesPanel';
 import { safeName, useProject } from './useProject';
 import {
@@ -72,9 +73,9 @@ const views = [
 ] as const;
 const mac = navigator.platform.startsWith('Mac');
 type View = (typeof views)[number][0];
-type Overlay = 'jump' | 'settings' | 'fonts' | 'new' | 'versions' | 'issues';
+type Overlay = 'practice' | 'jump' | 'settings' | 'fonts' | 'new' | 'versions' | 'issues';
 type Recent = { root: string; title: string };
-type Start = 'new' | 'open';
+type Start = 'new' | 'open' | 'practice' | 'resume';
 
 function StatusMark() {
   return (
@@ -123,6 +124,8 @@ function StartPage({
   start,
   recent,
   forget,
+  learn,
+  resume,
   settings,
   settingsOpen,
   busy,
@@ -130,6 +133,8 @@ function StartPage({
   start: (action: Start, path?: string) => void;
   recent: Recent[];
   forget: (path: string) => void;
+  learn: () => void;
+  resume: boolean;
   settings: () => void;
   settingsOpen: boolean;
   busy: boolean;
@@ -171,13 +176,17 @@ function StartPage({
                 <Icon name="folder-opened" />
                 打开论文
               </button>
+              <button onClick={learn}>
+                <Icon name="mortar-board" />
+                新手教程
+              </button>
               <button onClick={settings}>
                 <Icon name="settings-gear" />
                 设置
               </button>
             </div>
             <div className="zt-recent">
-              <h3>最近打开</h3>
+              <h3>{recent.length ? '最近打开' : '第一次使用'}</h3>
               {recent.length ? (
                 recent.map((r) => (
                   <div key={r.root}>
@@ -191,7 +200,13 @@ function StartPage({
                   </div>
                 ))
               ) : (
-                <p>尚未打开过论文</p>
+                <div className="zt-learn-welcome">
+                  <p>无需配置排版环境。检查字体后，即可跟随引导，在练习稿中插入图表、引用文献并导出 PDF。</p>
+                  <button className="zt-primary" onClick={learn}>
+                    {resume ? '继续学习' : '开始第一课'}
+                    <Icon name="arrow-right" />
+                  </button>
+                </div>
               )}
             </div>
           </section>
@@ -310,6 +325,22 @@ export function Workspace(props: WorkspaceProps) {
   const [settingsTarget, editResource] = React.useState<Target>();
   const [pasted, setPasted] = React.useState<string[][]>();
   const [overlay, show] = React.useState<Overlay>();
+  const study = useCourse();
+  const [following, follow] = React.useState(false);
+  const [preparing, prepare] = React.useState(false);
+  const [exported, setExported] = React.useState(false);
+  const learn = (restart = false) => {
+    close();
+    if (!restart && study.root && study.root === root) {
+      follow(true);
+      return;
+    }
+    if (!restart && study.root) void start('resume');
+    else {
+      follow(false);
+      prepare(true);
+    }
+  };
   const [removed, undoDelete] = React.useState<{ chapter: Chapter; index: number; label: string }>();
   const [pending, ask] = React.useState<Start>();
   const [opening, setOpening] = React.useState(false);
@@ -482,6 +513,9 @@ export function Workspace(props: WorkspaceProps) {
   };
   const loaded = (project: Project) => {
     undoDelete(undefined);
+    follow(false);
+    setExported(false);
+    prepare(false);
     requestFold(undefined);
     editResource(undefined);
     setPasted(undefined);
@@ -500,16 +534,19 @@ export function Workspace(props: WorkspaceProps) {
       ask(action);
       return;
     }
-    if (action === 'new') {
-      show('new');
+    if (action === 'new' || action === 'practice') {
+      show(action);
       return;
     }
     setOpening(true);
     try {
-      const root = path || (await dialogs.folder('打开论文文件夹'));
-      if (root) loaded(await service.open(root));
+      const root = action === 'resume' ? study.root : path || (await dialogs.folder('打开论文文件夹'));
+      if (root) {
+        loaded(await service.open(root));
+        if (action === 'resume') follow(true);
+      }
     } catch (err) {
-      report(errorText(err), true);
+      report(action === 'resume' ? '未找到练习稿。可以在设置中从头学习。' + errorText(err) : errorText(err), true);
     } finally {
       setOpening(false);
     }
@@ -627,6 +664,20 @@ export function Workspace(props: WorkspaceProps) {
     setJump(undefined);
     setInsertion({ text, index: editors.focus });
   };
+  const intro = preparing
+    ? (step: Intro) => (
+        <Course
+          intro={step}
+          study={study}
+          close={() => prepare(false)}
+          practice={() => {
+            prepare(false);
+            close();
+            void start('practice');
+          }}
+        />
+      )
+    : undefined;
   const shared = { targets: references, report, readOnly: !chapter || !!chapter.readonly, insert };
 
   return (
@@ -645,6 +696,8 @@ export function Workspace(props: WorkspaceProps) {
         <StartPage
           start={start}
           recent={recent}
+          learn={() => learn()}
+          resume={!!study.root}
           settings={() => show('settings')}
           settingsOpen={overlay === 'settings' || overlay === 'fonts'}
           busy={blocked}
@@ -655,12 +708,24 @@ export function Workspace(props: WorkspaceProps) {
           <header className="zt-bar">
             <div className="zt-actions">
               <Mark size={28} />
-              <IconButton disabled={blocked} onClick={() => void start('new')} label="新建论文">
-                <FilePlus2 size={17} />
-              </IconButton>
-              <IconButton disabled={blocked} onClick={() => void start('open')} label="打开论文">
-                <FolderOpen size={17} />
-              </IconButton>
+              <button
+                className="zt-file-action"
+                disabled={blocked}
+                onClick={() => void start('new')}
+                title={mac ? '新建论文 (⌘N)' : '新建论文 (Ctrl+N)'}
+              >
+                <FilePlus2 size={16} />
+                新建论文
+              </button>
+              <button
+                className="zt-file-action"
+                disabled={blocked}
+                onClick={() => void start('open')}
+                title={mac ? '打开论文 (⌘O)' : '打开论文 (Ctrl+O)'}
+              >
+                <FolderOpen size={16} />
+                打开论文
+              </button>
             </div>
             <button className="zt-command" title="搜索章节" onClick={() => show('jump')}>
               <Icon name="search" />
@@ -685,6 +750,7 @@ export function Workspace(props: WorkspaceProps) {
               <button
                 className="zt-file-action"
                 disabled={blocked}
+                data-guide="save"
                 onClick={submit}
                 title={mac ? '保存论文 (⌘S)' : '保存论文 (Ctrl+S)'}
               >
@@ -694,6 +760,7 @@ export function Workspace(props: WorkspaceProps) {
               <button
                 className="zt-file-action"
                 disabled={blocked}
+                data-guide="history"
                 onClick={() => show('versions')}
                 title={versions.pending || dirty ? '当前改动未被版本化管理' : '查看和保存历史版本'}
               >
@@ -702,7 +769,14 @@ export function Workspace(props: WorkspaceProps) {
                 </span>
                 历史版本
               </button>
-              <button className="zt-file-action zt-primary" disabled={blocked} onClick={() => void exportPdf()}>
+              <button
+                className="zt-file-action zt-primary"
+                disabled={blocked}
+                data-guide="export"
+                onClick={async () => {
+                  if (await exportPdf()) setExported(true);
+                }}
+              >
                 <Download size={16} />
                 导出 PDF
               </button>
@@ -923,6 +997,7 @@ export function Workspace(props: WorkspaceProps) {
               )}
             </div>
           </main>
+
           <footer className="zt-status">
             <StatusMark />
             <button type="button" onClick={() => show('issues')} title="论文检查" aria-label="论文检查">
@@ -1020,12 +1095,49 @@ export function Workspace(props: WorkspaceProps) {
           }}
         />
       )}
-      {overlay === 'new' && (
+      {!overlay &&
+        !pending &&
+        intro?.({
+          number: 1,
+          title: '我们已为你准备好写作环境',
+          body: '论文模板、Typst 排版引擎、PDF 预览和本地版本管理均已内置。无需安装其他软件或配置环境。选择左下角的“设置”，检查论文字体。',
+          target: '.zt-rail [aria-label="设置"]',
+        })}
+      {overlay === 'practice' && <Course key="setup" study={study} close={close} />}
+      {following &&
+        paper &&
+        names &&
+        study.root === root &&
+        !pending &&
+        !['practice', 'new', 'settings', 'fonts'].includes(overlay ?? '') && (
+          <Course
+            key={root}
+            study={study}
+            close={() => follow(false)}
+            context={{
+              paper,
+              active: chapter,
+              dirty,
+              targets: references,
+              panel: visible ? panel : '',
+              text: chapter ? hideHeadingLabels(names.display(chapter.text)) : '',
+              exported,
+            }}
+          />
+        )}
+      {(overlay === 'new' || overlay === 'practice') && (
         <NewProject
+          practice={overlay === 'practice'}
           onClose={close}
           onCreate={async (info, git) => {
             const root = await dialogs.save('新建论文文件夹', safeName(info.title));
-            if (root) loaded(await service.create(root, blank(info), git));
+            if (!root) return;
+            const exercise = overlay === 'practice';
+            loaded(await service.create(root, blank(info), git, exercise));
+            if (exercise) {
+              study.begin(root);
+              follow(true);
+            }
           }}
         />
       )}
@@ -1063,6 +1175,11 @@ export function Workspace(props: WorkspaceProps) {
           close={close}
           changed={refresh}
           initialFonts={overlay === 'fonts'}
+          intro={intro}
+          learn={learn}
+          completed={study.done.size}
+          total={study.total}
+          current={study.step.title}
         />
       )}
       {overlay === 'issues' && <Problems paper={paper} issues={issues} close={close} visit={visit} />}

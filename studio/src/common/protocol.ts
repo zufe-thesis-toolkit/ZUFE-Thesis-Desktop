@@ -141,7 +141,7 @@ export interface Font {
 }
 export interface ThesisService {
   open(root: string): Promise<Project>;
-  create(root: string, files: Files, git: boolean): Promise<Project>; // root is new or empty
+  create(root: string, files: Files, git: boolean, practice?: boolean): Promise<Project>; // root is new or empty
   save(s: Snapshot): Promise<Project>;
   saveInfo(root: string, revision: string, info: Info, draft: Draft | null): Promise<Project>;
   draft(root: string, revision: string, data: Draft | null): Promise<void>;

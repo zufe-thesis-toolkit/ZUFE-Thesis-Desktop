@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { ClipboardPaste, FileUp, Search, Settings, Plus } from 'lucide-react';
+import { ClipboardPaste, FileUp, Search, Settings, Plus, Upload } from 'lucide-react';
 import { deleteBib, mergeBib } from '../common/bibliography';
 import { manuscriptNames } from '../common/names';
 import type { Asset, Paper, Target, ThesisService } from '../common/protocol';
@@ -14,6 +14,11 @@ import { TableEditor } from './TableEditor';
 import { ResourceSettings } from './ResourceSettings';
 import {
   filterResources,
+  libraryBlocks,
+  libraryPictures,
+  libraryTables,
+  ResourceEmpty,
+  ResourceLocation,
   resourceItems,
   startReferenceDrag,
   type ResourcePage,
@@ -33,15 +38,23 @@ type Common = {
   readOnly: boolean;
 };
 
-function Filter({ query, change }: { query: string; change: (q: string) => void }) {
+function Filter({
+  query,
+  change,
+  label = '搜索',
+}: {
+  query: string;
+  change: (q: string) => void;
+  label?: string;
+}) {
   return (
     <label className="zt-filter">
-      <Search size={14} />
+      <Search size={14} aria-hidden="true" />
       <input
         type="search"
         value={query}
-        placeholder="搜索"
-        aria-label="搜索"
+        placeholder={label}
+        aria-label={label}
         onChange={(e) => change(e.currentTarget.value)}
       />
     </label>
@@ -104,7 +117,7 @@ function ResourcePanels({
     change(next);
     reset();
   };
-  const shared = { paper, targets, change: save, filter, displayName, validateName };
+  const shared = { paper, change: save, filter, validateName };
   const items = React.useMemo(() => {
     const all = resourceItems(paper, targets, page);
     if (!all.some((item) => item.title.includes('@'))) return all;
@@ -112,7 +125,22 @@ function ResourcePanels({
     return all.map((item) => ({ ...item, title: names.display(item.title) }));
   }, [paper, targets, page]);
   const rows = React.useMemo(() => filterResources(items, filter), [items, filter]);
+  const library = React.useMemo(() => {
+    switch (page) {
+      case '图片':
+        return { page, entries: libraryPictures(assets, targets, filter) } as const;
+      case '表格':
+        return { page, entries: libraryTables(paper, targets, filter) } as const;
+      case '代码':
+      case '公式':
+        return {
+          page,
+          entries: libraryBlocks(paper, items, page === '代码' ? 'code' : 'equation', filter),
+        } as const;
+    }
+  }, [page, assets, paper, targets, items, filter]);
   const action = page === '图片' ? '导入图片' : '新建' + page;
+  const ActionIcon = page === '图片' ? Upload : Plus;
   const start = () => {
     closeTop(false);
     if (page === '图片') input.current?.click();
@@ -121,35 +149,28 @@ function ResourcePanels({
   const done = () => create(false);
   return (
     <div className="zt-tree-view zt-resources">
-      <div className="zt-resource-bar">
-        <label className="zt-filter">
-          <Search size={14} />
-          <input
-            type="search"
-            placeholder={'搜索' + page}
-            aria-label={'搜索' + page}
-            value={filter}
-            onChange={(event) => search(event.currentTarget.value)}
-          />
-        </label>
-        <button type="button" className="zt-primary zt-add-resource" onClick={start}>
-          <Plus size={15} />
+      <div className="zt-side-title">
+        <h2>{page}管理</h2>
+        <button type="button" className="zt-add-resource" data-guide={'create-' + page} onClick={start}>
+          <ActionIcon size={15} aria-hidden="true" />
           {action}
         </button>
       </div>
-      {page === '公式' ? (
-        <Equations {...shared} items={items} go={go} />
+      <Filter query={filter} change={search} label={'搜索' + page} />
+      {library.page === '公式' ? (
+        <Equations {...shared} entries={library.entries} go={go} />
       ) : (
         <div className="zt-outline-tree">
           <SidebarSection
             id="library"
             title={page + '库'}
+            count={library.entries.length}
             height={height}
             closed={topClosed}
             otherClosed={bottomClosed}
             toggle={() => closeTop(!topClosed)}
           >
-            {page === '图片' && (
+            {library.page === '图片' && (
               <ImageLibrary
                 images={{
                   ...source,
@@ -160,7 +181,7 @@ function ResourcePanels({
                   validateName,
                 }}
                 input={input}
-                targets={targets}
+                entries={library.entries}
                 filter={filter}
                 add={(images) => {
                   add(images);
@@ -169,8 +190,8 @@ function ResourcePanels({
                 report={report}
               />
             )}
-            {page === '表格' && <TableLibrary {...shared} />}
-            {page === '代码' && <CodeLibrary {...shared} items={items} />}
+            {library.page === '表格' && <TableLibrary {...shared} entries={library.entries} />}
+            {library.page === '代码' && <CodeLibrary {...shared} entries={library.entries} />}
           </SidebarSection>
           {!topClosed && !bottomClosed && (
             <SectionDivider
@@ -208,29 +229,27 @@ function ResourcePanels({
                   <button
                     type="button"
                     className="zt-resource-link"
+                    data-guide={'cite-' + page}
                     draggable
                     onDragStart={(event) => startReferenceDrag(event, { key: target.key })}
-                    title={'转到' + location + ' · 拖到编辑区引用' + hint}
+                    title={'「' + title + '」 · 转到' + location + ' · 拖到编辑区引用' + hint}
                     onClick={() => go(chapter.id, line)}
                   >
                     <span className="zt-resource-index">{index}.</span>
                     <span className="zt-resource-body">
                       <span className="zt-resource-name">{title}</span>
-                      <small className="zt-resource-location">
-                        <span className="zt-truncate">{chapterLabel}</span>
-                        <span>第 {line} 行</span>
-                      </small>
+                      <ResourceLocation chapterLabel={chapterLabel} line={line} />
                     </span>
                   </button>
                   {settings && (
-                    <IconButton label={settings} onClick={() => edit(target)}>
+                    <IconButton label={settings} data-guide={'caption-' + page} onClick={() => edit(target)}>
                       <Settings size={15} />
                     </IconButton>
                   )}
                 </div>
               );
             })}
-            {!rows.length && <Empty>{filter.trim() ? '未找到匹配结果' : '正文中暂无' + page}</Empty>}
+            {!rows.length && <ResourceEmpty page={page} filter={filter} manuscript />}
           </SidebarSection>
         </div>
       )}

@@ -7,13 +7,15 @@ import { ImageLibrary } from '../studio/src/browser/ImageLibrary';
 import { formulaSource, BlockEditor } from '../studio/src/browser/BlockEditor';
 import { Equations } from '../studio/src/browser/EquationSettings';
 import { CodeLibrary } from '../studio/src/browser/CodeLibrary';
+import { TableLibrary } from '../studio/src/browser/TableLibrary';
 import {
   filterResources,
   resourceItems,
   libraryTables,
+  libraryPictures,
   libraryBlocks,
   startReferenceDrag,
-  LibraryEntry,
+  ResourceEmpty,
 } from '../studio/src/browser/ResourceItems';
 import {
   blank,
@@ -65,7 +67,7 @@ test('one equation list keeps unused blocks and all placements but excludes inli
     ],
   );
   assert.deepEqual(libraryBlocks(paper, items, 'equation', '@方差'), [list[1]]);
-  const html = renderToStaticMarkup(createElement(Equations, { ...options, items, go: () => {} }));
+  const html = renderToStaticMarkup(createElement(Equations, { ...options, entries: list, go: () => {} }));
   assert.match(html, /公式设置 样本均值/);
   assert.match(html, /预览公式 方差/);
   assert.match(html, /正文尚未使用这条公式/);
@@ -143,20 +145,11 @@ test('tables distinguish a shared definition, its captions and unused tables wit
     filterResources(rows, '样本说明').map((row) => row.title),
     ['表注0', '表注1'],
   );
-  const html = renderToStaticMarkup(
-    createElement(LibraryEntry, {
-      kind: '表格',
-      name: unused.name,
-      reference: unused.key,
-      settings: () => {},
-      preview: () => {},
-      used: false,
-      children: null,
-    }),
-  );
+  const html = renderToStaticMarkup(createElement(TableLibrary, { ...props(paper), entries }));
   assert.match(html, /预览表格 待用表格/);
   assert.match(html, /表格设置 待用表格/);
   assert.match(html, /正文尚未使用这张表格/);
+  assert.match(html, /1 行数据 · 2 列/);
   assert.doesNotMatch(html, /tbl-unused/);
 });
 
@@ -175,10 +168,11 @@ test('code library keeps raw code separate from per-placement captions and the v
   assert.equal(items.length, 2);
   assert.equal(items[0].title, '模型训练过程');
   assert.equal(items[0].target.block?.name, '训练代码');
-  const html = renderToStaticMarkup(createElement(CodeLibrary, { ...options, items }));
+  const entries = libraryBlocks(paper, items, 'code', options.filter);
+  const html = renderToStaticMarkup(createElement(CodeLibrary, { ...options, entries }));
   assert.match(html, /预览代码 训练代码/);
   assert.match(html, /代码设置 预测方法/);
-  assert.match(html, /Python/);
+  assert.match(html, /Python · 1 行/);
   assert.match(html, /正文尚未使用这段代码/);
   assert.doesNotMatch(html, /lst-|模型训练过程/);
 });
@@ -221,7 +215,7 @@ test('the gallery preserves native thumbnails and exposes only names, even with 
           validateName: options.validateName,
         },
         input: createRef<HTMLInputElement>(),
-        targets: options.targets,
+        entries: libraryPictures(assets, options.targets, filter),
         filter,
         add: () => {},
         report: () => {},
@@ -230,10 +224,21 @@ test('the gallery preserves native thumbnails and exposes only names, even with 
   const native = gallery('.typ');
   assert.match(native, /预览图片 流程图/);
   assert.match(native, /图片设置 流程图/);
+  assert.match(native, /Typst/);
   assert.match(native, /draggable="true"/);
   assert.match(native, /src="data:image\/png;base64,QUFB"/);
   assert.doesNotMatch(native, /正文尚未使用|fig-workflow|workflowPng/);
   assert.match(gallery('.png'), /正文尚未使用/);
+  assert.match(gallery('.png'), /PNG/);
+});
+
+test('empty resource lists distinguish an empty search from an unused manuscript section', () => {
+  const message = (filter: string, manuscript = false) =>
+    renderToStaticMarkup(createElement(ResourceEmpty, { page: '代码', filter, manuscript }));
+  assert.match(message('  '), /暂无代码/);
+  assert.match(message('', true), /拖到编辑区/);
+  assert.match(message('检索'), /未找到匹配的代码/);
+  assert.match(message('检索', true), /正文中没有匹配项/);
 });
 
 test('citation rows retain their own usage warning after searching', () => {

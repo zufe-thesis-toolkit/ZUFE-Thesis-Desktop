@@ -117,6 +117,7 @@ export function BlockEditor({ paper, change, validateName, close, kind, block, p
       {noun}名称
       <input
         data-focus
+        data-guide={'name-' + noun}
         required
         aria-invalid={!!problem}
         value={name}
@@ -160,6 +161,7 @@ export function BlockEditor({ paper, change, validateName, close, kind, block, p
           <label className={'zt-field' + (equation ? ' zt-formula-source' : '')}>
             {equation ? 'LaTeX 源码' : '代码内容'}
             <textarea
+              data-guide={'source-' + noun}
               aria-label={equation ? 'LaTeX 源码' : '代码内容'}
               required
               spellCheck={false}
@@ -189,7 +191,7 @@ export function BlockEditor({ paper, change, validateName, close, kind, block, p
           <button type="button" onClick={close}>
             取消
           </button>
-          <button className="zt-primary" type="submit" disabled={disabled}>
+          <button className="zt-primary" type="submit" data-guide={'add-' + noun} disabled={disabled}>
             {block ? '确定' : '添加' + noun}
           </button>
         </footer>

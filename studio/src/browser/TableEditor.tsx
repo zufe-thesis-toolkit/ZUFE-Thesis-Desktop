@@ -129,6 +129,7 @@ export function TableEditor(props: Options) {
               表注
               <input
                 data-focus
+                data-guide="caption-input-表格"
                 value={caption}
                 onChange={(e) => setCaption(e.currentTarget.value)}
                 placeholder="输入表格上方显示的标题"
@@ -146,7 +147,7 @@ export function TableEditor(props: Options) {
             <button type="button" onClick={close}>
               取消
             </button>
-            <button type="submit" className="zt-primary">
+            <button type="submit" className="zt-primary" data-guide="caption-save-表格">
               确定
             </button>
           </footer>
@@ -356,6 +357,7 @@ function GridForm({
               表格名称
               <input
                 data-focus
+                data-guide="name-表格"
                 required
                 aria-invalid={!!problem}
                 placeholder="例如 样本描述统计"
@@ -584,7 +586,7 @@ function GridForm({
           <button type="button" onClick={close}>
             取消
           </button>
-          <button className="zt-primary" type="submit" disabled={!name.trim() || !!problem}>
+          <button className="zt-primary" type="submit" data-guide="add-表格" disabled={!name.trim() || !!problem}>
             {insert ? '插入表格' : table ? '确定' : '添加到表格库'}
           </button>
         </footer>

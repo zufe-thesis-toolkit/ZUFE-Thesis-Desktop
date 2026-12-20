@@ -16,7 +16,7 @@ export const types = {
   equation: ['公式', 'symbol-operator', '#d7ba7d'],
   code: ['代码', 'code', '#9cdcfe'],
   algorithm: ['算法', 'list-ordered', '#c586c0'],
-  bib: ['文献', 'book', '#e69068'],
+  bib: ['文献', 'book', 'var(--zt-citation)'],
 };
 
 export function queryAt(line: string, offset: number) {

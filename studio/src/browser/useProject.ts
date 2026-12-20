@@ -378,6 +378,7 @@ export function useProject(
       else if (output.reviewPath)
         report('已导出论文。含真实信息的评阅表已另存为 ' + output.reviewPath + '，请勿用于盲审。');
       else report('已导出至 ' + destination);
+      return !error;
     } catch (e) {
       report(errorText(e), true);
     } finally {

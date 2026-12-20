@@ -18,6 +18,7 @@
   --zt-indent-guide: #d4d4d4;
   --zt-md: #3277ab;
   --zt-key: #95520f;
+  --zt-citation: #ae296c;
   --zt-danger: #c72e0f;
   --zt-warning: #895503;
   --zt-ok: #157450;
@@ -58,6 +59,7 @@
   --zt-input-border: #3c3c3c;
   --zt-input: #313131;
   --zt-command: #222;
+  --zt-citation: #f59ccc;
   --zt-hover: #2a2d2e;
   --zt-accent: #4daafc;
   --zt-primary: #0078d4;
@@ -194,7 +196,7 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.zt-workspace :is(.zt-scroll, .zt-recent, .zt-split-dialog nav, .zt-modal-body, .zt-diff) {
+.zt-workspace :is(.zt-scroll, .zt-recent, .zt-split-dialog nav, .zt-modal-body) {
   overflow: auto;
   min-height: 0;
   scrollbar-width: thin;
@@ -251,15 +253,11 @@
   font-size: var(--zt-size);
   color: var(--zt-fg);
 }
-.zt-workspace
-  :is(.zt-modal footer, .zt-modal .zt-actions, .zt-start .zt-actions, .zt-library .zt-actions)
-  button:not(.zt-link) {
+.zt-workspace :is(.zt-modal footer, .zt-modal .zt-actions) button:not(.zt-link) {
   min-height: 32px;
   padding-inline: 14px;
 }
-.zt-workspace
-  :is(.zt-modal footer, .zt-modal .zt-actions, .zt-start .zt-actions, .zt-library .zt-actions)
-  button:not(.zt-link, .zt-primary, .zt-delete) {
+.zt-workspace :is(.zt-modal footer, .zt-modal .zt-actions) button:not(.zt-link, .zt-primary, .zt-delete) {
   border: 1px solid var(--zt-line);
   background: var(--zt-bg);
 }
@@ -708,18 +706,6 @@
 .zt-workspace .zt-tools button.zt-icon:hover {
   background: var(--zt-bg);
 }
-.zt-workspace .zt-side button.zt-add {
-  width: 100%;
-  justify-content: flex-start;
-  color: var(--zt-muted);
-  padding-left: 7px;
-}
-.zt-workspace .zt-side button.zt-add:hover {
-  color: var(--zt-accent);
-}
-.zt-workspace .zt-tree + .zt-add {
-  margin-top: 13px;
-}
 .zt-workspace .zt-tabs {
   display: flex;
   justify-content: space-between;
@@ -839,11 +825,6 @@
 .zt-workspace .zt-entry:hover {
   background-color: var(--zt-hover);
   border-radius: 3px;
-}
-.zt-workspace .zt-code-meta {
-  display: grid;
-  grid-template-columns: minmax(120px, 1fr) 2fr;
-  gap: 14px;
 }
 .zt-workspace .zt-code-form .zt-field textarea {
   min-height: 110px;
@@ -1057,21 +1038,6 @@
   border-bottom: 1px solid var(--zt-line);
   height: 37px;
 }
-.zt-workspace .zt-about h2 {
-  font-size: 20px;
-  margin-top: 10px;
-}
-.zt-workspace .zt-about p {
-  margin-bottom: 12px;
-}
-.zt-workspace .zt-about .zt-row {
-  border-bottom: 1px solid var(--zt-line);
-  height: 37px;
-  color: var(--zt-muted);
-}
-.zt-workspace .zt-about .zt-row span {
-  color: var(--zt-fg);
-}
 .zt-workspace .zt-versions {
   grid-template-columns: 200px minmax(0, 1fr);
 }
@@ -1086,16 +1052,6 @@
   flex-direction: column;
   gap: 13px;
   padding: 17px;
-}
-.zt-workspace .zt-diff {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  user-select: text;
-  padding: 8px;
-  margin: 0;
-  background: var(--zt-panel);
-  border-radius: 6px;
-  font-size: var(--zt-small);
 }
 .zt-workspace .zt-plus {
   color: var(--zt-ok);
@@ -1197,11 +1153,11 @@
 .zt-workspace .zt-quick::backdrop {
   background: none;
 }
-.zt-workspace .zt-quick .zt-scroll {
+.zt-workspace .zt-quick > .zt-scroll {
   max-height: 44vh;
   margin-top: 5px;
 }
-.zt-workspace .zt-quick button {
+.zt-workspace .zt-quick > .zt-scroll button {
   width: 100%;
   justify-content: start;
   min-height: 24px;

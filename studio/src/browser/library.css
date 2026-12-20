@@ -1,74 +1,66 @@
-/* Keep the search field and primary action available even when a section is collapsed. */
-.zt-workspace .zt-resource-bar {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 10px;
+/* Keep the pane action available even when both lists are collapsed. */
+.zt-workspace .zt-resources .zt-side-title button.zt-add-resource {
+  color: var(--zt-accent);
+  font-size: var(--zt-small);
+  gap: 4px;
+  min-height: 24px;
+  padding: 1px 5px;
 }
-.zt-workspace .zt-resource-bar .zt-filter {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  min-width: 0;
-  margin: 0;
+.zt-workspace .zt-resources > .zt-filter {
+  flex: none;
+  margin: 0 10px 8px;
   padding: 0;
 }
-.zt-workspace .zt-resource-bar .zt-filter svg {
+.zt-workspace .zt-resources > .zt-filter svg {
   left: 8px;
   pointer-events: none;
 }
-.zt-workspace .zt-resource-bar .zt-filter input[type='search']:not(.monaco-editor *) {
-  min-height: 29px;
-  height: 29px;
-  padding: 3px 4px 3px 26px;
-  font-size: var(--zt-small);
-}
-.zt-workspace .zt-resource-bar button.zt-add-resource:not(.monaco-editor *) {
-  gap: 3px;
-  padding: 2px 8px 2px 5px;
-  min-height: 29px;
-  font-size: var(--zt-small);
-  flex: none;
+.zt-workspace .zt-resources > .zt-filter input[type='search']:not(.monaco-editor *) {
+  min-height: 26px;
+  padding: 2px 5px 2px 27px;
+  font-size: var(--zt-size);
 }
 .zt-workspace .zt-resources .zt-outline-tree {
   font-size: var(--zt-size);
-  line-height: 1.45;
+  line-height: 1.4;
 }
 .zt-workspace .zt-resources .zt-section-scroll {
   padding: 0 0 5px;
 }
-.zt-workspace .zt-resources .zt-empty {
-  padding: 17px 12px;
+.zt-workspace .zt-resources .zt-resource-empty {
+  padding: 6px 10px 6px 28px;
   font-size: var(--zt-small);
+  line-height: 1.6;
+  color: var(--zt-muted);
+  text-wrap: pretty;
+}
+.zt-workspace .zt-equations .zt-resource-empty {
+  padding: 10px 14px;
 }
 .zt-workspace .zt-resources .zt-gallery {
   min-height: 100%;
 }
 .zt-workspace .zt-gallery[data-drag='true'] {
   background: color-mix(in srgb, var(--zt-primary) 12%, transparent);
+  box-shadow: inset 0 0 0 1px var(--zt-accent);
 }
-.zt-workspace .zt-side .zt-resources button:is(.zt-drop, .zt-add) {
-  width: calc(100% - 22px);
-  min-height: 30px;
-  margin: 5px 11px;
-  padding: 3px 6px;
-  gap: 6px;
-  background: var(--zt-bg);
-  justify-content: center;
-  border: 1px solid var(--zt-input-border);
-  color: var(--zt-fg);
+.zt-workspace .zt-resources .zt-gallery button.zt-drop {
+  width: 100%;
+  justify-content: flex-start;
+  color: var(--zt-muted);
+  font-size: var(--zt-small);
+  padding: 6px 10px 6px 28px;
+  border: none;
+  border-radius: 0;
 }
-.zt-workspace .zt-side .zt-resources button:is(.zt-drop, .zt-add):hover:enabled {
-  border-color: var(--zt-accent);
-  background: var(--zt-hover);
+.zt-workspace .zt-resources .zt-gallery button.zt-drop:hover {
+  color: var(--zt-accent);
 }
 .zt-workspace .zt-resources .zt-resource-row {
   display: flex;
   align-items: center;
   min-width: 0;
   padding-right: 7px;
-  border-bottom: 1px solid var(--zt-line);
 }
 .zt-workspace .zt-resources .zt-resource-row:is(:hover, :focus-within) {
   background: var(--zt-hover);
@@ -81,10 +73,12 @@
   flex: 1;
   align-items: center;
   justify-content: flex-start;
-  gap: 9px;
+  gap: 8px;
   min-width: 0;
-  padding: 8px 6px 8px 12px;
-  line-height: 1.45;
+  padding: 5px 5px 5px 13px;
+  line-height: 1.4;
+  border: none;
+  border-radius: 0;
   text-align: left;
   overflow: hidden;
   background: transparent;
@@ -94,17 +88,31 @@
   width: 23px;
   height: 23px;
   min-height: 23px;
-  color: var(--zt-muted);
+  color: var(--zt-inactive);
 }
-.zt-workspace .zt-resources .zt-resource-row > button.zt-icon:hover {
+.zt-workspace .zt-resources .zt-resource-row > button.zt-icon:is(:hover, :focus-visible) {
   background: var(--zt-selected);
   color: var(--zt-active);
 }
-.zt-workspace .zt-resources .zt-resource-row > button[draggable='true'],
+/* The settings button only occupies the title line. Let the whole next line
+   show the section label and line number, even in a narrow sidebar. */
+.zt-workspace .zt-resources [data-section='manuscript'] .zt-resource-row {
+  position: relative;
+}
+.zt-workspace .zt-resources [data-section='manuscript'] .zt-resource-row > button.zt-icon {
+  position: absolute;
+  right: 7px;
+  top: 3px;
+}
+.zt-workspace .zt-resource-row:has(> .zt-icon) .zt-resource-name:has(+ .zt-resource-location),
+.zt-workspace .zt-equation-title {
+  margin-right: 23px;
+}
+.zt-workspace .zt-resources button[draggable='true'],
 .zt-workspace .zt-citations .zt-entry button.zt-citation {
   cursor: grab;
 }
-.zt-workspace .zt-resources .zt-resource-row > button[draggable='true']:active,
+.zt-workspace .zt-resources button[draggable='true']:active,
 .zt-workspace .zt-citations .zt-entry button.zt-citation:active {
   cursor: grabbing;
 }
@@ -112,29 +120,31 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 34px;
-  border-radius: 3px;
+  width: 36px;
+  height: 28px;
   overflow: hidden;
   color: var(--zt-muted);
-  background: var(--zt-bg);
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
 }
 .zt-workspace .zt-code-link .zt-library-thumb {
   color: var(--zt-md);
 }
+.zt-workspace .zt-table-link .zt-library-thumb {
+  padding: 3px 4px;
+}
 .zt-workspace .zt-library-thumb .zt-thumb {
   width: 100%;
   height: 100%;
-  border: none;
+  border: 1px solid var(--zt-line);
+  border-radius: 2px;
   object-fit: contain;
 }
 .zt-workspace .zt-resource-index {
   color: var(--zt-muted);
   font-variant-numeric: tabular-nums;
   flex: none;
-  min-width: 13px;
+  min-width: 16px;
   text-align: right;
   align-self: flex-start;
 }
@@ -143,25 +153,25 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 1px;
 }
 .zt-workspace .zt-resource-name {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
   font-weight: 500;
-  color: var(--zt-active);
-  white-space: normal;
-  overflow-wrap: anywhere;
+  color: var(--zt-fg);
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
+}
+.zt-workspace .zt-resource-row:is(:hover, :focus-within) .zt-resource-name {
+  color: var(--zt-active);
 }
 .zt-workspace .zt-resource-location {
   display: flex;
-  gap: 2px 9px;
+  min-width: 0;
+  flex: 1;
+  gap: 8px;
   align-items: baseline;
   font-variant-numeric: tabular-nums;
-}
-.zt-workspace .zt-resource-location {
   justify-content: space-between;
 }
 .zt-workspace .zt-resource-location > span:last-child {
@@ -258,35 +268,46 @@
   border-top: 1px solid var(--zt-line);
 }
 .zt-workspace .zt-eq-item {
-  padding-block: 2px;
+  padding-block: 4px;
   border-bottom: 1px solid var(--zt-line);
 }
-.zt-workspace .zt-eq-item:hover {
+.zt-workspace .zt-eq-item:is(:hover, :focus-within) {
   background: var(--zt-hover);
 }
-.zt-workspace .zt-equations .zt-resource-row {
-  border-bottom: none;
+.zt-workspace .zt-equation-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
 }
 .zt-workspace .zt-resources .zt-equations button.zt-resource-link {
-  padding-block: 6px 3px;
+  padding-block: 4px 2px;
+}
+.zt-workspace .zt-equations .zt-equation-preview {
+  color: var(--zt-active);
+  padding-block: 3px;
+  padding-right: 12px;
+  max-height: 7em;
+  scrollbar-width: none;
+}
+.zt-workspace .zt-equations .zt-equation-preview:not(:hover) {
+  mask-image: linear-gradient(90deg, black calc(100% - 12px), transparent);
 }
 .zt-workspace .zt-eq-item button.zt-equation-location {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   width: 100%;
   text-align: left;
-  padding: 2px 12px;
+  padding: 2px 12px 2px 13px;
+  border: none;
+  border-radius: 0;
   min-height: 24px;
   color: var(--zt-muted);
   font-size: var(--zt-small);
   font-variant-numeric: tabular-nums;
 }
-.zt-workspace .zt-eq-item button.zt-equation-location:hover {
+.zt-workspace .zt-eq-item button.zt-equation-location:is(:hover, :focus-visible) .zt-resource-location {
   color: var(--zt-accent);
-}
-.zt-workspace .zt-eq-item button.zt-equation-location > span:last-child {
-  flex: none;
 }
 .zt-workspace .zt-block-meta {
   display: grid;

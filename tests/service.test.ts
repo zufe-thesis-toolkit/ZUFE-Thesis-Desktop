@@ -520,3 +520,14 @@ test('an older draft cannot replace or remove an unrelated file at the table cat
   await assert.rejects(service.save({ ...project, files: { ...source(), [path]: '{}' } }), /同名文件/);
   assert.equal(await readFile(join(root, path), 'utf8'), '{"keep":true}');
 });
+
+test('only a separate tutorial project gets a ready-to-use example image', async (t) => {
+  const { service, project, work } = await fixture(t);
+  const root = join(work, '练习论文');
+  const tutorial = await service.create(root, source(), false, true);
+  assert.deepEqual(project.assets, []);
+  assert.equal(tutorial.assets[0].name, '入口示意图');
+  assert.match(await readFile(join(root, tutorial.assets[0].path), 'utf8'), /<svg /);
+  await assert.rejects(service.create(project.root, source(), false, true), /空文件夹/);
+  assert.deepEqual((await service.open(project.root)).assets, []);
+});

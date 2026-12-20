@@ -2,18 +2,16 @@ import * as React from 'react';
 import { Code2 } from 'lucide-react';
 import type { ThesisBlock } from '../common/protocol';
 import { BlockEditor, languageLabel } from './BlockEditor';
-import { LibraryEntry, libraryBlocks, type LibraryProps, type ResourceItem } from './ResourceItems';
-import { Empty } from './ui';
+import { LibraryEntry, ResourceEmpty, type libraryBlocks, type LibraryProps } from './ResourceItems';
 
 export function CodeLibrary({
   paper,
   filter,
-  items,
+  entries,
   change,
   validateName,
-}: LibraryProps & { items: ResourceItem[] }) {
+}: LibraryProps & { entries: ReturnType<typeof libraryBlocks> }) {
   const [dialog, show] = React.useState<{ block: ThesisBlock; preview: boolean }>();
-  const entries = libraryBlocks(paper, items, 'code', filter);
   return (
     <>
       {entries.map(({ block, placements }) => (
@@ -22,7 +20,7 @@ export function CodeLibrary({
           kind="代码"
           name={block.name}
           reference={block.key}
-          detail={languageLabel(block.language)}
+          detail={languageLabel(block.language) + ' · ' + block.source.trimEnd().split('\n').length + ' 行'}
           used={placements.length > 0}
           preview={() => show({ block, preview: true })}
           settings={() => show({ block, preview: false })}
@@ -30,7 +28,7 @@ export function CodeLibrary({
           <Code2 size={18} />
         </LibraryEntry>
       ))}
-      {!entries.length && <Empty>{filter ? '未找到匹配代码' : '暂无代码'}</Empty>}
+      {!entries.length && <ResourceEmpty page="代码" filter={filter} />}
       {dialog && (
         <BlockEditor
           paper={paper}

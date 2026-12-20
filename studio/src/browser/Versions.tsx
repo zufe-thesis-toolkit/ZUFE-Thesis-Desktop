@@ -409,6 +409,7 @@ export function Versions({
                 <div className="zt-enable-history">
                   <span>开启后可保留多个版本，随时恢复副本。</span>
                   <button
+                    data-guide="enable-git"
                     type="button"
                     className="zt-primary"
                     disabled={busy}

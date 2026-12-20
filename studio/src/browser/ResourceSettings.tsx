@@ -80,6 +80,7 @@ function CaptionEditor({ paper, target, change, close, images }: Props) {
             {isCode ? '代码题注' : '图注'}
             <input
               data-focus
+              data-guide={isCode ? 'caption-input-代码' : 'caption-input-图片'}
               value={value}
               onFocus={(event) => event.currentTarget.select()}
               onChange={(event) => {
@@ -100,7 +101,12 @@ function CaptionEditor({ paper, target, change, close, images }: Props) {
           <button type="button" onClick={close}>
             取消
           </button>
-          <button type="submit" className="zt-primary" disabled={!value.trim()}>
+          <button
+            type="submit"
+            className="zt-primary"
+            data-guide={isCode ? 'caption-save-代码' : 'caption-save-图片'}
+            disabled={!value.trim()}
+          >
             确定
           </button>
         </footer>

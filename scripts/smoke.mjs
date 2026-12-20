@@ -287,6 +287,7 @@ async function checkHistoryAndResources(page) {
   const item = page.locator('[data-section=manuscript] .zt-resource-link').filter({ hasText: '课堂示例' });
   await item.waitFor();
   await source.filter({ hasText: '{@课堂示例}' }).waitFor();
+  await source.locator('.zt-caption-hint').filter({ hasText: '代码题注：' }).waitFor();
   assert.doesNotMatch(await source.innerText(), /lst-|\$literal\$/);
   await button(page, '保存').click();
   await status.getByText('已保存', { exact: true }).waitFor();
@@ -508,6 +509,82 @@ async function checkPdf(page, available) {
   console.log('PASS 渲染预览、导出 PDF、从封面跟随正文再次编辑');
 }
 
+async function checkWalkthrough(app, page) {
+  const practice = join(work, '练习论文');
+  await app.evaluate(({ dialog }, filePath) => {
+    dialog.showSaveDialog = async () => ({ canceled: false, filePath });
+  }, practice);
+  const settings = page.getByRole('dialog', { name: '设置', exact: true });
+  const openSettings = () => button(page.getByRole('navigation', { name: '论文工具' }), '设置').click();
+  const guide = page.getByRole('region', { name: '跟练引导' });
+  const step = (name) => guide.getByRole('heading', { name, exact: true }).waitFor();
+  await openSettings();
+  await button(settings, '关于').click();
+  await settings.getByText('Copyright © 2026 Xinlei Zhou').waitFor();
+  await button(settings, '新手教程').click();
+  await button(settings, '从头学习').click();
+  await step('我们已为你准备好写作环境');
+  await openSettings();
+  await step('检查论文字体');
+  await button(settings, '论文字体').click();
+  await guide.getByRole('button', { name: /新建练习论文|先练习|现有字体练习/ }).click();
+  await step('给练习论文起名');
+  const projectForm = page.getByRole('dialog', { name: '新建练习论文' });
+  await projectForm.getByLabel('论文题目').fill('一次自由练习');
+  await step('单独存放这篇练习稿');
+  await button(projectForm, '选择保存位置').click();
+  await step('在引言里写一句话');
+  await guide.locator('.zt-guide-ring').waitFor();
+  const lines = page.locator('.monaco-editor .view-lines');
+  await lines.click({ position: { x: 10, y: 10 } });
+  await page.keyboard.insertText('这是我写的第一句话。');
+  await step('保存刚写的内容');
+  await button(page, '保存').click();
+  await step('找到论文属性');
+  await button(guide, '暂停引导').click();
+  await guide.waitFor({ state: 'hidden' });
+  await openSettings();
+  await button(settings, '新手教程').click();
+  await button(settings, '继续学习').click();
+  await step('找到论文属性');
+  await button(guide, '课程目录').click();
+  await guide.getByText('放入图片，写图注，引用图号', { exact: false }).click();
+  await button(page, '图片').click();
+  await step('把图片放进正文');
+  await lines.click({ position: { x: 10, y: 10 } });
+  const end = process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End';
+  await page.keyboard.press(end);
+  await page.keyboard.insertText('\n\n{@入口示意图}');
+  await step('打开这一处的图注设置');
+  await page.locator('[data-guide="caption-图片"]').click();
+  await step('写一条图注');
+  await page.locator('[data-guide="caption-input-图片"]').fill('真实操作');
+  await step('确认图注');
+  await page.locator('[data-guide="caption-save-图片"]').click();
+  await step('在句子里引用图片编号');
+  await button(guide, '暂停引导').click();
+  await button(page, '文献').click();
+  await button(page, '粘贴').click();
+  await page.getByLabel('BibTeX 文献', { exact: true }).fill('@misc{gateA,title={Sample},year={2025}}');
+  await button(page.getByRole('dialog'), '导入').click();
+  await lines.click({ position: { x: 10, y: 10 } });
+  await page.keyboard.press(end);
+  await page.keyboard.insertText('\n\n## 样本\n\n**重点** 参见 @gateA。');
+  const token = lines.locator('.zt-citation-token').filter({ hasText: '@gateA' });
+  const color = (el) => el.evaluate((node) => getComputedStyle(node).color);
+  const dark = (await page.locator('.zt-workspace').getAttribute('data-dark')) === 'true';
+  assert.equal(await color(token), dark ? 'rgb(245, 156, 204)' : 'rgb(174, 41, 108)');
+  assert.equal(
+    await color(lines.locator('span').filter({ hasText: '**重点**' }).last()),
+    await color(lines.locator('span').filter({ hasText: '##' }).last()),
+  );
+  await button(page, '保存').click();
+  await page.locator('.zt-status').getByText('已保存', { exact: true }).waitFor();
+  assert.match(await readFile(join(practice, 'article/introduction.typ'), 'utf8'), /真实操作/);
+  assert.doesNotMatch(await readFile(intro, 'utf8'), /真实操作/);
+  console.log('PASS 实际输入自动跟练、暂停继续、图片题注设置、独立练习稿与引用配色');
+}
+
 let app, page;
 try {
   await mkdir(profile);
@@ -548,6 +625,7 @@ try {
   });
   const available = await checkFonts(page);
   await edit(page);
+  for (const label of ['新建论文', '打开论文']) await button(page, label).locator('svg').waitFor();
   await checkPdf(page, available);
   await checkChapters(page);
   await checkHistoryAndResources(page);
@@ -598,6 +676,7 @@ try {
   const blocks = JSON.parse(await readFile(join(project, 'assets', 'zufe-blocks.json'), 'utf8')).blocks;
   assert.ok(blocks.some((b) => b.source === 'a^2+b^2'));
   console.log('PASS 章节改名保留引用，快速保存也会收录独立公式');
+  await checkWalkthrough(app, page);
   const labels = await app.evaluate(
     ({ Menu }) => Menu.getApplicationMenu()?.items.map((item) => item.label) ?? [],
   );

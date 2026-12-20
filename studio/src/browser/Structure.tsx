@@ -733,6 +733,7 @@ export function Properties({ info, update }: { info: Info; update: (patch: Info)
       {label}
       <input
         type={type}
+        data-guide={key}
         value={String(info[key] ?? '')}
         placeholder={placeholder}
         onChange={(e) => update({ [key]: e.currentTarget.value })}

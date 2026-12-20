@@ -1,0 +1,214 @@
+.zt-workspace .zt-learn-welcome p {
+  max-width: 28em;
+  color: var(--zt-muted);
+  line-height: 1.8;
+  margin-bottom: 12px;
+}
+.zt-workspace .zt-lesson-task {
+  border-left: 2px solid var(--zt-accent);
+  padding: 4px 14px;
+  margin: 20px 0;
+}
+.zt-workspace .zt-lesson-task progress {
+  margin-top: 8px;
+  width: min(100%, 260px);
+  height: 5px;
+  accent-color: var(--zt-accent);
+}
+.zt-workspace .zt-guide {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  pointer-events: none;
+  text-align: left;
+  color: var(--zt-fg);
+  font: inherit;
+  font-weight: 400;
+  --coach-blue: var(--zt-accent);
+}
+.zt-guide-ring {
+  position: absolute;
+  border-radius: 5px;
+  outline: 2px solid var(--coach-blue);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--coach-blue) 13%, transparent);
+}
+.zt-guide-card {
+  visibility: hidden;
+  position: absolute;
+  width: min(310px, 40vw);
+  pointer-events: auto;
+  display: flex;
+  background: var(--zt-panel);
+  border-radius: 7px;
+  border: 1px solid var(--zt-input-border);
+  box-shadow:
+    0 8px 26px #0003,
+    0 2px 5px #0002;
+}
+.zt-guide-card::before {
+  content: '';
+  position: absolute;
+  height: 13px;
+  width: 13px;
+  background: var(--zt-panel);
+  border: solid var(--zt-input-border);
+  border-width: 1px 0 0 1px;
+}
+.zt-guide-card[data-side='']::before {
+  display: none;
+}
+.zt-guide-card[data-side='left']::before {
+  top: var(--arrow);
+  left: 0;
+  transform: translate(-55%, -50%) rotate(-45deg);
+}
+.zt-guide-card[data-side='right']::before {
+  top: var(--arrow);
+  right: 0;
+  transform: translate(55%, -50%) rotate(135deg);
+}
+.zt-guide-card[data-side='top']::before {
+  left: var(--arrow);
+  top: 0;
+  transform: translate(-50%, -55%) rotate(45deg);
+}
+.zt-guide-card[data-side='bottom']::before {
+  left: var(--arrow);
+  bottom: 0;
+  transform: translate(-50%, 55%) rotate(225deg);
+}
+.zt-guide-content {
+  padding: 10px 14px 12px;
+  width: 100%;
+  min-width: 0;
+  line-height: 1.6;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.zt-guide-head,
+.zt-guide-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--zt-muted);
+  font-size: var(--zt-small);
+}
+.zt-guide-head {
+  margin: 0 -6px 9px 0;
+}
+.zt-guide-head > svg {
+  color: var(--coach-blue);
+}
+.zt-workspace .zt-guide-head button[aria-label='课程目录'] {
+  font-size: inherit;
+  min-width: 0;
+  padding: 2px 3px;
+}
+.zt-workspace .zt-guide h3 {
+  font-size: calc(var(--zt-size) + 2px);
+  margin: 3px 0 5px;
+  color: var(--zt-active);
+}
+.zt-workspace .zt-guide p {
+  line-height: 1.7;
+  user-select: text;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.zt-guide p code {
+  color: var(--zt-key);
+}
+.zt-guide-example {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  background: var(--zt-bg);
+  margin-top: 10px;
+  border: 1px solid var(--zt-line);
+  border-radius: 4px;
+  padding: 5px 8px;
+}
+.zt-workspace .zt-guide-example pre {
+  margin: 0;
+  max-height: 5.2em;
+  color: var(--zt-active);
+  user-select: text;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--zt-small);
+  tab-size: 6;
+  flex: 1 0 auto;
+  max-width: 100%;
+}
+.zt-workspace .zt-guide-example button.zt-link {
+  font-size: var(--zt-small);
+  padding: 2px 0;
+  margin-left: auto;
+}
+.zt-workspace .zt-guide nav button {
+  width: 100%;
+  padding: 4px 6px;
+  justify-content: start;
+}
+.zt-workspace .zt-guide nav button[aria-current='true'] {
+  color: var(--zt-active);
+  background: var(--zt-selected);
+}
+.zt-guide-actions {
+  margin: 10px -4px -5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--zt-line);
+}
+.zt-workspace .zt-guide-actions button {
+  padding: 2px 4px;
+  font-size: inherit;
+}
+.zt-workspace .zt-guide button.zt-primary {
+  margin-top: 12px;
+}
+.zt-workspace .zt-side :has(> [data-coach]),
+.zt-workspace .zt-side [data-coach] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.zt-guide[data-dragging] .zt-guide-card {
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+.zt-guide-drop {
+  position: absolute;
+  outline: 1px dashed var(--coach-blue);
+  background: color-mix(in srgb, var(--coach-blue) 8%, transparent);
+  border-radius: 3px;
+}
+.zt-guide-content nav button {
+  white-space: normal;
+  text-align: left;
+}
+.zt-workspace .zt-tab:has([data-coach]) .codicon-close {
+  opacity: 1;
+  visibility: visible;
+}
+
+.zt-guide-head small {
+  white-space: nowrap;
+}
+.zt-guide-head button.zt-icon {
+  flex: none;
+}
+.zt-workspace .zt-guide .zt-guide-head button[aria-label='课程目录'] {
+  overflow: hidden;
+}
+
+.zt-workspace .zt-guide button.zt-later {
+  display: flex;
+  margin-top: 8px;
+  padding: 2px 0;
+}
+.zt-workspace .zt-recent > .zt-learn-welcome {
+  display: block;
+}

@@ -155,6 +155,9 @@
 .zt-workspace .monaco-editor .zt-ref-token {
   color: var(--zt-key) !important;
 }
+.zt-workspace .monaco-editor .zt-citation-token {
+  color: var(--zt-citation) !important;
+}
 .zt-workspace .monaco-editor .zt-block-token {
   color: var(--zt-ok) !important;
 }

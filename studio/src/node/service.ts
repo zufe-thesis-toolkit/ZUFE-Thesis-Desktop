@@ -15,6 +15,7 @@ import type {
   ThesisService,
   Version,
 } from '../common/protocol';
+import { entrance, practiceImage } from '../common/practice';
 import { Compiler } from './compiler';
 import { blank, writeInfo } from '../common/document';
 import {
@@ -133,10 +134,11 @@ export class Service implements ThesisService {
     return this.serial(root, async () => this.project(root, await scan(root)));
   }
 
-  async create(path: string, files: Files, git: boolean): Promise<Project> {
+  async create(path: string, files: Files, git: boolean, practice = false): Promise<Project> {
     const root = absolute(path);
     return this.serial(root, async () => {
       const entries = compose(await this.templates.entries(), { files, assets: [] });
+      if (practice) entries.set('assets/' + practiceImage + '.svg', Buffer.from(entrance));
       await newFolder(root, entries);
       if (git) await new LocalHistory(this.options.git, root).enable();
       return this.project(root, entries);

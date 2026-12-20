@@ -155,6 +155,7 @@ export function Modal({
       ref={ref}
       className={'zt-modal' + (wide ? ' zt-wide' : '')}
       aria-labelledby={titleId}
+      data-title={title}
       onCancel={(e) => {
         e.preventDefault();
         if (!busy) onClose();
@@ -209,19 +210,25 @@ export function Confirm({
 }
 
 export function NewProject({
+  practice = false,
   onCreate,
   onClose,
 }: {
+  practice?: boolean;
   onCreate: (info: Info, git: boolean) => Promise<void>;
   onClose: () => void;
 }) {
-  const [info, update] = React.useState<Info>({ title: '', degree: 'bachelor', 'report-style': 0 });
+  const [info, update] = React.useState<Info>({
+    title: '',
+    degree: 'bachelor',
+    'report-style': 0,
+  });
   const [git, enable] = React.useState(true);
   const [busy, setBusy] = React.useState(false);
   const [error, report] = React.useState('');
   const title = String(info.title).trim();
   return (
-    <Modal title="新建论文" onClose={onClose} busy={busy}>
+    <Modal title={practice ? '新建练习论文' : '新建论文'} onClose={onClose} busy={busy}>
       <form
         onSubmit={async (e) => {
           e.preventDefault();
@@ -248,6 +255,7 @@ export function NewProject({
               onChange={(e) => update({ ...info, title: e.currentTarget.value })}
             />
           </label>
+          {practice && <small>请选择一个新文件夹。练习稿包含一张供你练习使用的入口示意图。</small>}
           <Degree info={info} onChange={(patch) => update({ ...info, ...patch })} />
           <label className="zt-check">
             <input type="checkbox" checked={git} onChange={(e) => enable(e.currentTarget.checked)} />
