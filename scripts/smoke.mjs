@@ -613,14 +613,23 @@ async function checkWalkthrough(app, page) {
   await button(page.getByRole('dialog'), '导入').click();
   await focusManuscriptEnd(page);
   await page.keyboard.insertText('\n\n## 样本\n\n**重点** 参见 @gateA。');
-  const token = lines.locator('.zt-citation-token').filter({ hasText: '@gateA' });
-  const color = (el) => el.evaluate((node) => getComputedStyle(node).color);
-  const dark = (await page.locator('.zt-workspace').getAttribute('data-dark')) === 'true';
-  assert.equal(await color(token), dark ? 'rgb(245, 156, 204)' : 'rgb(174, 41, 108)');
-  assert.equal(
-    await color(lines.locator('span').filter({ hasText: '**重点**' }).last()),
-    await color(lines.locator('span').filter({ hasText: '##' }).last()),
-  );
+  // Monaco paints decorations before tokenization finishes and replaces the
+  // spans. Check all three final colors in the same animation frame.
+  await page.waitForFunction(() => {
+    const dark = document.querySelector('.zt-workspace').dataset.dark === 'true';
+    const blue = dark ? 'rgb(86, 156, 214)' : 'rgb(0, 0, 128)';
+    const pink = dark ? 'rgb(245, 156, 204)' : 'rgb(174, 41, 108)';
+    const tokens = Array.from(document.querySelectorAll('.monaco-editor .view-lines span'));
+    const matches = (text, color, selector = 'span') =>
+      tokens.some(
+        (node) =>
+          !node.childElementCount &&
+          node.matches(selector) &&
+          node.textContent.includes(text) &&
+          getComputedStyle(node).color === color,
+      );
+    return matches('##', blue) && matches('**重点**', blue) && matches('@gateA', pink, '.zt-citation-token');
+  });
   await button(page, '保存').click();
   await page.locator('.zt-status').getByText('已保存', { exact: true }).waitFor();
   assert.match(await readFile(join(practice, 'article/introduction.typ'), 'utf8'), /真实操作/);
