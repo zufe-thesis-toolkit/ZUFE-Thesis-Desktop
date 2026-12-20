@@ -59,3 +59,95 @@
 .zt-workspace .zt-refs .katex {
   font-size: 1.14em;
 }
+.zt-workspace .zt-refs-empty {
+  color: var(--zt-muted);
+  font-size: 13px;
+  line-height: 1.55;
+  padding: 8px 10px;
+}
+.zt-workspace .zt-reference-popup {
+  position: fixed;
+  z-index: 65;
+  max-width: min(520px, 65vw);
+  max-height: min(440px, 48vh);
+  padding: 10px 13px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--zt-input-border);
+  border-radius: 5px;
+  box-shadow: 0 6px 20px #0003;
+  color: var(--zt-fg);
+  background: var(--zt-surface);
+  font-size: 13px;
+  line-height: 1.5;
+  pointer-events: none;
+}
+.zt-workspace .zt-reference-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--zt-muted);
+  font-size: 12px;
+}
+.zt-workspace .zt-reference-heading > i {
+  color: var(--zt-accent);
+}
+.zt-workspace .zt-reference-heading > code {
+  margin-left: 6px;
+  min-width: 0;
+  font:
+    12px Menlo,
+    Consolas,
+    monospace;
+  color: var(--zt-active);
+}
+.zt-workspace .zt-reference-title {
+  margin-top: 5px;
+  font-weight: 500;
+  color: var(--zt-active);
+}
+.zt-workspace .zt-reference-chapter,
+.zt-workspace .zt-reference-count {
+  display: block;
+  margin-top: 7px;
+  color: var(--zt-muted);
+  font-size: 12px;
+}
+.zt-workspace .zt-reference-equation {
+  padding: 9px 6px 2px;
+  font-size: 17px;
+}
+.zt-workspace .zt-reference-equation .katex-display {
+  margin: 0;
+}
+.zt-workspace .zt-reference-image {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  color: var(--zt-muted);
+}
+.zt-workspace .zt-reference-image img.zt-thumb {
+  width: min(330px, 45vw);
+  height: min(190px, 27vh);
+  object-fit: contain;
+  border-radius: 2px;
+}
+.zt-workspace .zt-reference-table {
+  margin-top: 8px;
+  max-height: min(290px, 29vh);
+  max-width: min(485px, 58vw);
+  overflow: hidden;
+}
+.zt-workspace .zt-reference-table table {
+  width: 100%;
+  font-size: 12px;
+}
+.zt-workspace .zt-reference-table .zt-table-preview :is(th, td) {
+  min-width: 3.5em;
+  padding: 4px 7px;
+  border-bottom: 1px solid var(--zt-line);
+}
+.zt-workspace .zt-reference-table .zt-table-preview :is(th, td) + :is(th, td) {
+  border-left: 1px solid var(--zt-line);
+}

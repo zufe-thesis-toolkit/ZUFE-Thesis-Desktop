@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { visibleChapters } from '../common/document';
-import { headingList } from './Structure';
+import { chapterLabel, sections } from '../common/numbering';
 import type { Paper, Chapter } from '../common/protocol';
 import { IconButton } from './ui';
 import { bibFile, type Editors } from './groups';
@@ -16,7 +16,9 @@ type Navigation = {
   dirty: Map<string, 'added' | 'dirty'>;
 };
 function label(paper: Paper, id: string) {
-  return id === bibFile ? 'references.bib' : (paper.chapters.find((c) => c.id === id)?.title ?? '未命名章节');
+  if (id === bibFile) return 'references.bib';
+  const chapter = paper.chapters.find((c) => c.id === id);
+  return chapter ? chapterLabel(paper, chapter) : '未命名章节';
 }
 function FileIcon({ id }: { id: string }) {
   return <Icon name={id === bibFile ? 'book' : 'markdown'} />;
@@ -108,27 +110,26 @@ export function TabBar({
     </div>
   );
 }
-function sections(chapter: Chapter) {
-  return [{ line: 1, depth: 1, title: chapter.title }, ...headingList(chapter.text)];
-}
 export function Breadcrumbs({
+  paper,
   chapter,
   line,
   visit,
 }: {
+  paper: Paper;
   chapter: Chapter;
   line: number;
   visit: (line: number, title: string) => void;
 }) {
   const crumbs = React.useMemo(() => {
     const path: ReturnType<typeof sections> = [];
-    for (const item of sections(chapter)) {
+    for (const item of sections(paper, chapter)) {
       if (item.line > line) break;
       while (path.length && path[path.length - 1].depth >= item.depth) path.pop();
       path.push(item);
     }
     return path;
-  }, [chapter, line]);
+  }, [paper, chapter, line]);
   return (
     <nav aria-label="当前位置" className="zt-crumbs">
       {chapter.detached && (
@@ -137,12 +138,12 @@ export function Breadcrumbs({
           未进入文章
         </span>
       )}
-      {crumbs.map(({ line, title, depth }, i) => (
+      {crumbs.map(({ line, title, label, depth }, i) => (
         <React.Fragment key={depth}>
           {i > 0 && <Icon name="chevron-right" />}
-          <button title={title} onClick={() => visit(line, title)}>
+          <button title={label} onClick={() => visit(line, title)}>
             <Icon name={i ? 'symbol-key' : 'markdown'} />
-            <span className="zt-truncate">{title}</span>
+            <span className="zt-truncate">{label}</span>
           </button>
         </React.Fragment>
       ))}
@@ -164,8 +165,8 @@ export function JumpTo({
   const matches = React.useMemo(
     () =>
       [...visibleChapters(paper), ...paper.chapters.filter((c) => c.detached)]
-        .flatMap((c) => sections(c).map((s) => ({ ...s, id: c.id, chapter: c.title })))
-        .filter((s) => s.title.toLowerCase().includes(query.trim().toLowerCase())),
+        .flatMap((c) => sections(paper, c).map((s) => ({ ...s, id: c.id, chapter: chapterLabel(paper, c) })))
+        .filter((s) => s.label.toLowerCase().includes(query.trim().toLowerCase())),
     [paper, query],
   );
   React.useEffect(() => {
@@ -226,7 +227,7 @@ export function JumpTo({
         {matches.map((s, i) => (
           <button key={i} role="option" aria-selected={i === active} onClick={() => select(s)}>
             <Icon name={s.depth === 1 ? 'markdown' : 'symbol-key'} />
-            <span className="zt-truncate">{s.title}</span>
+            <span className="zt-truncate">{s.label}</span>
             {s.depth > 1 && <small className="zt-truncate">{s.chapter}</small>}
           </button>
         ))}

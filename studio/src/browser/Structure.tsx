@@ -1,6 +1,7 @@
 import * as React from 'react';
 import '../../src/browser/outline.css';
 import { SectionDivider, SidebarSection } from './SidebarSection';
+import { chapterLabel, chapterNumber, chapterName, numberedHeadings, type Heading } from '../common/numbering';
 import { newChapter, visibleChapters } from '../common/document';
 import type { Chapter, Info, Issue, Paper, Target } from '../common/protocol';
 import { Confirm, Degree, IconButton, Modal, TagField, Toggle, useStored } from './ui';
@@ -69,35 +70,6 @@ function ChapterForm({
   );
 }
 
-export interface Heading {
-  line: number;
-  depth: number;
-  title: string;
-}
-
-/** The source buffer omits its chapter heading. Keep physical line numbers for
- * editor jumps and skip heading-like text in fenced code and display math. */
-export function headingList(text: string): Heading[] {
-  const result: Heading[] = [];
-  let fence = '';
-  for (const [index, line] of text.split('\n').entries()) {
-    if (fence) {
-      if (fence === '$$' ? line.includes(fence) : line.trimStart().startsWith(fence)) fence = '';
-      continue;
-    }
-    const opening = /^\s*(`{3,}|~{3,}|\$\$)/.exec(line)?.[1];
-    if (opening) {
-      if (opening !== '$$' || !line.trimStart().slice(2).includes('$$')) fence = opening;
-      continue;
-    }
-    const match = /^(#{2,})[ \t]+(.+)/.exec(line);
-    if (!match) continue;
-    const title = match[2].replace(/\s*\{#[\p{L}\p{N}_.:-]+\}\s*$/u, '').trim();
-    if (title) result.push({ line: index + 1, depth: match[1].length, title });
-  }
-  return result;
-}
-
 interface Item extends Heading {
   id: string;
   chapter?: Chapter;
@@ -130,30 +102,18 @@ function chapterTree(paper: Paper) {
     children: [],
   });
   const appendix = fixed(appendixId, '附录');
-  const build = (chapter: Chapter, number = '', folder?: Item) => {
-    const title =
-      chapter.kind === 'abstract-cn' ? '摘要' : chapter.kind === 'abstract-en' ? 'Abstract' : chapter.title;
-    const root: Item = { ...fixed(chapter.id, title || '未命名章节'), chapter, number, parent: folder };
+  const build = (chapter: Chapter, folder?: Item) => {
+    const number = chapterNumber(paper, chapter);
+    const root: Item = { ...fixed(chapter.id, chapterName(chapter)), chapter, number, parent: folder };
     const stack = [root];
-    // Typst only prints heading numbers down to level three. Special chapters
-    // restart section numbering without a leading chapter number.
-    const numbered = !!number || chapter.kind === 'conclusion' || chapter.kind === 'acknowledgements';
-    const counters = [0, 0];
-    for (const heading of headingList(chapter.text)) {
+    for (const heading of numberedHeadings(chapter, number)) {
       while (stack.at(-1)!.depth >= heading.depth) stack.pop();
       const parent = stack.at(-1)!;
-      let index = '';
-      if (numbered && heading.depth <= 3) {
-        if (heading.depth === 2) counters[1] = 0;
-        counters[heading.depth - 2]++;
-        index = [number, ...counters.slice(0, heading.depth - 1)].filter((n) => n !== '').join('.');
-      }
       const item: Item = {
         ...heading,
         chapter,
         parent,
         children: [],
-        number: index,
         id: parent.id + '/' + (parent.children.length + 1),
       };
       parent.children.push(item);
@@ -162,9 +122,9 @@ function chapterTree(paper: Paper) {
     return root;
   };
   const part = (kind: Chapter['kind']) => chapters.filter((c) => c.kind === kind).map((c) => build(c));
-  appendix.children = lists.appendix.map((c, i) => build(c, String.fromCharCode(65 + i), appendix));
+  appendix.children = lists.appendix.map((c) => build(c, appendix));
   const front = [...part('abstract-cn'), ...part('abstract-en')];
-  const body = lists.body.map((c, i) => build(c, String(i + 1)));
+  const body = lists.body.map((c) => build(c));
   const back = [...part('conclusion'), fixed(bibliography, '参考文献'), appendix, ...part('acknowledgements')];
   const detached = lists.detached.map((c) => build(c));
   return { front, body, back, detached, lists, roots: [...front, ...body, ...back, ...detached] };
@@ -644,25 +604,6 @@ export function Outline({ paper, active, change, go, issues, targets, cursorLine
   const split = !closed.has('inside') && !closed.has('outside');
   return (
     <div className="zt-tree-view">
-      <div className="zt-outline-bar">
-        <button type="button" className="zt-new-chapter" onClick={() => edit({ kind: 'body' })}>
-          <SymbolIcon name="add" />
-          新建章节
-        </button>
-        <span className="zt-spacer" />
-        {search && (
-          <IconButton label="搜索章节" onClick={search}>
-            <SymbolIcon name="search" />
-          </IconButton>
-        )}
-        <IconButton
-          label={allClosed ? '全部展开' : '全部折叠'}
-          disabled={!branches.length}
-          onClick={() => setClosed(allClosed ? new Set() : new Set(branches.map((item) => item.id)))}
-        >
-          <SymbolIcon name={allClosed ? 'expand-all' : 'collapse-all'} />
-        </IconButton>
-      </div>
       <div
         className="zt-outline-tree"
         ref={tree}
@@ -695,6 +636,22 @@ export function Outline({ paper, active, change, go, issues, targets, cursorLine
         <SidebarSection
           id="inside"
           title="已在文章内"
+          actions={
+            <>
+              {search && (
+                <IconButton label="搜索章节" onClick={search}>
+                  <SymbolIcon name="search" />
+                </IconButton>
+              )}
+              <IconButton
+                label={allClosed ? '全部展开' : '全部折叠'}
+                disabled={!branches.length}
+                onClick={() => setClosed(allClosed ? new Set() : new Set(branches.map((item) => item.id)))}
+              >
+                <SymbolIcon name={allClosed ? 'expand-all' : 'collapse-all'} />
+              </IconButton>
+            </>
+          }
           height={height}
           closed={closed.has('inside')}
           otherClosed={closed.has('outside')}
@@ -722,6 +679,11 @@ export function Outline({ paper, active, change, go, issues, targets, cursorLine
         <SidebarSection
           id="outside"
           title="未进入文章"
+          actions={
+            <button type="button" className="zt-new-chapter zt-primary" onClick={() => edit({ kind: 'body' })}>
+              新建章节
+            </button>
+          }
           height={100 - height}
           count={detached.length}
           closed={closed.has('outside')}
@@ -739,7 +701,7 @@ export function Outline({ paper, active, change, go, issues, targets, cursorLine
       {action && <ChapterForm action={action} apply={update} close={() => edit(undefined)} />}
       {pending && (
         <Confirm
-          title={'删除「' + pending.title + '」？'}
+          title={'删除「' + chapterLabel(paper, pending) + '」？'}
           message={
             used ? '其他章节仍引用这里的内容。请先修改引用，再删除本章。' : '保存后将删除本章及其全部内容。'
           }

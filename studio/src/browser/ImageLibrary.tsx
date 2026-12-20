@@ -1,8 +1,8 @@
 import * as React from 'react';
-import { ImagePlus, Settings } from 'lucide-react';
+import { ImagePlus } from 'lucide-react';
 import type { Asset, Target, ThesisService } from '../common/protocol';
-import { Empty, errorText, IconButton, Modal } from './ui';
-import { startReferenceDrag, Unused } from './ResourceItems';
+import { Empty, errorText, Modal } from './ui';
+import { LibraryEntry } from './ResourceItems';
 
 function checkName(name: string) {
   if (!name || /^[.]|[@$<>:"/\\|?*()\[\]]|^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(name))
@@ -356,41 +356,19 @@ export function ImageLibrary({
         <ImagePlus size={17} />
         点击或拖入图片
       </button>
-      {pictures.map((asset) => {
-        const key = asset.reference && 'fig-' + asset.reference;
-        return (
-          <div
-            className="zt-resource-row"
-            key={asset.path}
-            onContextMenu={(event) => {
-              event.preventDefault();
-              edit(asset);
-            }}
-          >
-            <button
-              type="button"
-              className="zt-picture"
-              draggable={!!key}
-              title={'预览「' + asset.name + '」' + (key ? ' · 拖到编辑区或输入 @' + key + ' 插入' : '')}
-              aria-label={'预览图片 ' + asset.name}
-              onClick={() => view(asset)}
-              onDragStart={(event) => {
-                if (key) startReferenceDrag(event, { key, image: true });
-              }}
-            >
-              <Thumbnail asset={asset} root={root} service={service} />
-              <span className="zt-picture-info">
-                <span className="zt-resource-name">{asset.name}</span>
-                {key && <small>@{key}</small>}
-              </span>
-              {!paths.has(asset.path) && <Unused label="正文尚未使用这张图片" />}
-            </button>
-            <IconButton label={'图片设置 ' + asset.name} onClick={() => edit(asset)}>
-              <Settings size={15} />
-            </IconButton>
-          </div>
-        );
-      })}
+      {pictures.map((asset) => (
+        <LibraryEntry
+          key={asset.path}
+          kind="图片"
+          name={asset.name}
+          reference={asset.reference && 'fig-' + asset.reference}
+          used={paths.has(asset.path)}
+          preview={() => view(asset)}
+          settings={() => edit(asset)}
+        >
+          <Thumbnail asset={asset} root={root} service={service} />
+        </LibraryEntry>
+      ))}
       {!pictures.length && !!filter && <Empty>未找到匹配图片</Empty>}
       {preview && (
         <Modal wide title={'图片预览 · ' + preview.name} onClose={() => view(undefined)}>

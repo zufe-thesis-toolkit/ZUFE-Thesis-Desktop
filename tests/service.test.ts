@@ -509,3 +509,14 @@ test('unused picture IDs survive reopening and filename changes without displaci
   await assert.rejects(service.save({ ...collision, assets: [edited] }), /其他文件/);
   assert.equal(await readFile(join(root, 'assets/zufe-image-references.json'), 'utf8'), '{"other":true}');
 });
+
+test('an older draft cannot replace or remove an unrelated file at the table catalog path', async (t) => {
+  const { root, service } = await fixture(t);
+  const path = 'assets/zufe-tables.json';
+  await mkdir(join(root, 'assets'), { recursive: true });
+  await writeFile(join(root, path), '{"keep":true}');
+  const project = await service.open(root);
+  await assert.rejects(service.save({ ...project, files: source() }), /同名文件/);
+  await assert.rejects(service.save({ ...project, files: { ...source(), [path]: '{}' } }), /同名文件/);
+  assert.equal(await readFile(join(root, path), 'utf8'), '{"keep":true}');
+});

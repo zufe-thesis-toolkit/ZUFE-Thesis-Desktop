@@ -16,6 +16,7 @@ import {
   SlidersHorizontal,
   Settings,
 } from 'lucide-react';
+import { chapterLabel, referenceLabels } from '../common/numbering';
 import { Icon, TabBar, Breadcrumbs, JumpTo } from './Tabs';
 import { bibFile, single, openTab, closeTab, moveTab, split } from './groups';
 import '@vscode/codicons/dist/codicon.css';
@@ -34,6 +35,7 @@ import type { PreviewProps, WorkspaceProps } from './props';
 import { Editor, closeBuffers } from './editor';
 import { Preview } from './Preview';
 import { Outline, Properties } from './Structure';
+import { TableEditor } from './TableEditor';
 import { Resources, References } from './Library';
 import { Versions, useVersions } from './Versions';
 import { PreferencesPanel } from './PreferencesPanel';
@@ -52,6 +54,7 @@ import {
   useStored,
 } from './ui';
 import '../../src/browser/workspace.css';
+import '../../src/browser/table-editor.css';
 
 const views = [
   ['outline', '大纲', FileText, '查看和调整章节顺序'],
@@ -233,7 +236,18 @@ function Divider({
   );
 }
 
-function Problems({ issues, close, visit }: { issues: Issue[]; close: () => void; visit: (i: Issue) => void }) {
+function Problems({
+  paper,
+  issues,
+  close,
+  visit,
+}: {
+  paper?: Paper;
+  issues: Issue[];
+  close: () => void;
+  visit: (i: Issue) => void;
+}) {
+  const labels = paper && new Map(paper.chapters.map((c) => [c.id, chapterLabel(paper, c)]));
   return (
     <Modal title="论文检查" onClose={close}>
       <div className="zt-modal-body zt-problems">
@@ -247,6 +261,7 @@ function Problems({ issues, close, visit }: { issues: Issue[]; close: () => void
             )}
             <span>
               {i.message}
+              {i.chapterId && labels?.has(i.chapterId) && <small> · {labels.get(i.chapterId)}</small>}
               {i.line && <small> · 第 {i.line} 行</small>}
             </span>
           </button>
@@ -282,10 +297,11 @@ export function Workspace(props: WorkspaceProps) {
     enableGit,
     draftWarning,
     exportPdf,
-    references,
+    references: rawReferences,
   } = useProject(props, report, preview);
+  const [pasted, setPasted] = React.useState<string[][]>();
   const [overlay, show] = React.useState<Overlay>();
-  const [removed, undoDelete] = React.useState<{ chapter: Chapter; index: number }>();
+  const [removed, undoDelete] = React.useState<{ chapter: Chapter; index: number; label: string }>();
   const [pending, ask] = React.useState<Start>();
   const [opening, setOpening] = React.useState(false);
   const [panel, select] = React.useState<View>('outline');
@@ -301,6 +317,10 @@ export function Workspace(props: WorkspaceProps) {
   const [pdfJump, setPdfJump] = React.useState<PreviewProps['jump']>();
   const [insertion, setInsertion] = React.useState<{ text: string; index: number }>();
   const paper = session?.draft.paper;
+  const references = React.useMemo(
+    () => (paper ? referenceLabels(paper, rawReferences) : []),
+    [paper, rawReferences],
+  );
   const root = session?.project.root;
   React.useEffect(
     () => () => {
@@ -327,12 +347,24 @@ export function Workspace(props: WorkspaceProps) {
     for (const c of paper?.chapters ?? []) if (versions.status.added.includes(c.path)) set.set(c.id, 'added');
     if (versions.status.added.includes(bibFile)) set.set(bibFile, 'added');
     if (session?.dirty && paper && original) {
+      const changedTables = new Set<string>();
+      if (paper.tables !== original.tables) {
+        const saved = new Map(original.tables?.map((t) => [t.key, t]));
+        for (const t of paper.tables ?? [])
+          if (JSON.stringify(saved.get(t.key)?.rows) !== JSON.stringify(t.rows)) changedTables.add(t.key);
+      }
       for (const c of paper.chapters) {
         const saved = original.chapters.find((x) => x.id === c.id);
         if (
           !saved ||
           saved.text !== c.text ||
           JSON.stringify(saved.figures) !== JSON.stringify(c.figures) ||
+          JSON.stringify(saved.tableUses) !== JSON.stringify(c.tableUses) ||
+          (changedTables.size > 0 &&
+            (c.tableUses?.some((use) => changedTables.has(use.tableKey)) ||
+              c.text
+                .split('\n')
+                .some((line) => line.trim().startsWith('@') && changedTables.has(line.trim().slice(1))))) ||
           saved.title !== c.title ||
           !!saved.detached !== !!c.detached
         )
@@ -507,7 +539,12 @@ export function Workspace(props: WorkspaceProps) {
   };
   const change = (next: Paper, metadata = false) => {
     const deleted = paper?.chapters.find((c) => !next.chapters.some((item) => item.id === c.id));
-    if (paper && deleted) undoDelete({ chapter: deleted, index: paper.chapters.indexOf(deleted) });
+    if (paper && deleted)
+      undoDelete({
+        chapter: deleted,
+        index: paper.chapters.indexOf(deleted),
+        label: chapterLabel(paper, deleted),
+      });
     modify({ paper: next }, metadata);
     reconcile(next);
   };
@@ -692,6 +729,7 @@ export function Workspace(props: WorkspaceProps) {
                       root={session.project.root}
                       service={service}
                       add={(items) => updateImages([...session.draft.assets, ...items], paper)}
+                      change={change}
                       renameImage={rename}
                       setFigureCaption={(target, caption) => change(setFigureCaption(paper, target, caption))}
                     />
@@ -746,6 +784,7 @@ export function Workspace(props: WorkspaceProps) {
                         />
                         {current && (
                           <Breadcrumbs
+                            paper={paper}
                             chapter={current}
                             line={positions[index].line}
                             visit={(line, title) => selectTab(index, current.id, line, title)}
@@ -788,6 +827,10 @@ export function Workspace(props: WorkspaceProps) {
                               lineNumbers={prefs.lineNumbers}
                               bib={bib}
                               readOnly={opening || (!bib && !!current?.readonly)}
+                              root={session.project.root}
+                              service={service}
+                              tables={paper.tables ?? []}
+                              onTablePaste={setPasted}
                               targets={references}
                               assets={session.draft.assets}
                               issues={issues.filter((i) =>
@@ -882,6 +925,16 @@ export function Workspace(props: WorkspaceProps) {
               </span>
             )}
           </footer>
+          {pasted && (
+            <TableEditor
+              mode="create"
+              paper={paper}
+              pasted={pasted}
+              close={() => setPasted(undefined)}
+              change={change}
+              insert={(key) => insert('\n\n@' + key + '\n\n')}
+            />
+          )}
           {overlay === 'jump' && <JumpTo paper={paper} close={close} go={go} />}
         </>
       )}
@@ -926,7 +979,10 @@ export function Workspace(props: WorkspaceProps) {
             reconcile(restored);
             setInsertion(undefined);
           }}
-          chapters={session.draft.paper.chapters}
+          chapters={session.draft.paper.chapters.map((c) => ({
+            ...c,
+            title: chapterLabel(session.draft.paper, c),
+          }))}
           dirty={dirty}
           enabled={enableGit}
           pending={versions.pending || dirty}
@@ -946,10 +1002,10 @@ export function Workspace(props: WorkspaceProps) {
           initialFonts={overlay === 'fonts'}
         />
       )}
-      {overlay === 'issues' && <Problems issues={issues} close={close} visit={visit} />}
+      {overlay === 'issues' && <Problems paper={paper} issues={issues} close={close} visit={visit} />}
       {paper && removed && !notice && !overlay && !paper.chapters.some((c) => c.id === removed.chapter.id) && (
         <div className="zt-toast" role="status">
-          已删除「{removed.chapter.title}」
+          已删除「{removed.label}」
           <button
             type="button"
             onClick={() => {

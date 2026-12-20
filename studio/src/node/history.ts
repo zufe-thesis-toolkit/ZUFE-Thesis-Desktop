@@ -4,8 +4,8 @@ import { devNull, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import type { GitChanges, GitSnapshot, Version } from '../common/protocol';
-import { describe, digest, Entries, inspect, managed, newFolder, scan } from './files';
-import { Checkpoints, isSource, review, type Basis } from './undo';
+import { describe, digest, Entries, inspect, isSource, managed, newFolder, scan } from './files';
+import { Checkpoints, review, type Basis } from './undo';
 
 const execute = promisify(execFile);
 const objectId = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;

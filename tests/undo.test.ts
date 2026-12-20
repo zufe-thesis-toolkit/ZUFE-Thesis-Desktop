@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { compare } from '../studio/src/common/changes';
-import { blank, newChapter, readPaper, renameImage, writePaper } from '../studio/src/common/document';
+import { blank, newChapter, readPaper, renameImage, upsertTable, writePaper } from '../studio/src/common/document';
 import type { Snapshot } from '../studio/src/common/protocol';
 import { Service } from '../studio/src/node/service';
 
@@ -247,3 +247,27 @@ test('partial staging, changes to HEAD and external writes cannot be discarded',
   await assert.rejects(service.undoChange(snapshot, changed.token, first));
   assert.match(await readFile(join(root, first), 'utf8'), /外部编辑/);
 });
+
+test(
+  'a table outside the manuscript survives a save, restart and Git review, and can be undone',
+  needGit,
+  async (t) => {
+    const { service, project, root, options } = await setup(t, true);
+    await service.commit(root, '创建论文');
+    const item = { name: '试验数据', key: 'tbl-data', rows: [['人数'], ['57']] };
+    const paper = upsertTable(readPaper(project.files), item);
+    const { files } = writePaper(paper);
+    const path = 'assets/zufe-tables.json';
+    assert.equal(files[first], project.files[first]);
+    await service.save({ ...project, files });
+    const again = new Service(options);
+    const reopened = await again.open(root);
+    assert.deepEqual(readPaper(reopened.files).tables, [item]);
+    const review = await again.reviewChanges(reopened);
+    assert.ok(review.undoable.includes(path));
+    const undone = await again.undoChange(reopened, review.token, path);
+    assert.equal(undone.files[path], undefined);
+    assert.equal(undone.files[first], project.files[first]);
+    assert.ok((await again.open(root)).files[path]);
+  },
+);

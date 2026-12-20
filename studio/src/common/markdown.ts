@@ -2,6 +2,7 @@ import { nativeMath } from './equations';
 import { captionAt, fenceAt, labeled } from './code-blocks';
 import { nativeReferences, parse, part } from './typst';
 import { proseLines } from './images';
+import { markdownTable } from './tables';
 import type { Chapter, Issue, Target } from './protocol';
 
 export type ObjectKind = Exclude<Target['kind'], 'bib'>;
@@ -15,7 +16,8 @@ const prefixes = {
 } as const;
 
 export function newKey(kind: ObjectKind): string {
-  return prefixes[kind] + '-' + crypto.randomUUID().slice(0, 12);
+  const token = crypto.randomUUID().slice(0, 12);
+  return prefixes[kind] + '-' + (kind === 'equation' || kind === 'table' ? kind[0] : '') + token;
 }
 
 // Native projects may have several files with Chinese names of the same length.
@@ -91,22 +93,16 @@ export function notePrefix(id: string) {
   return 'fn-' + chapterSlug(id.replace(/\.typ#(abstract-\w+)$/, '-$1.typ')) + '-';
 }
 
-function splitCells(row: string): string[] {
-  return row
-    .trim()
-    .replace(/^\||(?<!\\)\|$/g, '')
-    .split(/(?<!\\)\|/)
-    .map((cell) => cell.trim());
-}
-
 // A provisional label must not silently point to a different block when another
 // is inserted above it before the first save. On disk the label is explicit.
-function provisionalLabel(path: string, kind: ObjectKind, identity: string, used: Set<string>): string {
+export function provisionalLabel(path: string, kind: ObjectKind, identity: string, used: Set<string>): string {
   let fingerprint = 2166136261;
   for (const char of path + '\n' + identity) {
     fingerprint = Math.imul(fingerprint ^ char.codePointAt(0)!, 16777619);
   }
-  const stem = prefixes[kind] + '-' + (fingerprint >>> 0).toString(36);
+  const hash = (fingerprint >>> 0).toString(36);
+  const stem =
+    prefixes[kind] + '-' + (/^\d/.test(hash) && (kind === 'equation' || kind === 'table') ? kind[0] : '') + hash;
   let key = stem;
   for (let n = 2; used.has(key); n++) key = stem + '-' + n;
   used.add(key);
@@ -119,6 +115,7 @@ export function fromMarkdown(
   originals: OriginalBlock[] = [],
   unicodeKeys: string[] = [],
   claimFigure?: (path: string) => string | undefined,
+  implicitTables?: Map<number, string>,
 ) {
   const issues: Issue[] = [];
   const targets: Target[] = [];
@@ -167,7 +164,8 @@ export function fromMarkdown(
   const issue = (message: string) => issues.push({ message, severity: 'error', chapterId, line, path });
   function target(kind: ObjectKind, title: string, key?: string, identity = title): string {
     if (!key) {
-      const preferred = kind === 'figure' ? claimFigure?.(identity) : undefined;
+      const preferred =
+        kind === 'figure' ? claimFigure?.(identity) : kind === 'table' ? implicitTables?.get(line) : undefined;
       key = preferred ?? provisionalLabel(path, kind, identity, reserved);
       if (preferred) reserved.add(preferred);
       implicitKey = key;
@@ -256,6 +254,7 @@ export function fromMarkdown(
     const body = row.replace(labeled, '');
     const heading = /^ {0,3}(#+)[ \t]+(.*)/.exec(body);
     const image = /^!\[(.*)\]\((assets\/[^\n]+)\)$/.exec(body.trim());
+    const tableBlock = markdownTable(lines, i);
     const list = /^(\s*)([-*+]|\d+\.)\s+(.+)/.exec(row);
     let rendered = '';
     if (definitions.has(i)) continue;
@@ -344,17 +343,13 @@ export function fromMarkdown(
         ? 'include ' + literal(relative) + ', kind: image'
         : 'image(' + literal(relative) + ')';
       rendered = '#figure(' + element + ', caption: [' + inline(title) + '])' + target('figure', title, key, file);
-    } else if (row.includes('|') && /^\s*\|?\s*:?-+:?\s*\|/.test(lines[i + 1] ?? '')) {
+    } else if (tableBlock) {
       imports.add('thesis-table');
-      const rows = [splitCells(row)];
-      const rules = splitCells(lines[++i]);
-      while (lines[i + 1]?.includes('|') && !/^:\s/.test(lines[i + 1])) rows.push(splitCells(lines[++i]));
-      const caption = captionAt(lines, i + 1);
-      if (caption) i = caption.index;
+      const { rows, rules, caption, end, valid } = tableBlock;
+      i = end;
       const title = caption?.title ?? '';
-      if (rows.some((cells) => cells.length !== rules.length) || rules.some((rule) => !/^:?-+:?$/.test(rule))) {
-        issue('表格的每一行应有相同的列数，第二行请使用 | --- | 分隔。');
-      }
+      if (!valid || rows.length < 2)
+        issue('表格需要一行表头和至少一行数据。每行列数应相同，第二行请使用 | --- | 分隔。');
       const alignments = rules.map((rule) =>
         rule.endsWith(':') ? (rule.startsWith(':') ? 'center' : 'right') : 'left',
       );
@@ -369,6 +364,8 @@ export function fromMarkdown(
         inline(title) +
         '],\n)' +
         target('table', title, caption?.key, title || JSON.stringify(rows));
+      const entry = targets[targets.length - 1];
+      entry.table = { key: entry.key, name: title || entry.key, rows };
     } else if (list) {
       rendered = list[1] + (list[2].endsWith('.') ? list[2] : '-') + ' ' + inline(list[3]);
     } else if (/^>\s/.test(row)) {

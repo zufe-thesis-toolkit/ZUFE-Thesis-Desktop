@@ -17,6 +17,7 @@ import {
   renameImage,
   setFigureCaption,
   targets,
+  upsertTable,
   visibleChapters,
   writePaper,
 } from '../studio/src/common/document';
@@ -117,7 +118,8 @@ test('inserting a first table while moving a legacy chapter keeps both the impor
       assert.equal(!!get(paper).detached, detached);
       if (!detached || whenDetached) {
         assert.equal(saved[intro].match(/^#import "\.\.\/\.zufe\/lib\.typ": thesis-table$/gm)?.length, 1);
-        assert.match(get(paper).text, /数值/);
+        assert.match(get(paper).text, /@tbl-/);
+        assert.equal(paper.tables?.[0].name, '数值');
       }
       assert.deepEqual(save(paper), saved);
     }
@@ -698,7 +700,8 @@ test(
     get(p).text =
       get(p).text.replace('Typst 与 TeX', '$Typst$ 与 $TeX$') +
       '\n\nH~2~O，x^2^。[^demo] 再次引用[^demo]及[^1]。\n\n[^demo]: 说明。';
-    method.text = method.text.replace('分工写作', '共同写作');
+    assert.ok(method.text.includes('\n@tbl-files'));
+    assert.ok(!method.text.includes('分工写作'));
     results.text = results.text.replace('= 2.', '= 3.');
     appendix.text =
       appendix.text
@@ -706,12 +709,21 @@ test(
         .replace('print(mean)', 'print(mean + 1)')
         .replace('楷体示例。', '示例用楷体。') + '\n\n见 @lst-demo-python。';
     const figure = targets(p).find((t) => t.key === 'fig-workflow')!;
-    const updated = save(setFigureCaption(p, figure, figure.title.replace('到 PDF 成品', '到 PDF 结果')));
+    const renamed = setFigureCaption(p, figure, figure.title.replace('到 PDF 成品', '到 PDF 结果'));
+    const table = p.tables!.find((t) => t.key === 'tbl-files')!;
+    const updated = save(
+      upsertTable(
+        renamed,
+        { ...table, rows: table.rows.map((r) => r.map((c) => c.replace('分工写作', '共同写作'))) },
+        table.key,
+      ),
+    );
     const reopened = readPaper(updated);
     assert.ok(get(reopened).text.includes('$Typst$ 与 $TeX$'));
     assert.ok(codeBlocks(get(reopened, 'appendix'))[0].text.includes('print(mean + 1)'));
     assert.ok(updated[appendix.path].includes('#kaishu[示例用楷体。]'));
     assert.ok(updated[method.path].includes('到 PDF 结果'));
+    assert.ok(updated[method.path].includes('共同写作'));
     assert.ok(updated[results.path].includes('= 3'));
     assert.ok(reopened.chapters.every((c) => !c.readonly && !/只读原文|\{=typst\}/.test(c.text)));
     assert.deepEqual(save(reopened), updated);

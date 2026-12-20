@@ -1,25 +1,10 @@
 import * as monaco from '@theia/monaco-editor-core';
-import type { Target } from '../common/protocol';
 import type { EditorProps } from './props';
 import { render } from './math';
+import { queryAt, referenceChoices, referenceText, types, type Choice } from './reference-hover';
 
-const types = {
-  image: ['插入图片', 'file-media', '#4ec9b0'],
-  figure: ['插图', 'file-media', '#4ec9b0'],
-  section: ['章节', 'file-text', '#6aaff6'],
-  table: ['表格', 'table', '#cca0e9'],
-  equation: ['公式', 'symbol-operator', '#d7ba7d'],
-  code: ['代码', 'code', '#9cdcfe'],
-  algorithm: ['算法', 'list-ordered', '#c586c0'],
-  bib: ['文献', 'book', '#e69068'],
-};
-type Choice = { key: string; kind: Target['kind'] | 'image'; title: string };
 const transfer = 'application/x-zufe-reference';
-function reference(key: string, image: boolean, before: string, after: string) {
-  if (image) return (before.trim() ? '\n\n' : '') + '@' + key + (after.trim() ? '\n\n' : '');
-  const gap = before && !/[\s\[]$/.test(before) ? ' ' : '';
-  return gap + '@' + key + (/^[\w.:-]/.test(after) ? ' ' : '');
-}
+type Payload = { text: string } | { key: string; image?: boolean; table?: boolean };
 
 export function referenceMenu(
   editor: monaco.editor.IStandaloneCodeEditor,
@@ -36,64 +21,80 @@ export function referenceMenu(
   (host.closest('.zt-workspace') || host).append(picker);
   let active = 0,
     start: monaco.Position | undefined,
-    items: Choice[] = [];
-  const close = () => {
+    items: Choice[] = [],
+    composing = false,
+    applying = false,
+    scheduled = false,
+    disposed = false;
+  function close() {
     picker.hidden = true;
+    scheduled = false;
     start = undefined;
     items = [];
     picker.replaceChildren();
-  };
-  function apply(range: monaco.Range, payload: { text: string } | { key: string; image: boolean }) {
+  }
+  function apply(range: monaco.Range, payload: Payload) {
     const line = model.getLineContent(range.startLineNumber);
     const text =
       'text' in payload
         ? payload.text
-        : reference(
+        : referenceText(
             payload.key,
-            payload.image,
+            !!(payload.image || payload.table),
             line.slice(0, range.startColumn - 1),
             line.slice(range.endColumn - 1),
           );
-    if (typeof text !== 'string') return;
+    if (typeof text !== 'string' || props().readOnly) return;
     close();
-    editor.focus();
-    editor.pushUndoStop();
-    editor.executeEdits('zufe.reference', [{ range, text, forceMoveMarkers: true }]);
-    editor.pushUndoStop();
+    applying = true;
+    try {
+      editor.focus();
+      editor.pushUndoStop();
+      editor.executeEdits('zufe.reference', [{ range, text, forceMoveMarkers: true }]);
+      editor.pushUndoStop();
+    } finally {
+      applying = false;
+    }
   }
   function select(i: number) {
     const item = items[i],
       end = editor.getPosition();
     if (start && end && item)
-      apply(monaco.Range.fromPositions(start, end), { key: item.key, image: item.kind === 'image' });
+      apply(monaco.Range.fromPositions(start, end), {
+        key: item.key,
+        image: item.kind === 'image',
+        table: item.kind === 'insert-table',
+      });
   }
-  function show() {
-    const pos = editor.getPosition();
-    if (!pos || !editor.hasTextFocus() || props().readOnly || fenced(model, pos.lineNumber)) return close();
-    const line = model.getLineContent(pos.lineNumber).slice(0, pos.column - 1);
-    const query = line.match(/@([^@\s]*)$/u);
-    if (!query || /\\$/.test(line.slice(0, query.index))) return close();
-    start = new monaco.Position(pos.lineNumber, pos.column - query[0].length);
+  // Layout and editor scrolling only reposition the panel. Neither changes the
+  // active query, highlighted row, scroll position or composition session.
+  function place() {
+    if (!start || picker.hidden || disposed) return;
     const point = editor.getScrolledVisiblePosition(start);
-    if (!point) return close();
-    const { targets, assets } = props();
-    const images: Choice[] = assets.map((a) => ({ key: 'fig-' + a.reference, kind: 'image', title: a.name }));
-    const blank = !line.slice(0, query.index).trim();
-    const existing = new Set(targets.map((t) => t.key));
-    const names = new Set(images.map((t) => t.key));
-    const list = blank
-      ? [...images, ...targets.filter((t) => !names.has(t.key))]
-      : [...targets, ...images.filter((t) => !existing.has(t.key))];
-    const search = query[1].toLowerCase();
-    items = list.filter((i) => (types[i.kind][0] + i.title + i.key).toLowerCase().includes(search));
-    if (!items.length) return close();
-    active = 0;
-    const rows = document.createDocumentFragment();
+    if (!point) return;
+    const box = host.getBoundingClientRect();
+    const y = Math.min(box.bottom - point.height, Math.max(box.top, box.top + point.top));
+    const h = picker.offsetHeight;
+    const x = Math.max(box.left, Math.min(box.right - picker.offsetWidth, box.left + point.left));
+    picker.style.left = Math.max(4, Math.min(window.innerWidth - picker.offsetWidth - 6, x)) + 'px';
+    picker.style.top =
+      (y + h + point.height + 4 < window.innerHeight ? y + point.height + 2 : Math.max(4, y - h - 2)) + 'px';
+  }
+  function rows() {
+    const fragment = document.createDocumentFragment();
+    if (!items.length) {
+      const empty = document.createElement('div');
+      empty.className = 'zt-refs-empty';
+      empty.setAttribute('role', 'status');
+      empty.textContent = '没有匹配的引用，试试其他名称或引用名。';
+      fragment.append(empty);
+    }
     for (const [index, item] of items.entries()) {
       const row = document.createElement('div');
       const [label, icon, color] = types[item.kind];
+      row.dataset.key = item.key;
       row.setAttribute('role', 'option');
-      row.setAttribute('aria-selected', String(index === 0));
+      row.setAttribute('aria-selected', String(index === active));
       row.setAttribute('aria-label', label + ' ' + item.title + ' @' + item.key);
       const glyph = document.createElement('i');
       glyph.className = 'codicon codicon-' + icon;
@@ -109,32 +110,68 @@ export function referenceMenu(
       row.append(glyph, title, key);
       row.onmousedown = (e) => {
         e.preventDefault();
-        select(index);
+        if (e.button === 0) select(index);
       };
-      rows.append(row);
+      fragment.append(row);
     }
-    picker.replaceChildren(rows);
-    picker.hidden = false;
+    picker.replaceChildren(fragment);
     picker.scrollTop = 0;
-    const box = host.getBoundingClientRect();
-    const y = box.top + point.top,
-      h = picker.offsetHeight;
-    picker.style.left =
-      Math.max(4, Math.min(window.innerWidth - picker.offsetWidth - 6, box.left + point.left)) + 'px';
-    picker.style.top =
-      (y + h + point.height + 4 < window.innerHeight ? y + point.height + 2 : Math.max(4, y - h - 2)) + 'px';
   }
+  function update() {
+    if (!scheduled || disposed) return;
+    scheduled = false;
+    const pos = editor.getPosition();
+    if (!pos || props().readOnly || (!composing && (!editor.hasTextFocus() || !editor.getSelection()?.isEmpty())))
+      return close();
+    const query = queryAt(model.getLineContent(pos.lineNumber), pos.column - 1);
+    if (!query) {
+      if (composing && start) return;
+      return close();
+    }
+    const at = new monaco.Position(pos.lineNumber, query.offset + 1);
+    if (start ? !at.equals(start) : fenced(model, pos.lineNumber)) return close();
+    start = at;
+    const next = referenceChoices(props(), query.text, query.blank);
+    const changed =
+      picker.hidden ||
+      items.length !== next.length ||
+      next.some(
+        (item, i) => item.key !== items[i].key || item.title !== items[i].title || item.kind !== items[i].kind,
+      );
+    items = next;
+    if (changed) {
+      active = 0;
+      rows();
+    }
+    picker.hidden = false;
+    place();
+  }
+  // Monaco emits content and cursor events separately, in both orders across
+  // IMEs. Inspect the resulting buffer and final caret together.
+  function schedule() {
+    if (disposed || scheduled || applying) return;
+    scheduled = true;
+    queueMicrotask(update);
+  }
+  const refresh = () => {
+    if (start) schedule();
+  };
   const keydown = (e: KeyboardEvent) => {
-    if (picker.hidden || e.isComposing) return;
+    if (picker.hidden || composing || e.isComposing || e.keyCode === 229) return;
+    if (e.key === ' ') return close();
     if (!['ArrowDown', 'ArrowUp', 'Enter', 'Tab', 'Escape'].includes(e.key)) return;
+    if (!items.length && e.key !== 'Escape') return;
     e.preventDefault();
     e.stopImmediatePropagation();
     if (e.key === 'Escape') return close();
     if (e.key === 'Enter' || e.key === 'Tab') return select(active);
     picker.children[active].setAttribute('aria-selected', 'false');
     active = (active + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
-    picker.children[active].setAttribute('aria-selected', 'true');
-    picker.children[active].scrollIntoView({ block: 'nearest' });
+    const selected = picker.children[active] as HTMLElement;
+    selected.setAttribute('aria-selected', 'true');
+    if (selected.offsetTop < picker.scrollTop) picker.scrollTop = selected.offsetTop;
+    else if (selected.offsetTop + selected.offsetHeight > picker.scrollTop + picker.clientHeight)
+      picker.scrollTop = selected.offsetTop + selected.offsetHeight - picker.clientHeight;
   };
   const allow = (e: DragEvent) => {
     if (!e.dataTransfer?.types.includes(transfer) || props().readOnly) return false;
@@ -162,28 +199,41 @@ export function referenceMenu(
   host.addEventListener('dragover', allow, true);
   host.addEventListener('drop', drop, true);
   host.addEventListener('keydown', keydown, true);
+  picker.onmousedown = (e) => e.preventDefault();
   const events = [
     editor.onDidBlurEditorText(close),
-    editor.onDidScrollChange(close),
+    editor.onDidScrollChange(place),
+    editor.onDidLayoutChange(place),
     editor.onMouseDown(close),
-    editor.onDidChangeCursorPosition((e) => {
-      if (e.reason === monaco.editor.CursorChangeReason.Explicit) close();
+    editor.onDidChangeCursorSelection(refresh),
+    editor.onDidCompositionStart(() => {
+      composing = true;
+    }),
+    editor.onDidCompositionEnd(() => {
+      composing = false;
+      refresh();
     }),
     editor.onDidChangeModelContent((e) => {
-      const text = e.changes[0]?.text;
-      if (e.changes.length === 1 && (text === '@' || !picker.hidden))
-        queueMicrotask(() => {
-          if (!editor.getModel()) return;
-          show();
-        });
-      else close();
+      if (applying) return;
+      if (e.isUndoing || e.isRedoing || e.isFlush || e.changes.length !== 1) return close();
+      if (/^@[^@\s]*$/u.test(e.changes[0].text)) {
+        start = undefined;
+        schedule();
+      } else refresh();
     }),
   ];
-  return () => {
-    events.forEach((e) => e.dispose());
-    host.removeEventListener('keydown', keydown, true);
-    host.removeEventListener('dragover', allow, true);
-    host.removeEventListener('drop', drop, true);
-    picker.remove();
+  return {
+    refresh,
+    get active() {
+      return !picker.hidden;
+    },
+    dispose() {
+      disposed = true;
+      events.forEach((event) => event.dispose());
+      host.removeEventListener('keydown', keydown, true);
+      host.removeEventListener('dragover', allow, true);
+      host.removeEventListener('drop', drop, true);
+      picker.remove();
+    },
   };
 }

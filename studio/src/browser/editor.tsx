@@ -3,24 +3,14 @@ import * as monaco from '@theia/monaco-editor-core';
 import '@theia/monaco-editor-core/esm/vs/editor/contrib/find/browser/findController.js';
 import '@theia/monaco-editor-core/esm/vs/editor/contrib/suggest/browser/suggestController.js';
 import '@theia/monaco-editor-core/esm/vs/editor/contrib/hover/browser/hoverContribution.js';
-import { newKey } from '../common/markdown';
 import { fenceAt } from '../common/code-blocks';
 import type { EditorProps } from './props';
-import { pastedTable } from './paste';
+import { spreadsheetRows } from './paste';
 import { referenceMenu } from './references';
-import { mathHover } from './math';
+import { editorHover } from './hover';
 
 const thesis = 'zufe-writing';
 const bibliography = 'zufe-bibtex';
-const nouns = {
-  figure: '插图',
-  table: '表格',
-  equation: '公式',
-  code: '代码',
-  algorithm: '算法',
-  section: '章节',
-  bib: '文献',
-};
 let initialized = false;
 function setup() {
   if (initialized) return;
@@ -110,6 +100,10 @@ function setup() {
 type Instance = monaco.editor.IStandaloneCodeEditor;
 let syncing = false;
 const models = new Map<string, monaco.editor.ITextModel>();
+// Both split views receive React updates for the same Monaco model. A delayed
+// render of a previous keystroke must never replace a newer buffer or move the
+// caret backwards. Keep only values not yet acknowledged by the parent.
+const pendingValues = new WeakMap<monaco.editor.ITextModel, Set<string>>();
 // Both editor groups edit the same Monaco buffer. Keep undo history while navigating tabs.
 function acquire(initial: EditorProps) {
   const existing = models.get(initial.id);
@@ -196,34 +190,10 @@ function preserveViews(model: monaco.editor.ITextModel, text: string) {
   };
 }
 
-function assist(editor: Instance, props: () => EditorProps) {
-  const dispose = props().bib ? undefined : referenceMenu(editor, props, insideFence);
-  const hover = monaco.languages.registerHoverProvider(thesis, {
-    provideHover(model, pos) {
-      if (model !== editor.getModel()) return;
-      for (const m of model.getLineContent(pos.lineNumber).matchAll(/@([\p{L}\p{N}_.:-]+)/gu)) {
-        const start = m.index! + 1;
-        if (pos.column < start || pos.column > start + m[0].length) continue;
-        if (insideFence(model, pos.lineNumber)) return;
-        const key = m[1].match(/^[\w:-]+(?:\.[\w:-]+)*/)?.[0];
-        const item = props().targets.find((t) => t.key === m[1]) ?? props().targets.find((t) => t.key === key);
-        if (item)
-          return {
-            range: new monaco.Range(pos.lineNumber, start, pos.lineNumber, start + 1 + item.key.length),
-            contents: [{ value: nouns[item.kind] + ' · ' + item.title.replace(/[\\[\]()*_`<>]/g, '\\$&') }],
-          };
-      }
-    },
-  });
-  return () => {
-    dispose?.();
-    hover.dispose();
-  };
-}
-
 export function Editor(props: EditorProps) {
   const container = useRef<HTMLDivElement>(null);
   const instance = useRef<Instance | null>(null);
+  const menu = useRef<ReturnType<typeof referenceMenu> | undefined>(undefined);
   const last = useRef(props);
   last.current = props;
   useEffect(() => {
@@ -270,21 +240,32 @@ export function Editor(props: EditorProps) {
     cursor();
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => last.current.onSave());
     const sub = editor.onDidChangeModelContent(() => {
+      if (syncing || !editor.hasTextFocus()) return;
       const value = editor.getValue();
-      if (syncing || value === last.current.value || !editor.hasTextFocus()) return;
+      const pending = pendingValues.get(model) ?? new Set<string>();
+      if (pending.size >= 32) pending.delete(pending.values().next().value!);
+      pending.add(value);
+      pendingValues.set(model, pending);
       last.current.onChange(value);
     });
-    const deactivate = assist(editor, () => last.current);
-    const removeMath = initial.bib ? undefined : mathHover(editor);
+    if (!initial.bib) menu.current = referenceMenu(editor, () => last.current, insideFence);
+    const removeHover = initial.bib
+      ? undefined
+      : editorHover(
+          editor,
+          () => last.current,
+          insideFence,
+          () => !!menu.current?.active,
+        );
     const paste = (event: ClipboardEvent) => {
       if (last.current.bib || last.current.readOnly || !event.clipboardData) return;
       const text = event.clipboardData.getData('text/plain');
       if (!text.includes('\t') || insideFence(model, editor.getPosition()!.lineNumber)) return;
-      const table = pastedTable(text, newKey('table'));
-      if (table) {
+      const rows = spreadsheetRows(text);
+      if (rows) {
         event.preventDefault();
         event.stopPropagation();
-        insert(editor, '\n\n' + table + '\n\n');
+        last.current.onTablePaste(rows);
       }
     };
     host.addEventListener('paste', paste, true);
@@ -293,19 +274,27 @@ export function Editor(props: EditorProps) {
       const state = editor.saveViewState();
       if (state) views.set(viewId, state);
       if (views.size > 100) views.delete(views.keys().next().value!);
-      deactivate();
-      removeMath?.();
+      menu.current?.dispose();
+      menu.current = undefined;
+      removeHover?.();
       sub.dispose();
       editor.dispose();
+      if (!model.isAttachedToEditor()) pendingValues.delete(model);
       instance.current = null;
     };
   }, [props.id, props.bib]);
   useEffect(() => {
+    menu.current?.refresh();
+  }, [props.targets, props.assets, props.tables, props.readOnly]);
+  useEffect(() => {
     const editor = instance.current!;
-    if (editor.getValue() === props.value) return;
+    const model = editor.getModel()!;
+    const matches = editor.getValue() === props.value;
+    if (!matches && pendingValues.get(model)?.has(props.value)) return;
+    pendingValues.delete(model);
+    if (matches) return;
     syncing = true;
     try {
-      const model = editor.getModel()!;
       const restore = preserveViews(model, props.value);
       editor.pushUndoStop();
       editor.executeEdits(

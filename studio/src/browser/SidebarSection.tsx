@@ -9,6 +9,7 @@ export function SidebarSection({
   otherClosed,
   toggle,
   highlight,
+  actions,
   children,
 }: {
   id: string;
@@ -19,30 +20,36 @@ export function SidebarSection({
   otherClosed: boolean;
   toggle: () => void;
   highlight?: boolean;
+  actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const size = closed
     ? 'var(--zt-section-height)'
     : otherClosed
       ? 'calc(100% - var(--zt-section-height))'
-      : 'calc(' + height + '% - 0.5px)';
+      : height === 100
+        ? '100%'
+        : 'calc(' + height + '% - 0.5px)';
   return (
     <div data-section={id} role="group" aria-label={title} style={{ height: size }}>
-      <button
-        type="button"
-        className="zt-outline-section"
-        aria-expanded={!closed}
-        data-highlight={highlight && closed}
-        onClick={toggle}
-      >
-        <span className="codicon codicon-chevron-down" aria-hidden="true" />
-        {title}
-        {!!count && (
-          <span className="zt-outline-count" aria-hidden="true">
-            {count}
-          </span>
-        )}
-      </button>
+      <div className="zt-section-header">
+        <button
+          type="button"
+          className="zt-outline-section"
+          aria-expanded={!closed}
+          data-highlight={highlight && closed}
+          onClick={toggle}
+        >
+          <span className="codicon codicon-chevron-down" aria-hidden="true" />
+          {title}
+          {!!count && (
+            <span className="zt-outline-count" aria-hidden="true">
+              {count}
+            </span>
+          )}
+        </button>
+        {actions && <div className="zt-outline-bar">{actions}</div>}
+      </div>
       <div className="zt-scroll zt-section-scroll" inert={closed} aria-hidden={closed}>
         {children}
       </div>

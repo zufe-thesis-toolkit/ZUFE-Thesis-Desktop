@@ -6,15 +6,12 @@ import { structuredPatch, formatPatch } from 'diff';
 import type { Files, GitReview, GitSnapshot, Snapshot } from '../common/protocol';
 import { parse, part, stringValue } from '../common/typst';
 import { readPaper, renameImage, writePaper } from '../common/document';
-import { atomicWrite, compose, describe, digest, inspect, managed, revision, type Entries } from './files';
+import { atomicWrite, compose, describe, digest, inspect, isSource, revision, type Entries } from './files';
 
 const pack = promisify(gzip);
 const unpack = promisify(gunzip);
 const index = 'index.typ';
 const limit = 16 * 1024 * 1024;
-export const isSource = (path: string) =>
-  managed(path) && /^(?:article\/.*\.typ|references\.bib|index\.typ)$/.test(path);
-
 function includes(raw: string) {
   return parse(raw)
     .getChildren('ModuleInclude')

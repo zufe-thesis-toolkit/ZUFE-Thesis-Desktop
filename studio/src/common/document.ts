@@ -1,16 +1,27 @@
-import type { Asset, Chapter, Files, Info, Issue, Paper, Target } from './protocol';
+import type { Asset, Chapter, Files, Info, Issue, Paper, Target, TableUse, ThesisTable } from './protocol';
 import {
   expandImages,
   gallery,
   imageAt,
   imageSyntax,
   referenceMap,
-  replaceFigureReferences,
+  replaceReferences,
   type Gallery,
   projectImages,
   proseLines,
 } from './images';
 import { bibTargets } from './bibliography';
+import {
+  checkedTable,
+  expandTables,
+  markdownTable,
+  persistTables,
+  projectTables,
+  readCatalog,
+  updateTableReferences,
+  type TableCatalog,
+} from './tables';
+import { labeled } from './code-blocks';
 import {
   chapterSlug,
   escapeText,
@@ -18,6 +29,7 @@ import {
   fromMarkdown,
   literal,
   notePrefix,
+  provisionalLabel,
   type OriginalBlock,
   type Reference,
 } from './markdown';
@@ -37,6 +49,7 @@ import {
   type Span,
 } from './typst';
 
+export { parseTableRows } from './tables';
 export { mergeBib, deleteBib } from './bibliography';
 export { newKey, inlineEquations } from './markdown';
 export { codeBlocks, type CodeBlock } from './code-blocks';
@@ -185,6 +198,7 @@ interface Source {
   customFields: string[];
   includes: (Span & { path: string })[];
   sections: Section[];
+  catalog?: TableCatalog;
 }
 interface NativePaper extends Paper {
   source?: Source;
@@ -360,10 +374,26 @@ export function readPaper(files: Files, assets: Asset[] = []): Paper {
   }
   const imagePaths = [...paths];
   const imageReferences = referenceMap([...assets, ...imagePaths], labels);
+  const catalog = readCatalog(files);
+  const reserved = new Set(source.sections.flatMap((section) => explicitKeys(section.original.text)));
+  const chapters = source.sections.map(({ original }) => {
+    const projected = projectTables({ ...original }, catalog, (identity) =>
+      provisionalLabel(original.path, 'table', identity, reserved),
+    );
+    return projectImages(projected, imageReferences);
+  });
+  catalog.bindings = Object.fromEntries(
+    chapters
+      .flatMap((c) => c.tableUses ?? [])
+      .filter((u) => u.key && u.key !== u.tableKey)
+      .map((u) => [u.key!, u.tableKey]),
+  );
+  source.catalog = structuredClone(catalog);
   const paper: NativePaper = {
     source,
     info: structuredClone(source.info),
-    chapters: source.sections.map((section) => projectImages({ ...section.original }, imageReferences)),
+    chapters,
+    tables: catalog.tables,
     imagePaths,
     imageReferences,
     bib: files['references.bib'] ?? '',
@@ -492,6 +522,36 @@ export function withAssets(paper: Paper, assets: Gallery): Paper {
   return { ...current, imagePaths: [...paths], imageReferences, chapters };
 }
 
+/** A pasted Markdown table may already be draggable before its first save.
+ * Resolve only names inserted as standalone aliases, without changing the draft. */
+function draftTables(chapters: Chapter[], tables: ThesisTable[], occupied: Set<string>) {
+  const pending = new Set<string>();
+  for (const chapter of chapters) {
+    if (chapter.readonly || !chapter.text.includes('@tbl-')) continue;
+    for (const m of chapter.text.matchAll(/^[ \t]*@(tbl-[\p{L}\p{N}_.:-]+)[ \t]*$/gmu)) pending.add(m[1]);
+  }
+  for (const table of tables) pending.delete(table.key);
+  if (!pending.size) return tables;
+  const result = tables.slice();
+  for (const chapter of chapters) {
+    if (chapter.readonly || !chapter.text.includes('|')) continue;
+    const lines = chapter.text.split('\n');
+    const local = new Set(explicitKeys(chapter.text));
+    proseLines(lines, (row, i) => {
+      if (!row.includes('|') || !pending.size) return;
+      const block = markdownTable(lines, i);
+      if (!block?.valid || block.rows.length < 2) return;
+      const key =
+        block.caption?.key ??
+        provisionalLabel(chapter.path, 'table', block.caption?.title || JSON.stringify(block.rows), local);
+      if (!pending.delete(key)) return;
+      result.push({ key, name: block.caption?.title || key, rows: block.rows });
+      occupied.add(key);
+    });
+  }
+  return result;
+}
+
 function inspect(paper: NativePaper) {
   const issues: Issue[] = [];
   const targets = bibTargets(paper.bib, issues);
@@ -503,7 +563,16 @@ function inspect(paper: NativePaper) {
   // A bibliography key such as 张三2025 can appear directly before Chinese prose.
   const occupied = new Set([
     ...targets.map((t) => t.key),
-    ...chapters.flatMap((c) => explicitKeys(c.text)),
+    ...chapters.flatMap((c) => {
+      const keys = explicitKeys(c.text);
+      if (!c.tableUses?.length) return keys;
+      // A cut-and-pasted occurrence must be free to use its original key
+      // in the destination chapter, even before the next save.
+      const aliases = new Set<string>();
+      proseLines(c.text.split('\n'), (row) => aliases.add(row.trim()));
+      for (const use of c.tableUses) if (aliases.has('@' + use.tableKey)) keys.push(use.key ?? use.tableKey);
+      return keys;
+    }),
     ...Array.from(sections.values()).flatMap((s) => (s.key ? [s.key] : [])),
   ]);
   const unicodeKeys = [...occupied].filter((key) => /[^\x00-\x7f]/.test(key)).sort((a, b) => b.length - a.length);
@@ -517,6 +586,7 @@ function inspect(paper: NativePaper) {
     occupied.add(key);
     return key;
   }
+  const tables = draftTables(chapters, paper.tables ?? [], occupied);
   const entries = chapters.map((chapter) => {
     const { id: chapterId, path, title } = chapter;
     const section = sections.get(chapterId);
@@ -546,14 +616,31 @@ function inspect(paper: NativePaper) {
       }
       return { chapter, section };
     }
-    const body = fromMarkdown(chapter, section?.blocks, unicodeKeys, claimFigure);
+    const expanded = expandTables(chapter, tables, occupied);
+    const locations = new Map(expanded.uses.map((u) => [u.line, u]));
+    const implicit = new Map<number, string>();
+    for (const [i, line] of expanded.map.entries()) {
+      const use = locations.get(line);
+      if (use && !use.key) implicit.set(i + 1, use.tableKey);
+    }
+    const body = fromMarkdown(expanded.chapter, section?.blocks, unicodeKeys, claimFigure, implicit);
+    if (expanded.map.length) {
+      const mapped = (line: number) => expanded.map[line - 1] ?? line;
+      for (const item of [...body.targets, ...body.references, ...body.issues])
+        if (item.line) item.line = mapped(item.line);
+      body.editorLines = body.editorLines.map(mapped);
+      for (const target of body.targets) {
+        const use = locations.get(target.line!);
+        if (target.kind === 'table' && use) target.table = tables.find((t) => t.key === use.tableKey);
+      }
+    }
     if (visible.has(chapterId)) {
       targets.push(...body.targets);
       references.push(...body.references);
       for (const key of body.customReferences) used.add(key);
     }
     issues.push(...body.issues);
-    return { chapter, section, body };
+    return { chapter, section, body, expandedText: expanded.chapter.text, tableUses: expanded.uses };
   });
   const known = new Set<string>();
   for (const t of targets) {
@@ -577,7 +664,7 @@ function inspect(paper: NativePaper) {
         line,
       });
   }
-  return { targets, issues, entries, used };
+  return { targets, issues, entries, used, tables };
 }
 
 export function targets(paper: Paper): Target[] {
@@ -620,13 +707,14 @@ function editImages(
       lines[target.line! - 1] = imageSyntax({ ...change(target), key });
       changed = true;
     }
-    if (rewriting) replaceFigureReferences(lines, oldKey, nextKey);
+    if (rewriting) replaceReferences(lines, oldKey, nextKey);
     const text = lines.join('\n');
     return !changed && text === chapter.text
       ? paper.chapters[i]
       : projectImages({ ...chapter, text }, imageReferences);
   });
-  return { ...paper, chapters, imageReferences, imagePaths: Object.keys(imageReferences) };
+  const result = { ...paper, chapters, imageReferences, imagePaths: Object.keys(imageReferences) };
+  return rewriting ? updateTableReferences(result, oldKey, nextKey) : result;
 }
 
 export function renameImage(paper: Paper, oldPath: string, newPath: string, reference?: string): Paper {
@@ -669,10 +757,132 @@ export function setFigureCaption(paper: Paper, target: Target, caption: string):
   );
 }
 
+function rewriteReferences(paper: Paper, old: string, next: string): Paper {
+  const chapters = paper.chapters.map((c) => {
+    if (c.readonly) return c;
+    const lines = c.text.split('\n');
+    replaceReferences(lines, old, next);
+    const figures = c.figures?.map((f) => {
+      const caption = [f.title];
+      replaceReferences(caption, old, next);
+      return { ...f, title: caption[0] };
+    });
+    return { ...c, text: lines.join('\n'), figures };
+  });
+  return updateTableReferences({ ...paper, chapters }, old, next);
+}
+
+type Inspection = ReturnType<typeof inspect>;
+function ensureFreeKey(state: Inspection, key: string, previous?: string) {
+  const occupied = [...state.targets, ...state.entries.flatMap((e) => e.body?.targets ?? [])];
+  if (occupied.some((t) => t.key !== previous && t.key.toLowerCase() === key.toLowerCase()))
+    throw new Error('引用名 @' + key + ' 已被使用，请换一个。');
+}
+
+export function upsertTable(paper: Paper, table: ThesisTable, oldKey?: string): Paper {
+  const item = checkedTable(table, oldKey);
+  const state = inspect(paper);
+  const tables = [...(paper.tables ?? [])];
+  const index = tables.findIndex((t) => t.key === oldKey);
+  if (tables.some((t) => t.key !== oldKey && t.key.toLowerCase() === item.key.toLowerCase()))
+    throw new Error('表格库中已有相同的引用名。');
+  if (item.key !== oldKey) ensureFreeKey(state, item.key, oldKey);
+  if (index >= 0) tables[index] = item;
+  else tables.push(item);
+  if (!oldKey) return { ...paper, tables };
+  let found = index >= 0;
+  const chapters = paper.chapters.map((chapter, i) => {
+    const { body, tableUses } = state.entries[i];
+    if (!body) return chapter;
+    const uses = (tableUses ?? []).map((use) =>
+      use.tableKey === oldKey ? { ...use, tableKey: item.key, key: use.key === oldKey ? item.key : use.key } : use,
+    );
+    // A Markdown table pasted into a draft can be edited via the library
+    // before the first save. Adopt its current caption and alignment.
+    const inline = body.targets.find((t) => t.table?.key === oldKey && !uses.some((u) => u.line === t.line));
+    if (inline?.line) {
+      const lines = chapter.text.split('\n');
+      const block = markdownTable(lines, inline.line - 1);
+      if (block?.valid) {
+        const delta = block.end - inline.line + 1;
+        lines.splice(inline.line - 1, delta + 1, '@' + item.key);
+        const adjust = <T extends { line: number }>(t: T) =>
+          t.line > block.end + 1 ? { ...t, line: t.line - delta } : t;
+        const tableUses: TableUse[] = uses.map(adjust);
+        tableUses.push({
+          tableKey: item.key,
+          line: inline.line,
+          key: item.key,
+          title: inline.title,
+          rules: block.rules,
+        });
+        tableUses.sort((a, b) => a.line - b.line);
+        found = true;
+        return { ...chapter, text: lines.join('\n'), tableUses, figures: chapter.figures?.map(adjust) };
+      }
+    }
+    return uses.length ? { ...chapter, tableUses: uses } : chapter;
+  });
+  if (!found) throw new Error('找不到要修改的表格。');
+  const next = { ...paper, tables, chapters };
+  return oldKey === item.key ? next : rewriteReferences(next, oldKey, item.key);
+}
+
+export function setTableCaption(paper: Paper, target: Target, caption: string): Paper {
+  if (target.kind !== 'table' || !caption.trim() || /[\r\n]/.test(caption)) throw new Error('请填写单行表注。');
+  const state = inspect(paper);
+  const chapters = paper.chapters.slice();
+  const index = chapters.findIndex((c) => c.id === target.chapterId);
+  const entry = state.entries[index];
+  const current = entry?.body?.targets.find((t) => t.kind === 'table' && t.key === target.key);
+  if (!current?.line || !current.table) throw new Error('找不到要修改的表格。');
+  const chapter = chapters[index];
+  const uses = entry.tableUses ?? [];
+  if (uses.some((u) => u.line === current.line)) {
+    chapters[index] = {
+      ...chapter,
+      tableUses: uses.map((u) => (u.line === current.line ? { ...u, title: caption.trim() } : u)),
+    };
+  } else {
+    const lines = chapter.text.split('\n');
+    const block = markdownTable(lines, current.line - 1);
+    if (!block) throw new Error('无法安全修改此表格。');
+    lines.splice(
+      block.caption?.index ?? block.end + 1,
+      block.caption ? 1 : 0,
+      ': ' + caption.trim() + ' {#' + target.key + '}',
+    );
+    chapters[index] = { ...chapter, text: lines.join('\n') };
+  }
+  return { ...paper, chapters };
+}
+
+export function renameEquation(paper: Paper, target: Target, key: string): Paper {
+  if (target.kind !== 'equation') throw new Error('请选择独立公式。');
+  if (key === target.key) return paper;
+  if (!/^eq-[A-Za-z][A-Za-z0-9_-]*$/.test(key))
+    throw new Error('公式引用名请以英文字母开头，后面可用字母、数字、下划线或连字符。');
+  const state = inspect(paper);
+  ensureFreeKey(state, key, target.key);
+  const chapters = paper.chapters.slice();
+  const index = chapters.findIndex((c) => c.id === target.chapterId);
+  const current = state.entries[index]?.body?.targets.find((t) => t.kind === 'equation' && t.key === target.key);
+  if (!current?.line) throw new Error('找不到要修改的公式。');
+  const chapter = chapters[index];
+  const lines = chapter.text.split('\n');
+  let i = current.line - 1;
+  if (!lines[i].trimStart().startsWith('$$')) throw new Error('无法安全修改此自定义公式。');
+  if (!lines[i].trimStart().slice(2).includes('$$')) while (++i < lines.length && !lines[i].includes('$$')) {}
+  if (i >= lines.length) throw new Error('公式需要以 $$ 结束。');
+  lines[i] = lines[i].replace(labeled, '').trimEnd() + ' {#' + key + '}';
+  chapters[index] = { ...chapter, text: lines.join('\n') };
+  return rewriteReferences({ ...paper, chapters }, target.key, key);
+}
+
 export function writePaper(paper: Paper): { files: Files; issues: Issue[]; references: Target[] } {
   const { source } = paper as NativePaper;
   if (!source) throw new Error('缺少论文原文件，请重新打开论文。');
-  const { issues, entries, used, targets: references } = inspect(paper);
+  const { issues, entries, used, targets: references, tables } = inspect(paper);
   const files = { ...source.files };
   const edits = new Map<string, Edit[]>();
   if (!String(paper.info.title ?? '').trim())
@@ -689,8 +899,9 @@ export function writePaper(paper: Paper): { files: Files; issues: Issue[]; refer
       issues.push({ severity: 'error', message: '无法删除受保护的章节「' + original.title + '」。' });
     } else delete files[original.path];
   }
-  for (const { chapter, section, body } of entries) {
-    const { path, title, text } = chapter;
+  for (const { chapter, section, body, expandedText } of entries) {
+    const { path, title } = chapter;
+    const text = expandedText ?? chapter.text;
     if (
       (chapter.detached && chapter.kind !== 'body') ||
       (section && section.original.kind !== chapter.kind) ||
@@ -776,6 +987,13 @@ export function writePaper(paper: Paper): { files: Files; issues: Issue[]; refer
   }
   files['index.typ'] = editIndex(source, paper, issues);
   if (paper.bib !== (files['references.bib'] ?? '')) files['references.bib'] = paper.bib;
+  persistTables(
+    files,
+    { ...paper, tables },
+    source.catalog,
+    entries.flatMap((e) => e.tableUses ?? []),
+    issues,
+  );
   // Never hand off a partial conversion, even if a caller ignores diagnostics.
   return { files: issues.some((i) => i.severity === 'error') ? { ...source.files } : files, issues, references };
 }
@@ -797,12 +1015,12 @@ export function mapNativeIssue(paper: Paper, issue: Issue, files?: Files): Issue
   const closest = candidates.sort((a, b) => a.distance - b.distance)[0];
   const chapter = paper.chapters.find((c) => c.id === closest?.id);
   if (!chapter) return issue;
-  const source = (paper as NativePaper).source;
-  const original = source?.sections.find((s) => s.original.id === chapter.id);
   const offset = Math.max(0, at - closest.start);
+  const original = (paper as NativePaper).source?.sections.find((s) => s.original.id === chapter.id);
+  const expanded = expandTables(expandImages(chapter, gallery(paper)), paper.tables ?? [], new Set());
   const mapping = chapter.readonly
     ? []
-    : fromMarkdown(expandImages(chapter, gallery(paper)), original?.blocks).editorLines;
+    : fromMarkdown(expanded.chapter, original?.blocks).editorLines.map((n) => expanded.map[n - 1] ?? n);
   const line = mapping[offset] ?? Math.min(offset + 1, chapter.text.split('\n').length);
   return { ...issue, path, chapterId: chapter.id, line };
 }

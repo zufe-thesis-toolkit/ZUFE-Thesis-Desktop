@@ -1,4 +1,4 @@
-import type { Dialogs, ThesisService, Asset, Issue, Target } from '../common/protocol';
+import type { Dialogs, ThesisService, Asset, Issue, Target, ThesisTable } from '../common/protocol';
 export interface WorkspaceProps {
   setDirty: (dirty: boolean) => void;
   setFlush: (flush: () => Promise<void>) => void;
@@ -6,6 +6,10 @@ export interface WorkspaceProps {
   dialogs: Dialogs;
 }
 export interface EditorProps {
+  root: string;
+  service: Pick<ThesisService, 'asset'>;
+  tables: ThesisTable[];
+  onTablePaste: (rows: string[][]) => void;
   id: string;
   group: number;
   onCursor: (line: number, column: number) => void;

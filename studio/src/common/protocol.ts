@@ -1,4 +1,13 @@
-export type Files = Record<string, string>; // relative path => native UTF8 source: index.typ, article/**/*.typ, references.bib
+export type Files = Record<string, string>; // Editable UTF-8 sources and the optional table library.
+export type ThesisTable = { key: string; name: string; rows: string[][] };
+export interface TableUse {
+  line: number;
+  tableKey: string;
+  key?: string;
+  title: string;
+  rules?: string[];
+  original?: string;
+}
 export interface Chapter {
   id: string;
   title: string;
@@ -10,6 +19,7 @@ export interface Chapter {
   detached?: boolean;
   /** Captions and stable labels omitted from single-line image references in the editor. */
   figures?: { line: number; assetPath: string; title: string; key?: string }[];
+  tableUses?: TableUse[];
 }
 export type Info = Record<string, string | boolean | number | string[]>;
 export interface Paper {
@@ -18,6 +28,7 @@ export interface Paper {
   /** Paths only. Binary data stays in the asset library. */
   imagePaths?: string[];
   imageReferences?: Record<string, string>;
+  tables?: ThesisTable[];
   bib: string; /* opaque round-trip state, document.ts may add more optional fields */
 }
 export interface Issue {
@@ -31,7 +42,9 @@ export interface Target {
   kind: 'figure' | 'table' | 'equation' | 'code' | 'algorithm' | 'section' | 'bib';
   key: string;
   title: string;
+  chapterLabel?: string;
   assetPath?: string;
+  table?: ThesisTable;
   chapterId?: string;
   line?: number;
 }

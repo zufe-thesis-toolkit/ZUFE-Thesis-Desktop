@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { tableCatalogPath } from '../common/tables';
 import {
   Copy,
   GitCommitHorizontal,
@@ -97,6 +98,7 @@ function ChangedFile({
 }) {
   const [open, toggle] = React.useState(expanded);
   const { path, added, removed, rows, kind } = file;
+  const catalog = path === tableCatalogPath;
   const previousTitle =
     kind === 'deleted' && path.startsWith('article/')
       ? rows
@@ -105,17 +107,19 @@ function ChangedFile({
       : undefined;
   const title =
     previousTitle ||
-    (path === 'index.typ'
-      ? '论文属性与结构'
-      : path === 'references.bib'
-        ? '参考文献'
-        : chapters
-            .filter((c) => c.path === path)
-            .map((c) => c.title)
-            .join('、'));
+    (catalog
+      ? '表格库'
+      : path === 'index.typ'
+        ? '论文属性与结构'
+        : path === 'references.bib'
+          ? '参考文献'
+          : chapters
+              .filter((c) => c.path === path)
+              .map((c) => c.title)
+              .join('、'));
   const noun = title || path.split('/').at(-1);
   const action = (kind === 'deleted' ? '撤销删除' : kind === 'added' ? '撤销新增' : '撤销文件改动') + ' ' + noun;
-  const partial = !!undo && kind === 'modified' && !file.binary;
+  const partial = !!undo && !catalog && kind === 'modified' && !file.binary;
   let hunk = -1;
   return (
     <div className="zt-change-file" data-path={path}>

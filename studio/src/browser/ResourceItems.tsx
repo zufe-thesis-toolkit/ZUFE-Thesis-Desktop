@@ -1,58 +1,45 @@
 import * as React from 'react';
-import katex from 'katex';
-import { Plus } from 'lucide-react';
-import { codeBlocks, inlineEquations, newKey, visibleChapters } from '../common/document';
-import { captionAt, labeled } from '../common/code-blocks';
-import { nativeMath } from '../common/equations';
-import type { Chapter, Paper, Target } from '../common/protocol';
+import { Settings } from 'lucide-react';
+import { codeBlocks, newKey, visibleChapters } from '../common/document';
+import { labeled } from '../common/code-blocks';
+import { chapterLabel } from '../common/numbering';
+import type { Chapter, Paper, Target, ThesisTable } from '../common/protocol';
 import { languageLabel } from './CodeLibrary';
-import { Modal } from './ui';
+import { IconButton } from './ui';
 
 export const resourcePages = ['图片', '表格', '公式', '代码'] as const;
 export type ResourcePage = (typeof resourcePages)[number];
 export type ResourceItem = {
   page: ResourcePage;
   chapter: Chapter;
+  chapterLabel: string;
   line: number;
-  column?: number;
   title: string;
   target?: Target;
   source?: string;
   language?: string;
-  inline?: boolean;
 };
 
-type Payload = { key: string; image: boolean } | { text: string };
+type Payload = { key: string; image: boolean } | { key: string; table: true } | { text: string };
 
 export function startReferenceDrag(event: React.DragEvent, payload: Payload) {
   event.dataTransfer.effectAllowed = 'copy';
   event.dataTransfer.setData('application/x-zufe-reference', JSON.stringify(payload));
 }
 
-function equation(text: string, inline: boolean) {
-  return inline ? '$' + text + '$' : '\n\n$$\n' + text + '\n$$ {#' + newKey('equation') + '}\n\n';
+export function libraryPayload(kind: '图片' | '表格', key: string): Payload {
+  return kind === '表格' ? { key, table: true } : { key, image: true };
 }
 
-// Dragging a library item creates a new object. Dragging a numbered item from
-// the manuscript references the existing object and preserves its label.
+// Manuscript rows reference their exact occurrence. An uncaptioned code
+// block has no label, so dragging it always copies the original source.
 export function resourcePayload(item: ResourceItem, copy: boolean): Payload {
-  if (!copy && item.target) return { key: item.target.key, image: false };
-  if (item.page === '公式') return { text: equation(item.title, !!item.inline) };
-  let body = item.source ?? '';
-  if (item.target || item.page === '代码') {
-    body = body.replace(labeled, '');
-    if (/\n:\s+[^\n]+$/.test(body)) body += ' {#' + newKey(item.page === '代码' ? 'code' : 'table') + '}';
+  if (item.page === '代码' && (copy || !item.target)) {
+    let body = (item.source ?? '').replace(labeled, '');
+    if (/\n:\s+[^\n]+$/.test(body)) body += ' {#' + newKey('code') + '}';
+    return { text: '\n\n' + body + '\n\n' };
   }
-  return { text: '\n\n' + body + '\n\n' };
-}
-
-function tableAt(lines: string[], line: number) {
-  const start = line - 1;
-  let end = start + 1;
-  while (end < lines.length && lines[end].includes('|') && !/^:\s/.test(lines[end])) end++;
-  const caption = captionAt(lines, end);
-  if (caption) end = caption.index + 1;
-  return lines.slice(start, end).join('\n');
+  return { key: item.target!.key, image: false };
 }
 
 const kinds = { 图片: 'figure', 表格: 'table', 公式: 'equation', 代码: 'code' } as const;
@@ -69,12 +56,14 @@ export function resourceItems(paper: Paper, targets: Target[], page: ResourcePag
   if (page === '代码') ordered.push(...paper.chapters.filter((c) => c.detached));
   return ordered.flatMap((chapter): ResourceItem[] => {
     const targets = byChapter.get(chapter.id) ?? [];
+    const title = targets[0]?.chapterLabel ?? chapterLabel(paper, chapter);
     if (page === '代码') {
       const lines = chapter.text.split('\n');
       const keyed = new Map(targets.map((t) => [t.line, t]));
       return codeBlocks(chapter).map((block) => ({
         page,
         chapter,
+        chapterLabel: title,
         line: block.line,
         target: keyed.get(block.line),
         language: languageLabel(block.language),
@@ -82,26 +71,21 @@ export function resourceItems(paper: Paper, targets: Target[], page: ResourcePag
         source: lines.slice(block.line - 1, block.endLine).join('\n'),
       }));
     }
-    const lines = page === '表格' ? chapter.text.split('\n') : [];
-    const rows: ResourceItem[] = targets.map((target) => ({
-      page,
-      chapter,
-      line: target.line ?? 1,
-      target,
-      title: target.title,
-      source: page === '表格' ? tableAt(lines, target.line ?? 1) : undefined,
-    }));
-    if (page === '公式') {
-      for (const { tex, line, column } of inlineEquations(chapter)) {
-        rows.push({ page, chapter, line, column, title: tex, inline: true });
-      }
-    }
-    return rows.sort((a, b) => a.line - b.line);
+    return targets
+      .map((target) => ({
+        page,
+        chapter,
+        chapterLabel: title,
+        line: target.line ?? 1,
+        target,
+        title: target.title,
+      }))
+      .sort((a, b) => a.line - b.line);
   });
 }
 
-// Number the original document first, so a filtered result keeps its place.
-// The upper list shows one reusable copy of each source, regardless of label.
+// Number before filtering. The manuscript keeps repeated uses of the same
+// object. The code library holds one reusable copy of each distinct source.
 export function filterResources(all: ResourceItem[], filter: string) {
   const query = filter.trim().toLowerCase();
   const library = new Map<string, ResourceItem>();
@@ -109,126 +93,42 @@ export function filterResources(all: ResourceItem[], filter: string) {
   let position = 0;
   for (const item of all) {
     if (!item.chapter.detached) position++;
+    const { target } = item;
     if (
       query &&
-      ![item.title, item.source, item.target?.key, item.target?.assetPath, item.chapter.title, item.language]
-        .join(' ')
-        .toLowerCase()
-        .includes(query)
+      ![
+        item.title,
+        item.source,
+        target && '@' + target.key,
+        target?.assetPath,
+        target?.table?.name,
+        target?.table && '@' + target.table.key,
+        item.chapterLabel,
+        item.language,
+      ].some((field) => field?.toLowerCase().includes(query))
     )
       continue;
     if (!item.chapter.detached) rows.push({ item, index: position });
-    if (item.page === '图片') continue;
-    const key = item.source?.replace(labeled, '') ?? (item.inline ? 'inline:' : 'block:') + item.title;
+    if (item.page !== '代码' || !item.source) continue;
+    const key = item.source.replace(labeled, '');
     if (!library.has(key)) library.set(key, item);
   }
   return { resources: [...library.values()], rows };
 }
 
-export const Formula = React.memo(function Formula({ tex, inline }: { tex: string; inline?: boolean }) {
-  const ref = React.useRef<HTMLSpanElement>(null);
-  React.useLayoutEffect(() => {
-    const node = ref.current!;
-    try {
-      katex.render(tex, node, {
-        displayMode: !inline,
-        throwOnError: true,
-        trust: false,
-        maxSize: 8,
-        maxExpand: 500,
-        strict: 'ignore',
-      });
-    } catch {
-      // Partially typed input and unsupported extensions should remain legible.
-      node.textContent = tex;
-    }
-  }, [tex, inline]);
-  return <span ref={ref} className="zt-equation-preview" title={tex} />;
-});
-
-export function NewFormula({ readOnly, insert }: { readOnly: boolean; insert: (value: string) => void }) {
-  const [open, show] = React.useState(false);
-  const [inline, setInline] = React.useState(false);
-  const [source, edit] = React.useState('');
-  const [error, report] = React.useState('');
-  const tex = source.trim();
-  return (
-    <>
-      <button
-        type="button"
-        className="zt-add"
-        disabled={readOnly}
-        onClick={() => {
-          report('');
-          edit('');
-          show(true);
-        }}
-      >
-        <Plus size={14} />
-        插入公式
-      </button>
-      {open && (
-        <Modal title="插入公式" onClose={() => show(false)}>
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              try {
-                if (inline && tex.includes('\n')) throw new Error();
-                nativeMath(tex);
-              } catch {
-                report('请检查公式内容。只需输入 LaTeX 公式，无需输入美元符号。');
-                return;
-              }
-              show(false);
-              insert(equation(tex, inline));
-            }}
-          >
-            <div className="zt-modal-body zt-stack">
-              <label className="zt-field">
-                显示方式
-                <select
-                  value={inline ? 'inline' : 'block'}
-                  onChange={(e) => setInline(e.currentTarget.value === 'inline')}
-                >
-                  <option value="block">独立公式（带编号）</option>
-                  <option value="inline">行内公式</option>
-                </select>
-              </label>
-              <label className="zt-field">
-                LaTeX 公式
-                <textarea
-                  data-focus
-                  rows={3}
-                  spellCheck={false}
-                  placeholder="E = mc^2"
-                  required
-                  value={source}
-                  onChange={(e) => {
-                    edit(e.currentTarget.value);
-                    report('');
-                  }}
-                />
-              </label>
-              {tex && <Formula tex={tex} inline={inline} />}
-              {error && (
-                <p role="alert" className="zt-error">
-                  {error}
-                </p>
-              )}
-            </div>
-            <footer>
-              <button type="button" onClick={() => show(false)}>
-                取消
-              </button>
-              <button type="submit" className="zt-primary" disabled={!tex}>
-                插入
-              </button>
-            </footer>
-          </form>
-        </Modal>
-      )}
-    </>
-  );
+export function libraryTables(paper: Paper, targets: Target[], filter: string) {
+  const tables = new Map<string, ThesisTable>((paper.tables ?? []).map((table) => [table.key, table]));
+  const used = new Set<string>();
+  for (const target of targets) {
+    if (target.kind !== 'table') continue;
+    const key = target.table?.key ?? target.key;
+    used.add(key);
+    if (target.table && !tables.has(key)) tables.set(key, target.table);
+  }
+  const query = filter.trim().toLowerCase();
+  return [...tables.values()]
+    .filter((table) => [table.name, '@' + table.key].some((part) => part.toLowerCase().includes(query)))
+    .map((table) => ({ table, used: used.has(table.key) }));
 }
 
 export function Unused({ label }: { label: string }) {
@@ -236,5 +136,55 @@ export function Unused({ label }: { label: string }) {
     <span className="zt-unused" role="img" aria-label={label} title={label}>
       !
     </span>
+  );
+}
+
+export function LibraryEntry({
+  kind,
+  name,
+  reference,
+  preview,
+  settings,
+  used,
+  children,
+}: {
+  kind: '图片' | '表格';
+  name: string;
+  reference?: string;
+  preview: () => void;
+  settings: () => void;
+  used: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className="zt-resource-row"
+      onContextMenu={(event) => {
+        event.preventDefault();
+        settings();
+      }}
+    >
+      <button
+        type="button"
+        className={kind === '图片' ? 'zt-picture' : 'zt-table-link'}
+        draggable={!!reference}
+        title={'预览「' + name + '」' + (reference ? ' · 拖到编辑区或输入 @' + reference + ' 插入' : '')}
+        aria-label={'预览' + kind + ' ' + name}
+        onClick={preview}
+        onDragStart={(event) => {
+          if (reference) startReferenceDrag(event, libraryPayload(kind, reference));
+        }}
+      >
+        <span className="zt-library-thumb">{children}</span>
+        <span className="zt-resource-body">
+          <span className="zt-resource-name">{name}</span>
+          {reference && <small className="zt-resource-key">@{reference}</small>}
+        </span>
+        {!used && <Unused label={'正文尚未使用这张' + kind} />}
+      </button>
+      <IconButton label={kind + '设置 ' + name} onClick={settings}>
+        <Settings size={15} />
+      </IconButton>
+    </div>
   );
 }

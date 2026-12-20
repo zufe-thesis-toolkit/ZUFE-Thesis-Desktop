@@ -108,9 +108,17 @@ export function toMarkdown(
     if (
       !Number.isInteger(width) ||
       width < 1 ||
-      !values.length ||
+      values.length < 2 * width ||
       values.length % width ||
-      options.getChild('Spread') ||
+      caption.includes('\n') ||
+      values.some((cell) => cell.includes('\n')) ||
+      args.getChildren('FuncCall').length !== 1 ||
+      children(args).some(
+        (n) => !['LeftParen', 'RightParen', 'Comma', 'Space', 'Named', 'FuncCall'].includes(n.name),
+      ) ||
+      children(options).some(
+        (n) => !['LeftParen', 'RightParen', 'Comma', 'Space', 'Named', 'ContentBlock'].includes(n.name),
+      ) ||
       options.getChildren('Named').some((n) => !['columns', 'align'].includes(raw(n.firstChild))) ||
       align.some((a) => !['left', 'center', 'right'].includes(a))
     )

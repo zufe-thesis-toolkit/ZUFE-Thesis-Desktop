@@ -112,7 +112,7 @@ export function gallery(paper: Paper): References {
 
 /** Only replace genuine inline references. A complete image declaration is
  * already expanded here. Its caption may cite an image, its path cannot. */
-export function replaceFigureReferences(lines: string[], before: string, after: string) {
+export function replaceReferences(lines: string[], before: string, after: string) {
   const tokens =
     /\\.|(`+).*?\1|\$(?:\\.|[^$\\\n])+\$|https?:\/\/[^\s，。；！\]）]+|\]\(assets\/.+\)|[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}|@([\p{L}\p{N}_:-]+(?:\.[\p{L}\p{N}_:-]+)*)/gu;
   proseLines(lines, (row, i) => {
