@@ -351,15 +351,17 @@ export function Workspace(props: WorkspaceProps) {
     [paper, rawReferences, names],
   );
   const [pendingFold, requestFold] = React.useState<string>();
-  React.useEffect(() => {
-    if (!pendingFold || !paper) return;
+  React.useLayoutEffect(() => {
+    // Save already folds its snapshot. Folding the same text on the timer
+    // during slow I/O would mark it as a new, unsaved edit.
+    if (!pendingFold || !paper || busy) return;
     const timeout = setTimeout(() => {
       requestFold(undefined);
       const folded = foldBlocks(paper, pendingFold);
       if (folded !== paper) modify({ paper: folded });
     }, 280);
     return () => clearTimeout(timeout);
-  }, [paper, pendingFold, modify]);
+  }, [paper, pendingFold, modify, busy]);
   const root = session?.project.root;
   React.useEffect(
     () => () => {
