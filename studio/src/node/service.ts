@@ -5,6 +5,7 @@ import type {
   Files,
   Font,
   FontSource,
+  GitChanges,
   Project,
   Render,
   Snapshot,
@@ -12,6 +13,7 @@ import type {
   Version,
 } from '../common/protocol';
 import { Compiler } from './compiler';
+import { blank } from '../common/document';
 import {
   absolute,
   atomicWrite,
@@ -29,6 +31,7 @@ import {
 } from './files';
 import { LocalHistory } from './history';
 import { downloadFont, supportsDownload } from './font-download';
+import { TemplateStore } from './template-store';
 
 export interface ServiceOptions {
   template: string;
@@ -37,6 +40,7 @@ export interface ServiceOptions {
   dataDir: string;
   fonts?: string;
   runtime?: string;
+  templateRequest?: typeof fetch;
 }
 
 async function destinationPath(root: string, path: string): Promise<string> {
@@ -48,12 +52,41 @@ async function destinationPath(root: string, path: string): Promise<string> {
 
 export class Service implements ThesisService {
   private readonly compiler: Compiler;
+  private readonly templates: TemplateStore;
   private readonly sessions = new Map<string, string>();
   private static readonly operations = new Map<string, Promise<unknown>>();
   private projectFonts?: string;
 
   constructor(private readonly options: ServiceOptions) {
     this.compiler = new Compiler(options.typst, options.dataDir, options.fonts, options.runtime);
+    this.templates = new TemplateStore(
+      options.template,
+      options.dataDir,
+      async (candidate) => {
+        const files = blank({ title: '模板排版检查', degree: 'bachelor' });
+        const sample = compose(candidate, { files, assets: [] });
+        const result = await this.compiler.render(options.template, sample);
+        if (!result.pdf) throw new Error('新模板排版检查失败。');
+      },
+      options.templateRequest,
+    );
+    if (options.runtime) this.compiler.initialize();
+  }
+
+  templateStatus() {
+    return this.templates.status();
+  }
+
+  checkTemplate() {
+    return this.templates.check();
+  }
+
+  updateTemplate(version: string) {
+    return this.serial(this.templates.directory, () => this.templates.update(version));
+  }
+
+  resetTemplate() {
+    return this.serial(this.templates.directory, () => this.templates.reset());
   }
 
   private async serial<T>(root: string, action: () => Promise<T>): Promise<T> {
@@ -98,7 +131,7 @@ export class Service implements ThesisService {
   async create(path: string, files: Files, git: boolean): Promise<Project> {
     const root = absolute(path);
     return this.serial(root, async () => {
-      const entries = compose(await scan(this.options.template, true), { files, assets: [] });
+      const entries = compose(await this.templates.entries(), { files, assets: [] });
       await newFolder(root, entries);
       if (git) await new LocalHistory(this.options.git, root).enable();
       return this.project(root, entries);
@@ -133,6 +166,7 @@ export class Service implements ThesisService {
 
   async asset(root: string, path: string): Promise<string> {
     this.session(root);
+    if (/^assets\/.+\.typ$/i.test(path)) return this.compiler.asset(root, await scan(root), path);
     return imageData(root, path);
   }
 
@@ -159,6 +193,7 @@ export class Service implements ThesisService {
 
   downloadFont(name: string): Promise<Font[]> {
     return this.serial(join(this.options.dataDir, 'fonts'), async () => {
+      this.compiler.requireMutable(name);
       if (!supportsDownload(name)) throw new Error('不支持下载此字体。');
       await downloadFont(this.options.dataDir, name);
       return this.compiler.selectFont(name, 'downloaded', this.projectFonts);
@@ -190,6 +225,10 @@ export class Service implements ThesisService {
 
   history(root: string): Promise<Version[]> {
     return this.git(root, (repo) => repo.history());
+  }
+
+  changes(root: string): Promise<GitChanges> {
+    return this.git(root, (repo) => repo.changes());
   }
 
   diff(root: string, hash?: string): Promise<string> {

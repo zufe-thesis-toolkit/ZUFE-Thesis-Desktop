@@ -25,30 +25,27 @@ async function checkFonts(page) {
   await dialog.getByText('SimSun', { exact: true }).waitFor();
   const rows = dialog.locator('.zt-fonts .zt-row');
   assert.equal(await rows.count(), 10);
-  assert.equal(await button(rows, '下载').count(), 10);
+  assert.equal(await button(rows, '下载').count(), 5);
   const builtins = rows.filter({ has: page.locator('[aria-label="已内置"]') });
   assert.equal(await builtins.count(), 5);
   assert.equal(await builtins.filter({ hasText: 'Times New Roman' }).count(), 1);
-  const times = dialog.getByLabel('Times New Roman 字体来源');
+  assert.equal(await builtins.locator('button,select').count(), 0);
+  const song = dialog.getByLabel('SimSun 字体来源');
+  assert.match(await song.locator('option:checked').innerText(), /^自动（.+）$/);
   const choose = async (name) => {
-    await times.selectOption(name);
-    await dialog
-      .locator('[data-font="Times New Roman"] select:enabled option[value="' + name + '"]:checked')
-      .waitFor({ state: 'attached' });
-    assert.equal(await times.inputValue(), name);
+    await song.selectOption(name);
+    await song.locator('option:checked[value="' + name + '"]').waitFor({ state: 'attached' });
+    assert.equal(await song.inputValue(), name);
   };
-  await choose('bundled');
-  if (await times.locator('option[value="system"]').count()) await choose('system');
-  await choose('auto');
   if (process.env.ZUFE_TEST_FONT_DOWNLOAD === '1') {
     await button(dialog, '下载全部').click();
     const result = dialog.getByRole('status').or(dialog.getByRole('alert'));
     assert.match(await result.innerText({ timeout: 240000 }), /已启用下载版/);
-    assert.equal(await rows.locator('option[value="downloaded"]:checked').count(), 10);
-    assert.equal(await button(rows, '重新下载').count(), 10);
-    await choose('bundled');
+    assert.equal(await rows.locator('option[value="downloaded"]:checked').count(), 5);
+    assert.equal(await button(rows, '重新下载').count(), 5);
+    await choose('auto');
     await choose('downloaded');
-    console.log('PASS 全部十种字体下载、启用与切换来源');
+    console.log('PASS 五种中文字体下载与切换、五种内置字体锁定');
   }
   if (fontDir) {
     await button(dialog, '导入字体').click();
@@ -98,6 +95,7 @@ async function edit(page) {
   await lines(1).click();
   await page.keyboard.insertText(manuscript);
   await status.getByText('未保存', { exact: true }).waitFor();
+  await page.locator('.zt-tab[data-active=true] [data-state=dirty]').waitFor();
 
   const heading = '1.1.1 研究思路';
   await item(heading).waitFor();
@@ -172,6 +170,7 @@ async function checkChapters(page) {
   await page.getByPlaceholder('无需填写编号').fill('调查分析');
   await button(page, '创建').click();
   await row('调查分析').waitFor();
+  await page.locator('.zt-tab[data-active=true] [data-state=added]').waitFor();
   await page.locator('.monaco-editor .view-lines').click();
   await page.keyboard.insertText('暂不纳入正文的内容。');
   await save();
@@ -189,6 +188,74 @@ async function checkChapters(page) {
   await save();
   assert.equal((await index()).split(file).length, 2);
   console.log('PASS 编辑未加入的章节、重开论文、拖入正文、自动编号');
+}
+
+async function checkHistoryAndResources(page) {
+  const status = page.locator('.zt-status');
+  const history = button(page, '历史版本');
+  const pending = page.locator('.zt-history-icon[data-pending=true]');
+  await pending.waitFor();
+  await history.click();
+  await page.getByPlaceholder('简述这次修改').fill('初稿');
+  await button(page, '提交版本').click();
+  await page.getByText('版本已记录', { exact: true }).waitFor();
+  await button(page.getByRole('dialog'), '关闭').click();
+  await page.locator('.zt-history-icon[data-pending=false]').waitFor();
+
+  const end = process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End';
+  await page.locator('.monaco-editor .view-lines').click();
+  await page.keyboard.press(end);
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await page.keyboard.insertText(
+    '测试 $Typst$、$TeX$ 和 $x_1$。H~2~O 和 m^2^。[^1]\n\n[^1]: 完整脚注内容。\n\n后段。',
+  );
+  const math = page.locator('.zt-formula');
+  await math.nth(2).waitFor();
+  await math.first().hover();
+  await page.locator('.zt-formula-popup .katex').waitFor();
+  await math.first().click();
+  await math.nth(2).waitFor({ state: 'detached' });
+  await page.keyboard.press(end);
+  await math.nth(2).waitFor();
+  // Normalizing a named footnote moves its definition below the last paragraph.
+  // The next block must go after that paragraph without splitting the footnote.
+  await button(page, '保存').click();
+  await status.getByText('已保存', { exact: true }).waitFor();
+  await status.getByText('行 5，列 4', { exact: true }).waitFor();
+  await button(page, '资源').click();
+  await button(page, '代码').click();
+  await button(page, '插入代码块').click();
+  await page.getByPlaceholder('例如 数据清洗步骤').fill('课堂示例');
+  await page.getByPlaceholder('在这里粘贴或输入代码').fill('print("$literal$")');
+  await button(page, '插入').click();
+  const item = page.locator('.zt-code-section button').filter({ hasText: '课堂示例' });
+  await item.waitFor();
+  assert.match(await item.innerText(), /Python.*@lst-/s);
+  await button(page, '保存').click();
+  await status.getByText('已保存', { exact: true }).waitFor();
+  await pending.waitFor();
+  await history.click();
+  await page.locator('.zt-pending').filter({ hasText: '当前改动未被版本化管理' }).waitFor();
+  const header = page.locator('.zt-file-summary').first();
+  const diff = page.locator('.zt-file-diff').first();
+  await diff.locator('[data-kind=add]').filter({ hasText: '$literal$' }).first().waitFor();
+  await header.click();
+  await diff.waitFor({ state: 'hidden' });
+  await header.click();
+  await diff.waitFor();
+  await page.keyboard.press('Escape');
+  await button(page, '打开论文').click();
+  await page.getByRole('tab', { name: '引言', selected: true, exact: true }).waitFor();
+  await button(page, '资源').click();
+  await button(page, '代码').click();
+  await item.click();
+  await math.nth(2).waitFor();
+  assert.equal(await math.count(), 3);
+  await page.locator('.zt-formula[aria-label$=" Typst"]').waitFor();
+  await page.locator('.zt-formula[aria-label$=" TeX"]').waitFor();
+  await page.locator('.monaco-editor .view-lines').filter({ hasText: '完整脚注内容。' }).waitFor();
+  console.log('PASS 历史提示、逐文件对比、公式预览与编辑、代码围栏保存与重开');
 }
 
 async function checkPdf(page, available) {
@@ -256,6 +323,7 @@ try {
   await edit(page);
   await checkPdf(page, available);
   await checkChapters(page);
+  await checkHistoryAndResources(page);
   const labels = await app.evaluate(
     ({ Menu }) => Menu.getApplicationMenu()?.items.map((item) => item.label) ?? [],
   );

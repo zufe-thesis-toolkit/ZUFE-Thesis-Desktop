@@ -275,6 +275,92 @@ export function Empty({ children }: { children: React.ReactNode }) {
   return <div className="zt-empty">{children}</div>;
 }
 
+/** Keep the unfinished word in the paper too, so a keyboard save or a switch
+ * to another panel never loses what is currently in the input. */
+export function TagField({
+  label,
+  values,
+  update,
+}: {
+  label: string;
+  values: string[];
+  update: (next: string[]) => void;
+}) {
+  const id = React.useId();
+  const input = React.useRef<HTMLInputElement>(null);
+  const [pending, setPending] = React.useState({ text: '', added: false });
+  const tags = pending.added && values.at(-1) === pending.text.trim() ? values.slice(0, -1) : values;
+  const change = (raw: string, commit = false, composing = false) => {
+    const parts = composing ? [raw] : raw.split(/[;；,，、\r\n]/);
+    const text = commit ? '' : (parts.pop() ?? '');
+    const next = [...new Set([...tags, ...parts.map((s) => s.trim()).filter(Boolean)])];
+    const word = text.trim();
+    const added = !!word && !next.includes(word);
+    if (added) next.push(word);
+    setPending({ text, added });
+    if (next.length !== values.length || next.some((value, i) => values[i] !== value)) update(next);
+  };
+  const remove = (index: number) => {
+    update(values.filter((_, i) => i !== index));
+    input.current?.focus();
+  };
+  const finish = () => {
+    if (pending.text) change(pending.text, true);
+  };
+  return (
+    <div className="zt-field">
+      <label htmlFor={id}>{label}</label>
+      <div
+        className="zt-tag-editor"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) input.current?.focus();
+        }}
+      >
+        {tags.map((tag, i) => (
+          <span className="zt-tag" key={tag + '/' + i}>
+            <span title={tag} className="zt-truncate">
+              {tag}
+            </span>
+            <IconButton label={'移除 ' + tag} onMouseDown={(e) => e.preventDefault()} onClick={() => remove(i)}>
+              <X size={12} />
+            </IconButton>
+          </span>
+        ))}
+        <input
+          id={id}
+          ref={input}
+          value={pending.text}
+          placeholder="输入后按回车添加"
+          onBlur={finish}
+          onChange={(event) =>
+            change(event.currentTarget.value, false, (event.nativeEvent as InputEvent).isComposing)
+          }
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              finish();
+            }
+            if (event.key === 'Backspace' && !pending.text && tags.length && !event.repeat) {
+              event.preventDefault();
+              remove(tags.length - 1);
+            }
+          }}
+          onPaste={(event) => {
+            const text = event.clipboardData.getData('text/plain');
+            if (!/[\n\r;；,，、]/.test(text)) return;
+            event.preventDefault();
+            const node = event.currentTarget;
+            const start = node.selectionStart ?? node.value.length;
+            const end = node.selectionEnd ?? start;
+            change(node.value.slice(0, start) + text + node.value.slice(end), true);
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
 export function Mark({ size = 24 }: { size?: number }) {
   return (
     <img

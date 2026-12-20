@@ -1,7 +1,9 @@
 import { prepareTimes } from './times';
+import { isDiagram } from './files';
 import {
   chooseFonts,
   families,
+  isBundled,
   parseFaces,
   preferences,
   savePreferences,
@@ -48,6 +50,7 @@ export class Compiler {
   private readonly imported: string;
   private readonly data: string;
   private cache = new Map<string, Promise<Setup>>();
+  private library?: Promise<{ stdout: string; stderr: string }>;
 
   constructor(
     private readonly executable: string,
@@ -91,6 +94,29 @@ export class Compiler {
       });
   }
 
+  // Typst enumerates installed fonts through the OS. Only references to
+  // the selected files are needed, not permanent copies of system fonts.
+  initialize() {
+    void this.systemFonts().catch(() => {
+      // Retry on first use if startup raced the local runtime.
+    });
+  }
+
+  private systemFonts() {
+    if (!this.library) {
+      this.library = this.run(['fonts', '--variants']).catch((error) => {
+        this.library = undefined;
+        throw error;
+      });
+    }
+    return this.library;
+  }
+
+  requireMutable(name: string) {
+    if (!families.includes(name)) throw new Error('所选字体来源不可用。');
+    if (this.runtime && isBundled(name)) throw new Error('内置字体由应用统一提供，不能更改来源或下载。');
+  }
+
   private async discover(project: string, change?: { name: string; source: FontSource | 'auto' }): Promise<Setup> {
     const folders: { directory: string; source: FontSource; name?: string }[] = [];
     const add = async (source: FontSource, directory?: string, name?: string) => {
@@ -102,9 +128,10 @@ export class Compiler {
     await add('project', project);
     await add('imported', this.imported);
     await add('imported', this.configured);
-    for (const name of families) await add('downloaded', await verifiedDownload(this.data, name), name);
-    // Always probe the OS separately. An installed family should remain
-    // selectable even when the application already provides that family.
+    for (const name of families) {
+      if (!this.runtime || !isBundled(name))
+        await add('downloaded', await verifiedDownload(this.data, name), name);
+    }
     const [local, system, prefs] = await Promise.all([
       this.run([
         'fonts',
@@ -112,7 +139,7 @@ export class Compiler {
         '--ignore-system-fonts',
         ...folders.flatMap((f) => ['--font-path', f.directory]),
       ]),
-      this.run(['fonts', '--variants']),
+      this.systemFonts(),
       preferences(this.data),
     ]);
     const faces: LocatedFace[] = parseFaces(system.stdout).map((face) => ({ ...face, source: 'system' }));
@@ -124,14 +151,14 @@ export class Compiler {
     }
     if (change) {
       const { name, source } = change;
-      const item = chooseFonts(faces, prefs).fonts.find((f) => f.name === name);
+      const item = chooseFonts(faces, prefs, !!this.runtime).fonts.find((f) => f.name === name);
       if (!item || (source !== 'auto' && !item.sources.includes(source)))
         throw new Error('所选字体来源不可用，请重新检测或下载字体。');
       if (source === 'auto') delete prefs[name];
       else prefs[name] = source;
       await savePreferences(this.data, prefs);
     }
-    const selected = chooseFonts(faces, prefs);
+    const selected = chooseFonts(faces, prefs, !!this.runtime);
     const fallback = new Set<string>();
     if (selected.fonts.some((f) => !f.available && !f.optional)) {
       // Fallback glyphs are for incomplete drafts only.
@@ -142,6 +169,7 @@ export class Compiler {
   }
 
   async selectFont(name: string, source: FontSource | 'auto', project = ''): Promise<Font[]> {
+    this.requireMutable(name);
     const setup = await this.discover(project, { name, source });
     this.cache.clear();
     this.cache.set(project, Promise.resolve(setup));
@@ -161,6 +189,7 @@ export class Compiler {
 
   async fonts(project?: string): Promise<Font[]> {
     this.cache.clear();
+    this.library = undefined;
     return (await this.setup(project)).fonts;
   }
 
@@ -170,8 +199,8 @@ export class Compiler {
       throw new Error('请选择包含已获授权字体的本地文件夹。');
     const base = await realpath(dir);
     const args = ['fonts', '--variants', '--ignore-system-fonts', '--font-path', dir];
-    const faces = parseFaces((await this.run(args)).stdout);
-    if (!faces.length) throw new Error('文件夹中未找到论文所需的字体。');
+    const faces = parseFaces((await this.run(args)).stdout).filter((f) => !this.runtime || !isBundled(f.family));
+    if (!faces.length) throw new Error('文件夹中未找到可导入的论文字体。');
     await mkdir(this.imported, { recursive: true, mode: 0o700 });
     for (const file of new Set(faces.map((face) => face.path))) {
       const local = relative(base, await realpath(file));
@@ -184,11 +213,52 @@ export class Compiler {
     return this.fonts(project);
   }
 
+  async asset(root: string, entries: Entries, path: string): Promise<string> {
+    if (!isDiagram(path) || !entries.has(path)) throw new Error('图片路径无效。');
+    const { files } = await this.setup(join(root, '.zufe', 'fonts'));
+    const temp = await mkdtemp(join(tmpdir(), 'zufe-diagram-'));
+    const work = join(temp, 'project');
+    try {
+      // Compile the real vector source separately. Keep the project and its
+      // original figure untouched, and never expose absolute paths to Typst.
+      const copy = new Map(entries);
+      copy.set(
+        'index.typ',
+        Buffer.from('#set page(width: auto, height: auto, margin: 4pt)\n#include ' + JSON.stringify(path)),
+      );
+      await materialize(work, copy);
+      await stageFaces(join(temp, 'fonts'), files);
+      await this.run(
+        [
+          'compile',
+          '--root',
+          work,
+          '--font-path',
+          join(temp, 'fonts'),
+          '--ignore-system-fonts',
+          '--pages',
+          '1',
+          '--ppi',
+          '110',
+          'index.typ',
+          'preview.png',
+        ],
+        work,
+      );
+      return 'data:image/png;base64,' + (await readFile(join(work, 'preview.png'), 'base64'));
+    } finally {
+      await rm(temp, { recursive: true, force: true });
+    }
+  }
+
   async render(root: string, entries: Entries, destination?: string): Promise<Render> {
     const project = join(root, '.zufe', 'fonts');
     if (destination) this.cache.delete(project);
     const { fonts, files, fallback } = await this.setup(project);
     const issues: Issue[] = [];
+    if (fonts.some((f) => f.bundled && !f.available && !f.optional)) {
+      return { issues: [{ severity: 'error', message: '内置字体不完整，请重新安装应用。' }] };
+    }
     const missing = fonts.filter((f) => !f.available && !f.optional).map((f) => f.name);
     if (missing.length) {
       const message =

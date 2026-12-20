@@ -37,7 +37,7 @@
   scrollbar-gutter: stable;
   container-type: inline-size;
 }
-.zt-workspace .zt-settings section > h3.zt-pref-heading {
+.zt-workspace .zt-settings section h3.zt-pref-heading {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -205,6 +205,31 @@
 .zt-pref-bundled {
   color: var(--zt-accent);
 }
+.zt-workspace .zt-settings section .zt-fonts.zt-pref-builtins :is(.zt-pref-columns, .zt-row) {
+  display: flex;
+  justify-content: space-between;
+  min-height: 27px;
+}
+.zt-workspace .zt-settings section .zt-pref-builtins .zt-row {
+  padding: 3px 0;
+}
+.zt-pref-builtins .zt-row > small {
+  text-align: right;
+}
+.zt-workspace .zt-settings .zt-pref-template :is(.zt-row, .zt-actions) {
+  flex-wrap: wrap;
+  height: auto;
+  margin: 0;
+}
+.zt-workspace .zt-settings .zt-pref-template .zt-row {
+  margin: 5px 0;
+}
+.zt-workspace .zt-settings .zt-pref-template .zt-actions {
+  margin-left: auto;
+}
+.zt-pref-template p {
+  margin-top: 4px;
+}
 .zt-pref-brand {
   display: flex;
   align-items: center;
@@ -234,8 +259,6 @@
   overflow-wrap: anywhere;
 }
 .zt-pref-license summary {
-  position: sticky;
-  top: 0;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -324,6 +347,15 @@
   .zt-workspace .zt-settings section .zt-fonts .zt-row {
     min-height: 32px;
     padding-block: 2px;
+  }
+  .zt-settings dd {
+    padding-block: 4px;
+  }
+  .zt-pref-brand {
+    margin: 3px 0 12px;
+  }
+  .zt-pref-license summary {
+    padding: 4px 0;
   }
 }
 @media (max-width: 640px) {

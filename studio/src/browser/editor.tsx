@@ -4,28 +4,43 @@ import '@theia/monaco-editor-core/esm/vs/editor/contrib/find/browser/findControl
 import '@theia/monaco-editor-core/esm/vs/editor/contrib/suggest/browser/suggestController.js';
 import '@theia/monaco-editor-core/esm/vs/editor/contrib/hover/browser/hoverContribution.js';
 import { newKey } from '../common/markdown';
+import { fenceAt } from '../common/code-blocks';
 import type { EditorProps } from './props';
 import { pastedTable } from './paste';
+import { mathWidgets } from './math';
 
 const thesis = 'zufe-writing';
 const bibliography = 'zufe-bibtex';
-const nouns = { figure: '插图', table: '表格', equation: '公式', section: '章节', bib: '文献' };
+const nouns = {
+  figure: '插图',
+  table: '表格',
+  equation: '公式',
+  code: '代码',
+  algorithm: '算法',
+  section: '章节',
+  bib: '文献',
+};
 let initialized = false;
 function setup() {
   if (initialized) return;
   initialized = true;
   monaco.languages.register({ id: thesis });
   monaco.languages.register({ id: bibliography });
+  monaco.languages.setLanguageConfiguration(thesis, {
+    wordPattern: /@[\w:-]+(?:\.[\w:-]+)*|@[\p{L}\p{N}_.:-]+|[\p{L}\p{N}_]+/gu,
+  });
   monaco.languages.setMonarchTokensProvider(thesis, {
     defaultToken: '',
     tokenizer: {
       root: [
+        [/^(\x60{3,}).*$/, 'type', '@code.$1'],
         [/^(#{2,6}\s+.*?)(\s*\{#[^}]+\})$/, ['keyword', 'comment']],
         [/^#{2,6}\s+.*$/, 'keyword'],
         [/^#\s+.*$/, 'invalid'],
         [/!\[.*?\]\(.*?\)/, 'string'],
         [/\{#[\w.:-]+\}/, 'type'],
-        [/@[\w.:-]+/, 'tag'],
+        [/\[\^[^\]]+\]|\^\[[^\]]+\]|\^[^\s^]+\^|~[^\s~]+~/, 'annotation'],
+        [/@[\w:-]+(?:\.[\w:-]+)*/, 'tag'],
         [/\$\$/, 'number', '@math'],
         [/\$[^$\n]+\$/, 'number'],
         [/\*\*.*?\*\*/, 'strong'],
@@ -33,6 +48,17 @@ function setup() {
         [/`[^`]+`/, 'string'],
         [/\|/, 'keyword'],
         [/^\s*[-+]\s/, 'keyword'],
+      ],
+      code: [
+        [/^$S2\s*$/, 'type', '@pop'],
+        [/(?:#|\/\/).*$/, 'comment'],
+        [/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/, 'string'],
+        [
+          /\b(?:import|from|as|def|class|function|fn|let|const|var|if|then|else|for|in|while|return|break|continue|print|true|false|null|None|True|False)\b/,
+          'keyword',
+        ],
+        [/\b\d+(?:\.\d+)?\b/, 'number'],
+        [/\w+/, 'identifier'],
       ],
       math: [
         [/\$\$/, 'number', '@pop'],
@@ -59,6 +85,7 @@ function setup() {
       inherit: true,
       rules: [
         { token: 'keyword', foreground: dark ? '569CD6' : '000080', fontStyle: 'bold' },
+        { token: 'annotation', foreground: dark ? '89D185' : '187344' },
         { token: 'tag', foreground: dark ? 'DCDCAA' : '7837AA' },
         { token: 'type', foreground: dark ? '4EC9B0' : '007367' },
         { token: 'string', foreground: dark ? 'CE9178' : '157751' },
@@ -121,13 +148,61 @@ function insert(editor: Instance, text: string) {
   editor.pushUndoStop();
   editor.focus();
 }
+function insideFence(model: monaco.editor.ITextModel, line: number) {
+  const lines = model.getLinesContent();
+  for (let i = 0; i < line; i++) {
+    const block = fenceAt(lines, i);
+    if (!block) continue;
+    if (line <= block.endLine) return true;
+    i = block.endLine - 1;
+  }
+  return false;
+}
+
+// A save may move footnote definitions to the end of the chapter. Keep each
+// split editor anchored to its own paragraph, not to the old line number.
+function preserveViews(model: monaco.editor.ITextModel, text: string) {
+  const lines = text.split(/\r?\n/);
+  function lineNumber(line: number) {
+    const original = model.getLineContent(line);
+    if (!original.trim() || lines[line - 1] === original) return line;
+    const index = lines.indexOf(original);
+    return index >= 0 && lines.lastIndexOf(original) === index ? index + 1 : line;
+  }
+  const views = monaco.editor
+    .getEditors()
+    .filter((view) => view.getModel() === model)
+    .map((view) => ({
+      view,
+      state: view.saveViewState(),
+      selections: view
+        .getSelections()
+        ?.map(
+          (s) =>
+            new monaco.Selection(
+              lineNumber(s.selectionStartLineNumber),
+              s.selectionStartColumn,
+              lineNumber(s.positionLineNumber),
+              s.positionColumn,
+            ),
+        ),
+    }));
+  return () => {
+    for (const { view, state, selections } of views) {
+      if (state) view.restoreViewState(state);
+      if (selections?.length) view.setSelections(selections);
+    }
+  };
+}
+
 function assist(editor: Instance, props: () => EditorProps) {
   const kind = monaco.languages.CompletionItemKind;
   const completion = monaco.languages.registerCompletionItemProvider(thesis, {
     provideCompletionItems(model, pos) {
       const before = model.getLineContent(pos.lineNumber).slice(0, pos.column - 1);
       const query = before.match(/@([^@\s]*)$/u);
-      if (!query || !editor.hasTextFocus() || model !== editor.getModel()) return;
+      if (!query || !editor.hasTextFocus() || model !== editor.getModel() || insideFence(model, pos.lineNumber))
+        return;
       const start = pos.column - query[0].length;
       const blank = !before.slice(0, start - 1).trim();
       const range = new monaco.Range(pos.lineNumber, start, pos.lineNumber, pos.column);
@@ -160,13 +235,16 @@ function assist(editor: Instance, props: () => EditorProps) {
   });
   const hover = monaco.languages.registerHoverProvider(thesis, {
     provideHover(model, pos) {
-      if (model !== editor.getModel() || !editor.hasTextFocus()) return;
+      if (model !== editor.getModel()) return;
       for (const m of model.getLineContent(pos.lineNumber).matchAll(/@([\p{L}\p{N}_.:-]+)/gu)) {
         const start = m.index! + 1;
         if (pos.column < start || pos.column > start + m[0].length) continue;
-        const item = props().targets.find((t) => t.key === m[1]);
+        if (insideFence(model, pos.lineNumber)) return;
+        const key = m[1].match(/^[\w:-]+(?:\.[\w:-]+)*/)?.[0];
+        const item = props().targets.find((t) => t.key === m[1]) ?? props().targets.find((t) => t.key === key);
         if (item)
           return {
+            range: new monaco.Range(pos.lineNumber, start, pos.lineNumber, start + 1 + item.key.length),
             contents: [{ value: nouns[item.kind] + ' · ' + item.title.replace(/[\\[\]()*_`<>]/g, '\\$&') }],
           };
       }
@@ -235,10 +313,11 @@ export function Editor(props: EditorProps) {
       }
     });
     const deactivate = assist(editor, () => last.current);
+    const removeMath = initial.bib ? undefined : mathWidgets(editor);
     const paste = (event: ClipboardEvent) => {
       if (last.current.bib || last.current.readOnly || !event.clipboardData) return;
       const text = event.clipboardData.getData('text/plain');
-      if (!text.includes('\t')) return;
+      if (!text.includes('\t') || insideFence(model, editor.getPosition()!.lineNumber)) return;
       const table = pastedTable(text, newKey('table'));
       if (table) {
         event.preventDefault();
@@ -253,6 +332,7 @@ export function Editor(props: EditorProps) {
       if (state) views.set(viewId, state);
       if (views.size > 100) views.delete(views.keys().next().value!);
       deactivate();
+      removeMath?.();
       sub.dispose();
       editor.dispose();
       instance.current = null;
@@ -261,10 +341,10 @@ export function Editor(props: EditorProps) {
   useEffect(() => {
     const editor = instance.current!;
     if (editor.getValue() === props.value) return;
-    const state = editor.saveViewState();
     syncing = true;
     try {
       const model = editor.getModel()!;
+      const restore = preserveViews(model, props.value);
       editor.pushUndoStop();
       editor.executeEdits(
         'zufe.normalize',
@@ -272,7 +352,7 @@ export function Editor(props: EditorProps) {
         editor.getSelections() ?? undefined,
       );
       editor.pushUndoStop();
-      if (state) editor.restoreViewState(state);
+      restore();
     } finally {
       syncing = false;
     }

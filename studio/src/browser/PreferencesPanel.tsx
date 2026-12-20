@@ -19,7 +19,7 @@ import {
   Type,
   type LucideIcon,
 } from 'lucide-react';
-import type { Dialogs, Font, FontSource, ThesisService } from '../common/protocol';
+import type { Dialogs, Font, FontSource, TemplateStatus, ThesisService } from '../common/protocol';
 import { defaults, errorText, Mark, Modal, Toggle, type Preferences } from './ui';
 import '../../src/browser/preferences.css';
 
@@ -133,14 +133,12 @@ const sourceLabels: Record<FontSource, string> = {
   bundled: '已内置',
   project: '论文文件夹',
   imported: '已导入',
-  system: '本机系统',
+  system: '本机',
   downloaded: '下载版',
 };
 
 function provider(name: string) {
   if (name === 'LiSu') return ['GitHub · 第三方', '第三方镜像 · GitHub wuhongyi/fonts'];
-  if (name === 'Times New Roman') return ['SourceForge', 'Microsoft Core Fonts · SourceForge'];
-  if (name.startsWith('Latin Modern')) return ['CTAN', 'CTAN · Latin Modern'];
   return ['Microsoft', 'Microsoft 字体服务'];
 }
 
@@ -218,8 +216,10 @@ function Fonts({ service, dialogs, changed }: Controls & { changed: () => void }
   const scanning = action === 'initial' || action === 'scan';
   const required = fonts.filter((font) => !font.optional);
   const missing = required.filter((font) => !font.available);
-  const remaining = fonts.filter((font) => !font.sources.includes('downloaded'));
-  const showMissing = missing.length > 0 || progress?.kind === 'missing';
+  const editable = fonts.filter((font) => !font.bundled);
+  const remaining = editable.filter((font) => !font.sources.includes('downloaded'));
+  const needed = missing.filter((font) => !font.bundled);
+  const showMissing = needed.length > 0 || progress?.kind === 'missing';
 
   function group(title: string, items: Font[]) {
     if (!items.length) return null;
@@ -235,6 +235,7 @@ function Fonts({ service, dialogs, changed }: Controls & { changed: () => void }
           const chinese = chineseNames.get(name);
           const [site, description] = provider(name);
           const active = selected ? sourceLabels[selected] : available ? '可用' : optional ? '未安装' : '缺少';
+          const automatic = sources.length ? sourceLabels[sources[0]] : active;
           const unavailable = preference && !sources.includes(preference) ? preference : undefined;
           const downloaded = sources.includes('downloaded');
           return (
@@ -242,8 +243,6 @@ function Fonts({ service, dialogs, changed }: Controls & { changed: () => void }
               <div className="zt-pref-font-name">
                 {!available ? (
                   <CircleAlert size={14} className={optional ? 'zt-muted' : 'zt-warning'} aria-label={active} />
-                ) : selected === 'bundled' ? (
-                  <PackageCheck size={15} className="zt-pref-bundled" aria-label="已内置" />
                 ) : (
                   <CircleCheck size={14} className="zt-success" aria-label="可用" />
                 )}
@@ -262,10 +261,10 @@ function Fonts({ service, dialogs, changed }: Controls & { changed: () => void }
                 aria-label={name + ' 字体来源'}
                 disabled={busy || (!sources.length && !preference)}
                 value={preference ?? 'auto'}
-                title={'当前使用来源 · ' + active}
+                title={'当前使用来源（' + active + '）'}
                 onChange={(event) => void selectFont(name, event.currentTarget.value as FontSource | 'auto')}
               >
-                <option value="auto">{preference ? '自动' : '自动 · ' + active}</option>
+                <option value="auto">自动（{automatic}）</option>
                 {unavailable && (
                   <option disabled value={unavailable}>
                     {sourceLabels[unavailable]}（失效）
@@ -312,7 +311,7 @@ function Fonts({ service, dialogs, changed }: Controls & { changed: () => void }
               type="button"
               className="zt-primary"
               disabled={busy}
-              onClick={() => void download(missing, 'missing')}
+              onClick={() => void download(needed, 'missing')}
             >
               <Download size={15} />
               {progress?.kind === 'missing' ? `下载中 ${progress.current}/${progress.total}` : '下载缺失字体'}
@@ -322,7 +321,7 @@ function Fonts({ service, dialogs, changed }: Controls & { changed: () => void }
             <button
               type="button"
               disabled={busy}
-              title="下载并启用所有尚未下载的字体，含可选字体"
+              title="下载并启用尚未下载的中文字体"
               onClick={() => void download(remaining, 'all')}
             >
               {progress?.kind === 'all' ? `下载中 ${progress.current}/${progress.total}` : '下载全部'}
@@ -338,7 +337,7 @@ function Fonts({ service, dialogs, changed }: Controls & { changed: () => void }
           </button>
         </div>
       </div>
-      <p className="zt-pref-note">请仅下载你有权使用的字体。下载后自动启用，仅供本机使用，不会写入论文。</p>
+      <p className="zt-pref-note">自动识别本机字体。请仅下载有权使用的字体，下载后自动启用，不写入论文。</p>
       {result && (
         <p className="zt-success" role="status">
           {result}
@@ -349,13 +348,33 @@ function Fonts({ service, dialogs, changed }: Controls & { changed: () => void }
           {error}
         </p>
       )}
-      {group(
-        '中文字体',
-        fonts.filter((f) => chineseNames.has(f.name)),
-      )}
-      {group(
-        '西文与公式',
-        fonts.filter((f) => !chineseNames.has(f.name)),
+      {group('中文字体', editable)}
+      {fonts.some((font) => font.bundled) && (
+        <div className="zt-fonts zt-pref-builtins">
+          <div className="zt-pref-columns">
+            <h4>内置字体</h4>
+            <small>随应用提供，排版版本固定</small>
+          </div>
+          {fonts
+            .filter((font) => font.bundled)
+            .map((font) => (
+              <div className="zt-row" key={font.name} data-font={font.name} data-optional={!!font.optional}>
+                <div className="zt-pref-font-name">
+                  <PackageCheck size={15} className="zt-pref-bundled" aria-label="已内置" />
+                  <div>
+                    {font.name}
+                    {font.optional && <small>示例图用，可选</small>}
+                  </div>
+                </div>
+                {font.available ? (
+                  <small>已内置</small>
+                ) : (
+                  <small className="zt-warning">文件不完整，请重新安装应用</small>
+                )}
+              </div>
+            ))}
+          <FontLicense />
+        </div>
       )}
     </>
   );
@@ -405,7 +424,88 @@ function FontLicense() {
   );
 }
 
-function About() {
+function TemplateSettings({ service }: Pick<Controls, 'service'>) {
+  const [status, setStatus] = React.useState<TemplateStatus>();
+  const [busy, setBusy] = React.useState('');
+  const [message, setMessage] = React.useState('');
+  const [error, setError] = React.useState('');
+
+  const run = React.useCallback(
+    async (action: 'load' | 'check' | 'update' | 'reset', version?: string) => {
+      setBusy(action);
+      setMessage('');
+      setError('');
+      try {
+        let next: TemplateStatus;
+        if (action === 'check') {
+          next = await service.checkTemplate();
+          if (!next.latest) setMessage('已是最新正式版。');
+        } else if (action === 'update' && version) {
+          next = await service.updateTemplate(version);
+          setMessage('新建论文将使用 ' + next.current + '。');
+        } else if (action === 'reset') {
+          next = await service.resetTemplate();
+          setMessage('已恢复内置模板。');
+        } else next = await service.templateStatus();
+        setStatus(next);
+      } catch (err) {
+        setError(errorText(err));
+      } finally {
+        setBusy('');
+      }
+    },
+    [service],
+  );
+
+  React.useEffect(() => {
+    void run('load');
+  }, [run]);
+
+  return (
+    <div className="zt-pref-template">
+      <Heading icon={FileText}>论文模板</Heading>
+      <div className="zt-row">
+        <span>ZUFE-Thesis-Typst {status?.current}</span>
+        <div className="zt-actions">
+          {status && (status.current !== status.bundled || status.fallback) && (
+            <button type="button" className="zt-link" disabled={!!busy} onClick={() => void run('reset')}>
+              恢复内置模板
+            </button>
+          )}
+          {status?.latest && (
+            <button
+              type="button"
+              className="zt-primary"
+              disabled={!!busy}
+              onClick={() => void run('update', status.latest)}
+            >
+              <Download size={14} />
+              {busy === 'update' ? '下载并校验中…' : '更新至 ' + status.latest}
+            </button>
+          )}
+          <button type="button" disabled={!!busy} onClick={() => void run('check')}>
+            <RefreshCw size={14} className={busy === 'check' ? 'zt-spin' : ''} />
+            {busy === 'check' ? '正在检查…' : '检查更新'}
+          </button>
+        </div>
+      </div>
+      <small>仅对新建论文生效。检查 GitHub 正式版，下载优先使用国内加速，失败后自动直连。</small>
+      {status?.fallback && <p className="zt-warning">本机更新文件不完整，已使用内置模板。</p>}
+      {message && (
+        <p role="status" className="zt-success">
+          {message}
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="zt-error">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function About({ service }: Pick<Controls, 'service'>) {
   return (
     <>
       <div className="zt-pref-brand">
@@ -415,16 +515,14 @@ function About() {
           <p className="zt-muted">浙江财经大学论文写作工具</p>
         </div>
       </div>
+      <TemplateSettings service={service} />
       <Heading icon={Info}>应用信息</Heading>
       <dl>
         <dt>应用版本</dt>
         <dd>0.5.0</dd>
-        <dt>论文模板</dt>
-        <dd>ZUFE-Thesis-Typst 2.0.7</dd>
         <dt>软件许可</dt>
         <dd>AGPL-3.0-or-later</dd>
       </dl>
-      <FontLicense />
       <Heading icon={PackageCheck}>内置组件</Heading>
       <dl>
         <dt>Typst</dt>
@@ -477,7 +575,7 @@ export function PreferencesPanel({
         <section key={page} aria-label={panes[page][0]} className="zt-scroll">
           {page === 0 && <Appearance prefs={prefs} setPrefs={setPrefs} />}
           {page === 1 && <Fonts {...controls} />}
-          {page === 2 && <About />}
+          {page === 2 && <About service={controls.service} />}
         </section>
       </div>
     </Modal>

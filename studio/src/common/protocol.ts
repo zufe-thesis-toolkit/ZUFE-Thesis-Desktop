@@ -23,7 +23,7 @@ export interface Issue {
   path?: string;
 }
 export interface Target {
-  kind: 'figure' | 'table' | 'equation' | 'section' | 'bib';
+  kind: 'figure' | 'table' | 'equation' | 'code' | 'algorithm' | 'section' | 'bib';
   key: string;
   title: string;
   chapterId?: string;
@@ -62,6 +62,18 @@ export interface Version {
   message: string;
   date: string;
 }
+export interface GitChanges {
+  added: string[];
+  modified: string[];
+  head: string;
+  branch: string;
+}
+export interface TemplateStatus {
+  current: string;
+  bundled: string;
+  latest?: string;
+  fallback?: boolean;
+}
 export type FontSource = 'bundled' | 'project' | 'downloaded' | 'imported' | 'system';
 export interface Font {
   name: string;
@@ -83,7 +95,12 @@ export interface ThesisService {
   downloadFont(name: string): Promise<Font[]>;
   selectFont(name: string, source: FontSource | 'auto'): Promise<Font[]>;
   importFonts(directory: string): Promise<Font[]>;
+  templateStatus(): Promise<TemplateStatus>;
+  checkTemplate(): Promise<TemplateStatus>;
+  updateTemplate(version: string): Promise<TemplateStatus>;
+  resetTemplate(): Promise<TemplateStatus>;
   enableGit(root: string): Promise<void>;
+  changes(root: string): Promise<GitChanges>;
   history(root: string): Promise<Version[]>;
   diff(root: string, hash?: string): Promise<string>; // no hash = working tree
   commit(root: string, message: string): Promise<void>;

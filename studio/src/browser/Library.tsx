@@ -1,9 +1,10 @@
 import * as React from 'react';
-import { ArrowUpRight, Braces, ClipboardPaste, FileUp, ImagePlus, Plus, Search, Trash2 } from 'lucide-react';
+import { ArrowUpRight, ClipboardPaste, FileUp, ImagePlus, Plus, Search, Trash2 } from 'lucide-react';
 import { deleteBib, mergeBib } from '../common/bibliography';
 import { newKey } from '../common/markdown';
 import type { Asset, Paper, Target, ThesisService } from '../common/protocol';
 import { Confirm, Empty, errorText, IconButton, Modal, Tabs } from './ui';
+import { CodeLibrary } from './CodeLibrary';
 
 type Common = {
   paper: Paper;
@@ -35,6 +36,8 @@ function matches(q: string, t: Target) {
 const imageExtensions = ['png', 'jpg', 'jpeg', 'webp', 'svg'];
 
 function imageUrl(asset: Asset, data: string) {
+  // Native Typst figures are rendered by the backend before they reach the library.
+  if (data.startsWith('data:image/png;base64,')) return data;
   const ext = asset.path.split('.').at(-1)?.toLowerCase();
   const mime = ext === 'svg' ? 'svg+xml' : ext === 'jpg' ? 'jpeg' : ext;
   return 'data:image/' + mime + ';base64,' + data;
@@ -204,7 +207,7 @@ export function Resources({
         <h2>资源管理</h2>
       </div>
       <Tabs
-        labels={['图片', '表格', '公式']}
+        labels={['图片', '表格', '公式', '代码']}
         active={page}
         select={(p) => {
           select(p);
@@ -226,71 +229,84 @@ export function Resources({
           receive(e.dataTransfer.files);
         }}
       >
-        {page === '图片' ? (
+        {page === '代码' ? (
+          <CodeLibrary
+            paper={paper}
+            targets={targets}
+            filter={filter}
+            readOnly={readOnly}
+            insert={insert}
+            go={go}
+          />
+        ) : (
           <>
-            <input
-              ref={input}
-              type="file"
-              hidden
-              multiple
-              accept={imageExtensions.map((ext) => '.' + ext).join(',')}
-              onChange={(e) => {
-                receive(e.currentTarget.files);
-                e.currentTarget.value = '';
-              }}
-            />
-            <button type="button" className="zt-drop" onClick={() => input.current?.click()}>
-              <ImagePlus size={18} />
-              点击或拖入图片
-            </button>
-            {pictures.map((a) => (
+            {page === '图片' ? (
+              <>
+                <input
+                  ref={input}
+                  type="file"
+                  hidden
+                  multiple
+                  accept={imageExtensions.map((ext) => '.' + ext).join(',')}
+                  onChange={(e) => {
+                    receive(e.currentTarget.files);
+                    e.currentTarget.value = '';
+                  }}
+                />
+                <button type="button" className="zt-drop" onClick={() => input.current?.click()}>
+                  <ImagePlus size={18} />
+                  点击或拖入图片
+                </button>
+                {pictures.map((a) => (
+                  <button
+                    type="button"
+                    className="zt-picture"
+                    key={a.path}
+                    title={'插入图片「' + a.name + '」'}
+                    disabled={readOnly}
+                    onClick={() => insert('\n\n![图题](' + a.path + '){#' + newKey('figure') + '}\n\n')}
+                  >
+                    <Thumbnail asset={a} root={root} service={service} />
+                    <span className="zt-truncate">{a.name}</span>
+                    <Plus size={14} />
+                  </button>
+                ))}
+              </>
+            ) : (
               <button
                 type="button"
-                className="zt-picture"
-                key={a.path}
-                title={'插入图片「' + a.name + '」'}
+                className="zt-add"
                 disabled={readOnly}
-                onClick={() => insert('\n\n![图题](' + a.path + '){#' + newKey('figure') + '}\n\n')}
+                onClick={() =>
+                  insert(
+                    page === '表格'
+                      ? '\n\n| 项目 | 数据 |\n| --- | --- |\n| 示例 | 1 |\n: 表题 {#' + newKey('table') + '}\n\n'
+                      : '\n\n$$\nE = mc^2\n$$ {#' + newKey('equation') + '}\n\n',
+                  )
+                }
               >
-                <Thumbnail asset={a} root={root} service={service} />
-                <span className="zt-truncate">{a.name}</span>
                 <Plus size={14} />
+                插入{page}
+              </button>
+            )}
+            {placed.length > 0 && <h4>正文中的{page}</h4>}
+            {placed.map((t, i) => (
+              <button
+                key={t.key + i}
+                type="button"
+                className="zt-item"
+                title={t.title}
+                onClick={() => t.chapterId && go(t.chapterId, t.line)}
+              >
+                <span>{t.title}</span>
+                <small className="zt-truncate">
+                  {paper.chapters.find((c) => c.id === t.chapterId)?.title} · @{t.key}
+                </small>
               </button>
             ))}
+            {!pictures.length && !placed.length && <Empty>{filter ? '未找到匹配结果' : '暂无' + page}</Empty>}
           </>
-        ) : (
-          <button
-            type="button"
-            className="zt-add"
-            disabled={readOnly}
-            onClick={() =>
-              insert(
-                page === '表格'
-                  ? '\n\n| 项目 | 数据 |\n| --- | --- |\n| 示例 | 1 |\n: 表题 {#' + newKey('table') + '}\n\n'
-                  : '\n\n$$\nE = mc^2\n$$ {#' + newKey('equation') + '}\n\n',
-              )
-            }
-          >
-            <Plus size={14} />
-            插入{page}
-          </button>
         )}
-        {placed.length > 0 && <h4>正文中的{page}</h4>}
-        {placed.map((t, i) => (
-          <button
-            key={t.key + i}
-            type="button"
-            className="zt-item"
-            title={t.title}
-            onClick={() => t.chapterId && go(t.chapterId, t.line)}
-          >
-            <span>{t.title}</span>
-            <small className="zt-truncate">
-              {paper.chapters.find((c) => c.id === t.chapterId)?.title} · @{t.key}
-            </small>
-          </button>
-        ))}
-        {!pictures.length && !placed.length && <Empty>{filter ? '未找到匹配结果' : '暂无' + page}</Empty>}
       </div>
       {files.length > 0 && (
         <ImportImage
@@ -338,13 +354,6 @@ export function References({
     <>
       <div className="zt-side-title">
         <h2>文献管理</h2>
-        <IconButton
-          label={source ? '返回正文' : '编辑 BibTeX 源码'}
-          aria-pressed={source}
-          onClick={() => setSource(!source)}
-        >
-          <Braces size={17} />
-        </IconButton>
       </div>
       <Tabs
         labels={['文献列表', 'BibTeX 源码']}
@@ -391,28 +400,34 @@ export function References({
         ) : (
           <Empty>{filter ? '未找到匹配结果' : '暂无文献'}</Empty>
         )}
-        {entries.map((t, i) => (
-          <div className="zt-entry" key={t.key + i}>
-            <button
-              type="button"
-              className="zt-item"
-              title={source ? '跳转至源码' : '引用 ' + t.title}
-              disabled={readOnly && !source}
-              onClick={() => (source ? setSource(true, t.line) : insert('@' + t.key))}
-            >
-              <span>{t.title}</span>
-              <small className="zt-truncate">@{t.key}</small>
-            </button>
-            <div className="zt-tools">
-              <IconButton label="查看源码" onClick={() => setSource(true, t.line)}>
-                <ArrowUpRight size={14} />
-              </IconButton>
-              <IconButton label="删除文献" onClick={() => remove(t)}>
-                <Trash2 size={13} />
-              </IconButton>
-            </div>
-          </div>
-        ))}
+        <ol className="zt-citations" aria-label="文献条目">
+          {entries.map((t, i) => {
+            const [title, ...details] = t.title.split(' · ');
+            return (
+              <li className="zt-entry" key={t.key + i}>
+                <button
+                  type="button"
+                  className="zt-citation"
+                  title={(source ? '跳转至源码 ' : '引用 ') + t.title}
+                  disabled={readOnly && !source}
+                  onClick={() => (source ? setSource(true, t.line) : insert('@' + t.key))}
+                >
+                  <span className="zt-citation-title">{title}</span>
+                  {details.length > 0 && <span className="zt-citation-details">{details.join(' · ')}</span>}
+                  <span className="zt-citation-key zt-truncate">@{t.key}</span>
+                </button>
+                <div className="zt-tools">
+                  <IconButton label="查看源码" onClick={() => setSource(true, t.line)}>
+                    <ArrowUpRight size={14} />
+                  </IconButton>
+                  <IconButton label="删除文献" onClick={() => remove(t)}>
+                    <Trash2 size={13} />
+                  </IconButton>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
       </div>
       {paste !== undefined && (
         <Modal title="粘贴 BibTeX 文献" onClose={() => edit(undefined)}>

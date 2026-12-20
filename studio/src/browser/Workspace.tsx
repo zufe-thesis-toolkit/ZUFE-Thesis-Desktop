@@ -10,6 +10,11 @@ import {
   Download,
   FilePlus2,
   FolderOpen,
+  FileText,
+  Image as ImageIcon,
+  LibraryBig,
+  SlidersHorizontal,
+  Settings,
 } from 'lucide-react';
 import { Icon, TabBar, Breadcrumbs, JumpTo } from './Tabs';
 import { bibFile, single, openTab, closeTab, moveTab, split } from './groups';
@@ -21,7 +26,7 @@ import { Editor, closeBuffers } from './editor';
 import { Preview } from './Preview';
 import { Outline, Properties } from './Structure';
 import { Resources, References } from './Library';
-import { Versions } from './Versions';
+import { Versions, useVersions } from './Versions';
 import { PreferencesPanel } from './PreferencesPanel';
 import { safeName, useProject } from './useProject';
 import {
@@ -40,16 +45,33 @@ import {
 import '../../src/browser/workspace.css';
 
 const views = [
-  ['outline', '大纲', 'list-tree', '查看和调整章节顺序'],
-  ['resources', '资源', 'file-media', '插入图片、表格和公式'],
-  ['references', '文献', 'library', '管理参考文献'],
-  ['properties', '属性', 'settings', '编辑论文题目、作者和排版选项'],
+  ['outline', '大纲', FileText, '查看和调整章节顺序'],
+  ['resources', '资源', ImageIcon, '插入图片、表格和公式'],
+  ['references', '文献', LibraryBig, '管理参考文献'],
+  ['properties', '属性', SlidersHorizontal, '编辑论文题目、作者和排版选项'],
 ] as const;
 const mac = navigator.platform.startsWith('Mac');
 type View = (typeof views)[number][0];
 type Overlay = 'jump' | 'settings' | 'fonts' | 'new' | 'versions' | 'issues';
 type Recent = { root: string; title: string };
 type Start = 'new' | 'open';
+
+function StatusMark() {
+  return (
+    <span className="zt-brand" aria-hidden="true">
+      <Icon name="remote" />
+    </span>
+  );
+}
+
+function SettingsButton({ open, onClick }: { open: boolean; onClick: () => void }) {
+  return (
+    <IconButton label="设置" aria-haspopup="dialog" aria-expanded={open} onClick={onClick}>
+      <Settings size={22} aria-hidden="true" />
+      设置
+    </IconButton>
+  );
+}
 
 function railKeys(event: React.KeyboardEvent<HTMLElement>) {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -82,12 +104,14 @@ function StartPage({
   recent,
   forget,
   settings,
+  settingsOpen,
   busy,
 }: {
   start: (action: Start, path?: string) => void;
   recent: Recent[];
   forget: (path: string) => void;
   settings: () => void;
+  settingsOpen: boolean;
   busy: boolean;
 }) {
   return (
@@ -102,10 +126,7 @@ function StartPage({
             打开
           </IconButton>
           <span className="zt-spacer" />
-          <IconButton label="设置" onClick={settings}>
-            <Icon name="settings-gear" />
-            设置
-          </IconButton>
+          <SettingsButton open={settingsOpen} onClick={settings} />
         </nav>
         <div className="zt-start">
           <div className="zt-pane-bar">
@@ -157,9 +178,7 @@ function StartPage({
         </div>
       </main>
       <footer className="zt-status">
-        <span className="zt-brand">
-          <Mark size={17} />
-        </span>
+        <StatusMark />
         ZUFE Thesis
       </footer>
     </>
@@ -282,18 +301,21 @@ export function Workspace(props: WorkspaceProps) {
   const chapter = paper?.chapters.find((c) => c.id === active);
   const cursor = positions[editors.focus];
   const original = React.useMemo(() => session && readPaper(session.project.files), [session?.project]);
+  const versions = useVersions(service, session?.project, overlay === 'versions');
   const changes = React.useMemo(() => {
-    const set = new Set<string>();
+    const set = new Map<string, 'added' | 'dirty'>();
+    for (const c of paper?.chapters ?? []) if (versions.status.added.includes(c.path)) set.set(c.id, 'added');
+    if (versions.status.added.includes(bibFile)) set.set(bibFile, 'added');
     if (session?.dirty && paper && original) {
       for (const c of paper.chapters) {
         const saved = original.chapters.find((x) => x.id === c.id);
         if (!saved || saved.text !== c.text || saved.title !== c.title || !!saved.detached !== !!c.detached)
-          set.add(c.id);
+          set.set(c.id, !saved ? 'added' : 'dirty');
       }
-      if (paper.bib !== original.bib) set.add(bibFile);
+      if (paper.bib !== original.bib) set.set(bibFile, 'dirty');
     }
     return set;
-  }, [session, paper, original]);
+  }, [session, paper, original, versions.status]);
   const dirty = !!session?.dirty;
   const blocked = busy || opening;
   const errors = issues.filter((i) => i.severity === 'error').length;
@@ -468,6 +490,7 @@ export function Workspace(props: WorkspaceProps) {
           start={start}
           recent={recent}
           settings={() => show('settings')}
+          settingsOpen={overlay === 'settings' || overlay === 'fonts'}
           busy={blocked}
           forget={(root) => remember(recent.filter((item) => item.root !== root))}
         />
@@ -516,9 +539,11 @@ export function Workspace(props: WorkspaceProps) {
                 className="zt-file-action"
                 disabled={blocked}
                 onClick={() => show('versions')}
-                title="查看和保存历史版本"
+                title={versions.pending ? '当前改动未被版本化管理' : '查看和保存历史版本'}
               >
-                <History size={16} />
+                <span className="zt-history-icon" data-pending={versions.pending}>
+                  <History size={16} />
+                </span>
                 历史版本
               </button>
               <button className="zt-file-action zt-primary" disabled={blocked} onClick={() => void exportPdf()}>
@@ -529,7 +554,7 @@ export function Workspace(props: WorkspaceProps) {
           </header>
           <main className="zt-row-body" key={session.project.root}>
             <nav className="zt-rail" aria-label="论文工具" onKeyDown={railKeys}>
-              {views.map(([id, label, icon, hint]) => (
+              {views.map(([id, label, Tool, hint]) => (
                 <IconButton
                   aria-current={visible && panel === id}
                   label={label}
@@ -544,15 +569,15 @@ export function Workspace(props: WorkspaceProps) {
                     }
                   }}
                 >
-                  <Icon name={icon} />
+                  <Tool size={22} aria-hidden="true" />
                   {label}
                 </IconButton>
               ))}
               <span className="zt-spacer" />
-              <IconButton label="设置" onClick={() => show('settings')}>
-                <Icon name="settings-gear" />
-                设置
-              </IconButton>
+              <SettingsButton
+                open={overlay === 'settings' || overlay === 'fonts'}
+                onClick={() => show('settings')}
+              />
             </nav>
             {visible && (
               <>
@@ -716,9 +741,7 @@ export function Workspace(props: WorkspaceProps) {
             </div>
           </main>
           <footer className="zt-status">
-            <span className="zt-brand">
-              <Mark size={17} />
-            </span>
+            <StatusMark />
             <button type="button" onClick={() => show('issues')} title="论文检查" aria-label="论文检查">
               <span>
                 <Icon name="error" />
@@ -810,6 +833,9 @@ export function Workspace(props: WorkspaceProps) {
           chapters={session.draft.paper.chapters}
           dirty={dirty}
           enabled={enableGit}
+          pending={versions.pending}
+          status={versions.status}
+          refresh={versions.reload}
           close={close}
         />
       )}

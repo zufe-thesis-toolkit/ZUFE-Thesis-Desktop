@@ -15,6 +15,7 @@ const notice = /^(?:LICENSE(?:-MIT)?|typst\.toml)$/;
 export type Entries = Map<string, Buffer>;
 export const digest = (s: Buffer | string): string => createHash('sha256').update(s).digest('hex');
 export const isImage = (path: string): boolean => image.test(path) && safe(path);
+export const isDiagram = (path: string): boolean => /^assets\/.+\.typ$/i.test(path) && safe(path);
 
 function safe(path: string): boolean {
   return path
@@ -133,7 +134,7 @@ export function describe(entries: Entries): { files: Files; assets: Asset[]; rev
   const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
   for (const [path, bytes] of entries) {
     if (source.test(path)) files[path] = decoder.decode(bytes);
-    if (image.test(path))
+    if (image.test(path) || isDiagram(path))
       assets.push({
         path,
         name: path
@@ -157,6 +158,7 @@ export function compose(entries: Entries, { files, assets }: Pick<Snapshot, 'fil
     result.set(path, Buffer.from(text));
   }
   for (const item of assets) {
+    if (isDiagram(item.path) && !item.data && entries.has(item.path)) continue;
     if (!isImage(item.path)) throw new Error('请使用 PNG、JPEG、SVG 或 WebP 图片。');
     if (item.data === undefined) {
       if (!entries.has(item.path)) throw new Error('找不到图片：' + item.path);

@@ -373,48 +373,44 @@ test('choices are independent, incomplete Times faces cannot be mixed, and missi
   const picked = chooseFonts(faces, { SimSun: 'downloaded', SimHei: 'system' });
   assert.deepEqual(picked.files, ['download-song', 'local-hei']);
   assert.equal(picked.fonts.find((f) => f.name === 'Times New Roman')?.available, false);
-  assert.deepEqual(chooseFonts(faces, { SimSun: 'system', SimHei: 'project' }).files, [
-    'local-song',
-    'download-hei',
-  ]);
+  assert.deepEqual(chooseFonts(faces, { SimSun: 'system', SimHei: 'project' }).files, ['local-song', 'local-hei']);
   assert.equal(families.length, 10);
   assert.ok(families.every(supportsDownload));
 });
 
 test(
-  'each source choice persists, switches the actual rendered PDF and can be reset independently',
+  'bundled font choices are immutable, non-bundled preferences persist independently',
   { skip: !(existsSync(typst) && existsSync(fonts)) && 'requires runtime and local fonts' },
   async (t) => {
     const { root, project, options } = await fixture(t);
     const runtime = resolve('runtime');
+    await mkdir(options.dataDir, { recursive: true });
+    // Earlier versions allowed switching built-in fonts. Ignore those preferences.
+    await writeFile(join(options.dataDir, 'font-sources.json'), JSON.stringify({ 'Times New Roman': 'system' }));
     const service = new Service({ ...options, runtime });
     const dir = join(root, '.zufe/fonts');
     await mkdir(dir, { recursive: true });
     await cp(join(fonts, 'simhei.ttf'), join(dir, 'simhei.ttf'));
     await service.open(root);
     const list = await service.fonts();
-    const name = 'Times New Roman';
-    const times = list.find((f) => f.name === name)!;
-    assert.ok(times.sources.includes('imported') && times.sources.includes('bundled'));
-    assert.equal(times.selected, 'bundled');
-    const sample = { ...project, files: { ...project.files, [chapter]: '= 第一章\n\nTimes New Roman 12345.\n' } };
-    const original = await service.render(sample);
-    assert.ok(original.pdf);
-    if (times.sources.includes('system')) {
-      const selected = await service.selectFont(name, 'system');
-      assert.equal(selected.find((f) => f.name === name)?.selected, 'system');
-      const changed = await service.render(sample);
-      assert.ok(changed.pdf);
-      if (process.platform === 'darwin' && existsSync('/System/Library/Fonts/Supplemental/Times New Roman.ttf')) {
-        assert.ok(original.pdf !== changed.pdf, 'the system Times fonts differ from the bundled version');
-      }
+    const protectedFonts = list.filter((font) => font.bundled);
+    assert.equal(protectedFonts.length, 5);
+    for (const font of protectedFonts) {
+      assert.deepEqual(font.sources, ['bundled']);
+      assert.equal(font.selected, 'bundled');
+      assert.equal(font.preference, undefined);
+      for (const source of ['system', 'downloaded', 'bundled', 'auto'] as const)
+        await assert.rejects(service.selectFont(font.name, source), /内置字体/);
+      await assert.rejects(service.downloadFont(font.name), /内置字体/);
     }
-    await service.selectFont(name, 'imported');
+    const original = await service.render(project);
+    assert.ok(original.pdf);
+    await service.selectFont('SimSun', 'imported');
     await service.selectFont('SimHei', 'project');
     const restarted = new Service({ ...options, runtime });
     await restarted.open(root);
     const restored = await restarted.fonts();
-    assert.equal(restored.find((f) => f.name === name)?.preference, 'imported');
+    assert.equal(restored.find((f) => f.name === 'SimSun')?.preference, 'imported');
     assert.equal(restored.find((f) => f.name === 'SimHei')?.selected, 'project');
     await rm(dir, { recursive: true });
     const fallback = (await restarted.fonts()).find((f) => f.name === 'SimHei')!;
@@ -422,47 +418,40 @@ test(
     assert.equal(fallback.selected, 'imported');
     await assert.rejects(restarted.selectFont('SimHei', 'project'), /来源不可用/);
     await assert.rejects(restarted.selectFont('../bad', 'auto'), /来源不可用/);
-    const reset = await restarted.selectFont(name, 'auto');
-    assert.equal(reset.find((f) => f.name === name)?.selected, 'bundled');
+    const reset = await restarted.selectFont('SimSun', 'auto');
+    assert.equal(reset.find((f) => f.name === 'SimSun')?.preference, undefined);
     assert.equal(reset.find((f) => f.name === 'SimHei')?.preference, 'project');
-    assert.ok((await restarted.render(sample)).pdf === original.pdf);
+    assert.equal((await restarted.render(project)).pdf, original.pdf);
   },
 );
 
 test(
-  'a computer without any local fonts can use only downloaded faces and reopen offline',
+  'downloaded Chinese faces work alongside the fixed offline fonts after restart',
   { skip: process.env.ZUFE_TEST_FONT_DOWNLOAD !== '1' && 'requires authorized font download tests' },
   async (t) => {
     const { options, root, project, work } = await fixture(t);
-    const service = new Service({ ...options, fonts: undefined });
+    const config = { ...options, fonts: undefined, runtime: resolve('runtime') };
+    const service = new Service(config);
     await service.open(root);
-    for (const name of families) {
+    for (const { name, bundled } of await service.fonts()) {
+      if (bundled) continue;
       const items = await service.downloadFont(name);
       assert.equal(items.find((f) => f.name === name)?.selected, 'downloaded', name);
     }
-    const again = new Service({ ...options, fonts: undefined });
+    const again = new Service(config);
     await again.open(root);
     const items = await again.fonts();
-    assert.ok(
-      items.every((f) => f.available && f.selected === 'downloaded'),
-      JSON.stringify(items),
-    );
-    const output = await again.exportPdf(project, join(work, '全套下载.pdf'));
+    assert.ok(items.every((f) => f.available && f.selected === (f.bundled ? 'bundled' : 'downloaded')));
+    const output = await again.exportPdf(project, join(work, '字体验证.pdf'));
     assert.ok(output.pdf, JSON.stringify(output.issues));
     assert.equal(existsSync(join(root, '.zufe/fonts')), false);
-    const bundled = new Service({ ...options, fonts: undefined, runtime: resolve('runtime') });
-    const damaged = join(downloadFolder(options.dataDir, 'Latin Modern Sans'), 'lmsans10-regular.otf');
+    const damaged = join(downloadFolder(options.dataDir, 'SimHei'), 'simhei.ttf');
     const bytes = await readFile(damaged);
     bytes[bytes.length - 1] ^= 1;
     await writeFile(damaged, bytes);
-    const fallback = (await bundled.fonts()).find((f) => f.name === 'Latin Modern Sans')!;
+    const fallback = (await again.fonts()).find((f) => f.name === 'SimHei')!;
     assert.equal(fallback.preference, 'downloaded');
-    assert.equal(fallback.selected, 'bundled');
+    assert.notEqual(fallback.selected, 'downloaded');
     assert.ok(!fallback.sources.includes('downloaded'));
-    const name = 'Times New Roman';
-    for (const source of ['bundled', 'downloaded', 'auto'] as const) {
-      const choice = (await bundled.selectFont(name, source)).find((f) => f.name === name)!;
-      assert.equal(choice.selected, source === 'auto' ? 'bundled' : source);
-    }
   },
 );

@@ -1,8 +1,17 @@
-import { tex2typst } from 'tex2typst';
+import { nativeMath } from './equations';
+import { captionAt, fenceAt, labeled } from './code-blocks';
+import { parse, part } from './typst';
 import type { Chapter, Issue, Target } from './protocol';
 
 export type ObjectKind = Exclude<Target['kind'], 'bib'>;
-const prefixes = { figure: 'fig', table: 'tbl', equation: 'eq', section: 'sec' } as const;
+const prefixes = {
+  figure: 'fig',
+  table: 'tbl',
+  equation: 'eq',
+  section: 'sec',
+  code: 'lst',
+  algorithm: 'alg',
+} as const;
 
 export function newKey(kind: ObjectKind): string {
   return prefixes[kind] + '-' + crypto.randomUUID().slice(0, 12);
@@ -31,24 +40,28 @@ export function literal(value: string | number | boolean | string[]): string {
 export interface OriginalBlock {
   markdown: string;
   native: string;
-  locked?: { kind: ObjectKind; key: string; title: string }[];
+  notes?: [string, string][];
 }
 export interface Reference {
   key: string;
   chapterId: string;
   line: number;
 }
-const labeled = /\s*\{#([\p{L}\p{N}_.:-]+)\}\s*$/u;
 const tokens = new RegExp(
   [
-    /\\(?<escaped>[\\`*_[\]#$@~|!])/,
+    /\\(?<escaped>[\\`*_[\]#$@~|!^])/,
     /(?<code>`[^`\n]+`)/,
     /\$(?<tex>(?:\\.|[^$\\\n])+)\$/,
     /\*\*(?<strong>.+?)\*\*/,
     /\*(?<emph>[^*]+)\*/,
     /_(?<italic>[^_]+)_/,
     /~~(?<strike>.+?)~~/,
+    /\[(?<citations>@[\p{L}\p{N}_.:-]+(?:\s*;\s*@[\p{L}\p{N}_.:-]+)*)\]/u,
+    /\[\^(?<namedNote>[\p{L}\p{N}_.:-]+)\]/u,
     /\^\[(?<note>[^\]]+)\]/,
+    /\^(?<sup>(?:\\ |[^\s^])+?)\^/,
+    /(?<!~)~(?<sub>(?:\\ |[^\s~])+?)~(?!~)/,
+    /\[(?<styled>[^\]\n]+)\]\{\.(?<style>songti|kaishu|fangsong|heiti|lishu|noindent)\}/,
     /\[(?<label>[^\]]+)\]\((?<url>https?:\/\/[^)\s]+)\)/,
     /(?<![a-zA-Z\d.%+_])@(?<ref>[\p{L}\p{N}_:-]+(?:\.[\p{L}\p{N}_:-]+)*)/u,
   ]
@@ -59,6 +72,10 @@ const tokens = new RegExp(
 
 export function explicitKeys(markdown: string): string[] {
   return Array.from(markdown.matchAll(/\{#([\p{L}\p{N}_.:-]+)\}/gu), (m) => m[1]);
+}
+
+export function notePrefix(id: string) {
+  return 'fn-' + chapterSlug(id.replace(/\.typ#(abstract-\w+)$/, '-$1.typ')) + '-';
 }
 
 function splitCells(row: string): string[] {
@@ -93,19 +110,39 @@ export function fromMarkdown(chapter: Chapter, originals: OriginalBlock[] = [], 
   const blocks: string[] = [];
   const editorLines: number[] = [];
   const unused = new Map<string, string[]>();
-  const protectedBlocks = new Map<string, OriginalBlock>();
+  const imports = new Set<string>();
+  const notes = new Map<string, { text: string; line: number; used: boolean }>();
+  const definitions = new Set<number>();
+  for (let i = 0; i < lines.length; i++) {
+    const code = fenceAt(lines, i);
+    if (code) {
+      i = code.endLine - 1;
+      continue;
+    }
+    const match = /^\[\^([\p{L}\p{N}_.:-]+)\]:\s+(.+)$/u.exec(lines[i]);
+    if (!match) continue;
+    const [, key, text] = match;
+    if (notes.has(key))
+      issues.push({ message: '脚注 ' + key + ' 已有定义。', severity: 'error', chapterId, line: i + 1, path });
+    notes.set(key, { text, line: i + 1, used: false });
+    definitions.add(i);
+    if (i > 0 && !lines[i - 1].trim()) definitions.add(i - 1);
+  }
   const reserved = new Set(explicitKeys(text));
   const pendingLabels: { index: number; key: string }[] = [];
   for (const block of originals) {
-    if (block.locked) {
-      protectedBlocks.set(block.markdown, block);
-      for (const { key } of block.locked) reserved.add(key);
+    // A second use needs a real Typst label, even when the first use came
+    // from an older unlabeled #footnote whose paragraph has not changed.
+    if (
+      block.notes?.some(
+        ([key, original]) => notes.get(key)?.text !== original || text.split('[^' + key + ']', 4).length === 4,
+      )
+    )
       continue;
-    }
+    if (block.markdown.includes('[^') && !block.notes) continue;
     if (!unused.has(block.markdown)) unused.set(block.markdown, []);
     unused.get(block.markdown)!.push(block.native);
   }
-  let hasTable = false;
   let line = 1;
   let implicitKey: string | undefined;
   const issue = (message: string) => issues.push({ message, severity: 'error', chapterId, line, path });
@@ -119,9 +156,7 @@ export function fromMarkdown(chapter: Chapter, originals: OriginalBlock[] = [], 
   }
   function math(tex: string, display = false): string {
     try {
-      if (!tex.trim()) throw new Error();
-      const output = tex2typst(tex.trim(), { nonStrict: false });
-      if (!output.trim() || /(?<!\\)[#$]/.test(output)) throw new Error();
+      const output = nativeMath(tex);
       return display ? '$ ' + output + ' $' : '$' + output + '$';
     } catch {
       issue('公式暂时无法转换，请检查 LaTeX 命令、上下标和括号。');
@@ -147,8 +182,30 @@ export function fromMarkdown(chapter: Chapter, originals: OriginalBlock[] = [], 
       else if (token.strong) result += '*' + nested(token.strong) + '*';
       else if (token.emph || token.italic) result += '_' + nested(token.emph || token.italic) + '_';
       else if (token.strike) result += '#strike[' + nested(token.strike) + ']';
-      else if (token.note) result += '#footnote[' + nested(token.note) + ']';
-      else if (token.label) result += '#link(' + literal(token.url) + ')[' + nested(token.label) + ']';
+      else if (token.sup || token.sub) {
+        const value = (token.sup || token.sub).replace(/\\ /g, ' ');
+        result += (token.sup ? '#super[' : '#sub[') + nested(value) + ']';
+      } else if (token.styled) {
+        const { style, styled } = token;
+        if (style !== 'noindent') imports.add(style);
+        result +=
+          (style === 'noindent' ? '#par(first-line-indent: 0pt)' : '#' + style) + '[' + nested(styled) + ']';
+      } else if (token.namedNote) {
+        const key = token.namedNote;
+        const label = '<' + notePrefix(chapterId) + key + '>';
+        const note = notes.get(key);
+        if (!note) issue('找不到脚注 [^' + key + ']，请补充脚注内容。');
+        else if (note.used) result += '#footnote(' + label + ')';
+        else {
+          note.used = true;
+          result += '#footnote[' + nested(note.text) + ']' + label;
+        }
+      } else if (token.note) result += '#footnote[' + nested(token.note) + ']';
+      else if (token.citations) {
+        const keys = token.citations.split(/\s*;\s*/);
+        for (const item of keys) references.push({ key: item.slice(1), chapterId, line });
+        result += '#[' + keys.join(' ') + ']';
+      } else if (token.label) result += '#link(' + literal(token.url) + ')[' + nested(token.label) + ']';
       else if (token.ref) {
         const key =
           unicodeKeys.find((name) => token.ref.startsWith(name)) ??
@@ -174,22 +231,69 @@ export function fromMarkdown(chapter: Chapter, originals: OriginalBlock[] = [], 
     const image = /^!\[(.*)\]\((assets\/[^\n]+)\)$/.exec(body.trim());
     const list = /^(\s*)([-*+]|\d+\.)\s+(.+)/.exec(row);
     let rendered = '';
-    const preserved = protectedBlocks.get(row);
-    if (preserved) {
-      blocks.push(preserved.native);
-      for (const _ of preserved.native.split('\n')) editorLines.push(line);
-      protectedBlocks.delete(row);
-      for (const t of preserved.locked!) targets.push({ ...t, chapterId, line });
-      continue;
-    }
-    if (row.includes('【只读原文 ')) {
-      issue('请保留只读原文标记，并让它单独占一行。按撤销可恢复。');
-    } else if (/^```/.test(row)) {
-      while (++i < lines.length && !/^```\s*$/.test(lines[i])) {
-        /* literal code */
+    if (definitions.has(i)) continue;
+    const code = fenceAt(lines, i);
+    if (code) {
+      i = code.endLine - 1;
+      if (i >= lines.length) issue('代码块缺少结尾的反引号。');
+      if (code.native) {
+        rendered = code.text;
+        const tree = parse(rendered);
+        for (const node of tree.getChildren('Label')) {
+          const key = part(rendered, node).slice(1, -1);
+          const kind =
+            (Object.keys(prefixes) as ObjectKind[]).find((kind) => key.startsWith(prefixes[kind] + '-')) ??
+            'section';
+          target(kind, key, key);
+        }
+      } else if (code.text.includes(code.fence)) {
+        issue('代码中包含连续反引号，请加长开头和结尾的代码围栏。');
+      } else if (code.title !== undefined || /[+#.]/.test(code.language)) {
+        if (!/^[A-Za-z0-9_+#.-]*$/.test(code.language))
+          issue('请在代码块开头指定语言，例如 python、java 或 cpp。');
+        imports.add('code-listing');
+        const lang = code.language || 'text';
+        const rawLang = /^[A-Za-z][A-Za-z0-9_-]*$/.test(lang) ? lang : '';
+        const source = [code.fence + rawLang, ...code.text.split('\n'), code.fence + '.text,']
+          .map((s) => (s ? '  ' + s : ''))
+          .join('\n');
+        const caption = code.title === undefined ? '' : ', caption: [' + inline(code.title) + ']';
+        rendered = '#code-listing(\n' + source + '\n  lang: ' + literal(lang) + caption + ',\n)';
+        if (code.title !== undefined) rendered += target('code', code.title, code.key, code.title || code.text);
+      } else rendered = lines.slice(line - 1, i + 1).join('\n');
+    } else if (/^:::\s+algorithm\s*$/.test(row)) {
+      imports.add('algorithm');
+      const steps: string[] = [];
+      const args = new Map<string, string>();
+      while (++i < lines.length && !/^:::\s*$/.test(lines[i])) {
+        const content = lines[i];
+        if (!content.trim()) continue;
+        const field = /^(输入|输出)[:：]\s*(.*)$/.exec(content);
+        const step = /^( *)(?:\d+\.|-)\s+(.+)$/.exec(content);
+        if (field) {
+          const key = field[1] === '输入' ? 'requirements' : 'ensures';
+          if (args.has(key)) issue('算法的输入和输出各写一次。');
+          args.set(key, inline(field[2]));
+        } else if (step) {
+          const indent = step[1].length;
+          steps.push('    [' + (indent ? '#h(' + indent * 0.75 + 'em)' : '') + inline(step[2]) + '],');
+        } else issue('算法步骤请写成编号列表，例如 1. 计算均值。');
       }
-      if (i === lines.length) issue('代码块缺少结尾的三个反引号。');
-      rendered = lines.slice(line - 1, i + 1).join('\n');
+      if (i === lines.length) issue('算法末尾请用 ::: 单独一行结束。');
+      const caption = captionAt(lines, i + 1);
+      if (!caption) issue('请在算法下方用「: 题注」填写算法名称。');
+      const title = caption?.title ?? '';
+      if (caption) i = caption.index;
+      rendered =
+        [
+          '#algorithm(',
+          '  caption: [' + inline(title) + '],',
+          ...[...args].map(([k, v]) => '  ' + k + ': [' + v + '],'),
+          '  steps: (',
+          ...steps,
+          '  ),',
+          ')',
+        ].join('\n') + target('algorithm', title, caption?.key);
     } else if (heading) {
       if (heading[1].length === 1) issue('一级标题由章节管理器设置。正文中的小节请以 ## 开头。');
       else if (heading[1].length > 6) issue('小节标题最多可用六个 #。');
@@ -208,21 +312,18 @@ export function fromMarkdown(chapter: Chapter, originals: OriginalBlock[] = [], 
         issue('图片必须来自本论文的图库。');
       }
       const relative = '../'.repeat(path.split('/').length - 1) + file;
-      rendered =
-        '#figure(image(' +
-        literal(relative) +
-        '), caption: [' +
-        inline(title) +
-        '])' +
-        target('figure', title, key, file);
+      const element = /\.typ$/i.test(file)
+        ? 'include ' + literal(relative) + ', kind: image'
+        : 'image(' + literal(relative) + ')';
+      rendered = '#figure(' + element + ', caption: [' + inline(title) + '])' + target('figure', title, key, file);
     } else if (row.includes('|') && /^\s*\|?\s*:?-+:?\s*\|/.test(lines[i + 1] ?? '')) {
-      hasTable = true;
+      imports.add('thesis-table');
       const rows = [splitCells(row)];
       const rules = splitCells(lines[++i]);
       while (lines[i + 1]?.includes('|') && !/^:\s/.test(lines[i + 1])) rows.push(splitCells(lines[++i]));
-      const caption = /^:\s*(.*)$/.exec(lines[i + 1] ?? '')?.[1];
-      if (caption !== undefined) i++;
-      const title = caption?.replace(labeled, '').trim() ?? '';
+      const caption = captionAt(lines, i + 1);
+      if (caption) i = caption.index;
+      const title = caption?.title ?? '';
       if (rows.some((cells) => cells.length !== rules.length) || rules.some((rule) => !/^:?-+:?$/.test(rule))) {
         issue('表格的每一行应有相同的列数，第二行请使用 | --- | 分隔。');
       }
@@ -239,7 +340,7 @@ export function fromMarkdown(chapter: Chapter, originals: OriginalBlock[] = [], 
         '\n  ),\n  caption: [' +
         inline(title) +
         '],\n)' +
-        target('table', title, caption?.match(labeled)?.[1], title || JSON.stringify(rows));
+        target('table', title, caption?.key, title || JSON.stringify(rows));
     } else if (list) {
       rendered = list[1] + (list[2].endsWith('.') ? list[2] : '-') + ' ' + inline(list[3]);
     } else if (/^>\s/.test(row)) {
@@ -259,9 +360,11 @@ export function fromMarkdown(chapter: Chapter, originals: OriginalBlock[] = [], 
       editorLines.push(Math.min(i + 1, line + delta));
     }
   }
-  for (const marker of protectedBlocks.keys()) {
-    line = Math.max(1, originals.findIndex((item) => item.markdown === marker) + 1);
-    issue('无法修改或删除' + marker + '。请按撤销，或单独恢复这一行。');
+  for (const [key, note] of notes) {
+    if (!note.used) {
+      line = note.line;
+      issue('正文没有使用脚注 [^' + key + ']，请补上引用或删除这条脚注。');
+    }
   }
   // Existing native headings without labels stay byte-identical until cited.
   function serialize(used: Set<string>) {
@@ -273,5 +376,5 @@ export function fromMarkdown(chapter: Chapter, originals: OriginalBlock[] = [], 
     }
     return { native: blocks.join('\n'), addedLabel };
   }
-  return { serialize, targets, references, issues, hasTable, editorLines };
+  return { serialize, targets, references, issues, imports, editorLines };
 }

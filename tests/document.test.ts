@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import {
   blank,
+  codeBlocks,
   deleteBib,
   mapNativeIssue,
   mergeBib,
@@ -225,7 +226,7 @@ test('native round trip preserves whitespace, unrelated files, comments, and cod
   const paper = readPaper(files);
   const chapter = get(paper);
   assert.ok(!chapter.readonly);
-  assert.match(chapter.text, /【只读原文 1 · 插图】/);
+  assert.ok(chapter.text.includes('![示意图](assets/plot.typ){#fig-plot}'));
   assert.ok(targets(paper).find((t) => t.key === 'fig-plot' && t.title === '示意图'));
   assert.deepEqual(save(paper), files);
   chapter.text = chapter.text.replace('正文甲', '正文乙');
@@ -235,17 +236,27 @@ test('native round trip preserves whitespace, unrelated files, comments, and cod
     [intro]: files[intro].replace('正文甲', '正文乙'),
     'index.typ': files['index.typ'].replace('旧标题', '新标题'),
   });
-  const before = chapter.text;
-  for (const text of [
-    before.replace('插图】', '替换】'),
-    before.replace('【只读原文 1 · 插图】', ''),
-    before + '\n【只读原文 1 · 插图】',
-  ]) {
-    chapter.text = text;
-    const result = writePaper(paper);
-    assert.ok(result.issues.some((i) => i.message.includes('只读原文')));
-    assert.deepEqual(result.files, files);
-  }
+  chapter.text = chapter.text.replace('示意图', '流程图').replace('plot.typ', 'workflow.typ');
+  const updated = save(paper);
+  assert.ok(
+    updated[intro].includes(
+      '#figure(include "../assets/workflow.typ", kind: image, caption: [流程图]) <fig-plot>',
+    ),
+  );
+  assert.equal(get(readPaper(updated)).text, chapter.text);
+});
+
+test('unknown native blocks are shown in editable Typst fences and preserve original syntax, labels and whitespace', () => {
+  const files = blank({});
+  files[intro] = '= 开始\n\n第一段。\n\n#box(width: 85%)[题注 `Typst`] <fig-raw>\n\n看 @fig-raw。\n';
+  const p = readPaper(files);
+  const chapter = get(p);
+  assert.ok(chapter.text.includes('```{=typst}\n#box(width: 85%)[题注 `Typst`] <fig-raw>\n```'));
+  assert.deepEqual(save(p), files);
+  chapter.text = chapter.text.replace('题注', '说明').replace('第一段', '前文');
+  assert.equal(save(p)[intro], files[intro].replace('题注', '说明').replace('第一段', '前文'));
+  chapter.text = chapter.text.replace('\n```\n', '\n');
+  assert.deepEqual(writePaper(p).files, files);
 });
 
 test('dynamic content is read-only and cannot be accidentally removed', () => {
@@ -528,6 +539,7 @@ test(
     );
     const examples = [
       example(),
+      save(codeAndAlgorithm()),
       blank({}),
       blank({ 'report-style': 1 }),
       blank({ 'report-style': 2 }),
@@ -550,3 +562,186 @@ test(
     }
   },
 );
+
+test('inline words, Pandoc super/subscripts, citation groups and named footnotes survive editing', () => {
+  const paper = readPaper(blank({}));
+  paper.bib = bib + '\n@book{knuth1984,title={The TeXbook},author={Knuth, Donald E.},year={1984}}\n';
+  const text = [
+    '数学记号 $Typst$、$TeX$ 和 $ABC$；x^2^、H~2~O、x^a\\ b^ 与 ~~已删除~~。',
+    '文献 [@lin2026; @knuth1984]，单条 [@lin2026]。[^collaboration] 复用同一脚注[^collaboration]。',
+    '[^collaboration]: 文字含**重点**与 $TeX$。',
+  ].join('\n\n');
+  get(paper).text = text;
+  const files = save(paper);
+  assert.doesNotMatch(files[intro], /T y p s t|T e X/);
+  assert.ok(files[intro].includes('x#super[2]、H#sub[2]O'));
+  assert.ok(files[intro].includes('#[@lin2026 @knuth1984]'));
+  assert.ok(files[intro].includes('#footnote[文字含*重点*'));
+  assert.ok(files[intro].includes('#footnote(<fn-introduction-collaboration>)'));
+  const reopened = readPaper(files);
+  assert.equal(get(reopened).text, text);
+  assert.deepEqual(save(reopened), files);
+  get(reopened).text = text.replace('重点', '修订');
+  const revised = save(reopened);
+  assert.ok(revised[intro].includes('文字含*修订*'));
+  assert.equal(get(readPaper(revised)).text, get(reopened).text);
+  const legacy = { ...files, [intro]: '= 引言\n\n$T y p s t$ 和 $T e X$。\n' };
+  const prior = readPaper(legacy);
+  assert.equal(get(prior).text, '$Typst$ 和 $TeX$。');
+  assert.deepEqual(save(prior), legacy);
+  for (const invalid of [
+    '[^missing]',
+    '[^unused]: 请先引用。',
+    '引用[^a]\n\n[^a]: 甲\n[^a]: 乙',
+    '见 [@unknown]。',
+  ]) {
+    const changed = readPaper(files);
+    get(changed).text = invalid;
+    const result = writePaper(changed);
+    assert.ok(
+      result.issues.some((i) => i.severity === 'error'),
+      invalid,
+    );
+    assert.deepEqual(result.files, files);
+  }
+});
+
+function codeAndAlgorithm() {
+  const p = readPaper(blank({}));
+  get(p).text = [
+    '````python\nprint("```")\n\n#@literal\n````\n: 代码示例 {#lst-demo}',
+    '```c++\nint value = 3;\n```\n: 取值',
+    '```java\nSystem.out.println("demo");\n```',
+    '::: algorithm\n输入：$n > 0$\n输出：均值 $m$\n1. $s = 0$\n  2. $s = s + x_i$\n:::\n: 示例算法 {#alg-demo}',
+    '见@lst-demo与@alg-demo。[字体]{.songti}',
+    '| 项目 | 数值 |\n| ---- | ---: |\n| 甲 | 10 |\n\n: 表格 {#tbl-demo}',
+  ].join('\n\n');
+  return p;
+}
+
+test('the code library indexes plain and captioned fences, nested ticks, algorithms and stable labels', () => {
+  const paper = codeAndAlgorithm();
+  const before = codeBlocks(get(paper));
+  assert.equal(before.length, 3);
+  assert.equal(before[0].line, 1);
+  assert.equal(before[0].endLine, 6);
+  assert.equal(before[0].key, 'lst-demo');
+  assert.equal(before[0].text, 'print("```")\n\n#@literal');
+  assert.equal(before[2].title, undefined);
+  const files = save(paper);
+  assert.ok(files[intro].includes('code-listing, algorithm, songti'));
+  assert.equal(files[intro].match(/#code-listing\(/g)?.length, 2);
+  assert.ok(files[intro].includes('#h(1.5em)'));
+  assert.ok(files[intro].includes('<tbl-demo>'));
+  const reopened = readPaper(files);
+  const after = codeBlocks(get(reopened));
+  assert.equal(after[0].text, before[0].text);
+  assert.equal(after[1].text, before[1].text);
+  assert.equal(after[1].language, 'c++');
+  assert.match(after[1].key!, /^lst-/);
+  assert.equal(after[2].text, before[2].text);
+  assert.equal(targets(reopened).filter((t) => t.kind === 'code').length, 2);
+  assert.equal(targets(reopened).find((t) => t.kind === 'algorithm')?.key, 'alg-demo');
+  assert.ok(!get(reopened).text.includes('{=typst}'));
+  get(reopened).text = get(reopened)
+    .text.replace('取值', '计算')
+    .replace('value = 3', 'value = 9')
+    .replace('示例算法', '求和');
+  const updated = save(reopened);
+  const next = readPaper(updated);
+  const renamed = codeBlocks(get(next))[1];
+  assert.equal(renamed.key, after[1].key);
+  assert.equal(renamed.title, '计算');
+  assert.equal(renamed.text, 'int value = 9;');
+  assert.equal(targets(next).find((t) => t.kind === 'algorithm')?.title, '求和');
+  assert.deepEqual(save(next), updated);
+});
+
+test(
+  'real upstream example projects every template block into editable markup and compiles edits',
+  {
+    skip: !process.env.ZUFE_TYPST_SAMPLE && 'set ZUFE_TYPST_SAMPLE to a native v2.0.7 checkout',
+  },
+  async (t) => {
+    const upstream = resolve(process.env.ZUFE_TYPST_SAMPLE!);
+    const files: Files = {};
+    const article = await readdir(join(upstream, 'article'));
+    for (const path of [
+      'index.typ',
+      'references.bib',
+      ...article.filter((name) => name.endsWith('.typ')).map((name) => 'article/' + name),
+    ]) {
+      files[path] = await readFile(join(upstream, path), 'utf8');
+    }
+    const p = readPaper(files);
+    assert.equal(p.chapters.length, 8);
+    assert.ok(p.chapters.every((chapter) => !chapter.readonly && !/只读原文|\{=typst\}/.test(chapter.text)));
+    assert.deepEqual(save(p), files);
+    for (const chapter of p.chapters) {
+      const original = chapter.text;
+      chapter.text += '\n\n末尾新增。';
+      const changed = save(p);
+      assert.equal(changed[chapter.path].replace('\n\n末尾新增。', ''), files[chapter.path], chapter.title);
+      chapter.text = original;
+    }
+    const appendix = get(p, 'appendix');
+    assert.equal(codeBlocks(appendix).length, 4);
+    const method = p.chapters.find((c) => c.path.endsWith('/method.typ'))!;
+    const results = p.chapters.find((c) => c.path.endsWith('/results.typ'))!;
+    assert.ok(method.text.includes('(assets/workflow.typ){#fig-workflow}'));
+    assert.ok(results.text.includes('\\sum_{i = 1}'));
+    assert.ok(get(p).text.includes('[@typst-docs; @knuth1984]'));
+    assert.ok(get(p).text.includes('[^1]: 附录中的代码'));
+    get(p).text =
+      get(p).text.replace('Typst 与 TeX', '$Typst$ 与 $TeX$') +
+      '\n\nH~2~O，x^2^。[^demo] 再次引用[^demo]及[^1]。\n\n[^demo]: 说明。';
+    method.text = method.text.replace('到 PDF 成品', '到 PDF 结果').replace('分工写作', '共同写作');
+    results.text = results.text.replace('= 2.', '= 3.');
+    appendix.text =
+      appendix.text
+
+        .replace('计算一组数值', '计算示例数值')
+        .replace('print(mean)', 'print(mean + 1)')
+        .replace('楷体示例。', '示例用楷体。') + '\n\n见@lst-demo-python。';
+    const updated = save(p);
+    const reopened = readPaper(updated);
+    assert.ok(get(reopened).text.includes('$Typst$ 与 $TeX$'));
+    assert.ok(codeBlocks(get(reopened, 'appendix'))[0].text.includes('print(mean + 1)'));
+    assert.ok(updated[appendix.path].includes('#kaishu[示例用楷体。]'));
+    assert.ok(updated[method.path].includes('到 PDF 结果'));
+    assert.ok(updated[results.path].includes('= 3'));
+    assert.ok(reopened.chapters.every((c) => !c.readonly && !/只读原文|\{=typst\}/.test(c.text)));
+    assert.deepEqual(save(reopened), updated);
+    const dir = await mkdtemp(join(tmpdir(), 'zufe-projection-'));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    await cp(resolve('resources/template'), dir, { recursive: true });
+    await cp(join(upstream, 'assets'), join(dir, 'assets'), { recursive: true });
+    await mkdir(join(dir, 'article'), { recursive: true });
+    for (const [path, content] of Object.entries(updated)) await writeFile(join(dir, path), content);
+    const result = spawnSync(
+      typst,
+      ['compile', '--ignore-system-fonts', '--font-path', join(upstream, '.zufe/fonts'), 'index.typ', '-'],
+      { cwd: dir },
+    );
+    assert.equal(result.status, 0, result.stderr.toString());
+    assert.equal(result.stderr.toString(), '');
+  },
+);
+
+test('adding a first captioned code listing to an already saved draft keeps that draft discoverable', () => {
+  const p = readPaper(blank({}));
+  p.chapters.push(newChapter('未使用的章节', 'body', true));
+  const reopened = readPaper(save(p));
+  const draft = reopened.chapters.find((c) => c.detached)!;
+  draft.text = '```python\nprint("hello")\n```\n: 打印文本 {#lst-print}';
+  const detached = save(reopened);
+  assert.ok(!detached['index.typ'].includes(draft.path));
+  const next = readPaper(detached);
+  const stillThere = next.chapters.find((c) => c.id === draft.id)!;
+  assert.ok(stillThere.detached);
+  assert.equal(stillThere.text, draft.text);
+  stillThere.detached = false;
+  const actual = readPaper(save(next));
+  assert.equal(targets(actual).find((t) => t.key === 'lst-print')!.kind, 'code');
+  assert.equal(codeBlocks(actual.chapters.find((c) => c.id === draft.id)!)[0].text, 'print("hello")');
+});

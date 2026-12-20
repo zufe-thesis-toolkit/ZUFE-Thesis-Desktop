@@ -13,7 +13,7 @@ type Navigation = {
   editors: Editors;
   select: (index: number, id: string, line?: number, title?: string) => void;
   close: (index: number, id: string) => void;
-  dirty: Set<string>;
+  dirty: Map<string, 'added' | 'dirty'>;
 };
 function label(paper: Paper, id: string) {
   return id === bibFile ? 'references.bib' : (paper.chapters.find((c) => c.id === id)?.title ?? '未命名章节');
@@ -21,10 +21,10 @@ function label(paper: Paper, id: string) {
 function FileIcon({ id }: { id: string }) {
   return <Icon name={id === bibFile ? 'book' : 'markdown'} />;
 }
-function CloseTab({ name, dirty, close }: { name: string; dirty: boolean; close: () => void }) {
+function CloseTab({ name, dirty, close }: { name: string; dirty?: 'added' | 'dirty'; close: () => void }) {
   return (
     <IconButton label={'关闭 ' + name} onClick={close}>
-      {dirty && <span className="zt-dot" title="未保存" />}
+      {dirty && <span className="zt-dot" data-state={dirty} title={dirty === 'added' ? '新增' : '未保存'} />}
       <Icon name="close" />
     </IconButton>
   );
@@ -96,7 +96,7 @@ export function TabBar({
               <FileIcon id={id} />
               <span className="zt-truncate">{label(paper, id)}</span>
             </button>
-            <CloseTab name={label(paper, id)} dirty={dirty.has(id)} close={() => close(index, id)} />
+            <CloseTab name={label(paper, id)} dirty={dirty.get(id)} close={() => close(index, id)} />
           </div>
         ))}
       </div>

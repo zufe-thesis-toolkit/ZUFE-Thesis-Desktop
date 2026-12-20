@@ -1,60 +1,139 @@
 import * as React from 'react';
-import { Copy, GitCommitHorizontal, History, PencilLine } from 'lucide-react';
-import type { Chapter, Dialogs, Project, ThesisService, Version } from '../common/protocol';
+import {
+  Copy,
+  GitCommitHorizontal,
+  History,
+  PencilLine,
+  ChevronRight,
+  FileText,
+  GitBranch,
+  CircleAlert,
+} from 'lucide-react';
+import type { Chapter, Dialogs, Project, ThesisService, Version, GitChanges } from '../common/protocol';
+import { compare, type Change, type Side } from '../common/changes';
 import { Empty, errorText, Modal } from './ui';
+import '../../src/browser/versions.css';
 
-// Ignore Git transport details and present only thesis content in the comparison.
-// All files, including the bundled template, remain part of the actual commit.
-function Comparison({ diff, chapters }: { diff: string; chapters: Chapter[] }) {
-  const summary = React.useMemo(() => {
-    const groups: { title: string; lines: string[] }[] = [];
-    let template = 0;
-    for (const file of diff.split(/^diff --git /m)) {
-      if (!file) continue;
-      const [first, ...lines] = file.split('\n');
-      const path = first.match(/^a\/(.+) b\/\1$/)?.[1];
-      if (!path || !/^(article\/|assets\/|index\.typ$|references\.bib$)/.test(path)) {
-        template++;
-        continue;
-      }
-      const title =
-        path === 'index.typ'
-          ? '论文属性与结构'
-          : path === 'references.bib'
-            ? '参考文献'
-            : path.startsWith('assets/')
-              ? '图片 · ' + path.split('/').at(-1)
-              : chapters
-                  .filter((c) => c.path === path)
-                  .map((c) => c.title)
-                  .join('、') || '历史章节';
-      const changes = lines.filter((line) => /^[+-]/.test(line) && !/^(--- |\+\+\+ )/.test(line));
-      const status = lines[0].startsWith('new file')
-        ? '新增'
-        : lines[0].startsWith('deleted file')
-          ? '删除'
-          : '修改';
-      groups.push({ title: status + ' · ' + title, lines: changes });
+const empty: GitChanges = { added: [], modified: [], head: '', branch: '' };
+export function useVersions(service: ThesisService, project: Project | undefined, visible: boolean) {
+  const [status, set] = React.useState(empty);
+  const [epoch, reload] = React.useReducer((n) => n + 1, 0);
+  React.useEffect(() => {
+    if (!project) {
+      set(empty);
+      return;
     }
-    return { groups, template };
-  }, [diff, chapters]);
+    let closed = false,
+      running = false;
+    const check = async () => {
+      if (closed || running || document.hidden) return;
+      running = true;
+      try {
+        const value = await service.changes(project.root);
+        if (!closed) set((previous) => (JSON.stringify(previous) === JSON.stringify(value) ? previous : value));
+      } catch {
+        if (!closed) set(empty);
+      } finally {
+        running = false;
+      }
+    };
+    void check();
+    window.addEventListener('focus', check);
+    const timer = window.setInterval(check, visible ? 3500 : 10000);
+    return () => {
+      closed = true;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', check);
+    };
+  }, [service, project, visible, epoch]);
+  return {
+    status,
+    reload,
+    pending:
+      !!project &&
+      ((!project.git && !status.branch && !status.head) || !!(status.added.length + status.modified.length)),
+  };
+}
+
+function Cell({ side, kind }: { side?: Side; kind: string }) {
+  return (
+    <div className="zt-diff-side" data-kind={side ? kind : 'blank'}>
+      <span className="zt-gutter">{side?.line}</span>
+      <span aria-hidden>{side ? (kind === 'remove' ? '−' : kind === 'add' ? '+' : '') : ''}</span>
+      <code>{side?.text}</code>
+    </div>
+  );
+}
+
+const documentPath = /^(article\/|assets\/|index\.typ$|references\.bib$)/;
+function ChangedFile({ file, chapters, expanded }: { file: Change; chapters: Chapter[]; expanded: boolean }) {
+  const [open, toggle] = React.useState(expanded);
+  const { path, added, removed, rows, kind } = file;
+  const title =
+    path === 'index.typ'
+      ? '论文属性与结构'
+      : path === 'references.bib'
+        ? '参考文献'
+        : chapters
+            .filter((c) => c.path === path)
+            .map((c) => c.title)
+            .join('、');
+  return (
+    <div className="zt-change-file">
+      <button className="zt-file-summary" aria-expanded={open} onClick={() => toggle(!open)} title={path}>
+        <ChevronRight size={14} />
+        <FileText size={14} />
+        <strong className="zt-truncate">{path}</strong>
+        {title && <small className="zt-truncate">{title}</small>}
+        <span className="zt-spacer" />
+        <small data-status={kind}>{{ added: '新增', modified: '修改', deleted: '删除' }[kind]}</small>
+        {!!added && <span className="zt-plus">+{added}</span>}
+        {!!removed && <span className="zt-minus">−{removed}</span>}
+      </button>
+      {open &&
+        (file.binary || !rows.length ? (
+          <p>{file.binary ? '二进制文件，无法逐行对比' : '文件属性已更改，暂无文本差异。'}</p>
+        ) : (
+          <div className="zt-file-diff">
+            <div className="zt-diff-pair zt-diff-heading">
+              <span>修改前</span>
+              <span>修改后</span>
+            </div>
+            {rows.map((row, i) =>
+              row.separator ? (
+                <div key={i} className="zt-hunk">
+                  {row.separator}
+                </div>
+              ) : (
+                <div key={i} className="zt-diff-pair">
+                  <Cell side={row.before} kind={row.context ? 'same' : 'remove'} />
+                  <Cell side={row.after} kind={row.context ? 'same' : 'add'} />
+                </div>
+              ),
+            )}
+          </div>
+        ))}
+    </div>
+  );
+}
+
+function Comparison({ diff, chapters }: { diff: string; chapters: Chapter[] }) {
+  const changes = React.useMemo(() => compare(diff), [diff]);
+  const content = changes.filter((f) => documentPath.test(f.path));
+  const template = changes.filter((f) => !documentPath.test(f.path));
   return (
     <div className="zt-scroll zt-comparison">
-      {summary.groups.map(({ title, lines }, index) => (
-        <div key={index}>
-          <h4>{title}</h4>
-          {lines.length > 0 && (
-            <pre className="zt-diff">
-              {lines.map((line, idx) => (
-                <span key={idx} className={line.startsWith('+') ? 'zt-plus' : 'zt-minus'}>
-                  {line + '\n'}
-                </span>
-              ))}
-            </pre>
-          )}
-        </div>
+      {content.map((file, i) => (
+        <ChangedFile file={file} chapters={chapters} key={file.path} expanded={i === 0} />
       ))}
-      {summary.template > 0 && <h4>另含 {summary.template} 项排版模板变更</h4>}
+      {!!template.length && (
+        <details className="zt-template-changes">
+          <summary>模板与排版文件 · {template.length}</summary>
+          {template.map((file) => (
+            <ChangedFile file={file} chapters={chapters} key={file.path} expanded={false} />
+          ))}
+        </details>
+      )}
     </div>
   );
 }
@@ -67,16 +146,23 @@ export function Versions({
   enabled,
   close,
   chapters,
+  status,
+  pending,
+  refresh,
 }: {
   service: ThesisService;
   dialogs: Dialogs;
   project: Project;
+  status: GitChanges;
+  pending: boolean;
+  refresh: () => void;
   dirty: boolean;
   chapters: Chapter[];
   enabled: () => void;
   close: () => void;
 }) {
-  const { root, git } = project;
+  const { root } = project;
+  const git = project.git || !!(status.branch || status.head);
   const [history, setHistory] = React.useState<Version[]>([]);
   const [selected, select] = React.useState<Version>();
   const [diff, setDiff] = React.useState('');
@@ -109,7 +195,7 @@ export function Versions({
     return () => {
       ignore = true;
     };
-  }, [git, revision, service, root, selected]);
+  }, [git, revision, service, root, selected, status]);
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
@@ -128,7 +214,7 @@ export function Versions({
     <Modal title="本地版本记录" wide={git} onClose={close} busy={busy}>
       {!git ? (
         <div className="zt-modal-body zt-stack">
-          <p>在论文文件夹中启用 Git，随时查看历史改动、恢复副本。版本记录仅保存在这台电脑上。</p>
+          <p>当前改动未被版本化管理。开启本地版本记录后，可查看历史改动、恢复副本。</p>
           {error && (
             <div className="zt-error" role="alert">
               {error}
@@ -151,10 +237,14 @@ export function Versions({
         </div>
       ) : (
         <div className="zt-split-dialog zt-versions">
-          <nav>
+          <nav className="zt-scroll">
+            <div className="zt-branch">
+              <GitBranch size={14} />
+              <span className="zt-truncate">{status.branch || status.head.slice(0, 8) || '本地版本'}</span>
+            </div>
             <button type="button" aria-current={!selected} onClick={() => select(undefined)}>
               <PencilLine size={15} />
-              当前改动
+              当前改动{pending && <CircleAlert className="zt-warning" size={14} aria-label="有改动尚未提交" />}
             </button>
             <h4>历史版本</h4>
             {history.map((item) => (
@@ -168,6 +258,7 @@ export function Versions({
               >
                 <span className="zt-truncate">{item.message}</span>
                 <small>
+                  {item.hash.slice(0, 7)} ·{' '}
                   {new Date(item.date).toLocaleString('zh-CN', { dateStyle: 'short', timeStyle: 'short' })}
                 </small>
               </button>
@@ -210,6 +301,7 @@ export function Versions({
                       await service.commit(root, message.trim());
                       setMessage('');
                       show('版本已记录');
+                      refresh();
                       reload();
                     });
                   }}
@@ -229,6 +321,12 @@ export function Versions({
                     提交版本
                   </button>
                 </form>
+                {pending && !!diff.trim() && (
+                  <p className="zt-pending">
+                    <CircleAlert size={14} />
+                    当前改动未被版本化管理
+                  </p>
+                )}
                 {dirty && <p className="zt-warning">这里只显示已保存的改动。请先保存论文，再提交版本。</p>}
               </>
             )}
@@ -245,7 +343,7 @@ export function Versions({
             {loading || !diff.trim() ? (
               <Empty>{loading ? '正在读取版本…' : '没有改动'}</Empty>
             ) : (
-              <Comparison diff={diff} chapters={chapters} />
+              <Comparison key={selected?.hash ?? 'working'} diff={diff} chapters={chapters} />
             )}
           </section>
         </div>

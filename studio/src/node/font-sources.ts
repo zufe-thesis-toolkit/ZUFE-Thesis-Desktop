@@ -15,7 +15,8 @@ export const families = [
   'Latin Modern Mono 12',
   'Latin Modern Sans',
 ];
-const priority: FontSource[] = ['bundled', 'project', 'downloaded', 'imported', 'system'];
+const priority: FontSource[] = ['project', 'imported', 'system', 'downloaded'];
+export const isBundled = (name: string) => name === 'Times New Roman' || name.startsWith('Latin Modern ');
 export type Preferences = Partial<Record<string, FontSource>>;
 interface Face {
   family: string;
@@ -27,16 +28,19 @@ export interface LocatedFace extends Face {
 }
 
 // A family is available only if one source alone supplies every required face.
-export function chooseFonts(faces: LocatedFace[], preferences: Preferences) {
+export function chooseFonts(faces: LocatedFace[], preferences: Preferences, packaged = false) {
   const files = new Set<string>();
   const fonts: Font[] = families.map((name) => {
     const variants =
       name === 'Times New Roman' ? ['Normal400', 'Normal700', 'Italic400', 'Italic700'] : ['Normal400'];
     const family = faces.filter((f) => f.family === name);
-    const sources = priority.filter((source) =>
+    // A damaged bundle must never silently pick up a different system face.
+    const locked = isBundled(name) && (packaged || family.some((f) => f.source === 'bundled'));
+    const allowed: FontSource[] = locked ? ['bundled'] : priority;
+    const sources = allowed.filter((source) =>
       variants.every((variant) => family.some((f) => f.source === source && f.variant === variant)),
     );
-    const preference = preferences[name];
+    const preference = locked ? undefined : preferences[name];
     const selected: FontSource | undefined =
       preference && sources.includes(preference) ? preference : sources.at(0);
     if (selected) {
@@ -46,7 +50,7 @@ export function chooseFonts(faces: LocatedFace[], preferences: Preferences) {
     return {
       name,
       available: !!selected,
-      bundled: sources.includes('bundled'),
+      bundled: locked,
       optional: name === 'Latin Modern Sans',
       sources,
       selected,

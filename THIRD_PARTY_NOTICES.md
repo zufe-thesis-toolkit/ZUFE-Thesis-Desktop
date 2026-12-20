@@ -12,6 +12,7 @@
 | [Codicons](https://github.com/microsoft/vscode-codicons) | Microsoft Corporation。图标采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，代码采用 MIT。 |
 | [React、React DOM](https://github.com/facebook/react) 和 [Lucide](https://github.com/lucide-icons/lucide) | React 采用 MIT。Lucide 采用 ISC，源自 Feather 的部分图标采用 MIT。 |
 | [codemirror-lang-typst](https://github.com/kxxt/codemirror-lang-typst)、[Lezer](https://lezer.codemirror.net/) 和 [tex2typst](https://github.com/qwinsi/tex2typst) | Typst 语法解析与数学公式转换，依次采用 Apache-2.0、MIT、Apache-2.0。 |
+| [KaTeX](https://github.com/KaTeX/KaTeX) | 编辑区公式与悬停预览，MIT。 |
 | [PDF.js](https://github.com/mozilla/pdf.js) | Mozilla，Apache-2.0。随附的标准字体、图像解码器及 WebAssembly 组件保留各自的许可。 |
 
 ## 排版和本地版本管理
@@ -25,7 +26,7 @@
 
 ### Times New Roman
 
-当前本机非商业测试构建在 `runtime/font-packages/` 中保留 Microsoft TrueType Core Fonts for the Web 的完整原版 `times32.exe` 和原文许可协议 `corefonts.txt`。安装包沿用原始文件名，内容未修改。用户可在「设置 → 关于」离线阅读许可原文，也可在字体页单独从 [SourceForge](https://downloads.sourceforge.net/corefonts/times32.exe) 下载同一原始包，并在本机切换使用来源。
+当前本机非商业测试构建在 `runtime/font-packages/` 中保留 Microsoft TrueType Core Fonts for the Web 的完整原版 `times32.exe` 和原文许可协议 `corefonts.txt`。安装包沿用原始文件名，内容未修改。用户可在「设置 → 论文字体 → 内置字体」离线阅读许可原文。应用固定使用随包版本。
 
 应用首次准备字体或需要重建缓存时，在本机校验 `times32.exe` 的 SHA-256，只解出常规、粗体、斜体和粗斜体四个固定文件，并逐一校验。应用不运行该 Windows 安装程序，也不向系统安装字体。解出的字体仅保存在本机应用数据目录。安装包来源和校验值见源码仓库的 `scripts/runtime-lock.json`，文件清单和校验逻辑见 `studio/src/node/times.ts`。
 
@@ -33,7 +34,7 @@ Microsoft 的[最终用户许可协议](https://corefonts.sourceforge.net/eula.h
 
 ### Latin Modern
 
-应用内置 Latin Modern Mono 9、Latin Modern Mono 12 和 Latin Modern Math，另附 Latin Modern Sans 10 供模板示例图使用。四种字体均可单独下载和切换。Sans 10 在设置页标为可选，不计入九种必需字体。`runtime/font-packages/` 保留 CTAN 的 [Latin Modern 2.005](https://ctan.org/pkg/lm) 和 [Latin Modern Math 1.959](https://ctan.org/pkg/lm-math) 完整原包 `lm.zip`、`lm-math.zip`。`runtime/fonts/` 中的 OpenType 字体附有各包原始 GUST Font License。
+应用内置 Latin Modern Mono 9、Latin Modern Mono 12 和 Latin Modern Math，另附 Latin Modern Sans 10 供模板示例图使用。四种字体的来源均锁定为内置版本。Sans 10 在设置页标为可选，不计入九种必需字体。`runtime/font-packages/` 保留 CTAN 的 [Latin Modern 2.005](https://ctan.org/pkg/lm) 和 [Latin Modern Math 1.959](https://ctan.org/pkg/lm-math) 完整原包 `lm.zip`、`lm-math.zip`。`runtime/fonts/` 中的 OpenType 字体附有各包原始 GUST Font License。
 
 ### 中文字体
 

@@ -3,12 +3,20 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { devNull, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import type { Version } from '../common/protocol';
+import type { GitChanges, Version } from '../common/protocol';
 import { Entries, inspect, managed, newFolder, scan } from './files';
 
 const execute = promisify(execFile);
 const objectId = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 const names = (text: string): string[] => text.split('\0').filter(managed);
+const diffOptions = [
+  '--no-renames',
+  '--no-ext-diff',
+  '--no-textconv',
+  '--no-color',
+  '--src-prefix=a/',
+  '--dst-prefix=b/',
+];
 const settings = [
   'core.hooksPath=' + devNull,
   'core.fsmonitor=false',
@@ -18,8 +26,6 @@ const settings = [
   'log.showSignature=false',
   'submodule.recurse=false',
   'maintenance.auto=false',
-  'user.name=ZUFE Thesis Desktop',
-  'user.email=thesis@localhost',
 ];
 
 /** Local CLI only. The temporary index lets a diff include new chapters and
@@ -98,6 +104,49 @@ export class LocalHistory {
     return (await this.run(['rev-parse', '--quiet', '--verify', 'HEAD'], undefined, true)).toString().trim();
   }
 
+  async changes(): Promise<GitChanges> {
+    if (!(await this.enabled())) return { head: '', branch: '', added: [], modified: [] };
+    await this.check();
+    const [head, branch, status] = await Promise.all([
+      this.head(),
+      this.run(['symbolic-ref', '--quiet', '--short', 'HEAD'], undefined, true),
+      this.text([
+        '--no-optional-locks',
+        'status',
+        '--porcelain=v1',
+        '-z',
+        '--untracked-files=all',
+        '--no-renames',
+      ]),
+    ]);
+    const added: string[] = [],
+      modified: string[] = [];
+    for (const item of status.split('\0')) {
+      const path = item.slice(3);
+      if (!managed(path)) continue;
+      if (item.startsWith('??') || item[0] === 'A') added.push(path);
+      else modified.push(path);
+    }
+    return { head, branch: branch.toString().trim(), added, modified };
+  }
+
+  // Read just the identity used by other Git clients. Keep external filters,
+  // includes and hooks disabled for all commands run on the manuscript.
+  private async identity(key: 'name' | 'email', fallback: string) {
+    const env = { ...this.env };
+    delete env.GIT_CONFIG_GLOBAL;
+    const value = await execute(this.git, ['config', '--no-includes', '--get', 'user.' + key], {
+      cwd: this.root,
+      env,
+      windowsHide: true,
+      timeout: 5000,
+      encoding: 'utf8',
+    })
+      .then((r) => r.stdout.trim())
+      .catch(() => '');
+    return 'user.' + key + '=' + (value || fallback);
+  }
+
   async history(): Promise<Version[]> {
     await this.check();
     if (!(await this.head())) return [];
@@ -131,7 +180,7 @@ export class LocalHistory {
       await writeFile(selection, [...paths].join('\0') + '\0');
       const pathspec = ['--pathspec-from-file=' + selection, '--pathspec-file-nul'];
       await this.run(['add', '--all', '--force', ...pathspec], index);
-      const diff = await this.text(['diff', '--cached', '--no-ext-diff', '--no-textconv', '--no-color'], index);
+      const diff = await this.text(['diff', '--cached', ...diffOptions], index);
       if (message === undefined) return diff;
       if (!diff) throw new Error('没有需要记录的新改动。');
       for (const marker of [
@@ -146,13 +195,29 @@ export class LocalHistory {
         if (await inspect(join(this.root, '.git', marker)))
           throw new Error('其他工具正在处理版本，请等它完成后再试。');
       }
-      if (
-        names(await this.text(['diff', '--cached', '--name-only', '-z', '--no-renames', '--no-ext-diff'])).length
-      ) {
-        throw new Error('有论文文件已在其他工具中暂存，请先在那里完成操作。');
+      const staged = names(await this.text(['diff', '--cached', '--name-only', '-z', ...diffOptions]));
+      if (staged.length) {
+        // Compare the two indexes, including a staged deletion whose file
+        // has since been recreated and is now untracked in the real index.
+        const tree = (await this.text(['write-tree'], index)).trim();
+        const pending = new Set(
+          names(await this.text(['diff', '--cached', '--name-only', '-z', ...diffOptions, tree])),
+        );
+        if (
+          staged.some((path) => pending.has(path) || !paths.has(path)) ||
+          (await this.text(['ls-files', '-u'])).length
+        )
+          throw new Error('论文有部分暂存或冲突的改动，请先在其他 Git 工具中完成处理。');
       }
       if (before !== (await this.head())) throw new Error('版本记录已改变，请刷新后重试。');
-      await this.run(['commit', '--quiet', '--no-verify', '--no-gpg-sign', '-m', message], index);
+      const [name, email] = await Promise.all([
+        this.identity('name', 'ZUFE Thesis Desktop'),
+        this.identity('email', 'thesis@localhost'),
+      ]);
+      await this.run(
+        ['-c', name, '-c', email, 'commit', '--quiet', '--no-verify', '--no-gpg-sign', '-m', message],
+        index,
+      );
       await this.run(['reset', '--quiet', ...pathspec, 'HEAD']);
       return '';
     } finally {
@@ -163,7 +228,7 @@ export class LocalHistory {
   async diff(hash?: string): Promise<string> {
     if (!hash) return this.working();
     await this.version(hash);
-    const args = ['diff-tree', '--root', '--no-commit-id', '-r', '--no-renames', '--no-ext-diff', '--no-textconv'];
+    const args = ['diff-tree', '--root', '--no-commit-id', '-r', ...diffOptions];
     const paths = names(await this.text([...args, '--name-only', '-z', hash]));
     return paths.length ? this.text([...args, '-p', hash, '--', ...paths]) : '';
   }

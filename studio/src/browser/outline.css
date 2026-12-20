@@ -62,20 +62,46 @@
 
 .zt-workspace .zt-tree-view .zt-outline-tree {
   flex: 1;
-  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
   min-width: 0;
-  padding-bottom: 8px;
-  scroll-padding-top: var(--zt-section-height);
   font-size: var(--zt-big);
   line-height: var(--zt-tree-row);
 }
 .zt-workspace .zt-outline-tree > [data-section] {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.zt-workspace .zt-outline-tree .zt-section-scroll {
+  flex: 1;
+  overflow-x: hidden;
   padding-bottom: 6px;
 }
+.zt-workspace .zt-tree-view .zt-outline-divider {
+  position: relative;
+  flex: none;
+  height: 1px;
+  z-index: 3;
+  background: var(--zt-line);
+  cursor: row-resize;
+  touch-action: none;
+}
+.zt-workspace .zt-outline-divider::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+.zt-workspace .zt-outline-divider:is(:hover, :focus-visible, :active) {
+  background: var(--zt-accent);
+  box-shadow: 0 1px var(--zt-accent);
+}
+.zt-workspace .zt-outline-divider + [data-section] button.zt-outline-section {
+  border-top: none;
+}
 .zt-workspace .zt-outline-tree button.zt-outline-section {
-  position: sticky;
-  top: 0;
-  z-index: 2;
   display: flex;
   justify-content: flex-start;
   width: 100%;
@@ -149,8 +175,7 @@
   color: var(--zt-danger);
 }
 .zt-workspace .zt-outline-tree [role='treeitem']:focus-visible > .zt-outline-row {
-  outline: 1px solid var(--zt-accent);
-  outline-offset: -1px;
+  box-shadow: inset 2px 0 var(--zt-accent);
 }
 .zt-workspace .zt-outline-tree .zt-outline-guides {
   display: flex;
@@ -280,6 +305,9 @@
   position: fixed;
   margin: 0;
   min-width: 154px;
+  max-height: calc(100vh - 8px);
+  max-width: calc(100vw - 8px);
+  overflow: auto;
   padding: 4px;
   background: var(--zt-bg);
   color: var(--zt-fg);

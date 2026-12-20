@@ -2,7 +2,7 @@ import * as React from 'react';
 import '../../src/browser/outline.css';
 import { newChapter, visibleChapters } from '../common/document';
 import type { Chapter, Info, Issue, Paper, Target } from '../common/protocol';
-import { Confirm, Degree, IconButton, Modal, Toggle } from './ui';
+import { Confirm, Degree, IconButton, Modal, TagField, Toggle, useStored } from './ui';
 
 export interface Navigator {
   go: (id: string, line?: number, titleHint?: string) => void;
@@ -223,11 +223,62 @@ function ChapterMenu({ menu, options, close }: { menu: Menu; options: Option[]; 
   );
 }
 
+const initialHeight = 68;
+
+function SectionDivider({ height, resize }: { height: number; resize: (height: number) => void }) {
+  const adjust = (value: number) => resize(Math.max(15, Math.min(85, Math.round(value))));
+  return (
+    <div
+      role="separator"
+      className="zt-outline-divider"
+      aria-label="调整文章内外章节区域高度"
+      aria-orientation="horizontal"
+      aria-valuemin={15}
+      aria-valuemax={85}
+      aria-valuenow={height}
+      title="拖动调整分区高度，双击恢复默认比例"
+      tabIndex={0}
+      onDoubleClick={() => resize(initialHeight)}
+      onKeyDown={(event) => {
+        switch (event.key) {
+          case 'ArrowUp':
+            adjust(height - 3);
+            break;
+          case 'ArrowDown':
+            adjust(height + 3);
+            break;
+          case 'Home':
+            adjust(15);
+            break;
+          case 'End':
+            adjust(85);
+            break;
+          default:
+            return;
+        }
+        event.preventDefault();
+      }}
+      onPointerDown={(event) => {
+        if (event.button !== 0) return;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        event.preventDefault();
+      }}
+      onPointerMove={(event) => {
+        const target = event.currentTarget;
+        if (!target.hasPointerCapture(event.pointerId)) return;
+        const rect = target.parentElement!.getBoundingClientRect();
+        adjust(((event.clientY - rect.top) / rect.height) * 100);
+      }}
+    />
+  );
+}
+
 export function Outline({ paper, active, change, go, issues, targets, cursorLine, search }: OutlineProps) {
   const { chapters } = paper;
   const [action, edit] = React.useState<ChapterAction>();
   const [pending, remove] = React.useState<Chapter>();
   const [menu, setMenu] = React.useState<Menu>();
+  const [height, resize] = useStored('zufe.outline.height', initialHeight);
   const [closed, setClosed] = React.useState(() => new Set<string>());
   const [focused, setFocused] = React.useState<string>();
   const [dragging, setDragging] = React.useState<Chapter>();
@@ -515,7 +566,7 @@ export function Outline({ paper, active, change, go, issues, targets, cursorLine
         aria-level={level}
         data-drop={marker(id)}
         data-moving={dragging?.id === id}
-        aria-selected={selected === item}
+        aria-selected={menu ? menu.chapter.id === id : selected === item}
         tabIndex={focusedItem === item ? 0 : -1}
         onFocus={(e) => {
           if (e.target === e.currentTarget) setFocused(id);
@@ -630,10 +681,16 @@ export function Outline({ paper, active, change, go, issues, targets, cursorLine
       </div>
     );
   };
+  const split = !closed.has('inside') && !closed.has('outside');
   const section = (id: 'inside' | 'outside', title: string, content: React.ReactNode) => {
     const over = drop && (drop.bucket === 'detached') === (id === 'outside');
     return (
-      <div data-section={id} role="group" aria-label={title}>
+      <div
+        data-section={id}
+        role="group"
+        aria-label={title}
+        style={{ flex: closed.has(id) ? 'none' : id === 'inside' && split ? '0 0 ' + height + '%' : 1 }}
+      >
         <button
           type="button"
           className="zt-outline-section"
@@ -649,7 +706,7 @@ export function Outline({ paper, active, change, go, issues, targets, cursorLine
             </span>
           )}
         </button>
-        {!closed.has(id) && content}
+        {!closed.has(id) && <div className="zt-scroll zt-section-scroll">{content}</div>}
       </div>
     );
   };
@@ -676,7 +733,7 @@ export function Outline({ paper, active, change, go, issues, targets, cursorLine
         </IconButton>
       </div>
       <div
-        className="zt-scroll zt-outline-tree"
+        className="zt-outline-tree"
         ref={tree}
         role="tree"
         aria-label="论文大纲"
@@ -719,6 +776,7 @@ export function Outline({ paper, active, change, go, issues, targets, cursorLine
             {back.map((item) => row(item, 1))}
           </>,
         )}
+        {split && <SectionDivider height={height} resize={resize} />}
         {section(
           'outside',
           '未进入文章',
@@ -773,14 +831,17 @@ export function Properties({ info, update }: { info: Info; update: (patch: Info)
     </label>
   );
   const list = (key: string, label: string) => (
-    <label className="zt-field">
-      {label}
-      <input
-        placeholder="用分号分隔"
-        value={Array.isArray(info[key]) ? info[key].join('；') : String(info[key] ?? '')}
-        onChange={(e) => update({ [key]: e.currentTarget.value.split(/[;；]/) })}
-      />
-    </label>
+    <TagField
+      label={label}
+      values={
+        Array.isArray(info[key])
+          ? info[key]
+          : String(info[key] ?? '')
+              .split(/[;；]/)
+              .filter(Boolean)
+      }
+      update={(values) => update({ [key]: values })}
+    />
   );
   const toggle = (key: string, label: string, fallback = false) => (
     <Toggle label={label} checked={Boolean(info[key] ?? fallback)} onChange={(flag) => update({ [key]: flag })} />
@@ -791,19 +852,36 @@ export function Properties({ info, update }: { info: Info; update: (patch: Info)
         <h2>论文属性</h2>
       </div>
       <div className="zt-scroll zt-properties">
+        <h3>基本信息</h3>
         <Degree info={info} onChange={update} />
         {field('title', '中文题目')}
         {field('title-en', '英文题目')}
         {field('subtitle', '中文副标题')}
         {field('subtitle-en', '英文副标题')}
-        <h3>作者信息</h3>
+        {field('date', '撰写日期', 'date')}
+        <h3>提交设置</h3>
+        {toggle('anonymous', '匿名稿')}
+        <label className="zt-field">
+          评阅表
+          <select
+            value={String(info['review-form'] ?? 'append')}
+            onChange={(e) => update({ 'review-form': e.currentTarget.value })}
+          >
+            <option value="append">{info.anonymous ? '单独导出（匿名稿）' : '附在文末'}</option>
+            <option value="separate">单独导出</option>
+            <option value="none">省略</option>
+          </select>
+        </label>
+        {Boolean(info.anonymous) && info['review-form'] !== 'none' && (
+          <p className="zt-warning">单独导出的评阅表包含真实信息，盲审请只提交主 PDF。</p>
+        )}
+        <h3>个人信息</h3>
         {field('author', '姓名')}
         {field('student-id', '学号')}
         {field('department', '学院')}
         {field('major', '专业')}
         {isBachelor && field('class', '班级')}
         {field('supervisor', '指导教师')}
-        {field('date', '撰写日期', 'date')}
         <h3>关键词</h3>
         {list('keywords-cn', '中文关键词')}
         {list('keywords-en', '英文关键词')}
@@ -829,22 +907,7 @@ export function Properties({ info, update }: { info: Info; update: (patch: Info)
             </label>
           )}
           {list('nocite', '补充文献键')}
-          {toggle('anonymous', '匿名稿')}
           {!info.anonymous && toggle('provenance', '标注模板来源', true)}
-          <label className="zt-field">
-            评阅表
-            <select
-              value={String(info['review-form'] ?? 'append')}
-              onChange={(e) => update({ 'review-form': e.currentTarget.value })}
-            >
-              <option value="append">{info.anonymous ? '单独导出（匿名稿）' : '附在文末'}</option>
-              <option value="separate">单独导出</option>
-              <option value="none">省略</option>
-            </select>
-          </label>
-          {Boolean(info.anonymous) && info['review-form'] !== 'none' && (
-            <p className="zt-warning">单独导出的评阅表包含真实信息，盲审请只提交主 PDF。</p>
-          )}
         </details>
       </div>
     </>

@@ -1,0 +1,43 @@
+.monaco-editor .view-lines .zt-formula-mask {
+  font-size: 0 !important;
+  letter-spacing: 0 !important;
+  color: transparent !important;
+}
+.zt-workspace .zt-formula {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  padding: 0 1px;
+  color: var(--zt-active);
+  overflow-x: auto;
+  scrollbar-width: none;
+  cursor: text;
+  border-radius: 3px;
+  background: transparent;
+}
+.zt-workspace .zt-formula:hover {
+  background: color-mix(in srgb, var(--zt-accent) 12%, transparent);
+}
+.zt-workspace .zt-formula-popup {
+  position: fixed;
+  z-index: 65;
+  color: var(--zt-active);
+  background: var(--zt-surface);
+  border: 1px solid var(--zt-input-border);
+  box-shadow: 0 5px 15px #0003;
+  font-size: 19px;
+  max-width: min(74vw, 720px);
+  max-height: 45vh;
+  border-radius: 5px;
+  pointer-events: none;
+  overflow: auto;
+  padding: 12px 16px;
+}
+.zt-workspace :is(.zt-formula, .zt-formula-popup) .katex-display {
+  margin: 0;
+}
+.zt-workspace .zt-formula .katex {
+  font-size: 1.06em;
+}

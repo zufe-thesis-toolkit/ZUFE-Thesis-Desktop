@@ -6,6 +6,7 @@ import {
   explicitKeys,
   fromMarkdown,
   literal,
+  notePrefix,
   type OriginalBlock,
   type Reference,
 } from './markdown';
@@ -13,6 +14,7 @@ import {
   applyEdits,
   children,
   named,
+  newline,
   parse,
   part,
   span,
@@ -25,6 +27,7 @@ import {
 
 export { mergeBib, deleteBib } from './bibliography';
 export { newKey } from './markdown';
+export { codeBlocks, type CodeBlock } from './code-blocks';
 
 const defaults = (): Info => ({
   title: '未命名论文',
@@ -96,7 +99,7 @@ function recognizedBody(path: string, text: string): boolean {
   if (text.startsWith(chapterComment + '\n') || text.startsWith(chapterComment + '\r\n')) return true;
   return (
     /^article\/(?:introduction|chapter-[0-9a-f]{8}-[0-9a-f]{3})\.typ$/.test(path) &&
-    /^#import "\.\.\/\.zufe\/lib\.typ": thesis-table\r?\n\r?\n= /.test(text) &&
+    /^#import "\.\.\/\.zufe\/lib\.typ": thesis-table(?:, [\w-]+)*\r?\n\r?\n= /.test(text) &&
     text
       .split('\n', 3)[2]
       .trimEnd()
@@ -109,15 +112,16 @@ export function newChapter(title: string, kind: 'body' | 'appendix' = 'body', de
   return { id: path, path, title, kind, text: '', ...(kind === 'body' && detached && { detached: true }) };
 }
 
-function chapterFile(chapter: Chapter, text: string): string {
+function chapterFile(chapter: Chapter, text: string, imports = new Set<string>()): string {
   const title = escapeText(chapter.title);
   const start = '#import "../.zufe/lib.typ": ';
+  const helpers = [...new Set(['thesis-table', ...imports])].join(', ');
   if (chapter.kind === 'body') {
-    return start + 'thesis-table\n\n= ' + title + ' <' + bodyLabel(chapter.path) + '>\n\n' + text + '\n';
+    return start + helpers + '\n\n= ' + title + ' <' + bodyLabel(chapter.path) + '>\n\n' + text + '\n';
   }
   const fn = wrappers[chapter.kind];
   const arg = chapter.kind === 'appendix' ? '(title: [' + title + '])' : '';
-  return start + fn + ', thesis-table\n\n#' + fn + arg + '[\n' + text + '\n]\n';
+  return start + fn + ', ' + helpers + '\n\n#' + fn + arg + '[\n' + text + '\n]\n';
 }
 
 export function blank(info: Info): Files {
@@ -239,7 +243,7 @@ function stripEdges(raw: string, range: Span, header: boolean): Span {
   return { from, to: Math.max(from, range.to - trailing) };
 }
 
-function readSections(path: string, raw: string): Section[] {
+function readSections(path: string, raw: string, bibKeys = new Set<string>()): Section[] {
   const nodes = children(parse(raw)).filter(
     (n) => !['Space', 'Parbreak', 'ModuleImport', 'Hash', 'LineComment', 'BlockComment'].includes(n.name),
   );
@@ -252,8 +256,8 @@ function readSections(path: string, raw: string): Section[] {
     key?: string,
     locked = false,
   ) {
-    const view = toMarkdown(part(raw, content));
     const id = kind === 'abstract-cn' || kind === 'abstract-en' ? path + '#' + kind : path;
+    const view = toMarkdown(part(raw, content), notePrefix(id), bibKeys);
     const original: Chapter = { id, path, title, kind, text: view.text };
     if (locked || view.readonly) original.readonly = true;
     sections.push({ original, content, title: titleRange, key, blocks: view.blocks });
@@ -315,13 +319,14 @@ function readSections(path: string, raw: string): Section[] {
 
 export function readPaper(files: Files): Paper {
   const source = readIndex(files);
+  const bibKeys = new Set(bibTargets(files['references.bib'] ?? '', []).map((entry) => entry.key));
   const included = new Set(source.includes.map((item) => item.path));
   for (const path of included) {
-    source.sections.push(...readSections(path, files[path]));
+    source.sections.push(...readSections(path, files[path], bibKeys));
   }
   for (const [path, text] of Object.entries(files)) {
     if (included.has(path) || !recognizedBody(path, text)) continue;
-    const [section] = readSections(path, text);
+    const [section] = readSections(path, text, bibKeys);
     if (section.original.kind !== 'body') continue;
     section.original.detached = true;
     source.sections.push(section);
@@ -517,13 +522,11 @@ export function writePaper(paper: Paper): { files: Files; issues: Issue[] } {
     if (!section) {
       if (Object.hasOwn(files, path) || !/^article\/[\w-]+\.typ$/.test(path)) {
         issues.push({ severity: 'error', message: '新建的章节文件与现有文件冲突。' });
-      } else files[path] = chapterFile(chapter, output!.native);
+      } else files[path] = chapterFile(chapter, output!.native, body?.imports);
       continue;
     }
     const original = section.original;
-    if (chapter.detached && path === original.path && !recognizedBody(path, files[path])) {
-      edits.set(path, [{ from: 0, to: 0, text: chapterComment + '\n' }]);
-    } else if (
+    if (
       original.detached &&
       !chapter.detached &&
       path === original.path &&
@@ -563,11 +566,15 @@ export function writePaper(paper: Paper): { files: Files; issues: Issue[] } {
     if (text !== original.text || output.addedLabel) {
       const separator = chapter.kind === 'body' && files[path][section.content.from - 1] !== '\n' ? '\n\n' : '';
       changes.push({ ...section.content, text: separator + output.native });
-      if (body.hasTable && !/^#import\s+"[^"]*\.zufe\/lib.typ":\s*(?:\*|.*\bthesis-table\b)/m.test(files[path])) {
+      const header = changes.find((e) => e.from === 0);
+      const existingImports = [
+        ...((header?.text ?? '') + files[path]).matchAll(/^#import\s+"[^"]*\.zufe\/lib\.typ":\s*([^\n]+)/gm),
+      ].flatMap((m) => m[1].split(/,\s*/).map((s) => s.trim()));
+      const missing = [...body.imports].filter((name) => !existingImports.includes(name));
+      if (missing.length && !existingImports.includes('*')) {
         const prefix = '../'.repeat(path.split('/').length - 1);
-        const statement = '#import "' + prefix + '.zufe/lib.typ": thesis-table\n\n';
+        const statement = '#import "' + prefix + '.zufe/lib.typ": ' + missing.join(', ') + '\n\n';
         // A legacy chapter can gain its first table while its draft marker is being added or removed.
-        const header = changes.find((e) => e.from === 0);
         if (!header) changes.push({ from: 0, to: 0, text: statement });
         else if (!header.text.includes(statement)) header.text += statement;
       }
@@ -575,6 +582,13 @@ export function writePaper(paper: Paper): { files: Files; issues: Issue[] } {
     edits.set(path, changes);
   }
   for (const [path, changes] of edits) files[path] = applyEdits(files[path], changes);
+  // Inserting a new helper import can change the identifying header of an
+  // existing draft. Verify the finished file before removing its #include.
+  for (const { path, detached } of paper.chapters) {
+    if (detached && files[path] && !recognizedBody(path, files[path])) {
+      files[path] = chapterComment + newline(files[path]) + files[path];
+    }
+  }
   files['index.typ'] = editIndex(source, paper, issues);
   if (paper.bib !== (files['references.bib'] ?? '')) files['references.bib'] = paper.bib;
   // Never hand off a partial conversion, even if a caller ignores diagnostics.
