@@ -18,6 +18,13 @@ const sentence = '数字化转型对学生的影响有待进一步研究。';
 const manuscript = '## 研究背景\n\n背景说明。\n\n### 研究思路\n\n' + sentence;
 const button = (scope, name) => scope.getByRole('button', { name, exact: true });
 
+// Monaco translates .view-lines while scrolling. Its top-left corner can
+// sit behind the title bar on a small display. Click inside the fixed viewport.
+async function focusManuscriptEnd(page) {
+  await page.locator('.monaco-editor .editor-scrollable').click({ position: { x: 12, y: 14 } });
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End');
+}
+
 async function checkFonts(page) {
   await button(page.getByRole('navigation', { name: '论文工具' }), '设置').click();
   const dialog = page.getByRole('dialog', { name: '设置' });
@@ -251,9 +258,7 @@ async function checkHistoryAndResources(page) {
   await page.locator('.monaco-editor .view-lines').filter({ hasText: '暂不纳入正文的内容' }).waitFor();
   console.log('PASS 撤销保存前、保存后的章节删除并恢复正文和顺序');
 
-  const end = process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End';
-  await page.locator('.monaco-editor .view-lines').click();
-  await page.keyboard.press(end);
+  await focusManuscriptEnd(page);
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
   await page.keyboard.insertText(
@@ -278,8 +283,7 @@ async function checkHistoryAndResources(page) {
   await button(page, '添加代码').click();
   await button(page, '预览代码 课堂示例').waitFor();
   assert.doesNotMatch(await source.innerText(), /课堂示例/);
-  await source.click({ position: { x: 12, y: 10 } });
-  await page.keyboard.press(end);
+  await focusManuscriptEnd(page);
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
   await page.keyboard.type('{@');
@@ -312,8 +316,7 @@ async function checkHistoryAndResources(page) {
   await button(page, '公式').click();
   assert.equal(await page.locator('[data-section=library]').count(), 0);
   assert.equal(await page.locator('.zt-equation-preview .katex').count(), 0);
-  await source.click({ position: { x: 12, y: 10 } });
-  await page.keyboard.press(end);
+  await focusManuscriptEnd(page);
   await page.keyboard.insertText('\n\n$$x_1^2$$');
   await source.filter({ hasText: '{@公式1}' }).waitFor();
   await page.locator('.zt-equation-preview .katex').waitFor();
@@ -323,8 +326,7 @@ async function checkHistoryAndResources(page) {
   await dialog.getByLabel('LaTeX 源码').fill('x_2^2');
   await button(dialog, '确定').click();
   await source.filter({ hasText: '{@样本方差}' }).waitFor();
-  await source.click({ position: { x: 12, y: 10 } });
-  await page.keyboard.press(end);
+  await focusManuscriptEnd(page);
   await page.keyboard.insertText('\n\n见 @样本方差。');
   await source.getByText('@样本方差', { exact: true }).last().hover();
   await page.locator('.zt-reference-popup[data-kind="equation"] .katex').waitFor();
@@ -351,8 +353,7 @@ async function checkPictures(page) {
   await page.keyboard.press('Escape');
   const lines = page.locator('.monaco-editor .view-lines');
   assert.doesNotMatch(await lines.innerText(), /@fig-workflow/);
-  await lines.click({ position: { x: 12, y: 10 } });
-  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End');
+  await focusManuscriptEnd(page);
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
   await page.keyboard.type('@');
@@ -412,8 +413,7 @@ async function checkTables(page) {
   await button(modal, '关闭').last().click();
   const lines = page.locator('.monaco-editor .view-lines');
   assert.doesNotMatch(await lines.innerText(), /@tbl-survey/);
-  await lines.click({ position: { x: 12, y: 10 } });
-  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End');
+  await focusManuscriptEnd(page);
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
   await page.keyboard.type('@');
@@ -429,6 +429,7 @@ async function checkTables(page) {
   await button(page, '表格设置 调查结果').click();
   await modal.getByLabel('表格名称').fill('调查人数');
   await button(modal, '确定').click();
+  await focusManuscriptEnd(page);
   await lines.getByText('@调查人数', { exact: true }).last().hover();
   await page.locator('.zt-reference-popup[data-kind="table"] table').getByText('59').waitFor();
   await page.mouse.move(15, 150);
@@ -450,8 +451,7 @@ async function checkTables(page) {
   await modal.getByRole('cell', { name: '59' }).waitFor();
   await button(modal, '关闭').last().click();
   // Dispatch the clipboard payload directly, without touching the system clipboard.
-  await lines.click({ position: { x: 12, y: 10 } });
-  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End');
+  await focusManuscriptEnd(page);
   await page
     .locator('.monaco-editor textarea')
     .first()
@@ -602,9 +602,7 @@ async function checkWalkthrough(app, page) {
   await button(guide, '关闭教程').click();
   await guide.waitFor({ state: 'hidden' });
   await button(page, '图片').click();
-  await lines.click({ position: { x: 10, y: 10 } });
-  const end = process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End';
-  await page.keyboard.press(end);
+  await focusManuscriptEnd(page);
   await page.keyboard.insertText('\n\n{@入口示意图}');
   await page.locator('[data-guide="caption-图片"]').click();
   await page.locator('[data-guide="caption-input-图片"]').fill('真实操作');
@@ -613,8 +611,7 @@ async function checkWalkthrough(app, page) {
   await button(page, '粘贴').click();
   await page.getByLabel('BibTeX 文献', { exact: true }).fill('@misc{gateA,title={Sample},year={2025}}');
   await button(page.getByRole('dialog'), '导入').click();
-  await lines.click({ position: { x: 10, y: 10 } });
-  await page.keyboard.press(end);
+  await focusManuscriptEnd(page);
   await page.keyboard.insertText('\n\n## 样本\n\n**重点** 参见 @gateA。');
   const token = lines.locator('.zt-citation-token').filter({ hasText: '@gateA' });
   const color = (el) => el.evaluate((node) => getComputedStyle(node).color);
@@ -712,8 +709,7 @@ try {
   await button(page.getByRole('dialog'), '确定').click();
   const manuscript = page.locator('.monaco-editor .view-lines');
   await manuscript.filter({ hasText: '@研究缘起' }).waitFor();
-  await manuscript.click({ position: { x: 12, y: 10 } });
-  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End');
+  await focusManuscriptEnd(page);
   await page.keyboard.insertText('\n\n$$a^2+b^2$$');
   await page.keyboard.press(modifier + '+s');
   await page.locator('.zt-status').getByText('已保存', { exact: true }).waitFor();
