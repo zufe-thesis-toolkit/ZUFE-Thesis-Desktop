@@ -256,6 +256,14 @@ try {
   await edit(page);
   await checkPdf(page, available);
   await checkChapters(page);
+  const labels = await app.evaluate(
+    ({ Menu }) => Menu.getApplicationMenu()?.items.map((item) => item.label) ?? [],
+  );
+  assert.deepEqual(
+    labels.slice(1),
+    process.platform === 'darwin' ? ['编辑', '窗口'] : [],
+    '工作区不应加载开发者菜单',
+  );
   assert.deepEqual(errors, [], '渲染进程出现未处理的错误');
 } catch (error) {
   if (page && !page.isClosed()) {

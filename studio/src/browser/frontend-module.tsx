@@ -12,6 +12,7 @@ import {
   WebSocketConnectionProvider,
 } from '@theia/core/lib/browser';
 import { ElectronMenuContribution } from '@theia/core/lib/electron-browser/menu/electron-menu-contribution';
+import { ElectronMainMenuFactory } from '@theia/core/lib/electron-browser/menu/electron-main-menu-factory';
 import { PluginViewRegistry } from '@theia/plugin-ext/lib/main/browser/view/plugin-view-registry';
 import { HostedPluginSupport } from '@theia/plugin-ext/lib/hosted/browser/hosted-plugin';
 import { MonacoTextModelService } from '@theia/monaco/lib/browser/monaco-text-model-service';
@@ -53,7 +54,15 @@ class WritingViews extends PluginViewRegistry {
     return args[1].id.startsWith('tinymist.') ? Disposable.NULL : super.registerView(...args);
   }
 }
+
+// The factory also responds to keybinding and plugin changes independently
+// of ElectronMenuContribution. Keep the native menu from desktop/bootstrap.cjs.
+@injectable()
+class WritingMenuFactory extends ElectronMainMenuFactory {
+  override doSetMenuBar(): void {}
+}
 export default new ContainerModule((bind, _unbind, _isBound, rebind) => {
+  rebind(ElectronMainMenuFactory).to(WritingMenuFactory).inSingletonScope();
   rebind(PluginViewRegistry).to(WritingViews).inSingletonScope();
   // Keep Theia language, IPC and plugin services, without generic IDE shortcuts and menus.
   bind(FilterContribution).toConstantValue({
