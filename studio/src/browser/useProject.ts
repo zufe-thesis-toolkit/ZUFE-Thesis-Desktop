@@ -1,26 +1,37 @@
 import * as React from 'react';
-import { mapNativeIssue, readPaper, targets, visibleChapters, writePaper } from '../common/document';
+import {
+  assignReferences,
+  mapNativeIssue,
+  readPaper,
+  withAssets,
+  visibleChapters,
+  writePaper,
+} from '../common/document';
+import { keywordProblem } from '../common/keywords';
 import type { Draft, Issue, Project, Render, Snapshot, ThesisService } from '../common/protocol';
 import type { WorkspaceProps } from './props';
 import { errorText } from './ui';
 
-type Session = { project: Project; draft: Draft; dirty: boolean };
+type Session = { project: Project; draft: Draft; dirty: boolean; bodyDirty?: boolean; infoDirty?: boolean };
 type Notify = (message: string, error?: boolean) => void;
 
 function opened(project: Project): Session {
   const { draft, ...saved } = project;
+  const paper = draft?.paper ?? readPaper(saved.files, saved.assets);
+  const assets = assignReferences(draft?.assets ?? saved.assets, paper.imageReferences);
   return {
     project: saved,
-    draft: draft ?? { paper: readPaper(saved.files), assets: saved.assets },
+    draft: { paper: draft ? withAssets(paper, assets) : paper, assets },
+    bodyDirty: !!draft,
     dirty: !!draft,
   };
 }
 
 function prepare({ project, draft }: Session) {
   try {
-    const { files, issues } = writePaper(draft.paper);
+    const { files, issues, references } = writePaper(draft.paper);
     const snapshot: Snapshot = { files, root: project.root, assets: draft.assets, revision: project.revision };
-    return { snapshot, issues, references: targets(draft.paper) };
+    return { snapshot, issues, references };
   } catch (e) {
     return { issues: [{ message: errorText(e), severity: 'error' } as Issue], references: [] };
   }
@@ -37,6 +48,11 @@ function reminders({ paper }: Draft): Issue[] {
     ['keywords-cn', '中文关键词'],
     ['keywords-en', '英文关键词'],
   ]) {
+    const values = paper.info[key];
+    for (const value of Array.isArray(values) ? values : []) {
+      const message = keywordProblem(key, value);
+      if (message) list.push({ message, severity: 'warning', path: 'index.typ' });
+    }
     if (!String(paper.info[key] ?? '').replace(/[,，;；\s]/g, '')) {
       list.push({ severity: 'warning', message: name + '尚未填写', path: 'index.typ' });
     }
@@ -47,22 +63,48 @@ function reminders({ paper }: Draft): Issue[] {
 function usePreview(service: ThesisService, root?: string, snapshot?: Snapshot) {
   const [result, publish] = React.useState<Render & { pending?: boolean; root?: string }>({ issues: [] });
   const [generation, refresh] = React.useReducer((n) => n + 1, 0);
+  // One active compile per workspace. Coalesce rapid typing to the newest
+  // snapshot, and retain the last good canvas when compilation fails.
+  const running = React.useRef(false);
+  const queued = React.useRef<(() => void) | undefined>(undefined);
   React.useEffect(() => {
     if (!snapshot || root !== snapshot.root) {
       publish((last) => ({ root, pdf: root === last.root ? last.pdf : undefined, issues: [] }));
       return;
     }
     let stale = false;
-    publish((last) => ({ root, pdf: root === last.root ? last.pdf : undefined, pending: true, issues: [] }));
-    const timer = setTimeout(async () => {
+    publish((last) => ({
+      root,
+      pdf: root === last.root ? last.pdf : undefined,
+      pending: true,
+      issues: last.root === root ? last.issues : [],
+    }));
+    const run = async () => {
+      if (stale) return;
+      if (running.current) {
+        queued.current = run;
+        return;
+      }
+      running.current = true;
       try {
         const rendered = await service.render(snapshot);
         if (!stale) publish((last) => ({ ...rendered, root, pdf: rendered.pdf ?? last.pdf }));
+        else if (rendered.pdf && queued.current) {
+          // During a continuous burst, allow an intermediate frame. Never
+          // apply stale diagnostics, or show another project's document.
+          publish((last) => (last.root === root && last.pending ? { ...last, pdf: rendered.pdf } : last));
+        }
       } catch (e) {
         if (!stale)
           publish((last) => ({ root, pdf: last.pdf, issues: [{ severity: 'error', message: errorText(e) }] }));
+      } finally {
+        running.current = false;
+        const pending = queued.current;
+        queued.current = undefined;
+        pending?.();
       }
-    }, 220);
+    };
+    const timer = setTimeout(run, 4);
     return () => {
       stale = true;
       clearTimeout(timer);
@@ -71,16 +113,25 @@ function usePreview(service: ThesisService, root?: string, snapshot?: Snapshot) 
   return { result: result.root === root ? result : { issues: [], pdf: undefined, pending: true }, refresh };
 }
 
-export function useProject({ service, dialogs, setDirty, setFlush }: WorkspaceProps, report: Notify) {
+export function useProject(
+  { service, dialogs, setDirty, setFlush }: WorkspaceProps,
+  report: Notify,
+  preview: boolean,
+) {
   const [session, setSession] = React.useState<Session>();
   const [busy, setBusy] = React.useState(false);
   const [draftWarning, warn] = React.useState('');
   const current = React.useRef(session);
   const protection = React.useRef<Promise<void>>(Promise.resolve());
+  const autoSaving = React.useRef<Promise<void> | undefined>(undefined);
   const deferred = React.useDeferredValue(session);
   const compiled = React.useMemo(() => deferred && prepare(deferred), [deferred]);
   const valid = !compiled?.issues.some((i) => i.severity === 'error');
-  const { result, refresh } = usePreview(service, session?.project.root, valid ? compiled?.snapshot : undefined);
+  const { result, refresh } = usePreview(
+    service,
+    session?.project.root,
+    preview && valid ? compiled?.snapshot : undefined,
+  );
   const issues = React.useMemo<Issue[]>(() => {
     if (!deferred || !compiled) return [];
     const native = result.issues.map((i) => mapNativeIssue(deferred.draft.paper, i, compiled.snapshot?.files));
@@ -95,9 +146,16 @@ export function useProject({ service, dialogs, setDirty, setFlush }: WorkspacePr
   }, []);
 
   const modify = React.useCallback(
-    (patch: Partial<Draft>) => {
+    (patch: Partial<Draft>, metadata = false) => {
       const latest = current.current;
-      if (latest) update({ ...latest, dirty: true, draft: { ...latest.draft, ...patch } });
+      if (latest)
+        update({
+          ...latest,
+          infoDirty: metadata || latest.infoDirty,
+          bodyDirty: !metadata || latest.bodyDirty,
+          dirty: true,
+          draft: { ...latest.draft, ...patch },
+        });
     },
     [update],
   );
@@ -113,12 +171,53 @@ export function useProject({ service, dialogs, setDirty, setFlush }: WorkspacePr
     [service],
   );
 
+  const saveInfo = React.useCallback(async () => {
+    if (autoSaving.current) await autoSaving.current;
+    const last = current.current;
+    if (!last?.infoDirty || !String(last.draft.paper.info.title ?? '').trim()) return;
+    const task = (async () => {
+      try {
+        await protection.current.catch(() => {});
+        if (
+          last.project !== current.current?.project ||
+          last.draft.paper.info !== current.current?.draft.paper.info
+        )
+          return;
+        const { root, revision } = last.project;
+        const { draft, ...project } = await service.saveInfo(
+          root,
+          revision,
+          last.draft.paper.info,
+          last.bodyDirty ? last.draft : null,
+        );
+        const latest = current.current;
+        if (!latest || latest.project !== last.project) return;
+        const infoDirty = latest.draft.paper.info !== last.draft.paper.info;
+        update({ ...latest, project, infoDirty, dirty: infoDirty || !!latest.bodyDirty });
+        warn('');
+      } catch (e) {
+        warn('属性保存失败 · ' + errorText(e));
+      }
+    })();
+    autoSaving.current = task;
+    try {
+      await task;
+    } finally {
+      if (autoSaving.current === task) autoSaving.current = undefined;
+    }
+  }, [service, update]);
+  React.useEffect(() => {
+    if (!session?.infoDirty || busy) return;
+    const timer = setTimeout(() => void saveInfo(), 450);
+    return () => clearTimeout(timer);
+  }, [session?.draft.paper.info, session?.infoDirty, session?.project, busy, saveInfo]);
   React.useEffect(() => {
     setFlush(async () => {
+      await saveInfo();
       const latest = current.current;
       if (latest?.dirty) await persist(latest, latest.draft);
     });
-  }, [persist, setFlush]);
+  }, [persist, setFlush, saveInfo]);
 
   React.useLayoutEffect(() => {
     setDirty(!!session?.dirty);
@@ -129,7 +228,7 @@ export function useProject({ service, dialogs, setDirty, setFlush }: WorkspacePr
     const timer = setTimeout(() => {
       void persist(session, session.draft)
         .then(() => {
-          if (session === current.current) warn('');
+          if (session === current.current && !session.infoDirty) warn('');
         })
         .catch((e) => {
           if (session === current.current) warn('草稿保护失败 · ' + errorText(e));
@@ -146,6 +245,7 @@ export function useProject({ service, dialogs, setDirty, setFlush }: WorkspacePr
   };
 
   const discard = async () => {
+    if (autoSaving.current) await autoSaving.current;
     const last = current.current;
     if (!last) return false;
     setBusy(true);
@@ -163,6 +263,7 @@ export function useProject({ service, dialogs, setDirty, setFlush }: WorkspacePr
   };
 
   const save = async () => {
+    if (autoSaving.current) await autoSaving.current;
     const last = current.current;
     if (!last || busy) return false;
     if (!last.dirty) return true;
@@ -191,7 +292,55 @@ export function useProject({ service, dialogs, setDirty, setFlush }: WorkspacePr
     }
   };
 
+  const restore = async (next: Snapshot, base: Snapshot) => {
+    if (autoSaving.current) await autoSaving.current;
+    const last = current.current;
+    const snapshot = last && prepare(last).snapshot;
+    if (!last || !snapshot || JSON.stringify(snapshot) !== JSON.stringify(base))
+      throw new Error('修改已发生变化，请重新查看。');
+    const restored = readPaper(next.files, next.assets);
+    const changes = new Set(Object.keys(next.files).filter((path) => base.files[path] !== next.files[path]));
+    if (!last.dirty) {
+      const project = await service.save(next);
+      if (current.current !== last) throw new Error('文件已更新，请重新打开论文。');
+      update(opened(project));
+      return restored;
+    }
+    const saved = last.project;
+    const clean =
+      Object.keys(next.files).length === Object.keys(saved.files).length &&
+      Object.keys(saved.files).every((path) => next.files[path] === saved.files[path]) &&
+      next.assets.length === saved.assets.length &&
+      next.assets.every(
+        (item) =>
+          !item.data &&
+          !item.originalPath &&
+          !item.referenceEdited &&
+          saved.assets.some((a) => a.path === item.path),
+      );
+    if (clean) {
+      await persist(last, null);
+      if (current.current !== last) throw new Error('请重新查看当前改动。');
+      update(opened(saved));
+      return restored;
+    }
+    restored.chapters = restored.chapters.map((c) =>
+      changes.has(c.path)
+        ? c
+        : (last.draft.paper.chapters.find((prev) => prev.id === c.id && !!prev.detached === !!c.detached) ?? c),
+    );
+    update({
+      ...last,
+      draft: { paper: restored, assets: assignReferences(next.assets, restored.imageReferences) },
+      dirty: true,
+      bodyDirty: true,
+      infoDirty: false,
+    });
+    return restored;
+  };
+
   const exportPdf = async () => {
+    if (autoSaving.current) await autoSaving.current;
     const last = current.current;
     if (!last || busy) return;
     const next = last === deferred ? compiled! : prepare(last);
@@ -219,6 +368,8 @@ export function useProject({ service, dialogs, setDirty, setFlush }: WorkspacePr
 
   return {
     session,
+    snapshot: valid ? compiled?.snapshot : undefined,
+    restore,
     modify,
     load,
     save,

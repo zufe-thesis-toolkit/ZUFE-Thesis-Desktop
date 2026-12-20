@@ -1,8 +1,7 @@
 import * as React from 'react';
 import { Plus } from 'lucide-react';
-import { codeBlocks, newKey, visibleChapters } from '../common/document';
-import type { Paper, Target } from '../common/protocol';
-import { Empty, Modal } from './ui';
+import { newKey } from '../common/document';
+import { Modal } from './ui';
 
 const languages = [
   ['python', 'Python'],
@@ -94,81 +93,18 @@ function CodeForm({ apply, close }: { apply: (value: string) => void; close: () 
   );
 }
 
-export function CodeLibrary({
-  paper,
-  targets,
-  filter,
-  readOnly,
-  insert,
-  go,
-}: {
-  paper: Paper;
-  targets: Target[];
-  filter: string;
-  readOnly: boolean;
-  insert: (text: string) => void;
-  go: (id: string, line: number) => void;
-}) {
+export function languageLabel(language: string) {
+  return languages.find(([id]) => id === language.toLowerCase())?.[1] || language || '纯文本';
+}
+
+export function NewCode({ readOnly, insert }: { readOnly: boolean; insert: (text: string) => void }) {
   const [open, show] = React.useState(false);
-  const chapters = React.useMemo(() => {
-    const query = filter.trim().toLowerCase();
-    const ordered = [...visibleChapters(paper), ...paper.chapters.filter((c) => c.detached)];
-    const keyed = new Map(
-      targets.filter((t) => t.kind === 'code').map((t) => [t.chapterId + ':' + t.line, t.key]),
-    );
-    return ordered
-      .map((chapter) => {
-        const blocks = codeBlocks(chapter)
-          .map((block) => ({
-            ...block,
-            key: block.key ?? keyed.get(chapter.id + ':' + block.line),
-            language:
-              languages.find(([id]) => id === block.language.toLowerCase())?.[1] || block.language || '纯文本',
-          }))
-          .filter(
-            (block) =>
-              !query ||
-              [chapter.title, block.language, block.title, block.key, block.text]
-                .join(' ')
-                .toLowerCase()
-                .includes(query),
-          );
-        return { chapter, blocks };
-      })
-      .filter((group) => group.blocks.length);
-  }, [paper, targets, filter]);
   return (
     <>
       <button type="button" className="zt-add" disabled={readOnly} onClick={() => show(true)}>
         <Plus size={14} />
         插入代码块
       </button>
-      {chapters.map(({ chapter, blocks }) => (
-        <section key={chapter.id} className="zt-code-section">
-          <h4>
-            {chapter.title}
-            {chapter.detached && ' · 未进入文章'}
-          </h4>
-          {blocks.map((block) => {
-            const title = block.title || block.text.trim().split('\n', 1)[0] || '空代码块';
-            return (
-              <button
-                key={block.line}
-                type="button"
-                className="zt-item"
-                onClick={() => go(chapter.id, block.line)}
-                title={'转到' + chapter.title + '第 ' + block.line + ' 行'}
-              >
-                <span>{title}</span>
-                <small className="zt-truncate">
-                  {block.language} · 第 {block.line} 行{block.key && ' · @' + block.key}
-                </small>
-              </button>
-            );
-          })}
-        </section>
-      ))}
-      {!chapters.length && <Empty>{filter ? '未找到匹配结果' : '暂无代码块'}</Empty>}
       {open && (
         <CodeForm
           apply={(block) => {

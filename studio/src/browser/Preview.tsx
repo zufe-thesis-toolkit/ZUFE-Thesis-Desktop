@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { FileText } from 'lucide-react';
-import { getDocument, GlobalWorkerOptions, type PDFDocumentProxy, type RenderTask } from 'pdfjs-dist';
+import { getDocument, GlobalWorkerOptions, PDFWorker, type PDFDocumentProxy, type RenderTask } from 'pdfjs-dist';
 import type { PreviewProps } from './props';
 import '../../src/browser/preview.css';
 
@@ -10,7 +10,7 @@ function Sheet({ pdf, num, width }: { pdf: PDFDocumentProxy; num: number; width:
   const node = useRef<HTMLDivElement>(null);
   const [visible, show] = useState(false);
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => show(entry.isIntersecting), { rootMargin: '700px' });
+    const observer = new IntersectionObserver(([entry]) => show(entry.isIntersecting), { rootMargin: '45px' });
     observer.observe(node.current!);
     return () => observer.disconnect();
   }, []);
@@ -49,8 +49,10 @@ function Sheet({ pdf, num, width }: { pdf: PDFDocumentProxy; num: number; width:
 }
 
 const normalize = (s: string) => s.replace(/^\s*\d+(?:\.\d+)*\s+/, '').replace(/\s/g, '');
-async function resolveChapter(pdf: PDFDocumentProxy, title: string) {
+async function resolveChapter(pdf: PDFDocumentProxy, title: string): Promise<number | undefined> {
   if (title === '__cover__') return 1;
+  // Graduate templates may omit the declaration and move the title pages.
+  if (title === '__english__') return Math.max(1, ((await resolveChapter(pdf, '摘要')) ?? 2) - 1);
   const match = normalize(title);
   if (!match) return;
   const outline = await pdf.getOutline();
@@ -61,6 +63,50 @@ async function resolveChapter(pdf: PDFDocumentProxy, title: string) {
     const dest = typeof item.dest === 'string' ? await pdf.getDestination(item.dest) : item.dest;
     if (dest?.[0] != null) return 1 + (typeof dest[0] === 'number' ? dest[0] : await pdf.getPageIndex(dest[0]));
   }
+}
+
+const coverLabels: Record<string, RegExp> = {
+  author: /姓名/,
+  'student-id': /学号/,
+  supervisor: /指导教师/,
+  major: /专业/,
+  department: /所在学院/,
+  class: /班级/,
+  date: /年\d+月/,
+  'date-cn': /年\d+月/,
+};
+// Resolve against the PDF itself. A long abstract may move the keywords onto
+// the next page, and undergraduate abstracts often share a single page.
+async function locate(pdf: PDFDocumentProxy, jump: NonNullable<PreviewProps['jump']>) {
+  const { title, field, value } = jump;
+  const keyword = field === 'keywords-cn' || field === 'keywords-en';
+  const english = field === 'keywords-en';
+  const start = await resolveChapter(pdf, keyword ? (english ? 'Abstract' : '摘要') : title);
+  if (!field) return { num: start, ratio: 0 };
+  const label = keyword ? (english ? /keywords[:：]/i : /关键词[:：]/) : coverLabels[field];
+  const needle = value?.replace(/\s/g, '');
+  if (!label && !needle) return { num: start, ratio: 0 };
+  const end = keyword
+    ? Math.min(pdf.numPages, (await resolveChapter(pdf, english ? '目录' : 'Abstract')) ?? (start ?? 1) + 6)
+    : (start ?? 1);
+  for (let num = start ?? 1; num <= end; num++) {
+    const page = await pdf.getPage(num);
+    const text = await page.getTextContent();
+    let line = '';
+    for (const item of text.items) {
+      if (!('str' in item)) continue;
+      line += item.str.replace(/\s/g, '');
+      if (label?.test(line) || (!label && needle && line.includes(needle))) {
+        return { num, ratio: 1 - item.transform[5] / page.view[3] };
+      }
+      line = line.slice(-Math.max(48, needle?.length ?? 0));
+    }
+  }
+  return { num: start, ratio: 0 };
+}
+function decode(value: string) {
+  const typed = Uint8Array as typeof Uint8Array & { fromBase64?: (text: string) => Uint8Array };
+  return typed.fromBase64?.(value) ?? Uint8Array.from(atob(value), (c) => c.charCodeAt(0));
 }
 
 export function Preview({ pdf: encoded, page, jump, zoom }: PreviewProps) {
@@ -86,6 +132,11 @@ export function Preview({ pdf: encoded, page, jump, zoom }: PreviewProps) {
             : box.width - 40),
     ),
   );
+  const worker = useRef<PDFWorker | undefined>(undefined);
+  useEffect(() => {
+    const active = (worker.current = new PDFWorker());
+    return () => active.destroy();
+  }, []);
   const previous = useRef(width);
   useEffect(() => {
     const node = viewport.current!;
@@ -104,7 +155,7 @@ export function Preview({ pdf: encoded, page, jump, zoom }: PreviewProps) {
     previous.current = width;
   }, [width]);
   // The previous pages stay visible (and scrollable) while the next PDF
-  // loads. Release their worker only after React has replaced those pages.
+  // loads. Reuse the worker and destroy the previous document once replaced.
   useEffect(
     () => () => {
       if (pdf) void pdf.loadingTask.destroy();
@@ -119,7 +170,8 @@ export function Preview({ pdf: encoded, page, jump, zoom }: PreviewProps) {
     let active = true;
     let ready = false;
     const task = getDocument({
-      data: Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0)),
+      data: decode(encoded),
+      worker: worker.current,
       wasmUrl: new URL('./wasm/', document.baseURI).href,
       standardFontDataUrl: new URL('./standard_fonts/', document.baseURI).href,
     });
@@ -151,14 +203,19 @@ export function Preview({ pdf: encoded, page, jump, zoom }: PreviewProps) {
     if (page) go(page);
   }, [page]);
   useEffect(() => {
-    if (!pdf || !jump || lastJump.current === jump) return;
+    if (!pdf || !jump) return;
+    if (!jump.field && lastJump.current === jump) return;
     let active = true;
-    void resolveChapter(pdf, jump.title)
-      .then((n) => {
-        if (active && n) {
-          go(n);
-          lastJump.current = jump;
+    void locate(pdf, jump)
+      .then(({ num, ratio }) => {
+        if (!active || !num || !viewport.current) return;
+        go(num);
+        const child = viewport.current.children[num - 1] as HTMLElement | undefined;
+        if (child && ratio) {
+          const offset = Math.max(0, ratio * child.offsetHeight - viewport.current.clientHeight * 0.45);
+          viewport.current.scrollTop = child.offsetTop - 16 + offset;
         }
+        lastJump.current = jump;
       })
       .catch(() => {
         /* canceled during recompile */

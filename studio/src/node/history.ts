@@ -3,8 +3,9 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { devNull, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import type { GitChanges, Version } from '../common/protocol';
-import { Entries, inspect, managed, newFolder, scan } from './files';
+import type { GitChanges, GitSnapshot, Version } from '../common/protocol';
+import { describe, digest, Entries, inspect, managed, newFolder, scan } from './files';
+import { Checkpoints, isSource, review, type Basis } from './undo';
 
 const execute = promisify(execFile);
 const objectId = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
@@ -102,6 +103,69 @@ export class LocalHistory {
 
   private async head(): Promise<string> {
     return (await this.run(['rev-parse', '--quiet', '--verify', 'HEAD'], undefined, true)).toString().trim();
+  }
+
+  async remember(data: string, before: Entries, after: Entries) {
+    let head = '';
+    if (await this.enabled()) {
+      try {
+        await this.check();
+        head = await this.head();
+      } catch {
+        // An unsupported external Git configuration must not block saving.
+        return;
+      }
+    }
+    await new Checkpoints(data, this.root).remember(head, before, after);
+  }
+
+  private async state() {
+    if (!(await this.enabled())) return { git: false, head: '', staged: [], stamp: '' };
+    await this.check();
+    if (await inspect(join(this.root, '.git', 'index.lock')))
+      throw new Error('其他工具正在处理版本，请稍后重试。');
+    const [head, branch, index, staged] = await Promise.all([
+      this.head(),
+      this.run(['symbolic-ref', '--quiet', 'HEAD'], undefined, true),
+      this.run(['ls-files', '--stage', '-z']),
+      this.text(['diff', '--cached', '--name-only', '-z', ...diffOptions]),
+    ]);
+    return { git: true, head, staged: names(staged), stamp: digest(head + '\0' + branch + '\0' + digest(index)) };
+  }
+
+  async review(data: string, snapshot: GitSnapshot, disk: Entries, draft: Entries) {
+    const state = await this.state();
+    const saved = describe(disk).files;
+    const checkpoint = await new Checkpoints(data, this.root).read(state.head, saved);
+    const basis: Basis = { ...state, files: {}, auxiliary: '', canCommit: false };
+    if (state.git && !state.head) {
+      // The first commit will include the whole thesis. The reader only needs
+      // the changes since creation, without all the bundled template files.
+      basis.canCommit = true;
+    } else if (state.git) {
+      // Only saved resources go through Git. Compare unsaved Typst sources
+      // entirely in memory so they never enter the repository's object store.
+      const working = await this.working();
+      basis.canCommit = !!working.trim();
+      const changed = new Set<string>();
+      for (const block of working.split(/^diff --git /m)) {
+        if (!block) continue;
+        const path = block.split('\n', 1)[0].match(/^a\/(.+) b\/\1$/)?.[1];
+        if (!path || !managed(path)) continue;
+        if (isSource(path)) changed.add(path);
+        else basis.auxiliary += 'diff --git ' + block;
+      }
+      const tree = await this.text(['ls-tree', '-rz', state.head]);
+      for (const line of tree.split('\0')) {
+        const file = /^100(?:644|755) blob ([0-9a-f]+)\t(.+)$/.exec(line);
+        if (!file || !objectId.test(file[1]) || !isSource(file[2])) continue;
+        const path = file[2];
+        basis.files[path] =
+          !changed.has(path) && path in saved ? saved[path] : await this.text(['cat-file', 'blob', file[1]]);
+      }
+    }
+    if ((await this.state()).stamp !== state.stamp) throw new Error('版本记录已变化，请重新查看。');
+    return review(snapshot, disk, draft, basis, checkpoint);
   }
 
   async changes(): Promise<GitChanges> {

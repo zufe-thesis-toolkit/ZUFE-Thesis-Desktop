@@ -127,9 +127,36 @@ export function revision(entries: Entries): string {
   return hash.digest('hex');
 }
 
+// Keep user-selected IDs with the paper, including assets that have never
+// appeared in a chapter. Never overwrite an unrelated JSON data source.
+const referenceFile = 'assets/zufe-image-references.json';
+function imageIds(entries: Entries): Map<string, string> | undefined {
+  const bytes = entries.get(referenceFile);
+  if (!bytes) return new Map();
+  try {
+    const data = JSON.parse(bytes.toString('utf8'));
+    if (
+      data?.format !== 'zufe-image-references-v1' ||
+      !data.references ||
+      Array.isArray(data.references) ||
+      typeof data.references !== 'object'
+    )
+      return;
+    const ids = new Map<string, string>();
+    for (const [path, id] of Object.entries(data.references)) {
+      if (!(isImage(path) || isDiagram(path)) || typeof id !== 'string' || !/^[a-zA-Z]+$/.test(id)) return;
+      ids.set(path, id);
+    }
+    return ids;
+  } catch {
+    return;
+  }
+}
+
 export function describe(entries: Entries): { files: Files; assets: Asset[]; revision: string } {
   checkNames(entries);
   const files: Files = {};
+  const ids = imageIds(entries);
   const assets: Asset[] = [];
   const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
   for (const [path, bytes] of entries) {
@@ -137,6 +164,7 @@ export function describe(entries: Entries): { files: Files; assets: Asset[]; rev
     if (image.test(path) || isDiagram(path))
       assets.push({
         path,
+        ...(ids?.has(path) ? { reference: ids.get(path) } : {}),
         name: path
           .split('/')
           .pop()!
@@ -157,7 +185,27 @@ export function compose(entries: Entries, { files, assets }: Pick<Snapshot, 'fil
       throw new Error('无法写入论文文件：' + path);
     result.set(path, Buffer.from(text));
   }
+  const moved = new Set<string>();
   for (const item of assets) {
+    const old = item.originalPath;
+    if (old && old !== item.path) {
+      if (
+        item.data !== undefined ||
+        moved.has(old) ||
+        !entries.has(old) ||
+        !(isImage(old) || isDiagram(old)) ||
+        !(isImage(item.path) || isDiagram(item.path)) ||
+        dirname(old) !== dirname(item.path) ||
+        old.slice(old.lastIndexOf('.')) !== item.path.slice(item.path.lastIndexOf('.')) ||
+        result.has(item.path) ||
+        assets.some((other) => other.path === old)
+      )
+        throw new Error('图片改名失败，请检查文件名或同名图片。');
+      moved.add(old);
+      result.set(item.path, entries.get(old)!);
+      result.delete(old);
+      continue;
+    }
     if (isDiagram(item.path) && !item.data && entries.has(item.path)) continue;
     if (!isImage(item.path)) throw new Error('请使用 PNG、JPEG、SVG 或 WebP 图片。');
     if (item.data === undefined) {
@@ -169,6 +217,40 @@ export function compose(entries: Entries, { files, assets }: Pick<Snapshot, 'fil
     if (result.has(item.path) && !result.get(item.path)!.equals(bytes))
       throw new Error('已有同名图片，请先重命名：' + item.path);
     result.set(item.path, bytes);
+  }
+  const edits = assets.filter(
+    (item) => item.referenceEdited || item.originalPath || (item.data && item.reference),
+  );
+  if (edits.length) {
+    const ids = imageIds(entries);
+    if (!ids) throw new Error('已有其他文件占用了 ' + referenceFile + '，请先为该文件改名。');
+    for (const item of edits) {
+      const value = item.reference ?? ids.get(item.originalPath ?? item.path);
+      if (item.originalPath) ids.delete(item.originalPath);
+      if (!value && !item.referenceEdited) continue;
+      if (!value || !/^[a-zA-Z]+$/.test(value)) throw new Error('图片引用名只能使用英文字母。');
+      ids.set(item.path, value);
+    }
+    const used = new Set<string>();
+    for (const asset of assets) {
+      const key = (asset.reference ?? ids.get(asset.path))?.toLowerCase();
+      if (key && used.has(key)) throw new Error('图片引用名重复，请使用不同的英文名称。');
+      if (key) used.add(key);
+    }
+    if (ids.size || entries.has(referenceFile))
+      result.set(
+        referenceFile,
+        Buffer.from(
+          JSON.stringify(
+            {
+              format: 'zufe-image-references-v1',
+              references: Object.fromEntries(ids),
+            },
+            null,
+            2,
+          ) + '\n',
+        ),
+      );
   }
   checkNames(result);
   return result;

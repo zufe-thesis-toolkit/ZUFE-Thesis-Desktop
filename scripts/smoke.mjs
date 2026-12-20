@@ -91,8 +91,23 @@ async function edit(page) {
   const lines = (n) => group(n).locator('.monaco-editor .view-lines');
   await tab(1, '引言').waitFor();
   assert.ok((await readFile(join(project, 'index.typ'), 'utf8')).includes(title));
+  for (const mode of ['escape', 'outside', 'empty', 'select']) {
+    await page.locator('.zt-command').click();
+    const search = page.getByPlaceholder('搜索论文中的章节');
+    await search.waitFor();
+    if (mode === 'empty') await search.fill('不存在的标题');
+    if (mode === 'outside') await page.mouse.click(38, 420);
+    else if (mode === 'select') {
+      await search.fill('引言');
+      await page.keyboard.press('Enter');
+    } else await page.keyboard.press('Escape');
+    await search.waitFor({ state: 'hidden' });
+    await tab(1, '引言').waitFor();
+  }
+  await status.getByText('已保存', { exact: true }).waitFor();
   const before = await readFile(intro, 'utf8');
   await lines(1).click();
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowUp' : 'Control+Home');
   await page.keyboard.insertText(manuscript);
   await status.getByText('未保存', { exact: true }).waitFor();
   await page.locator('.zt-tab[data-active=true] [data-state=dirty]').waitFor();
@@ -118,12 +133,12 @@ async function edit(page) {
   await page.keyboard.press('Enter');
   await page.keyboard.insertText('相关内容见');
   await page.keyboard.type('@');
-  const chooser = group(2).locator('.suggest-widget.visible');
+  const chooser = page.getByRole('listbox', { name: '插入引用' });
   await chooser.waitFor();
   await page.keyboard.press('Enter');
   await chooser.waitFor({ state: 'hidden' });
   await lines(1)
-    .filter({ hasText: /相关内容见@sec-/ })
+    .filter({ hasText: /相关内容见\s@sec-/ })
     .waitFor();
   await item('摘要').click();
   await tab(2, '摘要').waitFor();
@@ -145,7 +160,7 @@ async function edit(page) {
   const saved = await readFile(intro, 'utf8');
   assert.match(saved, /^=== 研究思路/m);
   assert.ok(saved.includes(sentence));
-  assert.match(saved, /相关内容见@sec-/);
+  assert.match(saved, /相关内容见\s@sec-/);
   await status.getByText('行 5，列 1', { exact: true }).waitFor();
   assert.deepEqual(
     (await readdir(join(profile, 'drafts'))).filter((name) => name.endsWith('.json')),
@@ -202,6 +217,27 @@ async function checkHistoryAndResources(page) {
   await button(page.getByRole('dialog'), '关闭').click();
   await page.locator('.zt-history-icon[data-pending=false]').waitFor();
 
+  const row = page.getByRole('treeitem', { name: '2 调查分析', exact: true }).locator(':scope > .zt-outline-row');
+  for (const saved of [false, true]) {
+    await row.click({ button: 'right' });
+    await button(page.getByRole('dialog'), '删除').click();
+    await button(page.getByRole('dialog', { name: /删除「调查分析」/ }), '删除').click();
+    await row.waitFor({ state: 'hidden' });
+    if (saved) {
+      await button(page, '保存').click();
+      await status.getByText('已保存', { exact: true }).waitFor();
+    }
+    await history.click();
+    await button(page, '撤销删除 调查分析').click();
+    await page.getByText('已撤销文件改动。', { exact: true }).waitFor();
+    await page.keyboard.press('Escape');
+    await row.waitFor();
+    await status.getByText('已保存', { exact: true }).waitFor();
+  }
+  await row.click();
+  await page.locator('.monaco-editor .view-lines').filter({ hasText: '暂不纳入正文的内容' }).waitFor();
+  console.log('PASS 撤销保存前、保存后的章节删除并恢复正文和顺序');
+
   const end = process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End';
   await page.locator('.monaco-editor .view-lines').click();
   await page.keyboard.press(end);
@@ -210,14 +246,13 @@ async function checkHistoryAndResources(page) {
   await page.keyboard.insertText(
     '测试 $Typst$、$TeX$ 和 $x_1$。H~2~O 和 m^2^。[^1]\n\n[^1]: 完整脚注内容。\n\n后段。',
   );
-  const math = page.locator('.zt-formula');
-  await math.nth(2).waitFor();
-  await math.first().hover();
+  const source = page.locator('.monaco-editor .view-lines');
+  await source.filter({ hasText: '$Typst$' }).waitFor();
+  assert.equal(await source.locator('.katex').count(), 0);
+  await source.getByText('$Typst$', { exact: true }).first().hover();
   await page.locator('.zt-formula-popup .katex').waitFor();
-  await math.first().click();
-  await math.nth(2).waitFor({ state: 'detached' });
-  await page.keyboard.press(end);
-  await math.nth(2).waitFor();
+  await page.mouse.move(15, 150);
+  await page.locator('.zt-formula-popup').waitFor({ state: 'hidden' });
   // Normalizing a named footnote moves its definition below the last paragraph.
   // The next block must go after that paragraph without splitting the footnote.
   await button(page, '保存').click();
@@ -229,7 +264,7 @@ async function checkHistoryAndResources(page) {
   await page.getByPlaceholder('例如 数据清洗步骤').fill('课堂示例');
   await page.getByPlaceholder('在这里粘贴或输入代码').fill('print("$literal$")');
   await button(page, '插入').click();
-  const item = page.locator('.zt-code-section button').filter({ hasText: '课堂示例' });
+  const item = page.locator('.zt-resource-link').filter({ hasText: '课堂示例' }).last();
   await item.waitFor();
   assert.match(await item.innerText(), /Python.*@lst-/s);
   await button(page, '保存').click();
@@ -250,12 +285,61 @@ async function checkHistoryAndResources(page) {
   await button(page, '资源').click();
   await button(page, '代码').click();
   await item.click();
-  await math.nth(2).waitFor();
-  assert.equal(await math.count(), 3);
-  await page.locator('.zt-formula[aria-label$=" Typst"]').waitFor();
-  await page.locator('.zt-formula[aria-label$=" TeX"]').waitFor();
-  await page.locator('.monaco-editor .view-lines').filter({ hasText: '完整脚注内容。' }).waitFor();
+  await source.filter({ hasText: '完整脚注内容。' }).waitFor();
+  await source.filter({ hasText: '$Typst$、$TeX$' }).waitFor();
+  await button(page, '公式').click();
+  await page.locator('.zt-equation-preview .katex').nth(5).waitFor();
+  assert.equal(await page.locator('.zt-equation-preview .katex').count(), 6);
   console.log('PASS 历史提示、逐文件对比、公式预览与编辑、代码围栏保存与重开');
+}
+
+async function checkPictures(page) {
+  await button(page, '资源').click();
+  await page.locator('.zt-gallery input[type=file]').setInputFiles({
+    name: 'workflow.svg',
+    mimeType: 'image/svg+xml',
+    buffer: Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="50"><rect width="60" height="40"/></svg>',
+    ),
+  });
+  await button(page.getByRole('dialog'), '导入').click();
+  const picture = button(page, '预览图片 workflow');
+  await picture.locator('.zt-unused').waitFor();
+  await picture.click();
+  await page.getByRole('dialog', { name: /图片预览/ }).waitFor();
+  await page.keyboard.press('Escape');
+  const lines = page.locator('.monaco-editor .view-lines');
+  assert.doesNotMatch(await lines.innerText(), /@fig-workflow/);
+  await lines.click();
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('@');
+  await page.getByRole('option', { name: '插入图片 workflow @fig-workflow' }).click();
+  await page.locator('[data-section=manuscript] .zt-resource-link').first().waitFor();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await page.keyboard.insertText('见 @fig-workflow。');
+  await picture.click({ button: 'right' });
+  const dialog = page.getByRole('dialog', { name: '图片设置' });
+  await dialog.getByLabel('图片名称').fill('研究流程');
+  const suffix = dialog.getByLabel('引用名', { exact: true });
+  assert.equal(await suffix.inputValue(), 'workflow');
+  await suffix.fill('流程1');
+  assert.equal(await button(dialog, '确定').isDisabled(), true);
+  await suffix.fill('process');
+  await button(dialog, '确定').click();
+  await button(page, '预览图片 研究流程').waitFor();
+  await button(page, '保存').click();
+  await page.locator('.zt-status').getByText('已保存', { exact: true }).waitFor();
+  const article = join(project, 'article');
+  const bodies = await Promise.all((await readdir(article)).map((name) => readFile(join(article, name), 'utf8')));
+  const edited = bodies.find((s) => s.includes('assets/研究流程.svg'));
+  assert.ok(edited);
+  assert.equal(edited.split('fig-process').length - 1, 2);
+  assert.doesNotMatch(edited, /fig-workflow/);
+  assert.ok((await readdir(join(project, 'assets'))).includes('研究流程.svg'));
+  console.log('PASS 导入、预览、插图、独立设置文件名和英文引用名、批量更新交叉引用');
 }
 
 async function checkPdf(page, available) {
@@ -324,6 +408,24 @@ try {
   await checkPdf(page, available);
   await checkChapters(page);
   await checkHistoryAndResources(page);
+  await button(page, '属性').click();
+  const keyword = page.getByLabel('中文关键词', { exact: true });
+  await keyword.fill('invalid');
+  await page.keyboard.press('Enter');
+  const bad = page.locator('.zt-tag[aria-invalid=true]');
+  await bad.waitFor();
+  const modifier = process.platform === 'darwin' ? 'Meta' : 'Control';
+  await page.keyboard.press(modifier + '+z');
+  await bad.waitFor({ state: 'hidden' });
+  await page.keyboard.press(modifier + '+Shift+z');
+  await bad.waitFor();
+  await page.locator('.zt-status').getByText('已保存', { exact: true }).waitFor();
+  assert.match(await readFile(join(project, 'index.typ'), 'utf8'), /invalid/);
+  await button(page, '移除 invalid').click();
+  await page.locator('.zt-status').getByText('已保存', { exact: true }).waitFor();
+  assert.doesNotMatch(await readFile(join(project, 'index.typ'), 'utf8'), /invalid/);
+  console.log('PASS 关键词校验、撤销重做与属性自动保存');
+  await checkPictures(page);
   const labels = await app.evaluate(
     ({ Menu }) => Menu.getApplicationMenu()?.items.map((item) => item.label) ?? [],
   );

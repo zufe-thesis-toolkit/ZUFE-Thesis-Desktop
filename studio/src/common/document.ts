@@ -1,4 +1,15 @@
-import type { Chapter, Files, Info, Issue, Paper, Target } from './protocol';
+import type { Asset, Chapter, Files, Info, Issue, Paper, Target } from './protocol';
+import {
+  expandImages,
+  gallery,
+  imageAt,
+  imageSyntax,
+  referenceMap,
+  replaceFigureReferences,
+  type Gallery,
+  projectImages,
+  proseLines,
+} from './images';
 import { bibTargets } from './bibliography';
 import {
   chapterSlug,
@@ -14,6 +25,7 @@ import {
   applyEdits,
   children,
   named,
+  nativeReferences,
   newline,
   parse,
   part,
@@ -26,8 +38,9 @@ import {
 } from './typst';
 
 export { mergeBib, deleteBib } from './bibliography';
-export { newKey } from './markdown';
+export { newKey, inlineEquations } from './markdown';
 export { codeBlocks, type CodeBlock } from './code-blocks';
+export { assignReferences, imageReference } from './images';
 
 const defaults = (): Info => ({
   title: '未命名论文',
@@ -197,7 +210,7 @@ function readValue(value: Node, raw: string): Info[string] | undefined {
   return undefined;
 }
 
-function readIndex(files: Files): Source {
+function readIndex(files: Files, checkIncludes = true): Source {
   const raw = files['index.typ'];
   if (typeof raw !== 'string') throw new Error('此文件夹缺少论文入口 index.typ。');
   const tree = parse(raw);
@@ -228,7 +241,8 @@ function readIndex(files: Files): Source {
     if (!str || node.lastChild?.name !== 'Str') continue;
     const path = stringValue(part(raw, str)).replace(/^\.\//, '');
     if (!path.startsWith('article/') || !path.endsWith('.typ')) continue;
-    if (!Object.hasOwn(files, path)) throw new Error('找不到章节文件 ' + path + '。请检查论文文件夹是否完整。');
+    if (checkIncludes && !Object.hasOwn(files, path))
+      throw new Error('找不到章节文件 ' + path + '。请检查论文文件夹是否完整。');
     includes.push({ path, from: node.from - 1, to: node.to });
   }
   const insertAt = dict?.name === 'Dict' && !dict.getChild('Spread') ? dict.getChild('Named')?.from : undefined;
@@ -317,7 +331,7 @@ function readSections(path: string, raw: string, bibKeys = new Set<string>()): S
   return [{ original, content: { from: 0, to: raw.length }, blocks: [] }];
 }
 
-export function readPaper(files: Files): Paper {
+export function readPaper(files: Files, assets: Asset[] = []): Paper {
   const source = readIndex(files);
   const bibKeys = new Set(bibTargets(files['references.bib'] ?? '', []).map((entry) => entry.key));
   const included = new Set(source.includes.map((item) => item.path));
@@ -332,16 +346,48 @@ export function readPaper(files: Files): Paper {
     source.sections.push(section);
   }
   if (!source.sections.length) throw new Error('未找到可识别的章节，请打开 ZUFE-Thesis-Typst 论文文件夹。');
+  const labels: Record<string, string> = {};
+  const paths = new Set(assets.map(({ path }) => path));
+  for (const { original } of source.sections) {
+    if (!original.text.includes('![')) continue;
+    proseLines(original.text.split('\n'), (row) => {
+      const image = imageAt(row);
+      if (image) {
+        paths.add(image.assetPath);
+        if (image.key && /^fig-[a-z]+$/i.test(image.key)) labels[image.assetPath] ??= image.key.slice(4);
+      }
+    });
+  }
+  const imagePaths = [...paths];
+  const imageReferences = referenceMap([...assets, ...imagePaths], labels);
   const paper: NativePaper = {
     source,
     info: structuredClone(source.info),
-    chapters: source.sections.map((section) => ({ ...section.original })),
+    chapters: source.sections.map((section) => projectImages({ ...section.original }, imageReferences)),
+    imagePaths,
+    imageReferences,
     bib: files['references.bib'] ?? '',
   };
   return paper;
 }
 
-function editIndex(source: Source, paper: Paper, issues: Issue[]): string {
+/** An incomplete manuscript must not block a standalone change to the cover. */
+export function writeInfo(files: Files, info: Info): string {
+  if (typeof info.title !== 'string' || !info.title.trim()) throw new Error('请填写中文题目。');
+  const source = readIndex(files, false);
+  const unknown = Object.keys(info).find((name) => !Object.hasOwn(source.info, name));
+  if (unknown !== undefined) throw new Error('无法安全修改未知属性 ' + unknown + '。');
+  const issues: Issue[] = [];
+  const index = editIndex(source, { info }, issues);
+  if (issues.length) throw new Error(issues[0].message);
+  return index;
+}
+
+function editIndex(
+  source: Source,
+  paper: Pick<Paper, 'info'> & Partial<Pick<Paper, 'chapters'>>,
+  issues: Issue[],
+): string {
   const raw = source.files['index.typ'];
   const edits: Edit[] = [];
   const additions: string[] = [];
@@ -364,6 +410,7 @@ function editIndex(source: Source, paper: Paper, issues: Issue[]): string {
     const separator = indent === undefined ? ', ' : ',\n' + indent;
     edits.push({ from: position, to: position, text: additions.join(separator) + separator });
   }
+  if (!paper.chapters) return applyEdits(raw, edits);
   // All fixed parts remain included. The template itself hides acknowledgements
   // for anonymous manuscripts and undergraduate professional practice reports.
   const paths = [...new Set(paper.chapters.filter((c) => !c.detached).map((c) => c.path))];
@@ -407,29 +454,80 @@ function editIndex(source: Source, paper: Paper, issues: Issue[]): string {
   return applyEdits(raw, edits);
 }
 
+function expandedChapters(paper: NativePaper, bib: Target[]) {
+  const refs = gallery(paper);
+  const occupied = new Set([
+    ...bib.map((t) => t.key),
+    ...(paper.source?.sections.flatMap((s) => (s.key ? [s.key] : [])) ?? []),
+    ...paper.chapters.flatMap((c) => [...explicitKeys(c.text), ...(c.figures ?? []).map((f) => f.key ?? '')]),
+  ]);
+  return paper.chapters.map((c) => expandImages(c, refs, occupied, !paper.imageReferences));
+}
+
+export function withAssets(paper: Paper, assets: Gallery): Paper {
+  // A pending disk move may already be reflected in the manuscript. Apply it
+  // only once, keeping references stable when just the filename changes.
+  let current = paper;
+  for (const item of assets) {
+    if (typeof item === 'string') continue;
+    const refs = current.imageReferences ?? {};
+    const old = refs[item.path] ? item.path : item.originalPath;
+    if (old && refs[old] && (old !== item.path || (item.reference && item.reference !== refs[old])))
+      current = renameImage(current, old, item.path, item.reference);
+  }
+  const expanded = expandedChapters(current, bibTargets(current.bib, []));
+  const paths = new Set(assets.map((a) => (typeof a === 'string' ? a : a.path)));
+  for (const chapter of expanded) {
+    if (!chapter.text.includes('![')) continue;
+    proseLines(chapter.text.split('\n'), (row) => {
+      const image = imageAt(row);
+      if (image) paths.add(image.assetPath);
+    });
+  }
+  const imageReferences = referenceMap([...assets, ...paths], gallery(current));
+  const chapters = expanded.map((chapter, i) => {
+    const projected = projectImages(chapter, imageReferences);
+    return projected.text === current.chapters[i].text ? current.chapters[i] : projected;
+  });
+  return { ...current, imagePaths: [...paths], imageReferences, chapters };
+}
+
 function inspect(paper: NativePaper) {
   const issues: Issue[] = [];
   const targets = bibTargets(paper.bib, issues);
   const references: Reference[] = [];
+  const used = new Set<string>();
   const sections = new Map(paper.source?.sections.map((section) => [section.original.id, section]));
   const visible = new Set(visibleChapters(paper).map((c) => c.id));
+  const chapters = expandedChapters(paper, targets);
   // A bibliography key such as 张三2025 can appear directly before Chinese prose.
-  const unicodeKeys = [
+  const occupied = new Set([
     ...targets.map((t) => t.key),
-    ...paper.chapters.flatMap((c) => explicitKeys(c.text)),
+    ...chapters.flatMap((c) => explicitKeys(c.text)),
     ...Array.from(sections.values()).flatMap((s) => (s.key ? [s.key] : [])),
-  ]
-    .filter((key) => /[^\x00-\x7f]/.test(key))
-    .sort((a, b) => b.length - a.length);
-  const entries = paper.chapters.map((chapter) => {
+  ]);
+  const unicodeKeys = [...occupied].filter((key) => /[^\x00-\x7f]/.test(key)).sort((a, b) => b.length - a.length);
+  // A legacy figure may have no label yet. Offer its assigned reference,
+  // but write the label only on the first actual citation.
+  const refs = gallery(paper);
+  function claimFigure(path: string) {
+    if (!refs[path]) return;
+    const key = 'fig-' + refs[path];
+    if (occupied.has(key)) return;
+    occupied.add(key);
+    return key;
+  }
+  const entries = chapters.map((chapter) => {
     const { id: chapterId, path, title } = chapter;
     const section = sections.get(chapterId);
     const key = section?.key ?? (chapter.kind === 'body' && !chapter.readonly ? bodyLabel(path) : undefined);
     if (key && visible.has(chapterId)) targets.push({ kind: 'section', title, key, chapterId, line: 1 });
     if (section?.original.readonly) {
       if (!visible.has(chapterId)) return { chapter, section };
-      for (const node of parse(part(paper.source?.files[path] ?? '', section.content)).getChildren('Label')) {
-        const raw = part(paper.source!.files[path], section.content);
+      const raw = part(paper.source!.files[path], section.content);
+      const tree = parse(raw);
+      for (const key of nativeReferences(raw, tree)) used.add(key);
+      for (const node of tree.getChildren('Label')) {
         const key = part(raw, node).slice(1, -1);
         const kind = key.startsWith('fig-')
           ? 'figure'
@@ -448,10 +546,11 @@ function inspect(paper: NativePaper) {
       }
       return { chapter, section };
     }
-    const body = fromMarkdown(chapter, section?.blocks, unicodeKeys);
+    const body = fromMarkdown(chapter, section?.blocks, unicodeKeys, claimFigure);
     if (visible.has(chapterId)) {
       targets.push(...body.targets);
       references.push(...body.references);
+      for (const key of body.customReferences) used.add(key);
     }
     issues.push(...body.issues);
     return { chapter, section, body };
@@ -469,6 +568,7 @@ function inspect(paper: NativePaper) {
     known.add(t.key);
   }
   for (const { key, chapterId, line } of references) {
+    used.add(key);
     if (!known.has(key))
       issues.push({
         message: '找不到 @' + key + '，请检查引用名称或补充文献。',
@@ -477,17 +577,102 @@ function inspect(paper: NativePaper) {
         line,
       });
   }
-  return { targets, issues, entries, used: new Set(references.map((r) => r.key)) };
+  return { targets, issues, entries, used };
 }
 
 export function targets(paper: Paper): Target[] {
   return inspect(paper).targets;
 }
 
-export function writePaper(paper: Paper): { files: Files; issues: Issue[] } {
+export function unusedBibliography(paper: Paper): Target[] {
+  const { targets, used } = inspect(paper);
+  return targets.filter((t) => t.kind === 'bib' && !used.has(t.key));
+}
+
+function editImages(
+  paper: Paper,
+  imageReferences: Record<string, string>,
+  accept: (target: Target) => boolean,
+  change: (target: Target) => { assetPath: string; title: string },
+  rename?: { from: string; to: string },
+): Paper {
+  const { entries, targets } = inspect(paper);
+  const matched = entries.flatMap(
+    ({ body }) => body?.targets.filter((t) => t.kind === 'figure' && t.assetPath && accept(t)) ?? [],
+  );
+  const primary = matched.find((t) => t.key === rename?.from) ?? matched[0];
+  const oldKey = primary?.key;
+  const nextKey = rename?.to;
+  const rewriting = !!nextKey && !!oldKey && nextKey !== oldKey;
+  if (
+    nextKey &&
+    nextKey !== oldKey &&
+    [...targets, ...entries.flatMap((e) => e.body?.targets ?? [])].some((t) => t.key === nextKey)
+  )
+    throw new Error('已有相同的引用名，请更换名称。');
+  const chapters = entries.map(({ chapter, body }, i) => {
+    if (chapter.readonly) return paper.chapters[i];
+    const lines = chapter.text.split('\n');
+    let changed = false;
+    for (const target of body?.targets ?? []) {
+      if (target.kind !== 'figure' || !target.assetPath || !accept(target)) continue;
+      const key = rewriting && target === primary ? nextKey : target.key;
+      lines[target.line! - 1] = imageSyntax({ ...change(target), key });
+      changed = true;
+    }
+    if (rewriting) replaceFigureReferences(lines, oldKey, nextKey);
+    const text = lines.join('\n');
+    return !changed && text === chapter.text
+      ? paper.chapters[i]
+      : projectImages({ ...chapter, text }, imageReferences);
+  });
+  return { ...paper, chapters, imageReferences, imagePaths: Object.keys(imageReferences) };
+}
+
+export function renameImage(paper: Paper, oldPath: string, newPath: string, reference?: string): Paper {
+  if (
+    !/^assets\/.+\.(?:png|jpe?g|webp|svg|typ)$/i.test(newPath) ||
+    newPath.split('/').some((p) => !p || p.startsWith('.') || /[\\\x00-\x1f]/.test(p))
+  )
+    throw new Error('请使用有效的图片文件名。');
+  const refs = gallery(paper);
+  if (
+    Object.keys(refs).some(
+      (p) => p !== oldPath && p.normalize().toLowerCase() === newPath.normalize().toLowerCase(),
+    )
+  )
+    throw new Error('图库中已有同名文件。');
+  const old = refs[oldPath] ?? referenceMap([...Object.keys(refs), oldPath], refs)[oldPath];
+  const next = reference ?? old;
+  if (!/^[a-z]+$/i.test(next)) throw new Error('图片引用名只能包含英文字母。');
+  if (oldPath === newPath && old === next) return paper;
+  delete refs[oldPath];
+  if (Object.values(refs).some((ref) => ref.toLowerCase() === next.toLowerCase()))
+    throw new Error('图库中已有相同的引用名。');
+  refs[newPath] = next;
+  return editImages(
+    paper,
+    refs,
+    (t) => t.assetPath === oldPath,
+    (t) => ({ assetPath: newPath, title: t.title }),
+    next === old ? undefined : { from: 'fig-' + old, to: 'fig-' + next },
+  );
+}
+
+export function setFigureCaption(paper: Paper, target: Target, caption: string): Paper {
+  if (target.kind !== 'figure' || !target.chapterId || /[\r\n]/.test(caption)) throw new Error('请输入单行图注。');
+  return editImages(
+    paper,
+    gallery(paper),
+    (t) => t.chapterId === target.chapterId && t.key === target.key,
+    (t) => ({ assetPath: t.assetPath!, title: caption.trim() }),
+  );
+}
+
+export function writePaper(paper: Paper): { files: Files; issues: Issue[]; references: Target[] } {
   const { source } = paper as NativePaper;
   if (!source) throw new Error('缺少论文原文件，请重新打开论文。');
-  const { issues, entries, used } = inspect(paper);
+  const { issues, entries, used, targets: references } = inspect(paper);
   const files = { ...source.files };
   const edits = new Map<string, Edit[]>();
   if (!String(paper.info.title ?? '').trim())
@@ -592,7 +777,7 @@ export function writePaper(paper: Paper): { files: Files; issues: Issue[] } {
   files['index.typ'] = editIndex(source, paper, issues);
   if (paper.bib !== (files['references.bib'] ?? '')) files['references.bib'] = paper.bib;
   // Never hand off a partial conversion, even if a caller ignores diagnostics.
-  return { files: issues.some((i) => i.severity === 'error') ? { ...source.files } : files, issues };
+  return { files: issues.some((i) => i.severity === 'error') ? { ...source.files } : files, issues, references };
 }
 
 /** Translate a compiler's one-based native line to the visible editor, including shared files. */
@@ -615,7 +800,9 @@ export function mapNativeIssue(paper: Paper, issue: Issue, files?: Files): Issue
   const source = (paper as NativePaper).source;
   const original = source?.sections.find((s) => s.original.id === chapter.id);
   const offset = Math.max(0, at - closest.start);
-  const mapping = chapter.readonly ? [] : fromMarkdown(chapter, original?.blocks).editorLines;
+  const mapping = chapter.readonly
+    ? []
+    : fromMarkdown(expandImages(chapter, gallery(paper)), original?.blocks).editorLines;
   const line = mapping[offset] ?? Math.min(offset + 1, chapter.text.split('\n').length);
   return { ...issue, path, chapterId: chapter.id, line };
 }

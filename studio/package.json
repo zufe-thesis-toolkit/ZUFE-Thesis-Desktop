@@ -15,12 +15,14 @@
     "@theia/workspace": "1.78.0",
     "@vscode/codicons": "0.0.45",
     "codemirror-lang-typst": "0.6.0",
+    "diff": "9.0.0",
     "katex": "0.19.1",
     "lucide-react": "1.94.0",
     "pdfjs-dist": "6.5.438",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tex2typst": "0.6.2",
+    "vscode-jsonrpc": "10.0.2",
     "yauzl": "3.4.0"
   },
   "theiaExtensions": [

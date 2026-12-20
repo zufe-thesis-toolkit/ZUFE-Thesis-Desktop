@@ -22,12 +22,12 @@ export interface EditorProps {
   assets: Asset[];
   targets: Target[];
   issues: Issue[];
-  jump?: { line: number };
+  jump?: { line: number; column?: number };
   insert?: { text: string };
 }
 export interface PreviewProps {
   pdf?: string;
-  jump?: { title: string };
+  jump?: { title: string; field?: string; value?: string };
   page?: number;
   zoom: 'width' | 'page' | '100';
 }

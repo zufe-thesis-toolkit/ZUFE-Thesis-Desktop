@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Check, X } from 'lucide-react';
+import { keywordProblem } from '../common/keywords';
 import type { Info } from '../common/protocol';
 
 export interface Preferences {
@@ -279,10 +280,12 @@ export function Empty({ children }: { children: React.ReactNode }) {
  * to another panel never loses what is currently in the input. */
 export function TagField({
   label,
+  field,
   values,
   update,
 }: {
   label: string;
+  field: string;
   values: string[];
   update: (next: string[]) => void;
 }) {
@@ -290,10 +293,19 @@ export function TagField({
   const input = React.useRef<HTMLInputElement>(null);
   const [pending, setPending] = React.useState({ text: '', added: false });
   const tags = pending.added && values.at(-1) === pending.text.trim() ? values.slice(0, -1) : values;
+  const history = React.useRef<{ past: string[][]; future: string[][] }>({ past: [], future: [] });
+  const remember = (previous: string[], next: string[]) => {
+    if (JSON.stringify(previous) === JSON.stringify(next)) return;
+    history.current.past.push(previous);
+    if (history.current.past.length > 100) history.current.past.shift();
+    history.current.future = [];
+  };
+  const pendingProblem = keywordProblem(field, pending.text);
   const change = (raw: string, commit = false, composing = false) => {
     const parts = composing ? [raw] : raw.split(/[;；,，、\r\n]/);
     const text = commit ? '' : (parts.pop() ?? '');
     const next = [...new Set([...tags, ...parts.map((s) => s.trim()).filter(Boolean)])];
+    if (commit || parts.length) remember(tags, [...next]);
     const word = text.trim();
     const added = !!word && !next.includes(word);
     if (added) next.push(word);
@@ -301,12 +313,42 @@ export function TagField({
     if (next.length !== values.length || next.some((value, i) => values[i] !== value)) update(next);
   };
   const remove = (index: number) => {
-    update(values.filter((_, i) => i !== index));
+    const next = values.filter((_, i) => i !== index);
+    remember(values, next);
+    update(next);
     input.current?.focus();
   };
   const finish = () => {
     if (pending.text) change(pending.text, true);
   };
+  React.useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (document.activeElement !== input.current || e.isComposing || !(e.metaKey || e.ctrlKey) || e.altKey)
+        return;
+      const key = e.key.toLowerCase();
+      if (key !== 'z' && key !== 'y') return;
+      const redo = e.shiftKey || key === 'y';
+      const { past, future } = history.current;
+      const from = redo ? future : past;
+      if (pending.text && !redo) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        future.push(values);
+        setPending({ text: '', added: false });
+        update(tags);
+        return;
+      }
+      const previous = from.pop();
+      if (!previous) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      (redo ? past : future).push(values);
+      setPending({ text: '', added: false });
+      update(previous);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  });
   return (
     <div className="zt-field">
       <label htmlFor={id}>{label}</label>
@@ -317,8 +359,8 @@ export function TagField({
         }}
       >
         {tags.map((tag, i) => (
-          <span className="zt-tag" key={tag + '/' + i}>
-            <span title={tag} className="zt-truncate">
+          <span className="zt-tag" aria-invalid={!!keywordProblem(field, tag)} key={tag + '/' + i}>
+            <span title={keywordProblem(field, tag) ?? tag} className="zt-truncate">
               {tag}
             </span>
             <IconButton label={'移除 ' + tag} onMouseDown={(e) => e.preventDefault()} onClick={() => remove(i)}>
@@ -329,7 +371,10 @@ export function TagField({
         <input
           id={id}
           ref={input}
+          aria-label={label}
           value={pending.text}
+          aria-invalid={!!pendingProblem}
+          title={pendingProblem}
           placeholder="输入后按回车添加"
           onBlur={finish}
           onChange={(event) =>

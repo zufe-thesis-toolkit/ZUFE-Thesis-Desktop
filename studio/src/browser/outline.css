@@ -73,12 +73,58 @@
 .zt-workspace .zt-outline-tree > [data-section] {
   min-height: 0;
   display: flex;
+  flex: none;
   flex-direction: column;
+  overflow: hidden;
 }
 .zt-workspace .zt-outline-tree .zt-section-scroll {
   flex: 1;
   overflow-x: hidden;
   padding-bottom: 6px;
+}
+.zt-workspace .zt-outline-tree .zt-branch {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.zt-workspace .zt-outline-tree .zt-branch > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.zt-workspace .zt-outline-tree .zt-branch[inert] {
+  grid-template-rows: 0fr;
+}
+.zt-workspace .zt-outline-tree .zt-outline-section[aria-expanded='false'] .codicon-chevron-down,
+.zt-workspace .zt-outline-tree .zt-twist[aria-expanded='false'] .codicon-chevron-down {
+  transform: rotate(-90deg);
+}
+.zt-workspace .zt-outline-tree :is(.zt-section-scroll, .zt-branch)[inert] {
+  opacity: 0;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zt-workspace .zt-outline-tree:not(:has([data-resizing])) > [data-section] {
+    transition: height 160ms ease;
+  }
+  .zt-workspace .zt-outline-tree .zt-branch {
+    transition:
+      grid-template-rows 150ms ease,
+      opacity 120ms ease,
+      visibility 0s;
+  }
+  .zt-workspace .zt-outline-tree .zt-section-scroll {
+    transition:
+      opacity 120ms ease,
+      visibility 0s;
+  }
+  .zt-workspace .zt-outline-tree .zt-branch[inert] {
+    transition-delay: 0s, 0s, 150ms;
+  }
+  .zt-workspace .zt-outline-tree .zt-section-scroll[inert] {
+    transition-delay: 0s, 150ms;
+  }
+  .zt-workspace .zt-outline-tree .codicon-chevron-down {
+    transition: transform 130ms ease;
+  }
 }
 .zt-workspace .zt-tree-view .zt-outline-divider {
   position: relative;

@@ -3,9 +3,12 @@ import { basename, dirname, extname, isAbsolute, join, relative, sep } from 'nod
 import type {
   Draft,
   Files,
+  Info,
   Font,
   FontSource,
   GitChanges,
+  GitReview,
+  GitSnapshot,
   Project,
   Render,
   Snapshot,
@@ -13,7 +16,7 @@ import type {
   Version,
 } from '../common/protocol';
 import { Compiler } from './compiler';
-import { blank } from '../common/document';
+import { blank, writeInfo } from '../common/document';
 import {
   absolute,
   atomicWrite,
@@ -41,6 +44,7 @@ export interface ServiceOptions {
   fonts?: string;
   runtime?: string;
   templateRequest?: typeof fetch;
+  livePreview?: boolean;
 }
 
 async function destinationPath(root: string, path: string): Promise<string> {
@@ -56,6 +60,7 @@ export class Service implements ThesisService {
   private readonly sessions = new Map<string, string>();
   private static readonly operations = new Map<string, Promise<unknown>>();
   private projectFonts?: string;
+  private previewBase?: { root: string; revision: string; entries: Entries };
 
   constructor(private readonly options: ServiceOptions) {
     this.compiler = new Compiler(options.typst, options.dataDir, options.fonts, options.runtime);
@@ -148,9 +153,32 @@ export class Service implements ThesisService {
   async save(s: Snapshot): Promise<Project> {
     return this.serial(s.root, async () => {
       const { before, after } = await this.snapshot(s);
+      await new LocalHistory(this.options.git, s.root).remember(this.options.dataDir, before, after);
       await publish(s.root, before, after);
       await rm(this.archive(s.root, s.revision), { force: true });
       return this.project(s.root, after);
+    });
+  }
+
+  // Save only metadata against the last disk revision. A half-written chapter,
+  // unsaved deletion or newly imported image must never ride along with it.
+  async saveInfo(root: string, rev: string, info: Info, draft: Draft | null): Promise<Project> {
+    return this.serial(root, async () => {
+      if (this.session(root) !== rev) throw conflict();
+      const before = await scan(root);
+      const saved = describe(before);
+      if (saved.revision !== rev) throw conflict();
+      const after = new Map(before);
+      after.set('index.typ', Buffer.from(writeInfo(saved.files, info)));
+      const next = revision(after);
+      // Stage the recovery file for the new revision before publishing it.
+      if (draft) {
+        await mkdir(dirname(this.archive(root, next)), { recursive: true, mode: 0o700 });
+        await atomicWrite(this.archive(root, next), JSON.stringify(draft));
+      }
+      await publish(root, before, after);
+      if (next !== rev || !draft) await rm(this.archive(root, rev), { force: true });
+      return this.project(root, after);
     });
   }
 
@@ -171,8 +199,22 @@ export class Service implements ThesisService {
   }
 
   async render(s: Snapshot): Promise<Render> {
-    const { after } = await this.serial(s.root, () => this.snapshot(s));
-    return this.compiler.render(s.root, after);
+    const after = await this.serial(s.root, async () => {
+      // A typing burst should not repeatedly read every binary asset. Only
+      // previews share this short-lived baseline. Writes and exports re-scan.
+      const cached = this.previewBase;
+      if (cached?.root === s.root && cached.revision === s.revision && this.session(s.root) === s.revision)
+        return compose(cached.entries, s);
+      const state = await this.snapshot(s);
+      if (this.options.livePreview) {
+        const base = (this.previewBase = { root: s.root, revision: s.revision, entries: state.before });
+        setTimeout(() => {
+          if (this.previewBase === base) this.previewBase = undefined;
+        }, 1000).unref();
+      }
+      return state.after;
+    });
+    return this.compiler.render(s.root, after, undefined, this.options.livePreview);
   }
 
   async exportPdf(s: Snapshot, destination: string): Promise<Render> {
@@ -229,6 +271,22 @@ export class Service implements ThesisService {
 
   changes(root: string): Promise<GitChanges> {
     return this.git(root, (repo) => repo.changes());
+  }
+
+  reviewChanges(s: GitSnapshot): Promise<GitReview> {
+    return this.git(s.root, async (repo) => {
+      const { before, after } = await this.snapshot(s);
+      return (await repo.review(this.options.dataDir, s, before, after)).result;
+    });
+  }
+
+  undoChange(s: GitSnapshot, token: string, path: string, hunk?: number): Promise<Snapshot> {
+    return this.git(s.root, async (repo) => {
+      const { before, after } = await this.snapshot(s);
+      const current = await repo.review(this.options.dataDir, s, before, after);
+      if (revision(await scan(s.root)) !== s.revision) throw conflict();
+      return current.undo(token, path, hunk);
+    });
   }
 
   diff(root: string, hash?: string): Promise<string> {

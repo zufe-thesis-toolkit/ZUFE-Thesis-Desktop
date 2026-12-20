@@ -8,11 +8,16 @@ export interface Chapter {
   readonly?: boolean;
   /** The chapter has an article file but no #include in the thesis. */
   detached?: boolean;
+  /** Captions and stable labels omitted from single-line image references in the editor. */
+  figures?: { line: number; assetPath: string; title: string; key?: string }[];
 }
 export type Info = Record<string, string | boolean | number | string[]>;
 export interface Paper {
   info: Info;
   chapters: Chapter[];
+  /** Paths only. Binary data stays in the asset library. */
+  imagePaths?: string[];
+  imageReferences?: Record<string, string>;
   bib: string; /* opaque round-trip state, document.ts may add more optional fields */
 }
 export interface Issue {
@@ -26,11 +31,16 @@ export interface Target {
   kind: 'figure' | 'table' | 'equation' | 'code' | 'algorithm' | 'section' | 'bib';
   key: string;
   title: string;
+  assetPath?: string;
   chapterId?: string;
   line?: number;
 }
 export interface Asset {
   path: string;
+  originalPath?: string;
+  /** The editable suffix in @fig-workflow, independent of the displayed filename. */
+  reference?: string;
+  referenceEdited?: boolean;
   name: string;
   data?: string;
 } // path = assets/a.png; name e.g. a; data = raw base64 for newly added files only
@@ -68,6 +78,17 @@ export interface GitChanges {
   head: string;
   branch: string;
 }
+export interface GitSnapshot extends Snapshot {
+  deleted?: { chapter: Chapter; index: number };
+}
+export interface GitReview {
+  token: string;
+  diff: string;
+  head: string;
+  staged: string[];
+  undoable: string[];
+  canCommit: boolean;
+}
 export interface TemplateStatus {
   current: string;
   bundled: string;
@@ -88,6 +109,7 @@ export interface ThesisService {
   open(root: string): Promise<Project>;
   create(root: string, files: Files, git: boolean): Promise<Project>; // root is new or empty
   save(s: Snapshot): Promise<Project>;
+  saveInfo(root: string, revision: string, info: Info, draft: Draft | null): Promise<Project>;
   draft(root: string, revision: string, data: Draft | null): Promise<void>;
   render(s: Snapshot): Promise<Render>;
   exportPdf(s: Snapshot, destination: string): Promise<Render>;
@@ -101,6 +123,8 @@ export interface ThesisService {
   resetTemplate(): Promise<TemplateStatus>;
   enableGit(root: string): Promise<void>;
   changes(root: string): Promise<GitChanges>;
+  reviewChanges(snapshot: GitSnapshot): Promise<GitReview>;
+  undoChange(snapshot: GitSnapshot, token: string, path: string, hunk?: number): Promise<Snapshot>;
   history(root: string): Promise<Version[]>;
   diff(root: string, hash?: string): Promise<string>; // no hash = working tree
   commit(root: string, message: string): Promise<void>;

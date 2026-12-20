@@ -455,3 +455,57 @@ test(
     assert.ok(!fallback.sources.includes('downloaded'));
   },
 );
+
+test('metadata autosave rebases the protected draft without publishing an unfinished chapter', async (t) => {
+  const { root, service, project, options } = await fixture(t);
+  const { readPaper } = await import('../studio/src/common/document');
+  const paper = readPaper(project.files);
+  paper.info.author = '新作者';
+  paper.chapters[0].text = '未完成 @unknown';
+  const draft = { paper, assets: [] };
+  const next = await service.saveInfo(root, project.revision, paper.info, draft);
+  assert.match(next.files['index.typ'], /新作者/);
+  assert.equal(next.files[chapter], project.files[chapter]);
+  assert.equal((await new Service(options).open(root)).draft?.paper.chapters[0].text, paper.chapters[0].text);
+  await assert.rejects(service.saveInfo(root, project.revision, paper.info, null), /其他地方修改/);
+  await writeFile(join(root, chapter), '外部更新');
+  await assert.rejects(service.saveInfo(root, next.revision, paper.info, null), /其他地方修改/);
+  assert.equal(await readFile(join(root, chapter), 'utf8'), '外部更新');
+});
+
+test('unused picture IDs survive reopening and filename changes without displacing other assets', async (t) => {
+  const { root, service, project, options } = await fixture(t);
+  const path = 'assets/流程图.svg';
+  const data = Buffer.from('<svg/>').toString('base64');
+  const first = await service.save({
+    ...project,
+    assets: [{ name: '流程图', path, reference: 'workflow', data }],
+  });
+  const picture = first.assets[0];
+  assert.equal(picture.reference, 'workflow');
+  const renamed = { ...picture, originalPath: path, path: 'assets/工作流程.svg', name: '工作流程' };
+  await assert.rejects(
+    service.save({ ...first, assets: [{ ...renamed, path: 'assets/工作流程.png' }] }),
+    /图片改名失败/,
+  );
+  await assert.rejects(service.save({ ...first, assets: [{ ...renamed, reference: 'name-1' }] }), /英文字母/);
+  await assert.rejects(
+    service.save({
+      ...first,
+      assets: [picture, { name: 'other', path: 'assets/other.png', data, reference: 'Workflow' }],
+    }),
+    /引用名重复/,
+  );
+  const next = await service.save({ ...first, assets: [renamed] });
+  assert.equal(existsSync(join(root, path)), false);
+  assert.equal(await service.asset(root, renamed.path), data);
+  const edited = { ...next.assets[0], reference: 'pipeline', referenceEdited: true };
+  await service.save({ ...next, assets: [edited] });
+  const reopened = await new Service(options).open(root);
+  assert.deepEqual(reopened.assets, [{ name: renamed.name, path: renamed.path, reference: 'pipeline' }]);
+  assert.deepEqual(reopened.files, project.files);
+  await writeFile(join(root, 'assets/zufe-image-references.json'), '{"other":true}');
+  const collision = await service.open(root);
+  await assert.rejects(service.save({ ...collision, assets: [edited] }), /其他文件/);
+  assert.equal(await readFile(join(root, 'assets/zufe-image-references.json'), 'utf8'), '{"other":true}');
+});

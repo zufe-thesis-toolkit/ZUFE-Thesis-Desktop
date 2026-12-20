@@ -1,4 +1,5 @@
 import { prepareTimes } from './times';
+import { LivePreview } from './live-preview';
 import { isDiagram } from './files';
 import {
   chooseFonts,
@@ -47,6 +48,7 @@ function diagnostics(stderr: string): Issue[] {
 }
 
 export class Compiler {
+  private preview?: LivePreview;
   private readonly imported: string;
   private readonly data: string;
   private cache = new Map<string, Promise<Setup>>();
@@ -251,10 +253,15 @@ export class Compiler {
     }
   }
 
-  async render(root: string, entries: Entries, destination?: string): Promise<Render> {
+  disposePreview() {
+    this.preview?.dispose();
+  }
+
+  async render(root: string, entries: Entries, destination?: string, incremental = false): Promise<Render> {
     const project = join(root, '.zufe', 'fonts');
     if (destination) this.cache.delete(project);
-    const { fonts, files, fallback } = await this.setup(project);
+    const setup = await this.setup(project);
+    const { fonts, files, fallback } = setup;
     const issues: Issue[] = [];
     if (fonts.some((f) => f.bundled && !f.available && !f.optional)) {
       return { issues: [{ severity: 'error', message: '内置字体不完整，请重新安装应用。' }] };
@@ -267,6 +274,23 @@ export class Compiler {
         '。预览可能与学校要求不同。请在「设置 → 论文字体」下载或导入缺少的字体后再导出。';
       issues.push({ severity: destination ? 'error' : 'warning', message });
       if (destination) return { issues };
+    }
+    if (incremental && this.runtime && !destination) {
+      const exe = join(
+        this.runtime,
+        'plugins',
+        'tinymist',
+        'extension',
+        'out',
+        process.platform === 'win32' ? 'tinymist.exe' : 'tinymist',
+      );
+      this.preview ??= new LivePreview(exe);
+      try {
+        const pdf = await this.preview.render(root, setup, entries);
+        return { pdf: pdf.toString('base64'), issues };
+      } catch {
+        // Typst CLI also provides source positions when an edit cannot compile.
+      }
     }
     const temp = await mkdtemp(join(tmpdir(), 'zufe-'));
     const work = join(temp, 'project');

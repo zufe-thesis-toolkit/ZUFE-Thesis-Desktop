@@ -173,10 +173,10 @@ export function JumpTo({
     node.showModal();
     return () => node.close();
   }, []);
-  React.useEffect(
-    () => dialog.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' }),
-    [active],
-  );
+  React.useEffect(() => {
+    // Chromium may return a promise here. Only functions can be React cleanups.
+    dialog.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' });
+  }, [active, query]);
   const select = (item: (typeof matches)[number]) => {
     close();
     go(item.id, item.line, item.title);
@@ -186,7 +186,17 @@ export function JumpTo({
       ref={dialog}
       className="zt-modal zt-quick"
       aria-label="转到章节"
-      onCancel={close}
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
+      onKeyDownCapture={(e) => {
+        if (e.key === 'Escape' && !e.nativeEvent.isComposing) {
+          e.preventDefault();
+          e.stopPropagation();
+          close();
+        }
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) close();
       }}
@@ -201,7 +211,11 @@ export function JumpTo({
         }}
         onKeyDown={(e) => {
           if (e.nativeEvent.isComposing || !matches.length) return;
-          if (e.key === 'Enter') select(matches[active]);
+          if (e.key === 'Enter' && matches[active]) {
+            e.preventDefault();
+            e.stopPropagation();
+            select(matches[active]);
+          }
           if (['ArrowUp', 'ArrowDown'].includes(e.key)) {
             e.preventDefault();
             choose((active + (e.key === 'ArrowUp' ? -1 : 1) + matches.length) % matches.length);

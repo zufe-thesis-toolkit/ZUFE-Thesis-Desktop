@@ -25,6 +25,21 @@ export function children(node: Node | null): Node[] {
   return result;
 }
 
+/** Inspect actual references inside custom Typst, ignoring comments, strings
+ * and raw listings. A custom macro may resolve other references at compile time. */
+export function nativeReferences(source: string, tree: Node): string[] {
+  const keys: string[] = [];
+  const cursor = tree.cursor();
+  do {
+    if (cursor.name === 'RefMarker') keys.push(part(source, cursor).slice(1));
+    if (cursor.name === 'FuncCall' && ['cite', 'ref'].includes(part(source, cursor.node.firstChild))) {
+      for (const label of cursor.node.getChild('Args')?.getChildren('Label') ?? [])
+        keys.push(part(source, label).slice(1, -1));
+    }
+  } while (cursor.next());
+  return keys;
+}
+
 export function named(source: string, node: Node | null, name: string): Node | null {
   return node?.getChildren('Named').find((n) => part(source, n.firstChild) === name)?.lastChild ?? null;
 }
@@ -255,7 +270,12 @@ export function toMarkdown(
       case 'Ref':
         return node.getChild('ContentBlock') ? unsupported() : value;
       case 'Escape':
-        if (value === '\\@' && /[\w.%+]/.test(source[node.from - 1] ?? '')) return '@';
+        if (
+          value === '\\@' &&
+          /[\w.%+-]/.test(source[node.from - 1] ?? '') &&
+          /^(?:[a-z0-9-]+\.)+[a-z]{2,}/i.test(source.slice(node.to))
+        )
+          return '@';
         return /^\\[\\$@*_~`#]/.test(value) ? value : value.slice(1);
       case 'Strong':
         return '**' + markup(node.getChild('Markup')) + '**';
@@ -325,6 +345,8 @@ export function toMarkdown(
             } else text = '[' + text + ']';
           }
           if (node.name === 'Label' && /^!\[/.test(markdown)) markdown = markdown.trimEnd();
+          if (['FuncCall', 'Ref'].includes(node.name) && text.startsWith('@') && /[\p{L}\p{N}_@]$/u.test(markdown))
+            markdown += ' ';
           markdown += text;
         } catch {
           fallback = true;

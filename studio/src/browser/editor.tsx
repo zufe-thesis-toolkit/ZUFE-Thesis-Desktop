@@ -7,7 +7,8 @@ import { newKey } from '../common/markdown';
 import { fenceAt } from '../common/code-blocks';
 import type { EditorProps } from './props';
 import { pastedTable } from './paste';
-import { mathWidgets } from './math';
+import { referenceMenu } from './references';
+import { mathHover } from './math';
 
 const thesis = 'zufe-writing';
 const bibliography = 'zufe-bibtex';
@@ -196,43 +197,7 @@ function preserveViews(model: monaco.editor.ITextModel, text: string) {
 }
 
 function assist(editor: Instance, props: () => EditorProps) {
-  const kind = monaco.languages.CompletionItemKind;
-  const completion = monaco.languages.registerCompletionItemProvider(thesis, {
-    provideCompletionItems(model, pos) {
-      const before = model.getLineContent(pos.lineNumber).slice(0, pos.column - 1);
-      const query = before.match(/@([^@\s]*)$/u);
-      if (!query || !editor.hasTextFocus() || model !== editor.getModel() || insideFence(model, pos.lineNumber))
-        return;
-      const start = pos.column - query[0].length;
-      const blank = !before.slice(0, start - 1).trim();
-      const range = new monaco.Range(pos.lineNumber, start, pos.lineNumber, pos.column);
-      const suggestions: monaco.languages.CompletionItem[] = [];
-      const { assets, targets } = props();
-      for (const asset of assets) {
-        suggestions.push({
-          range,
-          kind: kind.File,
-          sortText: blank ? '0' : '9',
-          label: '插入图片 · ' + asset.name,
-          filterText: '@' + asset.name,
-          insertText: (blank ? '' : '\n\n') + '![${1:图题}](' + asset.path + '){#' + newKey('figure') + '}\n\n$0',
-          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-        });
-      }
-      for (const t of targets) {
-        suggestions.push({
-          range,
-          kind: kind.Reference,
-          sortText: blank ? '9' : '0',
-          label: nouns[t.kind] + ' · ' + t.title,
-          detail: '@' + t.key,
-          filterText: '@' + t.title + ' ' + t.key,
-          insertText: '@' + t.key,
-        });
-      }
-      return { suggestions };
-    },
-  });
+  const dispose = props().bib ? undefined : referenceMenu(editor, props, insideFence);
   const hover = monaco.languages.registerHoverProvider(thesis, {
     provideHover(model, pos) {
       if (model !== editor.getModel()) return;
@@ -251,7 +216,7 @@ function assist(editor: Instance, props: () => EditorProps) {
     },
   });
   return () => {
-    completion.dispose();
+    dispose?.();
     hover.dispose();
   };
 }
@@ -282,6 +247,9 @@ export function Editor(props: EditorProps) {
       renderLineHighlight: 'line',
       guides: { indentation: false },
       contextmenu: false,
+      // Theia cannot resolve Monaco's private model URIs as workspace files.
+      // Use the manuscript's own reference hover instead of a workspace query.
+      occurrencesHighlight: 'off',
       wordBasedSuggestions: 'off',
       quickSuggestions: false,
       suggestOnTriggerCharacters: true,
@@ -301,19 +269,13 @@ export function Editor(props: EditorProps) {
     editor.onDidFocusEditorText(() => last.current.onFocus());
     cursor();
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => last.current.onSave());
-    const sub = editor.onDidChangeModelContent((event) => {
+    const sub = editor.onDidChangeModelContent(() => {
       const value = editor.getValue();
       if (syncing || value === last.current.value || !editor.hasTextFocus()) return;
       last.current.onChange(value);
-      // Composition and pasted @ characters do not always fire Monaco's onDidType.
-      if (!last.current.bib && event.changes.length === 1 && event.changes[0].text.endsWith('@')) {
-        queueMicrotask(() => {
-          if (editor.hasTextFocus()) editor.trigger('zufe', 'editor.action.triggerSuggest', {});
-        });
-      }
     });
     const deactivate = assist(editor, () => last.current);
-    const removeMath = initial.bib ? undefined : mathWidgets(editor);
+    const removeMath = initial.bib ? undefined : mathHover(editor);
     const paste = (event: ClipboardEvent) => {
       if (last.current.bib || last.current.readOnly || !event.clipboardData) return;
       const text = event.clipboardData.getData('text/plain');
@@ -391,7 +353,7 @@ export function Editor(props: EditorProps) {
   useEffect(() => {
     if (!props.jump) return;
     const editor = instance.current!;
-    editor.setPosition({ lineNumber: props.jump.line, column: 1 });
+    editor.setPosition({ lineNumber: props.jump.line, column: props.jump.column ?? 1 });
     editor.revealLineInCenterIfOutsideViewport(props.jump.line);
     editor.focus();
   }, [props.jump]);

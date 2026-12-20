@@ -1,5 +1,6 @@
 import * as React from 'react';
 import '../../src/browser/outline.css';
+import { SectionDivider, SidebarSection } from './SidebarSection';
 import { newChapter, visibleChapters } from '../common/document';
 import type { Chapter, Info, Issue, Paper, Target } from '../common/protocol';
 import { Confirm, Degree, IconButton, Modal, TagField, Toggle, useStored } from './ui';
@@ -225,54 +226,6 @@ function ChapterMenu({ menu, options, close }: { menu: Menu; options: Option[]; 
 
 const initialHeight = 68;
 
-function SectionDivider({ height, resize }: { height: number; resize: (height: number) => void }) {
-  const adjust = (value: number) => resize(Math.max(15, Math.min(85, Math.round(value))));
-  return (
-    <div
-      role="separator"
-      className="zt-outline-divider"
-      aria-label="调整文章内外章节区域高度"
-      aria-orientation="horizontal"
-      aria-valuemin={15}
-      aria-valuemax={85}
-      aria-valuenow={height}
-      title="拖动调整分区高度，双击恢复默认比例"
-      tabIndex={0}
-      onDoubleClick={() => resize(initialHeight)}
-      onKeyDown={(event) => {
-        switch (event.key) {
-          case 'ArrowUp':
-            adjust(height - 3);
-            break;
-          case 'ArrowDown':
-            adjust(height + 3);
-            break;
-          case 'Home':
-            adjust(15);
-            break;
-          case 'End':
-            adjust(85);
-            break;
-          default:
-            return;
-        }
-        event.preventDefault();
-      }}
-      onPointerDown={(event) => {
-        if (event.button !== 0) return;
-        event.currentTarget.setPointerCapture(event.pointerId);
-        event.preventDefault();
-      }}
-      onPointerMove={(event) => {
-        const target = event.currentTarget;
-        if (!target.hasPointerCapture(event.pointerId)) return;
-        const rect = target.parentElement!.getBoundingClientRect();
-        adjust(((event.clientY - rect.top) / rect.height) * 100);
-      }}
-    />
-  );
-}
-
 export function Outline({ paper, active, change, go, issues, targets, cursorLine, search }: OutlineProps) {
   const { chapters } = paper;
   const [action, edit] = React.useState<ChapterAction>();
@@ -415,7 +368,9 @@ export function Outline({ paper, active, change, go, issues, targets, cursorLine
     setMenu({ chapter, x: bounds.right - 20, y: bounds.bottom });
   };
   const focusItem = (item: Item) => {
-    const node = tree.current?.querySelectorAll<HTMLElement>('[role=treeitem]')[visible.indexOf(item)];
+    const node = tree.current?.querySelectorAll<HTMLElement>('[role=treeitem]:not([inert] *)')[
+      visible.indexOf(item)
+    ];
     node?.focus({ preventScroll: true });
     node?.firstElementChild?.scrollIntoView({ block: 'nearest' });
   };
@@ -437,7 +392,7 @@ export function Outline({ paper, active, change, go, issues, targets, cursorLine
       focusItem(moved);
     } else {
       tree.current
-        ?.querySelector<HTMLElement>('[aria-selected=true] > .zt-outline-row')
+        ?.querySelector<HTMLElement>('[aria-selected=true]:not([inert] *) > .zt-outline-row')
         ?.scrollIntoView({ block: 'nearest' });
     }
   }, [selected?.id, closed]);
@@ -604,6 +559,7 @@ export function Outline({ paper, active, change, go, issues, targets, cursorLine
           {expanded !== undefined ? (
             <IconButton
               className="zt-twist"
+              aria-expanded={expanded}
               tabIndex={-1}
               label={(expanded ? '折叠' : '展开') + title}
               onClick={(e) => {
@@ -612,7 +568,7 @@ export function Outline({ paper, active, change, go, issues, targets, cursorLine
                 mark(item.id, expanded);
               }}
             >
-              <SymbolIcon name={expanded ? 'chevron-down' : 'chevron-right'} />
+              <SymbolIcon name="chevron-down" />
             </IconButton>
           ) : (
             <span className="zt-twist">{editable && <SymbolIcon name="gripper" />}</span>
@@ -677,40 +633,15 @@ export function Outline({ paper, active, change, go, issues, targets, cursorLine
             </>
           )}
         </div>
-        {expanded && <div role="group">{children.map((child) => row(child, level + 1))}</div>}
+        {children.length > 0 && (
+          <div role="group" className="zt-branch" inert={!expanded} aria-hidden={!expanded}>
+            <div>{children.map((child) => row(child, level + 1))}</div>
+          </div>
+        )}
       </div>
     );
   };
   const split = !closed.has('inside') && !closed.has('outside');
-  const section = (id: 'inside' | 'outside', title: string, content: React.ReactNode) => {
-    const over = drop && (drop.bucket === 'detached') === (id === 'outside');
-    return (
-      <div
-        data-section={id}
-        role="group"
-        aria-label={title}
-        style={{ flex: closed.has(id) ? 'none' : id === 'inside' && split ? '0 0 ' + height + '%' : 1 }}
-      >
-        <button
-          type="button"
-          className="zt-outline-section"
-          aria-expanded={!closed.has(id)}
-          data-highlight={over && closed.has(id)}
-          onClick={() => mark(id, !closed.has(id))}
-        >
-          <SymbolIcon name={closed.has(id) ? 'chevron-right' : 'chevron-down'} />
-          {title}
-          {id === 'outside' && detached.length > 0 && (
-            <span className="zt-outline-count" aria-hidden="true">
-              {detached.length}
-            </span>
-          )}
-        </button>
-        {!closed.has(id) && <div className="zt-scroll zt-section-scroll">{content}</div>}
-      </div>
-    );
-  };
-
   return (
     <div className="zt-tree-view">
       <div className="zt-outline-bar">
@@ -761,32 +692,48 @@ export function Outline({ paper, active, change, go, issues, targets, cursorLine
           stopDrag();
         }}
       >
-        {section(
-          'inside',
-          '已在文章内',
-          <>
-            {front.map((item) => row(item, 1))}
-            {body.length ? (
-              body.map((item) => row(item, 1))
-            ) : (
-              <div className="zt-outline-hint" data-highlight={drop?.bucket === 'body'}>
-                拖到此处加入正文
-              </div>
-            )}
-            {back.map((item) => row(item, 1))}
-          </>,
-        )}
-        {split && <SectionDivider height={height} resize={resize} />}
-        {section(
-          'outside',
-          '未进入文章',
-          <>
-            {detached.map((item) => row(item, 1))}
-            <div className="zt-outline-hint" data-highlight={!detached.length && drop?.bucket === 'detached'}>
-              {detached.length ? '拖入正文，或点击「加入」' : '新建或移出的章节会放在这里'}
+        <SidebarSection
+          id="inside"
+          title="已在文章内"
+          height={height}
+          closed={closed.has('inside')}
+          otherClosed={closed.has('outside')}
+          toggle={() => mark('inside', !closed.has('inside'))}
+          highlight={drop && drop.bucket !== 'detached'}
+        >
+          {front.map((item) => row(item, 1))}
+          {body.length ? (
+            body.map((item) => row(item, 1))
+          ) : (
+            <div className="zt-outline-hint" data-highlight={drop?.bucket === 'body'}>
+              拖到此处加入正文
             </div>
-          </>,
+          )}
+          {back.map((item) => row(item, 1))}
+        </SidebarSection>
+        {split && (
+          <SectionDivider
+            label="调整文章内外章节区域高度"
+            initialHeight={initialHeight}
+            height={height}
+            resize={resize}
+          />
         )}
+        <SidebarSection
+          id="outside"
+          title="未进入文章"
+          height={100 - height}
+          count={detached.length}
+          closed={closed.has('outside')}
+          otherClosed={closed.has('inside')}
+          toggle={() => mark('outside', !closed.has('outside'))}
+          highlight={drop?.bucket === 'detached'}
+        >
+          {detached.map((item) => row(item, 1))}
+          <div className="zt-outline-hint" data-highlight={!detached.length && drop?.bucket === 'detached'}>
+            {detached.length ? '拖入正文，或点击「加入」' : '新建或移出的章节会放在这里'}
+          </div>
+        </SidebarSection>
       </div>
       {menu && <ChapterMenu menu={menu} options={options(menu.chapter)} close={() => setMenu(undefined)} />}
       {action && <ChapterForm action={action} apply={update} close={() => edit(undefined)} />}
@@ -832,6 +779,7 @@ export function Properties({ info, update }: { info: Info; update: (patch: Info)
   );
   const list = (key: string, label: string) => (
     <TagField
+      field={key}
       label={label}
       values={
         Array.isArray(info[key])

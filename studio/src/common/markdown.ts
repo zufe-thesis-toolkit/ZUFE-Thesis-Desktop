@@ -1,6 +1,7 @@
 import { nativeMath } from './equations';
 import { captionAt, fenceAt, labeled } from './code-blocks';
-import { parse, part } from './typst';
+import { nativeReferences, parse, part } from './typst';
+import { proseLines } from './images';
 import type { Chapter, Issue, Target } from './protocol';
 
 export type ObjectKind = Exclude<Target['kind'], 'bib'>;
@@ -51,6 +52,8 @@ const tokens = new RegExp(
   [
     /\\(?<escaped>[\\`*_[\]#$@~|!^])/,
     /(?<code>`[^`\n]+`)/,
+    /(?<email>[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})/,
+    /(?<address>https?:\/\/[^\s，。；！\]）]+)/,
     /\$(?<tex>(?:\\.|[^$\\\n])+)\$/,
     /\*\*(?<strong>.+?)\*\*/,
     /\*(?<emph>[^*]+)\*/,
@@ -63,12 +66,22 @@ const tokens = new RegExp(
     /(?<!~)~(?<sub>(?:\\ |[^\s~])+?)~(?!~)/,
     /\[(?<styled>[^\]\n]+)\]\{\.(?<style>songti|kaishu|fangsong|heiti|lishu|noindent)\}/,
     /\[(?<label>[^\]]+)\]\((?<url>https?:\/\/[^)\s]+)\)/,
-    /(?<![a-zA-Z\d.%+_])@(?<ref>[\p{L}\p{N}_:-]+(?:\.[\p{L}\p{N}_:-]+)*)/u,
+    /@(?<ref>[\p{L}\p{N}_:-]+(?:\.[\p{L}\p{N}_:-]+)*)/u,
   ]
     .map((part) => part.source)
     .join('|'),
   'gu',
 );
+
+export function inlineEquations(chapter: Chapter): { line: number; column: number; tex: string }[] {
+  const result: { line: number; column: number; tex: string }[] = [];
+  proseLines(chapter.text.split(/\r?\n/), (row, index) => {
+    for (const match of row.matchAll(/\\.|(`+).*?\1|\$((?:\\.|[^$\\\n])+)\$/g)) {
+      if (match[2]) result.push({ line: index + 1, column: match.index + 1, tex: match[2] });
+    }
+  });
+  return result;
+}
 
 export function explicitKeys(markdown: string): string[] {
   return Array.from(markdown.matchAll(/\{#([\p{L}\p{N}_.:-]+)\}/gu), (m) => m[1]);
@@ -101,10 +114,16 @@ function provisionalLabel(path: string, kind: ObjectKind, identity: string, used
 }
 
 /** Convert only edited blocks. The original bytes include e.g. formatting of equations and table arguments. */
-export function fromMarkdown(chapter: Chapter, originals: OriginalBlock[] = [], unicodeKeys: string[] = []) {
+export function fromMarkdown(
+  chapter: Chapter,
+  originals: OriginalBlock[] = [],
+  unicodeKeys: string[] = [],
+  claimFigure?: (path: string) => string | undefined,
+) {
   const issues: Issue[] = [];
   const targets: Target[] = [];
   const references: Reference[] = [];
+  const customReferences: string[] = [];
   const { id: chapterId, path, text } = chapter;
   const lines = text.replace(/\r\n/g, '\n').split('\n');
   const blocks: string[] = [];
@@ -148,10 +167,12 @@ export function fromMarkdown(chapter: Chapter, originals: OriginalBlock[] = [], 
   const issue = (message: string) => issues.push({ message, severity: 'error', chapterId, line, path });
   function target(kind: ObjectKind, title: string, key?: string, identity = title): string {
     if (!key) {
-      key = provisionalLabel(path, kind, identity, reserved);
+      const preferred = kind === 'figure' ? claimFigure?.(identity) : undefined;
+      key = preferred ?? provisionalLabel(path, kind, identity, reserved);
+      if (preferred) reserved.add(preferred);
       implicitKey = key;
     }
-    targets.push({ kind, title, key, chapterId, line });
+    targets.push({ kind, title, key, chapterId, line, ...(kind === 'figure' && { assetPath: identity }) });
     return ' <' + key + '>';
   }
   function math(tex: string, display = false): string {
@@ -166,7 +187,8 @@ export function fromMarkdown(chapter: Chapter, originals: OriginalBlock[] = [], 
   function inline(input: string, depth = 0): string {
     if (depth > 10) return escapeText(input);
     let result = '',
-      position = 0;
+      position = 0,
+      referenceEnd = -1;
     function plain(value: string) {
       if (value.includes('$')) issue('行内公式需要一对 $，书写美元符号请使用 \\$。');
       return escapeText(value);
@@ -178,6 +200,7 @@ export function fromMarkdown(chapter: Chapter, originals: OriginalBlock[] = [], 
       const token = m.groups!;
       if (token.escaped) result += escapeText(token.escaped);
       else if (token.code) result += token.code;
+      else if (token.email || token.address) result += escapeText(m[0]);
       else if (token.tex) result += math(token.tex);
       else if (token.strong) result += '*' + nested(token.strong) + '*';
       else if (token.emph || token.italic) result += '_' + nested(token.emph || token.italic) + '_';
@@ -202,15 +225,19 @@ export function fromMarkdown(chapter: Chapter, originals: OriginalBlock[] = [], 
         }
       } else if (token.note) result += '#footnote[' + nested(token.note) + ']';
       else if (token.citations) {
+        if (/;@/.test(token.citations)) issue('引用多篇文献时，请在下一个 @ 前加空格。');
         const keys = token.citations.split(/\s*;\s*/);
         for (const item of keys) references.push({ key: item.slice(1), chapterId, line });
         result += '#[' + keys.join(' ') + ']';
       } else if (token.label) result += '#link(' + literal(token.url) + ')[' + nested(token.label) + ']';
       else if (token.ref) {
+        const before = input.slice(0, m.index);
         const key =
           unicodeKeys.find((name) => token.ref.startsWith(name)) ??
-          token.ref.match(/^[\w:-]+(?:\.[\w:-]+)*/)?.[0] ??
-          token.ref;
+          (token.ref.match(/^[\w:-]+(?:\.[\w:-]+)*/)?.[0] ?? token.ref).replace(/:+$/, '');
+        if (/[\p{L}\p{N}_@]$/u.test(before) || (m.index === referenceEnd + 1 && /[;；,，、]$/.test(before)))
+          issue('引用 @' + key + ' 前需要一个空格。');
+        referenceEnd = m.index + 1 + key.length;
         const tail = token.ref.slice(key.length);
         references.push({ key, chapterId, line });
         // Typst includes adjacent Chinese characters in a bare reference key.
@@ -239,12 +266,13 @@ export function fromMarkdown(chapter: Chapter, originals: OriginalBlock[] = [], 
       if (code.native) {
         rendered = code.text;
         const tree = parse(rendered);
+        customReferences.push(...nativeReferences(rendered, tree));
         for (const node of tree.getChildren('Label')) {
           const key = part(rendered, node).slice(1, -1);
           const kind =
             (Object.keys(prefixes) as ObjectKind[]).find((kind) => key.startsWith(prefixes[kind] + '-')) ??
             'section';
-          target(kind, key, key);
+          targets.push({ kind, key, title: key, line, chapterId });
         }
       } else if (code.text.includes(code.fence)) {
         issue('代码中包含连续反引号，请加长开头和结尾的代码围栏。');
@@ -376,5 +404,5 @@ export function fromMarkdown(chapter: Chapter, originals: OriginalBlock[] = [], 
     }
     return { native: blocks.join('\n'), addedLabel };
   }
-  return { serialize, targets, references, issues, imports, editorLines };
+  return { serialize, targets, references, customReferences, issues, imports, editorLines };
 }

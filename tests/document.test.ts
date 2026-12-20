@@ -14,6 +14,8 @@ import {
   newChapter,
   newKey,
   readPaper,
+  renameImage,
+  setFigureCaption,
   targets,
   visibleChapters,
   writePaper,
@@ -163,12 +165,12 @@ test('template visibility preserves hidden content and cannot remove or detach f
 test('omitted chapters cannot supply references or block the paper with unused reference keys', () => {
   const p = readPaper(blank({ anonymous: true }));
   const draft = newChapter('后续内容', 'body', true);
-  draft.text = '## 后续工作 {#sec-draft}\n\n见@missing。';
+  draft.text = '## 后续工作 {#sec-draft}\n\n见 @missing。';
   p.chapters.push(draft);
-  get(p, 'acknowledgements').text = '感谢@other。';
+  get(p, 'acknowledgements').text = '感谢 @other。';
   const saved = save(p);
   const next = readPaper(saved);
-  get(next).text = '见@sec-draft。';
+  get(next).text = '见 @sec-draft。';
   const result = writePaper(next);
   assert.equal(result.issues.length, 1);
   assert.match(result.issues[0].message, /sec-draft/);
@@ -226,7 +228,7 @@ test('native round trip preserves whitespace, unrelated files, comments, and cod
   const paper = readPaper(files);
   const chapter = get(paper);
   assert.ok(!chapter.readonly);
-  assert.ok(chapter.text.includes('![示意图](assets/plot.typ){#fig-plot}'));
+  assert.ok(chapter.text.includes('\n@fig-plot\n'));
   assert.ok(targets(paper).find((t) => t.key === 'fig-plot' && t.title === '示意图'));
   assert.deepEqual(save(paper), files);
   chapter.text = chapter.text.replace('正文甲', '正文乙');
@@ -236,8 +238,9 @@ test('native round trip preserves whitespace, unrelated files, comments, and cod
     [intro]: files[intro].replace('正文甲', '正文乙'),
     'index.typ': files['index.typ'].replace('旧标题', '新标题'),
   });
-  chapter.text = chapter.text.replace('示意图', '流程图').replace('plot.typ', 'workflow.typ');
-  const updated = save(paper);
+  const target = targets(paper).find((t) => t.key === 'fig-plot')!;
+  const renamed = renameImage(setFigureCaption(paper, target, '流程图'), 'assets/plot.typ', 'assets/workflow.typ');
+  const updated = save(renamed);
   assert.ok(
     updated[intro].includes(
       '#figure(include "../assets/workflow.typ", kind: image, caption: [流程图]) <fig-plot>',
@@ -284,10 +287,10 @@ test('Chinese file names, citation keys and missing optional fields survive an i
   assert.equal(new Set(targets(p).map((t) => t.key)).size, 3);
   p.info['keywords-cn'] = ['文献', '检索'];
   p.info.author = '李同学';
-  get(p).text = '据@张三2025研究发现，参见本章。';
+  get(p).text = '据 @张三2025研究发现，参见本章。';
   const changed = save(p);
   assert.ok(changed['index.typ'].includes('title: "论文", // 备注'));
-  assert.equal(changed['article/绪论.typ'], '= 绪论\n\n据#ref(<张三2025>)研究发现，参见本章。');
+  assert.equal(changed['article/绪论.typ'], '= 绪论\n\n据 #ref(<张三2025>)研究发现，参见本章。');
   const next = readPaper(changed);
   assert.deepEqual(next.info, p.info);
   assert.equal(get(next).text, get(p).text);
@@ -301,7 +304,7 @@ test('rename, reorder, add and remove chapters without disturbing abstract block
   get(paper, 'conclusion').text = '结论。';
   get(paper, 'acknowledgements').text = '感谢。';
   const chapter = newChapter('研究设计');
-  chapter.text = '如@sec-introduction所述。';
+  chapter.text = '如 @sec-introduction所述。';
   paper.chapters.splice(2, 0, chapter);
   paper.chapters.splice(-1, 0, { ...newChapter('补充材料', 'appendix'), text: '附录正文。' });
   get(paper).title = '研究方法';
@@ -347,7 +350,7 @@ test('typing a new display, figure, table or heading above a saved target keeps 
   assert.equal(start.length, 4);
   assert.equal(new Set(start.map((t) => t.key)).size, 4);
   get(paper).text =
-    content + '\n\n' + get(paper).text + '\n\n' + start.map((t) => '见@' + t.key + '所示。').join('');
+    content + '\n\n' + get(paper).text + '\n\n' + start.map((t) => '见 @' + t.key + '所示。').join('');
   const again = readPaper(save(paper));
   const end = targets(again);
   assert.equal(end.length, 9);
@@ -364,7 +367,7 @@ test('a citation can address an existing native heading that previously had no k
   const paper = readPaper(files);
   const section = targets(paper).find((t) => t.title === '研究背景')!;
   assert.deepEqual(save(paper), files);
-  get(paper, 'conclusion').text = '如@' + section.key + '所示。';
+  get(paper, 'conclusion').text = '如 @' + section.key + '所示。';
   assert.ok(save(paper)[intro].includes('== 研究背景 <' + section.key + '>'));
 });
 
@@ -401,8 +404,8 @@ test('inserting a table and formula before the very first save cannot redirect e
   body.text =
     '$$y$$\n\n| C | D |\n| --- | --- |\n| 3 | 4 |\n: 新表\n\n' +
     body.text +
-    '\n\n参考' +
-    original.map((t) => '@' + t.key).join('及') +
+    '\n\n参考 ' +
+    original.map((t) => '@' + t.key).join('及 ') +
     '。';
   const saved = targets(readPaper(save(paper)));
   for (const t of original) assert.equal(saved.find((o) => o.key === t.key)?.title, t.title);
@@ -432,7 +435,7 @@ test('bad input yields actionable diagnostics and never replaces native bytes', 
     '$x',
     '$$x',
     '$\\notACommand{y}$',
-    '见@missing所示',
+    '见 @missing所示',
     '![图](assets/../x.jpg)',
     '| A | B |\n| --- | --- |\n| 1 |',
     '```js\nfoo',
@@ -458,11 +461,11 @@ function example() {
   p.bib = bib;
   get(p).text = [
     '## 背景 {#sec-topic}',
-    '这是**粗体**和*斜体*。公式 $x_1$ 与 $\\alpha$，@lin2026指出，见@fig-demo与@eq-mean。',
+    '这是**粗体**和*斜体*。公式 $x_1$ 与 $\\alpha$，@lin2026指出，见 @fig-demo与 @eq-mean。',
     '![示意图](assets/demo.svg){#fig-demo}',
     '$$\n\\frac{1}{2} + \\sqrt{x}\n$$ {#eq-mean}',
     '| A | B |\n| :--- | ---: |\n| 1 | 2 |\n: 数值 {#tbl-data}',
-    '如@tbl-data和@sec-topic所示。',
+    '如 @tbl-data和 @sec-topic所示。',
     '- 无序项\n- 第二项',
     '1. 第一项\n2. 第二项',
     '> 引文',
@@ -485,7 +488,7 @@ test('Markdown and LaTeX produce editable native Typst including code, reference
   assert.ok(!chapter.readonly);
   assert.ok(!chapter.text.includes('只读原文'));
   assert.ok(chapter.text.includes('$$\\frac{1}{2} + \\sqrt{x}$$ {#eq-mean}'));
-  assert.ok(chapter.text.includes('![示意图](assets/demo.svg){#fig-demo}'));
+  assert.ok(chapter.text.includes('\n@fig-demo\n'));
   assert.ok(chapter.text.includes('**粗体**和*斜体*'));
   assert.ok(chapter.text.includes('1. 第一项\n2. 第二项'));
   assert.ok(chapter.text.includes('a@example.org'));
@@ -613,7 +616,7 @@ function codeAndAlgorithm() {
     '```c++\nint value = 3;\n```\n: 取值',
     '```java\nSystem.out.println("demo");\n```',
     '::: algorithm\n输入：$n > 0$\n输出：均值 $m$\n1. $s = 0$\n  2. $s = s + x_i$\n:::\n: 示例算法 {#alg-demo}',
-    '见@lst-demo与@alg-demo。[字体]{.songti}',
+    '见 @lst-demo与 @alg-demo。[字体]{.songti}',
     '| 项目 | 数值 |\n| ---- | ---: |\n| 甲 | 10 |\n\n: 表格 {#tbl-demo}',
   ].join('\n\n');
   return p;
@@ -688,22 +691,22 @@ test(
     assert.equal(codeBlocks(appendix).length, 4);
     const method = p.chapters.find((c) => c.path.endsWith('/method.typ'))!;
     const results = p.chapters.find((c) => c.path.endsWith('/results.typ'))!;
-    assert.ok(method.text.includes('(assets/workflow.typ){#fig-workflow}'));
+    assert.ok(method.text.includes('\n@fig-workflow\n'));
     assert.ok(results.text.includes('\\sum_{i = 1}'));
     assert.ok(get(p).text.includes('[@typst-docs; @knuth1984]'));
     assert.ok(get(p).text.includes('[^1]: 附录中的代码'));
     get(p).text =
       get(p).text.replace('Typst 与 TeX', '$Typst$ 与 $TeX$') +
       '\n\nH~2~O，x^2^。[^demo] 再次引用[^demo]及[^1]。\n\n[^demo]: 说明。';
-    method.text = method.text.replace('到 PDF 成品', '到 PDF 结果').replace('分工写作', '共同写作');
+    method.text = method.text.replace('分工写作', '共同写作');
     results.text = results.text.replace('= 2.', '= 3.');
     appendix.text =
       appendix.text
-
         .replace('计算一组数值', '计算示例数值')
         .replace('print(mean)', 'print(mean + 1)')
-        .replace('楷体示例。', '示例用楷体。') + '\n\n见@lst-demo-python。';
-    const updated = save(p);
+        .replace('楷体示例。', '示例用楷体。') + '\n\n见 @lst-demo-python。';
+    const figure = targets(p).find((t) => t.key === 'fig-workflow')!;
+    const updated = save(setFigureCaption(p, figure, figure.title.replace('到 PDF 成品', '到 PDF 结果')));
     const reopened = readPaper(updated);
     assert.ok(get(reopened).text.includes('$Typst$ 与 $TeX$'));
     assert.ok(codeBlocks(get(reopened, 'appendix'))[0].text.includes('print(mean + 1)'));

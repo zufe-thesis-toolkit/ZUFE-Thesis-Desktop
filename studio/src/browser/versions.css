@@ -52,8 +52,21 @@
   padding: 12px;
   color: var(--zt-muted);
 }
+.zt-workspace .zt-versions .zt-change-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--zt-panel);
+  display: flex;
+  align-items: center;
+}
+.zt-change-header > span {
+  padding-inline: 7px;
+  color: var(--zt-muted);
+}
 .zt-workspace .zt-versions button.zt-file-summary {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -61,9 +74,24 @@
   background: var(--zt-panel);
   text-align: left;
   border-radius: 0;
-  position: sticky;
-  top: 0;
-  z-index: 1;
+}
+.zt-workspace .zt-versions button.zt-undo {
+  display: inline-flex;
+  width: 26px;
+  min-height: 22px;
+  color: var(--zt-accent);
+  padding: 2px;
+  margin-left: 2px;
+}
+.zt-workspace .zt-versions button.zt-undo:hover:enabled {
+  background: var(--zt-selected);
+}
+.zt-enable-history {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 .zt-workspace .zt-versions button.zt-file-summary:hover {
   background: var(--zt-hover);
@@ -96,6 +124,16 @@
 .zt-diff-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.zt-file-diff[data-revertible='true'] .zt-diff-pair {
+  position: relative;
+  margin-left: 30px;
+  min-height: 24px;
+}
+.zt-diff-pair .zt-undo {
+  position: absolute;
+  left: -30px;
+  top: 1px;
 }
 .zt-diff-pair > :first-child {
   border-right: 1px solid var(--zt-input-border);

@@ -1,10 +1,5 @@
 import { ContainerModule, injectable } from '@theia/core/shared/inversify';
-import {
-  FilterContribution,
-  CommandRegistry,
-  type ContributionFilterRegistry,
-  Disposable,
-} from '@theia/core/lib/common';
+import { FilterContribution, type ContributionFilterRegistry, Disposable } from '@theia/core/lib/common';
 import {
   FrontendApplicationContribution,
   KeybindingContribution,
@@ -14,9 +9,6 @@ import {
 import { ElectronMenuContribution } from '@theia/core/lib/electron-browser/menu/electron-menu-contribution';
 import { ElectronMainMenuFactory } from '@theia/core/lib/electron-browser/menu/electron-main-menu-factory';
 import { PluginViewRegistry } from '@theia/plugin-ext/lib/main/browser/view/plugin-view-registry';
-import { HostedPluginSupport } from '@theia/plugin-ext/lib/hosted/browser/hosted-plugin';
-import { MonacoTextModelService } from '@theia/monaco/lib/browser/monaco-text-model-service';
-import { Uri } from '@theia/monaco-editor-core';
 import type {} from '@theia/filesystem/lib/electron-common/electron-api';
 import type {} from '@theia/core/lib/electron-common/electron-api';
 import { createRoot } from 'react-dom/client';
@@ -76,51 +68,10 @@ export default new ContainerModule((bind, _unbind, _isBound, rebind) => {
   });
   bind(FrontendApplicationContribution)
     .toDynamicValue(({ container }) => {
-      const rpc = WebSocketConnectionProvider.createProxy<ThesisService>(container, SERVICE_PATH);
+      const service = WebSocketConnectionProvider.createProxy<ThesisService>(container, SERVICE_PATH);
       let dirty = false,
         flush = async () => {};
-      let model: Disposable | undefined;
-      let generation = 0;
-      async function activate(root: string) {
-        const request = ++generation;
-        model?.dispose();
-        model = undefined;
-        const plugins = container.get(HostedPluginSupport);
-        await plugins.activateByLanguage('typst');
-        const ref = await container
-          .get(MonacoTextModelService)
-          .createModelReference(Uri.file(root + '/index.typ'));
-        if (generation !== request) return ref.dispose();
-        ref.object.setLanguageId('typst');
-        const commands = container.get(CommandRegistry);
-        // Language-client commands are registered after the extension host starts.
-        let pin: Disposable | undefined;
-        const attach = () => {
-          if (!commands.getCommand('tinymist.pinMain') || request !== generation) return;
-          pin?.dispose();
-          void commands
-            .executeCommand('tinymist.pinMain', Uri.file(root + '/index.typ').fsPath)
-            .catch((e) => console.warn('无法固定论文入口', e));
-        };
-        pin = commands.onCommandsChanged(attach);
-        attach();
-        model = Disposable.create(() => {
-          pin?.dispose();
-          ref.dispose();
-        });
-      }
-      // A read-only observer of the project entry gives Tinymist a real native Typst document.
-      // Uncommitted edits are compiled separately and never written by this model.
-      const service = new Proxy(rpc, {
-        get(target, key) {
-          if (key !== 'open' && key !== 'create') return Reflect.get(target, key);
-          return async (...args: Parameters<ThesisService['create']>) => {
-            const project = await (key === 'create' ? target.create(...args) : target.open(args[0]));
-            void activate(project.root).catch((e) => console.warn('Tinymist 暂不可用', e));
-            return project;
-          };
-        },
-      });
+      // The preview service owns the only live Tinymist document.
       return {
         onDidInitializeLayout(app) {
           window.addEventListener(
@@ -170,9 +121,6 @@ export default new ContainerModule((bind, _unbind, _isBound, rebind) => {
                 }
               },
             };
-        },
-        onStop() {
-          model?.dispose();
         },
       } satisfies FrontendApplicationContribution;
     })

@@ -19,9 +19,18 @@ import {
 import { Icon, TabBar, Breadcrumbs, JumpTo } from './Tabs';
 import { bibFile, single, openTab, closeTab, moveTab, split } from './groups';
 import '@vscode/codicons/dist/codicon.css';
-import { blank, readPaper, visibleChapters } from '../common/document';
-import type { Issue, Paper, Project } from '../common/protocol';
-import type { WorkspaceProps } from './props';
+import {
+  assignReferences,
+  blank,
+  readPaper,
+  visibleChapters,
+  withAssets,
+  renameImage,
+  setFigureCaption,
+  unusedBibliography,
+} from '../common/document';
+import type { Asset, Info, Issue, Paper, Project, Chapter } from '../common/protocol';
+import type { PreviewProps, WorkspaceProps } from './props';
 import { Editor, closeBuffers } from './editor';
 import { Preview } from './Preview';
 import { Outline, Properties } from './Structure';
@@ -46,7 +55,7 @@ import '../../src/browser/workspace.css';
 
 const views = [
   ['outline', '大纲', FileText, '查看和调整章节顺序'],
-  ['resources', '资源', ImageIcon, '插入图片、表格和公式'],
+  ['resources', '资源', ImageIcon, '管理图片、表格、公式和代码'],
   ['references', '文献', LibraryBig, '管理参考文献'],
   ['properties', '属性', SlidersHorizontal, '编辑论文题目、作者和排版选项'],
 ] as const;
@@ -254,11 +263,14 @@ export function Workspace(props: WorkspaceProps) {
   const [sidebar, setSidebar] = useStored('zufe.panel.width', 260);
   const [ratio, setRatio] = useStored('zufe.editor.width', 50);
   const dark = useDark(prefs.theme);
+  const [preview, setPreview] = React.useState(true);
   const [notice, notify] = React.useState<{ message: string; error: boolean }>();
   const report = React.useCallback((message: string, error = false) => notify({ message, error }), []);
   const {
     session,
     modify,
+    snapshot,
+    restore,
     load,
     save,
     discard,
@@ -271,8 +283,9 @@ export function Workspace(props: WorkspaceProps) {
     draftWarning,
     exportPdf,
     references,
-  } = useProject(props, report);
+  } = useProject(props, report, preview);
   const [overlay, show] = React.useState<Overlay>();
+  const [removed, undoDelete] = React.useState<{ chapter: Chapter; index: number }>();
   const [pending, ask] = React.useState<Start>();
   const [opening, setOpening] = React.useState(false);
   const [panel, select] = React.useState<View>('outline');
@@ -280,13 +293,12 @@ export function Workspace(props: WorkspaceProps) {
   const [editors, setEditors] = React.useState(() => single());
   const [columns, setColumns] = React.useState(50);
   const [splitWidth, setSplitWidth] = React.useState(65);
-  const [preview, setPreview] = React.useState(true);
   const [positions, setPositions] = React.useState([
     { line: 1, column: 1 },
     { line: 1, column: 1 },
   ]);
-  const [jump, setJump] = React.useState<{ line: number; index: number }>();
-  const [pdfJump, setPdfJump] = React.useState<{ title: string }>();
+  const [jump, setJump] = React.useState<{ line: number; column?: number; index: number }>();
+  const [pdfJump, setPdfJump] = React.useState<PreviewProps['jump']>();
   const [insertion, setInsertion] = React.useState<{ text: string; index: number }>();
   const paper = session?.draft.paper;
   const root = session?.project.root;
@@ -300,7 +312,15 @@ export function Workspace(props: WorkspaceProps) {
   const source = active === bibFile;
   const chapter = paper?.chapters.find((c) => c.id === active);
   const cursor = positions[editors.focus];
-  const original = React.useMemo(() => session && readPaper(session.project.files), [session?.project]);
+  const original = React.useMemo(
+    () => session && readPaper(session.project.files, session.project.assets),
+    [session?.project],
+  );
+  const usedKeys = React.useMemo(() => {
+    if (panel !== 'references' || !paper) return new Set<string>();
+    const unused = new Set(unusedBibliography(paper).map((t) => t.key));
+    return new Set(references.filter((t) => t.kind === 'bib' && !unused.has(t.key)).map((t) => t.key));
+  }, [paper, panel, references]);
   const versions = useVersions(service, session?.project, overlay === 'versions');
   const changes = React.useMemo(() => {
     const set = new Map<string, 'added' | 'dirty'>();
@@ -309,7 +329,13 @@ export function Workspace(props: WorkspaceProps) {
     if (session?.dirty && paper && original) {
       for (const c of paper.chapters) {
         const saved = original.chapters.find((x) => x.id === c.id);
-        if (!saved || saved.text !== c.text || saved.title !== c.title || !!saved.detached !== !!c.detached)
+        if (
+          !saved ||
+          saved.text !== c.text ||
+          JSON.stringify(saved.figures) !== JSON.stringify(c.figures) ||
+          saved.title !== c.title ||
+          !!saved.detached !== !!c.detached
+        )
           set.set(c.id, !saved ? 'added' : 'dirty');
       }
       if (paper.bib !== original.bib) set.set(bibFile, 'dirty');
@@ -352,15 +378,16 @@ export function Workspace(props: WorkspaceProps) {
     toggle(true);
     setInsertion(undefined);
   };
-  const selectTab = (index: number, id: string, line?: number, titleHint?: string) => {
+  const selectTab = (index: number, id: string, line?: number, titleHint?: string, column?: number) => {
     setEditors((old) => openTab(old, id, Math.min(index, old.groups.length - 1)));
     setInsertion(undefined);
-    setJump(line ? { index, line } : undefined);
+    setJump(line ? { index, line, column } : undefined);
     const selected = paper?.chapters.find((c) => c.id === id);
     const target = selected?.detached ? undefined : (titleHint ?? selected?.title);
     if (target) setPdfJump({ title: target });
   };
-  const go = (id: string, line?: number, title?: string) => selectTab(editors.focus, id, line, title);
+  const go = (id: string, line?: number, title?: string, column?: number) =>
+    selectTab(editors.focus, id, line, title, column);
   const hideTab = (index: number, id: string) => {
     setInsertion(undefined);
     setJump(undefined);
@@ -386,6 +413,7 @@ export function Workspace(props: WorkspaceProps) {
     setInsertion(undefined);
   };
   const loaded = (project: Project) => {
+    undoDelete(undefined);
     const next = load(project);
     activate('outline');
     const initial = visibleChapters(next).find((c) => c.kind === 'body') ?? next.chapters[0];
@@ -424,7 +452,18 @@ export function Workspace(props: WorkspaceProps) {
     } else if (issue.path === 'references.bib') {
       activate('references');
       editBib(true, issue.line);
-    } else if (issue.path === 'index.typ') activate('properties');
+    } else if (issue.path === 'index.typ') {
+      activate('properties');
+      if (issue.message.includes('关键词')) {
+        const lang = issue.message.includes('中文关键词') ? '中文' : '英文';
+        propertyJump(lang === '中文' ? 'keywords-cn' : 'keywords-en');
+        requestAnimationFrame(() =>
+          document
+            .querySelector<HTMLInputElement>('.zt-properties input[aria-label="' + lang + '关键词"]')
+            ?.focus(),
+        );
+      }
+    }
   };
   const submit = () => {
     if (!blocked) void save();
@@ -449,8 +488,7 @@ export function Workspace(props: WorkspaceProps) {
     return () => window.removeEventListener('keydown', shortcuts, true);
   });
 
-  const change = (next: Paper) => {
-    modify({ paper: next });
+  const reconcile = (next: Paper) => {
     const visible = new Set(
       [...visibleChapters(next), ...next.chapters.filter((c) => c.detached)].map((c) => c.id),
     );
@@ -466,6 +504,46 @@ export function Workspace(props: WorkspaceProps) {
         return nextState;
       });
     }
+  };
+  const change = (next: Paper, metadata = false) => {
+    const deleted = paper?.chapters.find((c) => !next.chapters.some((item) => item.id === c.id));
+    if (paper && deleted) undoDelete({ chapter: deleted, index: paper.chapters.indexOf(deleted) });
+    modify({ paper: next }, metadata);
+    reconcile(next);
+  };
+  const updateImages = (assets: Asset[], next: Paper) => {
+    const resolved = assignReferences(assets, next.imageReferences);
+    modify({ paper: withAssets(next, resolved), assets: resolved });
+  };
+  const rename = (asset: Asset, name: string, reference: string) => {
+    if (!paper || !session || (name === asset.name && reference === asset.reference)) return;
+    const path =
+      asset.path.slice(0, asset.path.lastIndexOf('/') + 1) + name + asset.path.slice(asset.path.lastIndexOf('.'));
+    const next = renameImage(paper, asset.path, path, reference);
+    const old = asset.originalPath ?? asset.path;
+    const assets = session.draft.assets.map((a) =>
+      a.path === asset.path
+        ? {
+            ...a,
+            name,
+            path,
+            reference,
+            referenceEdited: true,
+            originalPath: a.data || old === path ? undefined : old,
+          }
+        : a,
+    );
+    updateImages(assets, next);
+  };
+  const propertyJump = (field: string, value?: Info[string]) => {
+    let title = '__cover__';
+    if (field === 'keywords-cn' || field === 'keywords-en') title = '__' + field;
+    else if (field === 'abstract-title') title = '摘要';
+    else if (['title-en', 'subtitle-en', 'date-en'].includes(field))
+      title = paper?.info.degree === 'bachelor' ? 'Abstract' : '__english__';
+    else if (field === 'nocite') title = '参考文献';
+    else if (field === 'toc-depth' || (field === 'toc' && value)) title = '目录';
+    setPdfJump({ title, field, value: typeof value === 'string' ? value : undefined });
   };
   const insert = (text: string) => {
     setJump(undefined);
@@ -539,9 +617,9 @@ export function Workspace(props: WorkspaceProps) {
                 className="zt-file-action"
                 disabled={blocked}
                 onClick={() => show('versions')}
-                title={versions.pending ? '当前改动未被版本化管理' : '查看和保存历史版本'}
+                title={versions.pending || dirty ? '当前改动未被版本化管理' : '查看和保存历史版本'}
               >
-                <span className="zt-history-icon" data-pending={versions.pending}>
+                <span className="zt-history-icon" data-pending={versions.pending || dirty}>
                   <History size={16} />
                 </span>
                 历史版本
@@ -597,7 +675,12 @@ export function Workspace(props: WorkspaceProps) {
                   {panel === 'properties' && (
                     <Properties
                       info={paper.info}
-                      update={(patch) => change({ ...paper, info: { ...paper.info, ...patch } })}
+                      key={root}
+                      update={(patch) => {
+                        change({ ...paper, info: { ...paper.info, ...patch } }, true);
+                        const field = Object.keys(patch)[0];
+                        propertyJump(field, patch[field]);
+                      }}
                     />
                   )}
                   {panel === 'resources' && (
@@ -608,13 +691,16 @@ export function Workspace(props: WorkspaceProps) {
                       assets={session.draft.assets}
                       root={session.project.root}
                       service={service}
-                      add={(items) => modify({ assets: [...session.draft.assets, ...items] })}
+                      add={(items) => updateImages([...session.draft.assets, ...items], paper)}
+                      renameImage={rename}
+                      setFigureCaption={(target, caption) => change(setFigureCaption(paper, target, caption))}
                     />
                   )}
                   {panel === 'references' && (
                     <References
                       {...shared}
                       paper={paper}
+                      usedKeys={usedKeys}
                       source={source}
                       setSource={editBib}
                       update={(bib) => change({ ...paper, bib })}
@@ -682,7 +768,9 @@ export function Workspace(props: WorkspaceProps) {
                                     : old.map((p, i) => (i === index ? { line, column } : p)),
                                 )
                               }
-                              onChange={(value) =>
+                              onChange={(value) => {
+                                if (current && !current.detached)
+                                  setPdfJump((j) => (j?.title === current.title ? j : { title: current.title }));
                                 change(
                                   bib
                                     ? { ...paper, bib: value }
@@ -692,8 +780,8 @@ export function Workspace(props: WorkspaceProps) {
                                           c.id === current!.id ? { ...c, text: value } : c,
                                         ),
                                       },
-                                )
-                              }
+                                );
+                              }}
                               dark={dark}
                               fontSize={prefs.fontSize}
                               wrap={prefs.wrap}
@@ -830,10 +918,18 @@ export function Workspace(props: WorkspaceProps) {
           service={service}
           dialogs={dialogs}
           project={session.project}
+          snapshot={snapshot}
+          deleted={removed}
+          onRestore={async (next, base) => {
+            const restored = await restore(next, base);
+            if (restored.chapters.some((c) => c.id === removed?.chapter.id)) undoDelete(undefined);
+            reconcile(restored);
+            setInsertion(undefined);
+          }}
           chapters={session.draft.paper.chapters}
           dirty={dirty}
           enabled={enableGit}
-          pending={versions.pending}
+          pending={versions.pending || dirty}
           status={versions.status}
           refresh={versions.reload}
           close={close}
@@ -851,6 +947,26 @@ export function Workspace(props: WorkspaceProps) {
         />
       )}
       {overlay === 'issues' && <Problems issues={issues} close={close} visit={visit} />}
+      {paper && removed && !notice && !overlay && !paper.chapters.some((c) => c.id === removed.chapter.id) && (
+        <div className="zt-toast" role="status">
+          已删除「{removed.chapter.title}」
+          <button
+            type="button"
+            onClick={() => {
+              const chapters = [...paper.chapters];
+              chapters.splice(removed.index, 0, removed.chapter);
+              change({ ...paper, chapters });
+              go(removed.chapter.id);
+              undoDelete(undefined);
+            }}
+          >
+            撤销删除
+          </button>
+          <IconButton label="关闭通知" onClick={() => undoDelete(undefined)}>
+            <X size={14} />
+          </IconButton>
+        </div>
+      )}
       {notice && (
         <div className="zt-toast" role={notice.error ? 'alert' : 'status'}>
           {notice.error ? (
