@@ -717,6 +717,8 @@ export function Workspace(props: WorkspaceProps) {
     else if (!blocked) void save();
   };
   React.useEffect(() => {
+    // Keep one save shortcut for the active workspace. Registering dynamic
+    // commands on every Monaco mount retains closed editor callbacks.
     const shortcuts = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || event.isComposing) return;
       if (document.querySelector('dialog[open], .zt-guide')) return;
@@ -1070,7 +1072,6 @@ export function Workspace(props: WorkspaceProps) {
                               onSettings={editResource}
                               onQuery={setQuery}
                               value={bib ? paper.bib : editorText(current!, names)}
-                              onSave={submit}
                               onFocus={() => {
                                 if (!focused) selectTab(index, group.active);
                               }}

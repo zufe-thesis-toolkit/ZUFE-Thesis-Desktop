@@ -71,3 +71,13 @@ test('moving a tab across groups deduplicates, focuses the destination and remov
   assert.deepEqual(moveTab(split(single(intro)), intro, 0, 1), single(intro));
   assert.deepEqual(pair.groups[1].tabs, [bibFile]);
 });
+
+test('late editor commands cannot close or split an already removed column', () => {
+  const left = closeTab(split(single(intro)), intro, 1);
+  for (const index of [1, -1, 2]) {
+    assert.equal(closeTab(left, intro, index), left);
+    assert.equal(split(left, index), left);
+    assert.equal(moveTab(left, intro, 0, index), left);
+    assert.equal(openTab(left, summary, index), left);
+  }
+});

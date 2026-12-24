@@ -23,7 +23,6 @@ export interface EditorProps {
   names: ManuscriptNames;
   onSettings: (target: Target) => void;
   onQuery: (query?: { chapterId: string; line: number; text: string }) => void;
-  onSave: () => void;
   dark: boolean;
   fontSize: number;
   wrap: boolean;

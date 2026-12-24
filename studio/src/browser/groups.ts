@@ -12,6 +12,7 @@ export function openTab(state: Editors, id: string, index = state.focus): Editor
 export function closeTab(state: Editors, id: string, index = state.focus): Editors {
   const groups = state.groups.slice();
   const current = groups[index];
+  if (!current) return state;
   const offset = current.tabs.indexOf(id);
   if (offset < 0) return state;
   const tabs = current.tabs.filter((item) => item !== id);
@@ -26,7 +27,7 @@ export function closeTab(state: Editors, id: string, index = state.focus): Edito
   return { groups, focus: state.focus };
 }
 export function split(state: Editors, index = state.focus): Editors {
-  const id = state.groups[index].active;
+  const id = state.groups[index]?.active;
   if (!id || state.groups.length > 1) return state;
   return { groups: [...state.groups, ...single(id).groups], focus: 1 };
 }

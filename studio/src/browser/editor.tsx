@@ -262,7 +262,6 @@ export function Editor(props: EditorProps) {
     });
     editor.onDidFocusEditorText(() => last.current.onFocus());
     cursor();
-    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => last.current.onSave());
     const sub = editor.onDidChangeModelContent((event) => {
       if (syncing || !editor.hasTextFocus()) return;
       const value = editor.getValue();
