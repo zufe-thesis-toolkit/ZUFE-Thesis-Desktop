@@ -1,4 +1,4 @@
-import { mkdir, realpath, rm } from 'node:fs/promises';
+import { mkdir, realpath } from 'node:fs/promises';
 import { basename, dirname, extname, join, relative, sep } from 'node:path';
 import type { Draft, Info, Font, FontSource, Project, Render, Snapshot, ThesisService } from '../common/protocol';
 import { isSandbox, PROJECT_NOT_OPEN } from '../common/protocol';
@@ -20,7 +20,7 @@ import {
   scan,
 } from './files';
 import { downloadFont, supportsDownload } from './font-download';
-import { recover } from './recovery';
+import { recover, removeDraft } from './recovery';
 
 export interface ServiceOptions {
   template: string;
@@ -151,7 +151,7 @@ export class Service implements ThesisService {
       const result = await this.project(root, after, keepDraft ? 'open' : { savedFrom: rev });
       if (rev !== result.revision || !keepDraft) {
         try {
-          await rm(this.archive(root, rev), { force: true });
+          await removeDraft(this.archive(root, rev));
         } catch {
           result.recoveryWarning = '论文已保存，但未能清理旧草稿。请检查本机存储空间和文件夹权限。';
         }
@@ -195,7 +195,7 @@ export class Service implements ThesisService {
     return this.serial(root, async () => {
       if (this.session(root) !== revision) throw conflict();
       const path = this.archive(root, revision);
-      if (!data) return rm(path, { force: true });
+      if (!data) return removeDraft(path);
       await mkdir(dirname(path), { recursive: true, mode: 0o700 });
       await atomicWrite(path, JSON.stringify(data));
     });

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { readFile, rename } from 'node:fs/promises';
+import { readFile, rename, rm, stat } from 'node:fs/promises';
+import { dirname } from 'node:path';
 import type { Draft, Project } from '../common/protocol';
 import { imageWidth } from '../common/images';
 import { checkedTable } from '../common/tables';
@@ -98,9 +99,26 @@ function parse(text: string): Draft | undefined {
   return draft;
 }
 
+// Windows can report ENOENT for a child of a regular file. Check the folder
+// itself before treating a missing draft or a forced removal as a success.
+async function hasDraftDirectory(path: string): Promise<boolean> {
+  try {
+    if ((await stat(dirname(path))).isDirectory()) return true;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false;
+    throw error;
+  }
+  throw Object.assign(new Error('草稿文件夹被同名文件占用。'), { code: 'ENOTDIR' });
+}
+
+export async function removeDraft(path: string) {
+  if (await hasDraftDirectory(path)) await rm(path, { force: true });
+}
+
 // A truncated backup must neither prevent opening the saved project nor
 // be overwritten on the next keystroke. Keep suspect bytes privately.
 export async function recover(project: Project, path: string, fresh: boolean) {
+  if (!(await hasDraftDirectory(path))) return;
   const file = await inspect(path);
   if (!file) return;
   if (!file.isFile()) {

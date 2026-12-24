@@ -109,6 +109,25 @@ test('interrupted recovery data is isolated byte for byte; the saved paper can s
   for (const [file, bytes] of preserved) assert.deepEqual(await readFile(join(dir, file)), bytes);
 });
 
+test('a missing draft folder is normal but a file in its place must not silently disable recovery', async (t) => {
+  const { root, options, initial, service, dir } = await fixture(t);
+  assert.equal(initial.recoveryWarning, undefined);
+  await mkdir(options.dataDir, { recursive: true });
+  await service.draft(root, initial.revision, null);
+  assert.equal((await service.save(initial)).recoveryWarning, undefined);
+  await assert.rejects(readdir(dir), { code: 'ENOENT' });
+
+  await writeFile(dir, '请勿覆盖');
+  await assert.rejects(service.draft(root, initial.revision, null), { code: 'ENOTDIR' });
+  const saved = await service.save(initial);
+  assert.equal(saved.revision, initial.revision);
+  assert.match(saved.recoveryWarning!, /草稿/);
+  assert.match((await service.open(root)).recoveryWarning!, /草稿/);
+  assert.equal(await readFile(dir, 'utf8'), '请勿覆盖');
+  await rm(dir);
+  assert.equal((await service.open(root)).recoveryWarning, undefined);
+});
+
 test('a broken private draft directory cannot turn a completed save into a stale-session failure', async (t) => {
   const { root, options, initial, service, dir, draft } = await fixture(t);
   await service.draft(root, initial.revision, draft);
