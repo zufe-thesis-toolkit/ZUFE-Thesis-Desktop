@@ -269,7 +269,11 @@ export function useProject(
       }
       return;
     }
+    // An explicit flush or discard takes precedence as soon as it is queued.
+    // The reply can arrive after this timer and leave the old session mounted.
+    const queued = protection.current;
     const timer = setTimeout(() => {
+      if (current.current !== session || protection.current !== queued) return;
       void persist(session, session.draft)
         .then(() => {
           if (session === current.current && !session.infoDirty) warn('');

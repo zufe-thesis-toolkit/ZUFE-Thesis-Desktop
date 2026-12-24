@@ -421,6 +421,8 @@ export async function checkSandboxReturn(page, { profile, project, intro }) {
   await button(page, '打开论文').first().click();
   await button(page.getByRole('dialog', { name: '保存当前论文？' }), '放弃修改').click();
   await page.locator('.zt-status').getByText('已保存', { exact: true }).waitFor();
+  assert.deepEqual(await drafts(profile), [], '放弃修改后，延迟备份不应重新写入旧草稿');
+  assert.equal(await readFile(intro, 'utf8'), body);
   await launch(page);
   await button(page, '属性').click();
   await page.getByLabel('中文题目', { exact: true }).fill('打开其他论文后自动清除');
