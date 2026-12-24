@@ -49,7 +49,8 @@ async function fixture(t: TestContext) {
   const root = join(work, '论文 ①');
   const options = { template, typst, dataDir: join(work, 'private'), fonts };
   const service = new Service(options);
-  const project = await service.create(root, source());
+  const empty = await service.create(root, { title: '我的测试' });
+  const project = await service.save({ ...empty, files: source() });
   return { work, root, options, service, project };
 }
 
@@ -78,7 +79,7 @@ test('manual saves preserve unsaved drafts privately, persist images, and reject
 
 test('invalid or conflicting project paths are never written', async (t) => {
   const { root, service, project, work } = await fixture(t);
-  await assert.rejects(service.create(root, source()), /空文件夹/);
+  await assert.rejects(service.create(root, { title: '已有内容' }), /空文件夹/);
   await assert.rejects(service.asset(root, 'assets/../../other.png'), /路径/);
   await assert.rejects(
     service.save({ ...project, files: { ...source(), 'article/../../escape.typ': '#' } }),
@@ -284,7 +285,8 @@ test(
     });
     const original = await service.open(upstream);
     const root = join(work, '副本');
-    await service.create(root, original.files);
+    const empty = await service.create(root, { title: '副本' });
+    await service.save({ ...empty, files: original.files });
     await cp(join(upstream, 'assets'), join(root, 'assets'), { recursive: true });
     const project = await service.open(root);
     const status = await service.fonts();
@@ -493,4 +495,66 @@ test('an older draft cannot replace or remove an unrelated file at the table cat
   await assert.rejects(service.save({ ...project, files: source() }), /同名文件/);
   await assert.rejects(service.save({ ...project, files: { ...source(), [path]: '{}' } }), /同名文件/);
   assert.equal(await readFile(join(root, path), 'utf8'), '{"keep":true}');
+});
+
+test('broken recovery JSON and malformed drafts are preserved without blocking an existing thesis', async (t) => {
+  const { root, service, project, options } = await fixture(t);
+  const directory = join(options.dataDir, 'drafts');
+  const { readPaper } = await import('../studio/src/common/document');
+  const draft = { paper: readPaper(project.files), assets: [] };
+  draft.paper.chapters[0].text = '本机草稿';
+  for (const damaged of [
+    '{"paper":',
+    'null',
+    '{"paper":{"chapters":null},"assets":[]}',
+    JSON.stringify({ ...draft, paper: { ...draft.paper, chapters: [{ text: null }] } }),
+    JSON.stringify({ ...draft, paper: { ...draft.paper, imageReferences: null } }),
+    JSON.stringify({
+      ...draft,
+      paper: { ...draft.paper, chapters: [{ ...draft.paper.chapters[0], figures: [{ line: 1, title: null }] }] },
+    }),
+    JSON.stringify({
+      ...draft,
+      paper: { ...draft.paper, tables: [{ key: 'tbl-t', name: '表', rows: [['标题'], ['正文']], cells: [null] }] },
+    }),
+  ]) {
+    await service.draft(root, project.revision, draft);
+    const current = (await readdir(directory)).find((name) => name.endsWith('.json'))!;
+    await writeFile(join(directory, current), damaged);
+    const next = await new Service(options).open(root);
+    assert.equal(next.draft, undefined);
+    assert.match(next.recoveryWarning!, /已保留副本/);
+    assert.deepEqual(next.files, project.files);
+    const backups = await Promise.all(
+      (await readdir(directory))
+        .filter((name) => name.endsWith('.bak'))
+        .map((name) => readFile(join(directory, name), 'utf8')),
+    );
+    assert.ok(backups.includes(damaged));
+    assert.equal((await service.open(root)).recoveryWarning, undefined);
+  }
+  await service.draft(root, project.revision, draft);
+  assert.equal((await new Service(options).open(root)).draft?.paper.chapters[0].text, '本机草稿');
+});
+
+test('creating a new paper with a reused path and identical revision does not adopt an old recovery copy', async (t) => {
+  const { work, service, options } = await fixture(t);
+  const second = join(work, '同名');
+  const info = { title: '同名论文', date: '2026-01-01' };
+  const prior = await service.create(second, info);
+  const { readPaper } = await import('../studio/src/common/document');
+  const draft = { paper: readPaper(prior.files), assets: [] };
+  draft.paper.chapters[0].text = '先前项目的未保存内容';
+  await service.draft(second, prior.revision, draft);
+  await rm(second, { recursive: true });
+  const fresh = await service.create(second, info);
+  assert.equal(fresh.revision, prior.revision);
+  assert.equal(fresh.draft, undefined);
+  assert.equal((await new Service(options).open(second)).draft, undefined);
+  const dir = join(options.dataDir, 'drafts');
+  const backup = (await readdir(dir)).find((name) => name.endsWith('.bak'))!;
+  assert.equal(
+    JSON.parse(await readFile(join(dir, backup), 'utf8')).paper.chapters[0].text,
+    draft.paper.chapters[0].text,
+  );
 });

@@ -102,6 +102,7 @@ export interface Project {
   assets: Asset[];
   revision: string;
   draft?: Draft;
+  recoveryWarning?: string;
 }
 export interface Snapshot {
   root: string;
@@ -132,7 +133,7 @@ export interface Font {
 }
 export interface ThesisService {
   open(root: string): Promise<Project>;
-  create(root: string, files: Files): Promise<Project>; // root is new or empty
+  create(root: string, info: Info, templateVersion?: string): Promise<Project>; // root is new or empty
   /** A retry after transport loss reuses the same request id. Never persisted to the thesis. */
   save(s: Snapshot, requestId?: string): Promise<Project>;
   saveInfo(root: string, revision: string, info: Info, draft: Draft | null, requestId?: string): Promise<Project>;

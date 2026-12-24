@@ -197,7 +197,9 @@ export function blank(info: Info): Files {
   }
   return {
     'index.typ':
-      '#import ".zufe/lib.typ": thesis\n\n#show: thesis.with(\n  info: (\n' +
+      '#import ".zufe/lib.typ": thesis\n\n#show: thesis.with(' +
+      keywordSlots(data, () => true) +
+      '\n  info: (\n' +
       fields +
       '\n  ),\n  bibliography: read("references.bib", encoding: none),\n)\n\n' +
       Object.keys(files).map(include).join('\n') +
@@ -205,6 +207,21 @@ export function blank(info: Info): Files {
     ...files,
     'references.bib': '',
   };
+}
+
+// An empty #abstract-cn[] or #abstract-en[] is omitted by the native
+// template. Supply a zero-width body through its public argument only while
+// the corresponding abstract has keywords but no prose. No placeholder is
+// written to a manuscript file or exposed to the text editor.
+type Language = 'cn' | 'en';
+function keywordSlots(info: Info, empty: (lang: Language) => boolean) {
+  let result = '';
+  for (const lang of ['cn', 'en'] as const) {
+    const words = info['keywords-' + lang];
+    if (Array.isArray(words) && words.some((w) => w.trim()) && empty(lang))
+      result += '\n  abstract-' + lang + ': [#h(0pt)], /* zufe:keywords */';
+  }
+  return result;
 }
 
 interface Section {
@@ -219,6 +236,7 @@ interface Source {
   info: Info;
   fields: Record<string, Span>;
   insertAt?: number;
+  keywordArgs?: Span & { custom: string[] };
   customFields: string[];
   includes: (Span & { path: string })[];
   sections: Section[];
@@ -260,7 +278,8 @@ function readIndex(files: Files, checkIncludes = true): Source {
     .getChildren('ShowRule')
     .map((n) => n.getChild('FuncCall'))
     .find((n) => part(raw, n?.firstChild) === 'thesis.with');
-  const dict = named(raw, rule?.getChild('Args') ?? null, 'info');
+  const args = rule?.getChild('Args');
+  const dict = named(raw, args ?? null, 'info');
   if (dict?.name === 'Dict' && !dict.getChild('Spread')) {
     for (const entry of dict.getChildren('Named')) {
       const name = part(raw, entry.firstChild);
@@ -285,7 +304,22 @@ function readIndex(files: Files, checkIncludes = true): Source {
     includes.push({ path, from: node.from - 1, to: node.to });
   }
   const insertAt = dict?.name === 'Dict' && !dict.getChild('Spread') ? dict.getChild('Named')?.from : undefined;
-  return { files: { ...files }, info, fields, insertAt, customFields, includes, sections: [] };
+  let keywordArgs: Source['keywordArgs'];
+  if (args && !args.getChild('Spread')) {
+    const from = args.from + 1;
+    // Only replace the exact prefix we own. Keep hand-written arguments,
+    // comments and custom abstract content untouched.
+    const generated = /^(?:\r?\n  abstract-(?:cn|en): \[#h\(0pt\)\], \/\* zufe:keywords \*\/)*/.exec(
+      raw.slice(from),
+    )![0];
+    const to = from + generated.length;
+    const custom = args
+      .getChildren('Named')
+      .filter((n) => n.from >= to)
+      .map((n) => part(raw, n.firstChild));
+    keywordArgs = { from, to, custom };
+  }
+  return { files: { ...files }, info, fields, insertAt, keywordArgs, customFields, includes, sections: [] };
 }
 
 function stripEdges(raw: string, range: Span, header: boolean): Span {
@@ -543,6 +577,24 @@ function editIndex(
     const separator = indent === undefined ? ', ' : ',\n' + indent;
     edits.push({ from: position, to: position, text: additions.join(separator) + separator });
   }
+  const slot = source.keywordArgs;
+  if (slot) {
+    let chapters = paper.chapters;
+    const prefix = keywordSlots({ ...source.info, ...paper.info }, (lang) => {
+      const kind = 'abstract-' + lang;
+      if (slot.custom.includes(kind)) return false;
+      // Metadata autosave knows only what is on disk. Never include a
+      // half-written or unsaved chapter in that decision.
+      chapters ??= source.includes.flatMap(({ path }) => {
+        const text = source.files[path];
+        if (!text || !/#abstract-(cn|en)\b/.test(text)) return [];
+        return readSections(path, text).map((s) => s.original);
+      });
+      const chapter = chapters.find((c) => c.kind === kind);
+      return !!chapter && !chapter.readonly && !chapter.text.trim();
+    });
+    if (prefix || slot.to !== slot.from) edits.push({ from: slot.from, to: slot.to, text: prefix });
+  }
   if (!paper.chapters) return applyEdits(raw, edits);
   // All fixed parts remain included. The template itself hides acknowledgements
   // for anonymous manuscripts and undergraduate professional practice reports.
@@ -595,6 +647,19 @@ function expandedChapters(paper: NativePaper, bib: Target[]) {
     ...paper.chapters.flatMap((c) => [...explicitKeys(c.text), ...(c.figures ?? []).map((f) => f.key ?? '')]),
   ]);
   return paper.chapters.map((c) => expandImages(c, refs, occupied, !paper.imageReferences));
+}
+
+// Only user edits belong in a recovery copy. Rebuild parse offsets and
+// original blocks from the exact disk revision protected by the service.
+export function draftPaper(paper: Paper): Paper {
+  const { source, ...editable } = paper as NativePaper;
+  return editable;
+}
+
+export function restorePaper(paper: Paper, baseline: Paper): Paper {
+  const { source } = baseline as NativePaper;
+  const restored: NativePaper = { ...paper, source };
+  return migrateDraft(restored, source?.files);
 }
 
 /** Convert only pre-library recovery data, never bare references in new drafts. */

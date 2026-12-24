@@ -1,12 +1,12 @@
 import { strict as assert } from 'node:assert';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, open, readFile, readdir, rm, writeFile, type FileHandle } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { crc32 } from 'node:zlib';
-import { blank } from '../studio/src/common/document';
-import { digest, scan, type Entries } from '../studio/src/node/files';
+import { readPaper } from '../studio/src/common/document';
+import { digest, newFolder, scan, type Entries } from '../studio/src/node/files';
 import { Service } from '../studio/src/node/service';
 import { latestRelease, newer, releaseArchive } from '../studio/src/node/template-release';
 import { templateEntries, TemplateStore } from '../studio/src/node/template-store';
@@ -175,7 +175,7 @@ test(
       templateRequest: remote.request,
     };
     const service = new Service(config);
-    const manuscript = blank({ title: '示例' });
+    const manuscript = { title: '示例' };
     const old = await service.create(join(dataDir, 'old'), manuscript);
     assert.equal(remote.calls.length, 0);
     assert.equal((await service.checkTemplate()).latest, '2.0.8');
@@ -186,7 +186,12 @@ test(
         throw new Error('offline');
       },
     });
-    const fresh = await offline.create(join(dataDir, 'new'), manuscript);
+    const stale = join(dataDir, 'changed');
+    await assert.rejects(offline.create(stale, manuscript, '2.0.7'), /模板已更改/);
+    assert.equal(existsSync(stale), false);
+    const fresh = await offline.create(join(dataDir, 'new'), manuscript, '2.0.8');
+    assert.equal(readPaper(fresh.files).info.title, manuscript.title);
+    assert.ok(readPaper(fresh.files).chapters.every((chapter) => !chapter.text));
     assert.ok(!existsSync(join(fresh.root, 'article/sample.typ')));
     assert.ok(!existsSync(join(fresh.root, '.docker/run.sh')));
     assert.match(await readFile(join(fresh.root, '.zufe/lib.typ'), 'utf8'), /published update/);
@@ -198,3 +203,66 @@ test(
     assert.equal((await offline.open(fresh.root)).revision, fresh.revision);
   },
 );
+
+test('the active template cannot inject example assets, a missing core file fails before creation', async (t) => {
+  const dataDir = await temporary(t);
+  const bundled = join(dataDir, 'bundled');
+  await cp(template, bundled, { recursive: true });
+  await mkdir(join(bundled, 'assets'));
+  await writeFile(join(bundled, 'assets/sample.svg'), '<svg/>');
+  const app = new Service({ template: bundled, typst, dataDir });
+  const project = await app.create(join(dataDir, 'fresh'), { title: '  新建工作区  ' }, '2.0.7');
+  assert.equal(readPaper(project.files).info.title, '新建工作区');
+  assert.deepEqual(project.assets, []);
+  assert.equal(existsSync(join(project.root, 'assets/sample.svg')), false);
+  await rm(join(bundled, '.zufe/src/structure.typ'));
+  const root = join(dataDir, 'broken');
+  await assert.rejects(app.create(root, { title: '测试' }), /模板不完整/);
+  assert.equal(existsSync(root), false);
+  assert.equal((await app.open(project.root)).revision, project.revision);
+});
+
+test('failed creation leaves an existing empty folder or new path reusable without deleting Finder metadata', async (t) => {
+  const dataDir = await temporary(t);
+  const selected = join(dataDir, 'selected');
+  await mkdir(selected);
+  await writeFile(join(selected, '.DS_Store'), 'keep');
+  const files: Entries = new Map([
+    ['index.typ', Buffer.from('content')],
+    ['.zufe/lib.typ', Buffer.from('template')],
+    ['.zufe/lib.typ/invalid', Buffer.from('file/folder collision')],
+  ]);
+  const fresh = join(dataDir, 'fresh');
+  for (const path of [selected, fresh]) await assert.rejects(newFolder(path, files));
+  assert.equal(existsSync(fresh), false);
+  assert.deepEqual(await readdir(selected), ['.DS_Store']);
+  assert.equal(await readFile(join(selected, '.DS_Store'), 'utf8'), 'keep');
+  const app = new Service({ template, typst, dataDir });
+  for (const path of [selected, fresh]) await app.create(path, { title: '重试' });
+});
+
+test('a short template write rolls back its prefix but keeps concurrent changes', async (t) => {
+  const root = await temporary(t);
+  const file = await open(join(root, 'probe'), 'wx');
+  const prototype = Object.getPrototypeOf(file);
+  await file.close();
+  const bytes = Buffer.from('full template file');
+  const entries: Entries = new Map([
+    ['.zufe/lib.typ', bytes],
+    ['index.typ', Buffer.from('index')],
+  ]);
+  const write = prototype.writeFile;
+  let concurrent = false;
+  t.mock.method(prototype, 'writeFile', async function (this: FileHandle, data: Buffer) {
+    if (data !== bytes) return write.call(this, data);
+    await write.call(this, concurrent ? Buffer.from('user') : bytes.subarray(0, 4));
+    throw Object.assign(new Error('out of space'), { code: 'ENOSPC' });
+  });
+  const path = join(root, 'paper');
+  await assert.rejects(newFolder(path, entries), { code: 'ENOSPC' });
+  assert.equal(existsSync(path), false);
+  concurrent = true;
+  await assert.rejects(newFolder(path, entries), { code: 'ENOSPC' });
+  assert.equal(await readFile(join(path, '.zufe/lib.typ'), 'utf8'), 'user');
+  assert.equal(existsSync(join(path, 'index.typ')), false);
+});

@@ -1,33 +1,16 @@
 import * as React from 'react';
-import {
-  assignReferences,
-  foldBlocks,
-  mapNativeIssue,
-  migrateDraft,
-  readPaper,
-  withAssets,
-  visibleChapters,
-  writePaper,
-} from '../common/document';
+import { draftPaper, foldBlocks, mapNativeIssue, visibleChapters, writePaper } from '../common/document';
 import { manuscriptNames } from '../common/names';
 import { keywordProblem } from '../common/keywords';
 import type { Draft, Issue, Project, Render, Snapshot, ThesisService } from '../common/protocol';
 import type { WorkspaceProps } from './props';
 import { errorText } from './ui';
+import { opened, reconcile, type Session } from './project-session';
 
-type Session = { project: Project; draft: Draft; dirty: boolean; bodyDirty?: boolean; infoDirty?: boolean };
 type Notify = (message: string, error?: boolean) => void;
 
-function opened(project: Project): Session {
-  const { draft, ...saved } = project;
-  const paper = draft ? migrateDraft(draft.paper, saved.files) : readPaper(saved.files, saved.assets);
-  const assets = assignReferences(draft?.assets ?? saved.assets, paper.imageReferences);
-  return {
-    project: saved,
-    draft: { paper: draft ? withAssets(paper, assets) : paper, assets },
-    bodyDirty: !!draft,
-    dirty: !!draft,
-  };
+function backup(draft: Draft): Draft {
+  return { paper: draftPaper(draft.paper), assets: draft.assets };
 }
 
 function prepare({ project, draft, bodyDirty }: Session) {
@@ -165,16 +148,9 @@ export function useProject(
   }, []);
 
   const modify = React.useCallback(
-    (patch: Partial<Draft>, metadata = false) => {
+    (patch: Partial<Draft>) => {
       const latest = current.current;
-      if (latest)
-        update({
-          ...latest,
-          infoDirty: metadata || latest.infoDirty,
-          bodyDirty: !metadata || latest.bodyDirty,
-          dirty: true,
-          draft: { ...latest.draft, ...patch },
-        });
+      if (latest) update(reconcile(latest, { ...latest.draft, ...patch }));
     },
     [update],
   );
@@ -183,7 +159,9 @@ export function useProject(
     (item: Session, data: Draft | null) => {
       const { root, revision } = item.project;
       // Serialize backup writes with each other, including the final close request.
-      const task = protection.current.catch(() => {}).then(() => service.draft(root, revision, data));
+      const task = protection.current
+        .catch(() => {})
+        .then(() => service.draft(root, revision, data && backup(data)));
       protection.current = task;
       return task;
     },
@@ -207,12 +185,17 @@ export function useProject(
           root,
           revision,
           last.draft.paper.info,
-          last.bodyDirty ? last.draft : null,
+          last.bodyDirty ? backup(last.draft) : null,
         );
         const latest = current.current;
         if (!latest || latest.project !== last.project) return;
-        const infoDirty = latest.draft.paper.info !== last.draft.paper.info;
-        update({ ...latest, project, infoDirty, dirty: infoDirty || !!latest.bodyDirty });
+        const baseline = {
+          ...latest.baseline,
+          paper: { ...latest.baseline.paper, info: last.draft.paper.info },
+        };
+        const next = reconcile({ ...latest, project, baseline }, latest.draft);
+        update(next);
+        if (last.bodyDirty && !next.dirty) await persist(next, null);
         warn('');
       } catch (e) {
         warn('属性保存失败 · ' + errorText(e));
@@ -224,7 +207,7 @@ export function useProject(
     } finally {
       if (autoSaving.current === task) autoSaving.current = undefined;
     }
-  }, [service, update]);
+  }, [service, update, persist]);
   React.useEffect(() => {
     if (!session?.infoDirty || busy) return;
     const timer = setTimeout(() => void saveInfo(), 450);
@@ -238,10 +221,20 @@ export function useProject(
     });
   }, [persist, setFlush, saveInfo]);
 
+  const previous = React.useRef<Session | undefined>(undefined);
   React.useLayoutEffect(() => {
+    const before = previous.current;
+    previous.current = session;
     setDirty(!!session?.dirty);
     if (!session?.dirty) {
       warn('');
+      // Undo back to the saved state must also retire the older recovery
+      // draft or reopening the same file would bring the deleted text back.
+      if (session && before?.dirty && session.project === before.project) {
+        void persist(session, null).catch((e) => {
+          if (current.current === session) warn('清除旧草稿失败。' + errorText(e));
+        });
+      }
       return;
     }
     const timer = setTimeout(() => {
@@ -259,7 +252,8 @@ export function useProject(
   const load = (project: Project) => {
     const next = opened(project);
     update(next);
-    if (project.draft) report('已恢复上次未保存的草稿。按保存后写入论文。');
+    if (project.recoveryWarning) report(project.recoveryWarning, true);
+    else if (project.draft && next.dirty) report('已恢复上次未保存的草稿。按保存后写入论文。');
     return next.draft.paper;
   };
 
@@ -308,7 +302,8 @@ export function useProject(
       if (!latest || latest.project !== last.project) return false;
       // An edit while saving must stay dirty, even if the same project remains open.
       const done = latest.draft === last.draft;
-      update(done ? opened(project) : { ...latest, project });
+      const saved = opened(project);
+      update(done ? saved : reconcile(saved, latest.draft));
 
       return done;
     } catch (e) {

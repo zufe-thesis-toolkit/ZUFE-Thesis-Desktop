@@ -32,7 +32,7 @@ test(
     t.after(() => rm(dataDir, { recursive: true, force: true }));
     const root = join(dataDir, 'demo');
     const service = new Service({ dataDir, typst, template: join(runtime, 'template'), runtime });
-    await service.create(root, { 'index.typ': '= Demo' });
+    await service.create(root, { title: 'Demo' });
     await mkdir(join(root, 'assets'));
     const path = 'assets/workflow.typ';
     const diagram = '#rect(width: 5cm, height: 1cm)[Demo]';

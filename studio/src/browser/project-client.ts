@@ -56,7 +56,7 @@ export function projectClient(remote: ThesisService, onConnect: (handler: () => 
 
   return {
     open: (root) => remember(remote.open(root)),
-    create: (root, files) => remember(remote.create(root, files)),
+    create: (...args) => remember(remote.create(...args)),
     save: (s, id = crypto.randomUUID()) => run(s.root, () => remote.save(s, id), true),
     saveInfo: (root, rev, info, draft, id = crypto.randomUUID()) =>
       run(root, () => remote.saveInfo(root, rev, info, draft, id), true),

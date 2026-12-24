@@ -22,6 +22,7 @@ import {
   upsertTable,
   visibleChapters,
   writePaper,
+  writeInfo,
 } from '../studio/src/common/document';
 import type { Chapter, Files, Paper } from '../studio/src/common/protocol';
 
@@ -219,6 +220,51 @@ test('five manuscript types keep all literal fields and have no parallel manuscr
     assert.ok(paper.chapters.every((c) => !c.text && !c.readonly));
     assert.deepEqual(save(JSON.parse(JSON.stringify(paper))), files);
   }
+});
+
+test('keywords keep only the matching empty abstract visible and never become abstract text', () => {
+  const original = blank({ title: '关键词先行' });
+  const paper = readPaper(original);
+  paper.info['keywords-en'] = ['P'];
+  const index = writeInfo(original, paper.info);
+  assert.match(index, /abstract-en: \[#h\(0pt\)\]/);
+  assert.doesNotMatch(index, /abstract-cn:/);
+  assert.equal(save(paper)['index.typ'], index);
+  const next = readPaper({ ...original, 'index.typ': index });
+  next.info['keywords-cn'] = ['摘'];
+  const both = save(next);
+  assert.match(both['index.typ'], /abstract-cn: /);
+  assert.equal(both['article/abstract.typ'], original['article/abstract.typ']);
+  const editing = readPaper(both);
+  assert.equal(get(editing, 'abstract-en').text, '');
+  get(editing, 'abstract-en').text = 'Real abstract';
+  const disk = writeInfo(both, { ...editing.info, 'keywords-en': ['Revised'] });
+  assert.match(disk, /abstract-en: /);
+  const real = save(editing);
+  assert.doesNotMatch(real['index.typ'], /abstract-en: /);
+  assert.match(real['article/abstract.typ'], /Real abstract/);
+  const cleared = readPaper(real);
+  get(cleared, 'abstract-en').text = '';
+  cleared.info['keywords-cn'] = [];
+  cleared.info['keywords-en'] = [];
+  assert.deepEqual(save(cleared), original);
+});
+
+test('keyword autosave preserves custom abstract arguments, comments and line endings', () => {
+  const files = blank({});
+  files['index.typ'] = files['index.typ']
+    .replace('thesis.with(', 'thesis.with(\n  abstract-cn: [自定义], // 保留')
+    .replaceAll('\n', '\r\n');
+  const withWords = writeInfo(files, { ...readPaper(files).info, 'keywords-cn': ['文'], 'keywords-en': ['Data'] });
+  assert.equal(withWords.match(/abstract-cn:/g)?.length, 1);
+  assert.ok(withWords.includes('abstract-cn: [自定义], // 保留'));
+  assert.doesNotMatch(withWords, /(?<!\r)\n/);
+  const updated = { ...files, 'index.typ': withWords };
+  assert.deepEqual(save(readPaper(updated)), updated);
+  assert.equal(
+    writeInfo(updated, { ...readPaper(updated).info, 'keywords-cn': [], 'keywords-en': [] }),
+    files['index.typ'],
+  );
 });
 
 test('native round trip preserves whitespace, unrelated files, comments, and code blocks', () => {
@@ -553,6 +599,9 @@ test(
       blank({ 'report-style': 2 }),
       blank({ degree: 'master' }),
       blank({ degree: 'doctor' }),
+      blank({ 'keywords-cn': ['测'] }),
+      blank({ 'keywords-en': ['P'] }),
+      blank({ degree: 'master', 'keywords-cn': ['标题'], 'keywords-en': ['Data'] }),
     ];
     for (const files of examples) {
       for (const [path, data] of Object.entries(files)) {

@@ -93,6 +93,7 @@ export class TemplateStore {
 
   private async current(): Promise<Current> {
     const base = await scan(this.template, true);
+    if (required.some((path) => !base.get(path)?.length)) throw new Error('内置论文模板不完整，请重新安装应用。');
     const bundled = versionLine.exec(base.get('typst.toml')?.toString() ?? '')?.[1];
     if (!bundled || !stable.test(bundled)) throw new Error('无法读取内置模板版本，请重新安装应用。');
     const initial: Current = { entries: base, base, status: { current: bundled, bundled } };
@@ -127,8 +128,11 @@ export class TemplateStore {
     return (await this.current()).status;
   }
 
-  async entries() {
-    return (await this.current()).entries;
+  async entries(expectedVersion?: string) {
+    const { entries, status } = await this.current();
+    if (expectedVersion && status.current !== expectedVersion)
+      throw new Error('论文模板已更改。请确认当前版本后重新选择保存位置。');
+    return entries;
   }
 
   async check(): Promise<TemplateStatus> {

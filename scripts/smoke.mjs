@@ -68,7 +68,7 @@ async function checkFonts(page) {
 }
 
 // The recovery copy is debounced. Wait for its contents, not a fixed number of frames.
-async function checkDraft() {
+async function checkDraft(expected = sentence) {
   const dir = join(profile, 'drafts');
   for (let i = 0; i < 100; i++) {
     const files = await readdir(dir).catch((error) => {
@@ -77,11 +77,22 @@ async function checkDraft() {
     });
     for (const file of files.filter((file) => file.endsWith('.json'))) {
       const draft = JSON.parse(await readFile(join(dir, file), 'utf8'));
-      if (draft.paper.chapters.some((c) => c.text.includes(sentence))) return;
+      assert.ok(!Object.hasOwn(draft.paper, 'source'), '恢复草稿不应重复存储整个 Typst 项目');
+      if (draft.paper.chapters.some((c) => c.text.includes(expected))) return;
     }
     await delay(100);
   }
   assert.fail('关闭标签后没有找到含正文的本机草稿');
+}
+
+async function checkSaveBadge(page) {
+  const dot = button(page, '保存').locator('.zt-save-dot');
+  await dot.waitFor();
+  assert.equal(await dot.evaluate((el) => getComputedStyle(el).backgroundColor), 'rgb(245, 196, 81)');
+  const icon = await button(page, '保存').locator('svg').boundingBox();
+  const badge = await dot.boundingBox();
+  assert.ok(Math.abs(badge.x + badge.width - icon.x - icon.width - 2) < 1);
+  assert.ok(Math.abs(badge.y + badge.height - icon.y - icon.height - 2) < 1);
 }
 
 async function edit(page) {
@@ -90,6 +101,9 @@ async function edit(page) {
   const dialog = page.getByRole('dialog', { name: '新建论文' });
   assert.doesNotMatch(await dialog.innerText(), /Git|版本管理/);
   await dialog.getByLabel('论文题目').fill(title);
+  const template = dialog.locator('.zt-new-template strong');
+  await template.waitFor();
+  const version = (await template.innerText()).split(' ').at(-1);
   await button(dialog, '选择保存位置').click();
   const group = (n) => page.getByRole('region', { name: '源码编辑 ' + n });
   const tab = (n, name) => group(n).getByRole('tab', { name, selected: true, exact: true });
@@ -99,6 +113,7 @@ async function edit(page) {
   const lines = (n) => group(n).locator('.monaco-editor .view-lines');
   await tab(1, '1 引言').waitFor();
   assert.ok((await readFile(join(project, 'index.typ'), 'utf8')).includes(title));
+  assert.ok((await readFile(join(project, 'typst.toml'), 'utf8')).includes('version = "' + version + '"'));
   for (const mode of ['escape', 'outside', 'empty', 'select']) {
     await page.locator('.zt-command').click();
     const search = page.getByPlaceholder('搜索论文中的章节');
@@ -118,6 +133,7 @@ async function edit(page) {
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowUp' : 'Control+Home');
   await page.keyboard.insertText(manuscript);
   await status.getByText('未保存', { exact: true }).waitFor();
+  await checkSaveBadge(page);
   await page.locator('.zt-tab[data-active=true] [data-state=dirty]').waitFor();
   assert.equal(
     await page

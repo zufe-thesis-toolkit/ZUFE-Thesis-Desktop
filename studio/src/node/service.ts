@@ -1,16 +1,6 @@
-import { mkdir, readFile, realpath, rm } from 'node:fs/promises';
+import { mkdir, realpath, rm } from 'node:fs/promises';
 import { basename, dirname, extname, join, relative, sep } from 'node:path';
-import type {
-  Draft,
-  Files,
-  Info,
-  Font,
-  FontSource,
-  Project,
-  Render,
-  Snapshot,
-  ThesisService,
-} from '../common/protocol';
+import type { Draft, Info, Font, FontSource, Project, Render, Snapshot, ThesisService } from '../common/protocol';
 import { PROJECT_NOT_OPEN } from '../common/protocol';
 import { Compiler } from './compiler';
 import { blank, writeInfo } from '../common/document';
@@ -30,6 +20,7 @@ import {
   scan,
 } from './files';
 import { downloadFont, supportsDownload } from './font-download';
+import { recover } from './recovery';
 import { TemplateStore } from './template-store';
 
 export interface ServiceOptions {
@@ -118,10 +109,9 @@ export class Service implements ThesisService {
     return join(this.options.dataDir, 'drafts', digest(root + '\0' + rev) + '.json');
   }
 
-  private async project(root: string, entries: Entries): Promise<Project> {
+  private async project(root: string, entries: Entries, fresh = false): Promise<Project> {
     const project: Project = { root, ...describe(entries) };
-    const draft = this.archive(root, project.revision);
-    if ((await inspect(draft))?.isFile()) project.draft = JSON.parse(await readFile(draft, 'utf8'));
+    await recover(project, this.archive(root, project.revision), fresh);
     this.sessions.set(root, project.revision);
     this.projectFonts = join(root, '.zufe', 'fonts');
     return project;
@@ -132,12 +122,17 @@ export class Service implements ThesisService {
     return this.serial(root, async () => this.project(root, await scan(root)));
   }
 
-  async create(path: string, files: Files): Promise<Project> {
+  async create(path: string, info: Info, templateVersion?: string): Promise<Project> {
     const root = absolute(path);
+    if (typeof info?.title !== 'string' || !info.title.trim()) throw new Error('请填写论文题目。');
+    // Take one verified version for this project, serialized with template
+    // updates. Subsequent opens only use the copy inside this workspace.
+    const template = await this.serial(this.templates.directory, () => this.templates.entries(templateVersion));
+    const files = blank({ ...info, title: info.title.trim() });
     return this.serial(root, async () => {
-      const entries = compose(await this.templates.entries(), { files, assets: [] });
+      const entries = compose(template, { files, assets: [] });
       await newFolder(root, entries);
-      return this.project(root, entries);
+      return this.project(root, entries, true);
     });
   }
 

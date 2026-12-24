@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Check, X } from 'lucide-react';
 import { keywordProblem } from '../common/keywords';
-import type { Info } from '../common/protocol';
+import type { Info, TemplateStatus, ThesisService } from '../common/protocol';
 
 export interface Preferences {
   theme: 'system' | 'light' | 'dark';
@@ -88,8 +88,12 @@ export function Degree({ info, onChange }: { info: Info; onChange: (patch: Info)
 }
 
 export function errorText(error: unknown) {
-  const message = error instanceof Error ? error.message : String(error);
-  return message.replace(/^(Error: )+/, '') || '操作未完成，请重试。';
+  const message = (error instanceof Error ? error.message : String(error)).replace(/^(Error: )+/, '');
+  if (/^(?:ENOSPC|EDQUOT):/.test(message)) return '存储空间不足。请释放空间后重试。';
+  if (/^EFBIG:/.test(message)) return '文件超过当前位置允许的大小。请换一个位置后重试。';
+  if (/^(?:EACCES|EPERM|EROFS):/.test(message)) return '无法访问这个位置。请检查文件权限或选择其他位置。';
+  if (/^EBUSY:/.test(message)) return '文件正在使用中。请先关闭占用该文件的应用，然后重试。';
+  return message || '操作未完成，请重试。';
 }
 
 export function IconButton({
@@ -210,10 +214,12 @@ export function Confirm({
 }
 
 export function NewProject({
+  service,
   onCreate,
   onClose,
 }: {
-  onCreate: (info: Info) => Promise<void>;
+  service: Pick<ThesisService, 'templateStatus'>;
+  onCreate: (info: Info, version: string) => Promise<void>;
   onClose: () => void;
 }) {
   const [info, update] = React.useState<Info>({
@@ -223,18 +229,36 @@ export function NewProject({
   });
   const [busy, setBusy] = React.useState(false);
   const [error, report] = React.useState('');
+  const [template, setTemplate] = React.useState<TemplateStatus>();
+  const [attempt, retry] = React.useReducer((n) => n + 1, 0);
+  React.useEffect(() => {
+    let active = true;
+    service.templateStatus().then(
+      (status) => {
+        if (active) setTemplate(status);
+      },
+      (err) => {
+        if (active) report(errorText(err));
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [service, attempt]);
   const title = String(info.title).trim();
   return (
     <Modal title="新建论文" onClose={onClose} busy={busy}>
       <form
         onSubmit={async (e) => {
           e.preventDefault();
-          if (busy || !title) return;
+          if (busy || !title || !template) return;
           setBusy(true);
           report('');
           try {
-            await onCreate({ ...info, title });
+            await onCreate({ ...info, title }, template.current);
           } catch (err) {
+            setTemplate(undefined);
+            retry();
             report(errorText(err));
           } finally {
             setBusy(false);
@@ -253,6 +277,33 @@ export function NewProject({
             />
           </label>
           <Degree info={info} onChange={(patch) => update({ ...info, ...patch })} />
+          <div className="zt-new-template" role="status">
+            {template ? (
+              <>
+                <span>
+                  论文模板 <strong>ZUFE-Thesis-Typst {template.current}</strong>
+                </span>
+                <small className={template.fallback ? 'zt-warning' : 'zt-muted'}>
+                  {template.fallback
+                    ? '更新文件不完整，已改用内置模板。'
+                    : '模板将复制到论文文件夹中。以后的更新不会更改这篇论文。'}
+                </small>
+              </>
+            ) : !error ? (
+              '正在读取论文模板…'
+            ) : (
+              <button
+                type="button"
+                className="zt-link"
+                onClick={() => {
+                  report('');
+                  retry();
+                }}
+              >
+                重新读取模板
+              </button>
+            )}
+          </div>
           {error && (
             <div role="alert" className="zt-error">
               {error}
@@ -263,7 +314,7 @@ export function NewProject({
           <button type="button" onClick={onClose} disabled={busy}>
             取消
           </button>
-          <button type="submit" className="zt-primary" disabled={!title || busy}>
+          <button type="submit" className="zt-primary" disabled={!title || !template || busy}>
             {busy ? '正在创建…' : '选择保存位置'}
           </button>
         </footer>

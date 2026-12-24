@@ -246,6 +246,18 @@
     transform: rotate(360deg);
   }
 }
+.zt-workspace .zt-new-template {
+  display: grid;
+  gap: 6px;
+  line-height: 1.5;
+  font-size: var(--zt-small);
+  color: var(--zt-muted);
+}
+.zt-workspace .zt-new-template strong {
+  color: var(--zt-fg);
+  font-weight: 500;
+  margin-left: 8px;
+}
 .zt-workspace .zt-field {
   display: flex;
   flex-direction: column;
@@ -384,6 +396,21 @@
   font-weight: 500;
   line-height: 1.25;
   border-radius: 8px;
+}
+.zt-workspace .zt-save-icon {
+  display: inline-flex;
+  position: relative;
+}
+.zt-workspace .zt-save-dot {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 7px;
+  height: 7px;
+  background: #f5c451;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--zt-panel);
+  pointer-events: none;
 }
 .zt-workspace .zt-bar button.zt-file-action.zt-primary:not(.monaco-editor *, .zp-preview *) {
   padding-inline: 12px;

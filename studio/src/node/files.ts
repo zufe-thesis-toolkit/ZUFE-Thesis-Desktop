@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { lstat, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, open, readFile, readdir, rename, rm, rmdir, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { readBlocks } from '../common/blocks';
 import { readCatalog, tableCatalogPath } from '../common/tables';
@@ -95,7 +95,7 @@ export async function scan(root: string, template = false): Promise<Entries> {
         (item.isDirectory() || item.isSymbolicLink())
       ) {
         if (item.isSymbolicLink()) throw new Error('论文文件夹内不能使用链接，请复制实际文件。');
-        if (!template || path !== 'article') await visit(path);
+        if (!template || (path !== 'article' && path !== 'assets')) await visit(path);
       } else if (managed(path) && !(template && source.test(path))) {
         if (!item.isFile()) throw new Error('请使用普通文件：' + path);
         entries.set(path, await readFile(join(root, path)));
@@ -283,8 +283,53 @@ export async function newFolder(root: string, entries: Entries): Promise<void> {
     throw new Error('请为论文选择一个新文件夹或空文件夹。');
   }
   checkNames(entries);
-  if (!existing) await mkdir(root, { mode: 0o700 });
-  await materialize(root, entries);
+  // A failed create must leave the chosen folder available for a retry.
+  // Create exclusively, publish the entry point last, and only roll back
+  // files that are still ours. Never delete a pre-existing folder or contents.
+  const made = new Set<string>();
+  const written: [string, Buffer][] = [];
+  if (!existing) {
+    await mkdir(root, { mode: 0o700 });
+    made.add(root);
+  }
+  try {
+    for (const path of [...entries.keys()].sort((a, b) => Number(a === 'index.typ') - Number(b === 'index.typ'))) {
+      let dir = root;
+      for (const part of path.split('/').slice(0, -1)) {
+        dir = join(dir, part);
+        if (!made.has(dir)) {
+          await mkdir(dir, { mode: 0o700 });
+          made.add(dir);
+        }
+      }
+      await checkDestination(root, path);
+      const data = entries.get(path)!;
+      const file = await open(join(root, path), 'wx', 0o600);
+      try {
+        await file.writeFile(data);
+        written.push([path, data]);
+      } catch (error) {
+        // A full disk or file-size limit can leave a short prefix behind.
+        // Only that exact prefix may be removed during rollback.
+        const stat = await file.stat().catch(() => undefined);
+        if (stat) written.push([path, data.subarray(0, stat.size)]);
+        throw error;
+      } finally {
+        await file.close();
+      }
+    }
+  } catch (error) {
+    for (const [path, expected] of written.reverse()) {
+      try {
+        await checkDestination(root, path, expected);
+        await rm(join(root, path));
+      } catch {
+        // A concurrent change must survive the failed create.
+      }
+    }
+    for (const dir of [...made].reverse()) await rmdir(dir).catch(() => {});
+    throw error;
+  }
 }
 
 export async function atomicWrite(path: string, data: string | Buffer): Promise<void> {

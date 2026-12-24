@@ -4,7 +4,7 @@ import { mkdtemp, readFile, readdir, rm, mkdir, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { projectClient } from '../studio/src/browser/project-client';
-import { blank, readPaper } from '../studio/src/common/document';
+import { readPaper } from '../studio/src/common/document';
 import { PROJECT_NOT_OPEN, type Project, type ThesisService } from '../studio/src/common/protocol';
 import { Service } from '../studio/src/node/service';
 
@@ -156,7 +156,7 @@ test('a window can resume after a backend restart without losing edits or replac
       reconnect = handler;
     },
   );
-  const first = await client.create(root, blank({ title: '测试论文' }));
+  const first = await client.create(root, { title: '测试论文' });
   assert.ok(!(await readdir(root)).includes('.git'));
   await mkdir(join(root, '.git'));
   const head = join(root, '.git', 'HEAD');
@@ -216,7 +216,7 @@ test('a lost save reply is acknowledged exactly once and cannot hide a newer ext
     }),
     () => {},
   );
-  const first = await client.create(root, blank({ title: '初稿' }));
+  const first = await client.create(root, { title: '初稿' });
   const files = { ...first.files, [file]: first.files[file] + '\n第一次修改。\n' };
   lose = true;
   const saved = await client.save({ ...first, files });

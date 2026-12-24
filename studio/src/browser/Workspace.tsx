@@ -26,8 +26,6 @@ import { bibFile, single, openTab, closeTab, moveTab, split } from './groups';
 import '@vscode/codicons/dist/codicon.css';
 import {
   assignReferences,
-  blank,
-  readPaper,
   visibleChapters,
   withAssets,
   renameImage,
@@ -358,10 +356,7 @@ export function Workspace(props: WorkspaceProps) {
   const source = active === bibFile;
   const chapter = paper?.chapters.find((c) => c.id === active);
   const cursor = positions[editors.focus];
-  const original = React.useMemo(
-    () => session && readPaper(session.project.files, session.project.assets),
-    [session?.project],
-  );
+  const original = session?.baseline.paper;
   const usedKeys = React.useMemo(() => {
     if (panel !== 'references' || !paper) return new Set<string>();
     const unused = new Set(unusedBibliography(paper).map((t) => t.key));
@@ -580,7 +575,7 @@ export function Workspace(props: WorkspaceProps) {
       });
     }
   };
-  const change = (next: Paper, metadata = false) => {
+  const change = (next: Paper) => {
     const deleted = paper?.chapters.find((c) => !next.chapters.some((item) => item.id === c.id));
     if (paper && deleted)
       undoDelete({
@@ -588,7 +583,7 @@ export function Workspace(props: WorkspaceProps) {
         index: paper.chapters.indexOf(deleted),
         label: chapterLabel(paper, deleted),
       });
-    modify({ paper: next }, metadata);
+    modify({ paper: next });
     reconcile(next);
   };
   const updateImages = (assets: Asset[], next: Paper) => {
@@ -702,9 +697,13 @@ export function Workspace(props: WorkspaceProps) {
                 disabled={blocked}
                 data-guide="save"
                 onClick={submit}
-                title={mac ? '保存论文 (⌘S)' : '保存论文 (Ctrl+S)'}
+                aria-description={dirty ? '有未保存的更改' : '已保存'}
+                title={(dirty ? '有未保存的更改，单击保存' : '保存论文') + (mac ? ' (⌘S)' : ' (Ctrl+S)')}
               >
-                <Save size={16} />
+                <span className="zt-save-icon" aria-hidden="true">
+                  <Save size={16} />
+                  {dirty && <span className="zt-save-dot" />}
+                </span>
                 保存
               </button>
               <button
@@ -766,7 +765,7 @@ export function Workspace(props: WorkspaceProps) {
                       info={paper.info}
                       key={root}
                       update={(patch) => {
-                        change({ ...paper, info: { ...paper.info, ...patch } }, true);
+                        change({ ...paper, info: { ...paper.info, ...patch } });
                         const field = Object.keys(patch)[0];
                         propertyJump(field, patch[field]);
                       }}
@@ -953,7 +952,15 @@ export function Workspace(props: WorkspaceProps) {
                 {issues.length - errors}
               </span>
             </button>
-            <span>
+            <span
+              title={
+                busy || opening
+                  ? undefined
+                  : dirty
+                    ? '有更改尚未写入论文文件夹，请单击右上角的保存图标'
+                    : '所有更改已写入论文文件夹'
+              }
+            >
               {busy || opening ? (
                 <LoaderCircle className="zt-spin" size={13} />
               ) : dirty ? (
@@ -1041,9 +1048,10 @@ export function Workspace(props: WorkspaceProps) {
       {overlay === 'new' && (
         <NewProject
           onClose={close}
-          onCreate={async (info) => {
+          service={service}
+          onCreate={async (info, version) => {
             const root = await dialogs.save('新建论文文件夹', safeName(info.title));
-            if (root) loaded(await service.create(root, blank(info)));
+            if (root) loaded(await service.create(root, info, version));
           }}
         />
       )}
