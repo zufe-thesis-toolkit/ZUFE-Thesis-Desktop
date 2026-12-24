@@ -88,13 +88,49 @@ export function proseLines(lines: string[], visit: (line: string, index: number)
   }
 }
 
-export function imageAt(row: string) {
-  const match = /^!\[(.*)\]\((assets\/.+)\)$/.exec(row.replace(labeled, '').trim());
-  if (match) return { title: match[1], assetPath: match[2], key: labeled.exec(row)?.[1] };
+export const widthMessage = '请输入 1 到 100 之间的整数，100% 表示原始宽度。';
+
+export function imageWidth(value: string | number): number | undefined {
+  const match = /^(\d{1,3})\s*%?$/.exec(String(value).normalize('NFKC').trim());
+  if (!match) return;
+  const percent = Number(match[1]);
+  if (percent >= 1 && percent <= 100) return percent;
 }
 
-export function imageSyntax({ assetPath, title, key }: Omit<Figure, 'line'>) {
-  return '![' + title + '](' + assetPath + ')' + (key ? '{#' + key + '}' : '');
+// Fold the intermediate Markdown into a single placement. Keep the label last
+// for lossless reuse of existing native labels. Accept Quarto's combined form.
+export function imageAt(row: string): Omit<Figure, 'line'> | undefined {
+  if (!row.includes('![')) return;
+  const match = /^!\[(.*)\]\((assets\/.+)\)(?:\s*\{(?:#([\p{L}\p{N}_.:-]+)\s+)?width\s*=\s*([^{}]*)\})?$/u.exec(
+    row.replace(labeled, '').trim(),
+  );
+  if (!match) return;
+  const key = labeled.exec(row)?.[1];
+  if (match[3] && key) return;
+  const width = match[4] === undefined ? undefined : imageWidth(match[4]);
+  if (match[4] !== undefined && !width) return;
+  return { title: match[1], assetPath: match[2], key: key ?? match[3], ...(width && { width }) };
+}
+
+export function imageSyntax({ assetPath, title, key, width }: Omit<Figure, 'line'>) {
+  return (
+    '![' + title + '](' + assetPath + ')' + (width ? '{width=' + width + '%}' : '') + (key ? '{#' + key + '}' : '')
+  );
+}
+
+// A percentage on image(width:) alone refers to the page column. Measure the
+// native size first, including the height limit in .zufe/src/styles/body.typ.
+// Keep the caption outside scaling and restore plain native syntax at 100%.
+export function sizedImage(path: string, percent: number, diagram: boolean) {
+  if (diagram) return 'scale(' + percent + '%, reflow: true, include ' + path + ')';
+  return (
+    'layout(area => { let src = ' +
+    path +
+    '; let s = measure(image(src), width: area.width); ' +
+    'image(src, width: ' +
+    percent +
+    '% * s.width * calc.min(1, (237mm - 6 * 22.032pt) / s.height)) })'
+  );
 }
 
 export function gallery(paper: Paper): References {

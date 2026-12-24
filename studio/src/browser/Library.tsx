@@ -85,7 +85,7 @@ export function Resources(props: ResourcesProps) {
 function settingsLabel(target: Target) {
   if (target.kind === 'figure' && target.assetPath) return '编辑图注';
   if (target.kind === 'table' && target.table) return '编辑表注';
-  if (target.kind === 'code' && target.block) return '编辑代码题注';
+  if (target.kind === 'code' && target.block) return '编辑题注';
 }
 
 function ResourcePanels({
@@ -252,7 +252,7 @@ function ResourcePanels({
                   {settings && (
                     <IconButton
                       label={settings + ' ' + title}
-                      title={settings + '，仅影响此处'}
+                      title={target.kind === 'figure' ? '编辑此处的图注和图片宽度' : settings + '，仅影响此处'}
                       data-guide={'caption-' + page}
                       onClick={() => edit(target)}
                     >

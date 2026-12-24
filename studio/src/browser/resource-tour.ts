@@ -6,7 +6,7 @@ import type { CourseStep, Lesson, TourContext } from './tour-types';
 type Resource = '图片' | '表格' | '公式' | '代码';
 type Captioned = Exclude<Resource, '公式'>;
 const kinds = { 图片: 'figure', 表格: 'table', 公式: 'equation', 代码: 'code' } as const;
-const captionLabels = { 图片: '图注', 表格: '表注', 代码: '代码题注' };
+const captionLabels = { 图片: '图注', 表格: '表注', 代码: '题注' };
 const selector = (action: string, page: Resource) => '[data-guide="' + action + '-' + page + '"]';
 const input = (el: HTMLElement | null) => (el as HTMLInputElement | null)?.value?.trim() ?? '';
 const open = (el: HTMLElement | null, action: string, page: Resource) =>
@@ -297,7 +297,7 @@ export function resourceTour(sample: typeof import('./course-content').courseExa
     },
     {
       id: 'code',
-      title: '展示代码，设置代码题注',
+      title: '展示代码，设置题注',
       steps: [
         panel('代码', '在左侧选择“代码”。本次练习将使用示例代码展示平均数的计算过程，无需编程经验。'),
         ...createItem('代码', code.name),

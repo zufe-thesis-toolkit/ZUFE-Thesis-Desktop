@@ -141,7 +141,7 @@ test('actual placements, caption edits and real citations advance the four tours
           ? setTableCaption(p, target, '新表注')
           : page === '图片'
             ? setFigureCaption(p, target, '新图注')
-            : setBlockCaption(p, target, '新的代码题注');
+            : setBlockCaption(p, target, '新的题注');
       assert.equal(completed('caption-save'), true);
     }
     for (const value of [block, '`@' + name + '`', '```text\n@' + name + '\n```', '见@' + name, '见 @其他。'])

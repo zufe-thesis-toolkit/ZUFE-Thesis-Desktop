@@ -47,7 +47,7 @@ export interface Chapter {
   /** The chapter has an article file but no #include in the thesis. */
   detached?: boolean;
   /** Captions and stable labels omitted from single-line image references in the editor. */
-  figures?: { line: number; assetPath: string; title: string; key?: string }[];
+  figures?: { line: number; assetPath: string; title: string; key?: string; width?: number }[];
   tableUses?: TableUse[];
   blockUses?: BlockUse[];
 }
@@ -78,6 +78,7 @@ export interface Target {
   displayName?: string;
   sectionLabel?: string;
   assetPath?: string;
+  width?: number;
   table?: ThesisTable;
   block?: ThesisBlock;
   caption?: string;

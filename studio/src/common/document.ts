@@ -16,6 +16,8 @@ import {
   gallery,
   imageAt,
   imageSyntax,
+  imageWidth,
+  widthMessage,
   referenceMap,
   replaceReferences,
   type Gallery,
@@ -940,7 +942,7 @@ function editImages(
   paper: Paper,
   imageReferences: Record<string, string>,
   accept: (target: Target) => boolean,
-  change: (target: Target) => { assetPath: string; title: string },
+  change: (target: Target) => { assetPath: string; title: string; width?: number },
   rename?: { from: string; to: string },
 ): Paper {
   const { entries, targets } = inspect(paper);
@@ -1004,18 +1006,24 @@ export function renameImage(paper: Paper, oldPath: string, newPath: string, refe
     paper,
     refs,
     (t) => t.assetPath === oldPath,
-    (t) => ({ assetPath: newPath, title: t.title }),
+    (t) => ({ assetPath: newPath, title: t.title, width: t.width }),
     next === old ? undefined : { from: 'fig-' + old, to: 'fig-' + next },
   );
 }
 
-export function setFigureCaption(paper: Paper, target: Target, caption: string): Paper {
+export function setFigureCaption(
+  paper: Paper,
+  target: Target,
+  caption: string,
+  width = target.width ?? 100,
+): Paper {
   if (target.kind !== 'figure' || !target.chapterId || /[\r\n]/.test(caption)) throw new Error('请输入单行图注。');
+  if (imageWidth(width) === undefined) throw new Error(widthMessage);
   return editImages(
     paper,
     gallery(paper),
     (t) => t.chapterId === target.chapterId && t.key === target.key,
-    (t) => ({ assetPath: t.assetPath!, title: caption.trim() }),
+    (t) => ({ assetPath: t.assetPath!, title: caption.trim(), width: width === 100 ? undefined : width }),
   );
 }
 
@@ -1157,7 +1165,7 @@ export function upsertBlock(paper: Paper, block: ThesisBlock): Paper {
 }
 
 export function setBlockCaption(paper: Paper, target: Target, caption: string): Paper {
-  if (target.kind !== 'code' || !caption.trim() || /[\r\n]/.test(caption)) throw new Error('请填写单行代码题注。');
+  if (target.kind !== 'code' || !caption.trim() || /[\r\n]/.test(caption)) throw new Error('请填写单行题注。');
   const index = paper.chapters.findIndex((c) => c.id === target.chapterId);
   const entry = inspect(paper).entries[index];
   const current = entry?.body?.targets.find((t) => t.key === target.key && t.kind === 'code');

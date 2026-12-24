@@ -2,7 +2,7 @@ import { layoutFigure } from './typst-table';
 import { nativeMath } from './equations';
 import { captionAt, fenceAt, labeled } from './code-blocks';
 import { nativeReferences, parse, part } from './typst';
-import { proseLines } from './images';
+import { imageAt, proseLines, sizedImage } from './images';
 import { markdownTable, typstAlignment } from './tables';
 import type { Chapter, Issue, Target } from './protocol';
 
@@ -258,7 +258,7 @@ export function fromMarkdown(
     const key = labeled.exec(row)?.[1];
     const body = row.replace(labeled, '');
     const heading = /^ {0,3}(#+)[ \t]+(.*)/.exec(body);
-    const image = /^!\[(.*)\]\((assets\/[^\n]+)\)$/.exec(body.trim());
+    const image = imageAt(row);
     const tableBlock = markdownTable(lines, i);
     const list = /^(\s*)([-*+]|\d+\.)\s+(.+)/.exec(row);
     let rendered = '';
@@ -339,15 +339,21 @@ export function fromMarkdown(
       if (!match) issue('独立公式需要以 $$ 结束，且独占一个段落。');
       else rendered = math(match[1], true) + target('equation', match[1].trim(), match[2]);
     } else if (image) {
-      const [, title, file] = image;
+      const { title, assetPath: file, width } = image;
       if (file.split('/').some((part) => !part || part === '.' || part === '..') || /[\\\x00-\x1f]/.test(file)) {
         issue('图片必须来自本论文的图库。');
       }
       const relative = '../'.repeat(path.split('/').length - 1) + file;
-      const element = /\.typ$/i.test(file)
-        ? 'include ' + literal(relative) + ', kind: image'
-        : 'image(' + literal(relative) + ')';
-      rendered = '#figure(' + element + ', caption: [' + inline(title) + '])' + target('figure', title, key, file);
+      const diagram = /\.typ$/i.test(file);
+      const element =
+        width && width !== 100
+          ? sizedImage(literal(relative), width, diagram) + ', kind: image'
+          : diagram
+            ? 'include ' + literal(relative) + ', kind: image'
+            : 'image(' + literal(relative) + ')';
+      rendered =
+        '#figure(' + element + ', caption: [' + inline(title) + '])' + target('figure', title, image.key, file);
+      if (width) targets[targets.length - 1].width = width;
     } else if (tableBlock) {
       imports.add('thesis-table');
       const { rows, rules, caption, end, valid, alignment, cells } = tableBlock;
@@ -375,7 +381,12 @@ export function fromMarkdown(
     } else if (/^>\s/.test(row)) {
       rendered = '#quote(block: true)[' + inline(row.slice(2)) + ']';
     } else {
-      if (/!\[.*?\]\(/.test(row) && !row.startsWith('`')) issue('图片请单独放在一行，路径以 assets/ 开头。');
+      if (/!\[.*?\]\(/.test(row) && !row.startsWith('`'))
+        issue(
+          row.includes('width=')
+            ? '请在图注中将图片宽度设为 1% 到 100%，例如 75%。'
+            : '图片请单独放在一行，路径以 assets/ 开头。',
+        );
       rendered = inline(row);
     }
     const original = unused.get(lines.slice(line - 1, i + 1).join('\n'))?.shift();

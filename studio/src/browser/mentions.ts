@@ -83,7 +83,7 @@ export function mentionHints(editor: monaco.editor.IStandaloneCodeEditor, props:
       const label = equation
         ? ''
         : target.kind === 'code'
-          ? '代码题注：'
+          ? '题注：'
           : target.kind === 'figure'
             ? '图注：'
             : '表注：';

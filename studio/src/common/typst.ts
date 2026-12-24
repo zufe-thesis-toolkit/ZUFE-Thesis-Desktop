@@ -1,6 +1,7 @@
 import { children, named, newline, parse, part, stringValue, type Node, type Edit } from './typst-syntax';
 export * from './typst-syntax';
 import { readLayoutTable } from './typst-table';
+import { imageSyntax, imageWidth, sizedImage } from './images';
 import { latexMath } from './equations';
 import { alignmentLine, nativeAlignment } from './tables';
 import type { OriginalBlock } from './markdown';
@@ -75,7 +76,19 @@ export function toMarkdown(
     }
     const object = args.getChild('FuncCall');
     const options = object?.getChild('Args');
-    if (!object || !options || args.getChildren('Named').length !== 1) return unsupported();
+    if (!object || !options) return unsupported();
+    if (raw(named(source, args, 'kind')) === 'image' && args.getChildren('Named').length === 2) {
+      // Only unfold our own scaling wrapper. Leave arbitrary macros editable as Typst.
+      const value = raw(object);
+      const path = /"(?:\\.|[^"\\])*"/.exec(value)?.[0];
+      const percent = imageWidth(/(?:scale\(|width: )(\d+%)/.exec(value)?.[1] ?? '');
+      if (!path || !percent) return unsupported();
+      const assetPath = stringValue(path).replace(/^(?:\.\.\/)+/, '');
+      if (!assetPath.startsWith('assets/') || sizedImage(path, percent, /\.typ$/i.test(assetPath)) !== value)
+        return unsupported();
+      return imageSyntax({ assetPath, title: caption, width: percent });
+    }
+    if (args.getChildren('Named').length !== 1) return unsupported();
     if (raw(object.firstChild) === 'image' && !options.getChild('Named')) {
       const path = stringValue(raw(options.getChild('Str'))).replace(/^(?:\.\.\/)+/, '');
       return path.startsWith('assets/') ? '![' + caption + '](' + path + ')' : unsupported();

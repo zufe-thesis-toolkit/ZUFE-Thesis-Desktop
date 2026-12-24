@@ -420,7 +420,10 @@ async function checkResources(page, available) {
   const item = page.locator('[data-section=manuscript] .zt-resource-link').filter({ hasText: '课堂示例' });
   await item.waitFor();
   await source.filter({ hasText: '{@课堂示例}' }).waitFor();
-  await page.locator('.zt-caption-hint').filter({ hasText: '代码题注：' }).waitFor();
+  await page
+    .locator('.zt-caption-hint')
+    .filter({ hasText: /^题注：/ })
+    .waitFor();
   assert.doesNotMatch(await source.innerText(), /lst-|\$literal\$/);
   await page.locator('.zt-caption-link').filter({ hasText: '点此进行设置' }).first().waitFor();
   assert.doesNotMatch(await item.innerText(), /第\s*\d+\s*行/);
@@ -506,7 +509,17 @@ async function checkPictures(page) {
   await page.locator('.zt-caption-hint').filter({ hasText: '图注：' }).waitFor();
   await page.locator('.zt-caption-link').last().click();
   const caption = page.getByRole('dialog', { name: '编辑图注' });
-  await caption.getByLabel('图注').fill('研究流程示意图');
+  await caption.getByLabel('图注', { exact: true }).fill('研究流程示意图');
+  const width = caption.getByLabel('图片宽度', { exact: true });
+  assert.equal(await width.inputValue(), '100');
+  await caption.getByRole('slider').fill('50');
+  assert.equal(await width.inputValue(), '50');
+  for (const typo of ['-1', '0%', '101%', '太宽了', '8cm', '75%%', '50px', '75.1', '']) {
+    await width.fill(typo);
+    await caption.getByRole('alert').waitFor();
+    assert.equal(await button(caption, '确定').isDisabled(), true);
+  }
+  await width.fill('７５％');
   await button(caption, '确定').click();
   await button(page, '保存').click();
   await page.locator('.zt-status').getByText('已保存', { exact: true }).waitFor();
@@ -516,8 +529,17 @@ async function checkPictures(page) {
   assert.ok(edited);
   assert.equal(edited.split('fig-workflow').length - 1, 2);
   assert.ok(edited.includes('研究流程示意图'));
+  assert.ok(edited.includes('width: 75%'));
+  await page.locator('.zt-caption-link').last().click();
+  assert.equal(await width.inputValue(), '75');
+  await width.fill('100');
+  assert.equal(await caption.getByRole('slider').inputValue(), '100');
+  await button(caption, '取消').click();
+  await page.locator('.zt-caption-link').last().click();
+  assert.equal(await width.inputValue(), '75');
+  await button(caption, '取消').click();
   assert.ok((await readdir(join(project, 'assets'))).includes('研究流程.svg'));
-  console.log('PASS 导入、预览、插图、中文名称与题注、内部引用兼容');
+  console.log('PASS 导入、预览、插图、中文名称与图注、宽度校验和取消、内部引用兼容');
 }
 
 async function checkTables(page) {

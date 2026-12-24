@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { readFile, rename } from 'node:fs/promises';
 import type { Draft, Project } from '../common/protocol';
+import { imageWidth } from '../common/images';
 import { checkedCells } from '../common/table-layout';
 import { inspect } from './files';
 
@@ -35,7 +36,13 @@ function parse(text: string): Draft | undefined {
         [c.path, c.id, c.text, c.kind, c.title].every(string) &&
         (c.figures === undefined ||
           (Array.isArray(c.figures) &&
-            c.figures.every((v) => use(v) && string(v.title) && string(v.assetPath)))) &&
+            c.figures.every(
+              (v) =>
+                use(v) &&
+                string(v.title) &&
+                string(v.assetPath) &&
+                (v.width === undefined || (typeof v.width === 'number' && imageWidth(v.width) === v.width)),
+            ))) &&
         (c.tableUses === undefined ||
           (Array.isArray(c.tableUses) &&
             c.tableUses.every((v) => use(v) && string(v.tableKey) && string(v.title) && optional(v.original)))) &&

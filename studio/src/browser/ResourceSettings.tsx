@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { setBlockCaption, setFigureCaption, setTableCaption } from '../common/document';
+import { imageWidth, widthMessage } from '../common/images';
 import { manuscriptNames } from '../common/names';
 import type { Paper, Target } from '../common/protocol';
 import { BlockEditor } from './BlockEditor';
@@ -38,9 +39,11 @@ export function ResourceSettings(props: Props) {
 function CaptionEditor({ paper, target, change, close, images }: Props) {
   const isCode = target.kind === 'code';
   const isTable = target.kind === 'table';
-  const label = isTable ? '表注' : isCode ? '代码题注' : '图注';
+  const isImage = target.kind === 'figure';
+  const label = isTable ? '表注' : isCode ? '题注' : '图注';
   const resource = isTable ? '表格' : isCode ? '代码' : '图片';
-  const saveCaption = isTable ? setTableCaption : isCode ? setBlockCaption : setFigureCaption;
+  const [width, resize] = React.useState(String(target.width ?? 100));
+  const percent = imageWidth(width);
   const names = React.useMemo(() => manuscriptNames(paper), [paper]);
   const original = names.display(isCode ? (target.caption ?? '') : target.title);
   const [value, edit] = React.useState(original);
@@ -55,9 +58,16 @@ function CaptionEditor({ paper, target, change, close, images }: Props) {
         onSubmit={(event) => {
           event.preventDefault();
           try {
-            if (value.trim() !== original) {
+            if (!percent) return;
+            if (value.trim() !== original || percent !== (target.width ?? 100)) {
               const caption = names.encode(value.trim());
-              change(saveCaption(paper, target, caption));
+              change(
+                isImage
+                  ? setFigureCaption(paper, target, caption, percent)
+                  : isTable
+                    ? setTableCaption(paper, target, caption)
+                    : setBlockCaption(paper, target, caption),
+              );
             }
             close();
           } catch (err) {
@@ -82,7 +92,10 @@ function CaptionEditor({ paper, target, change, close, images }: Props) {
           )}
           {isTable && target.table && <TablePreview table={target.table} display={names.display} />}
           {asset && images && (
-            <div className="zt-image-edit">
+            <div
+              className="zt-image-edit"
+              style={{ '--picture-scale': (percent ?? target.width ?? 100) / 100 } as React.CSSProperties}
+            >
               <Thumbnail asset={asset} root={images.root} service={images.service} />
             </div>
           )}
@@ -92,7 +105,7 @@ function CaptionEditor({ paper, target, change, close, images }: Props) {
             <input
               data-focus
               data-guide={'caption-input-' + resource}
-              placeholder={'输入' + label + '，编号由模板自动生成'}
+              placeholder={'输入' + label + '，编号自动生成'}
               aria-invalid={!!error}
               required
               value={value}
@@ -103,12 +116,55 @@ function CaptionEditor({ paper, target, change, close, images }: Props) {
               }}
             />
           </label>
+          {isImage && (
+            <div className="zt-figure-width">
+              <label className="zt-field" htmlFor="zt-figure-width">
+                图片宽度
+              </label>
+              <div>
+                <input
+                  type="range"
+                  aria-label="调整图片宽度"
+                  min="1"
+                  max="100"
+                  step="1"
+                  value={percent ?? target.width ?? 100}
+                  aria-valuetext={(percent ?? target.width ?? 100) + '%'}
+                  onChange={(e) => resize(e.currentTarget.value)}
+                />
+                <input
+                  id="zt-figure-width"
+                  inputMode="numeric"
+                  value={width}
+                  aria-describedby="zt-figure-size-hint"
+                  aria-invalid={!percent}
+                  onChange={(e) =>
+                    resize(
+                      e.currentTarget.value
+                        .normalize('NFKC')
+                        .trim()
+                        .replace(/^(\d+)\s*%$/, '$1'),
+                    )
+                  }
+                  onFocus={(e) => e.currentTarget.select()}
+                />
+                <span aria-hidden="true">%</span>
+              </div>
+              <span
+                className={percent ? 'zt-muted' : 'zt-error'}
+                role={percent ? undefined : 'alert'}
+                id="zt-figure-size-hint"
+              >
+                {percent ? '100% 为原始宽度。仅调整此处的图片，保持原比例。' : widthMessage}
+              </span>
+            </div>
+          )}
           {error ? (
             <span className="zt-error" role="alert">
               {error}
             </span>
           ) : (
-            <span className="zt-muted">仅修改此处的{label}。编号由模板自动生成。</span>
+            !isImage && <span className="zt-muted">仅修改此处的{label}。编号自动生成。</span>
           )}
         </div>
         <footer>
@@ -119,7 +175,7 @@ function CaptionEditor({ paper, target, change, close, images }: Props) {
             type="submit"
             className="zt-primary"
             data-guide={'caption-save-' + resource}
-            disabled={!value.trim()}
+            disabled={!value.trim() || !percent}
           >
             确定
           </button>
