@@ -547,6 +547,16 @@ async function checkTables(page) {
   await button(page, '表格').click();
   await button(page, '新建表格').click();
   const modal = page.getByRole('dialog');
+  // Select B2 as soon as the imported rows appear, before the next paint.
+  await modal.evaluate((dialog) => {
+    const observer = new MutationObserver(() => {
+      const cell = dialog.querySelector('input[aria-label="B2"]');
+      if (cell?.value !== '57') return;
+      observer.disconnect();
+      cell.focus();
+    });
+    observer.observe(dialog, { childList: true, attributes: true, subtree: true });
+  });
   await modal.locator('input[type=file]').setInputFiles({
     name: '调查结果.csv',
     mimeType: 'text/csv',
@@ -556,7 +566,11 @@ async function checkTables(page) {
   assert.equal(await modal.getByLabel('引用名').count(), 0);
   const cell = modal.getByLabel('B2', { exact: true });
   assert.equal(await cell.inputValue(), '57');
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.ok(await cell.evaluate((input) => document.activeElement === input), '导入后焦点应留在刚选中的 B2');
   await cell.fill('59');
+  assert.equal(await modal.getByLabel('A1', { exact: true }).inputValue(), '项目');
+  assert.equal(await cell.inputValue(), '59');
   await button(modal, '加列').click();
   await modal.getByLabel('C2', { exact: true }).waitFor();
   await button(modal, '撤销').click();

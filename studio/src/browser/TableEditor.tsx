@@ -106,6 +106,15 @@ function GridForm({
   const [error, report] = React.useState('');
   const file = React.useRef<HTMLInputElement>(null);
   const grid = React.useRef<HTMLDivElement>(null);
+  const pendingFocus = React.useRef<string | null>(null);
+  // Focus the newly rendered grid before the user can select another cell.
+  // A delayed animation frame can send the first keystroke back to A1.
+  React.useLayoutEffect(() => {
+    const at = pendingFocus.current;
+    if (at === null) return;
+    pendingFocus.current = null;
+    grid.current?.querySelector<HTMLInputElement>('[data-at="' + at + '"]')?.focus();
+  });
   const history = React.useRef<{ past: Sheet[]; future: Sheet[]; typing?: string }>({ past: [], future: [] });
   const starts = React.useMemo(() => sheetPages(rows.length, width, cells), [rows.length, width, cells]);
   const pages = starts.length;
@@ -141,14 +150,8 @@ function GridForm({
     const pages = values === sheet ? starts : sheetPages(values.rows.length, values.rows[0].length, values.cells);
     if (point.row >= pages[0]) setPage(pages.findLastIndex((r) => r <= point.row));
     else if (values.rows.length !== rows.length && !point.row) setPage(0);
+    pendingFocus.current = point.row + '-' + point.column + (upper ? '-upper' : '');
     begin({ row: point.row, column: point.column });
-    requestAnimationFrame(() =>
-      grid.current
-        ?.querySelector<HTMLInputElement>(
-          '[data-at="' + point.row + '-' + point.column + (upper ? '-upper' : '') + '"]',
-        )
-        ?.focus(),
-    );
   };
   const apply = (next: Sheet, to?: Cell, typing?: string) => {
     const h = history.current;
