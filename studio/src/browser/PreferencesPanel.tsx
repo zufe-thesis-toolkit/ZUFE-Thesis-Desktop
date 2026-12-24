@@ -1,5 +1,6 @@
 import * as React from 'react';
 import {
+  BookOpen,
   ChevronRight,
   CircleAlert,
   CircleCheck,
@@ -21,6 +22,7 @@ import {
 } from 'lucide-react';
 import { version as applicationVersion } from '../../package.json';
 import type { Dialogs, Font, FontSource, ThesisService } from '../common/protocol';
+import { Manual, type ManualProps } from './Manual';
 import { defaults, editorFontSizes, errorText, Mark, Modal, Toggle, type Preferences } from './ui';
 import '../../src/browser/preferences.css';
 
@@ -146,7 +148,7 @@ function provider(name: string) {
 type FontAction = 'initial' | 'scan' | 'import' | 'select';
 type Progress = { kind: 'single' | 'missing' | 'all'; name: string; current: number; total: number };
 
-function Fonts({ service, dialogs, changed }: Controls & { changed: () => void }) {
+function Fonts({ service, dialogs, changed, inSandbox }: Controls & { changed: () => void; inSandbox: boolean }) {
   const [fonts, setFonts] = React.useState<Font[]>([]);
   const [action, setAction] = React.useState<FontAction | null>('initial');
   const [progress, setProgress] = React.useState<Progress>();
@@ -161,9 +163,9 @@ function Fonts({ service, dialogs, changed }: Controls & { changed: () => void }
         if (next === 'import') {
           const folder = await dialogs.folder('选择已获授权的论文字体文件夹');
           if (!folder) return;
-          setFonts(await service.importFonts(folder));
+          setFonts(await service.importFonts(folder, inSandbox));
           setResult('已导入字体。');
-        } else setFonts(await service.fonts());
+        } else setFonts(await service.fonts(inSandbox));
         if (next !== 'initial') changed();
       } catch (err) {
         setError(errorText(err));
@@ -171,7 +173,7 @@ function Fonts({ service, dialogs, changed }: Controls & { changed: () => void }
         setAction(null);
       }
     },
-    [changed, service, dialogs],
+    [changed, service, dialogs, inSandbox],
   );
   React.useEffect(() => {
     void load('initial');
@@ -182,7 +184,7 @@ function Fonts({ service, dialogs, changed }: Controls & { changed: () => void }
     setResult('');
     setError('');
     try {
-      setFonts(await service.selectFont(name, source));
+      setFonts(await service.selectFont(name, source, inSandbox));
       changed();
     } catch (err) {
       setError(errorText(err));
@@ -198,7 +200,7 @@ function Fonts({ service, dialogs, changed }: Controls & { changed: () => void }
     for (const [i, { name }] of targets.entries()) {
       setProgress({ kind, name, current: i + 1, total: targets.length });
       try {
-        const latest = await service.downloadFont(name);
+        const latest = await service.downloadFont(name, inSandbox);
         setFonts(latest);
         if (!latest.some((font) => font.name === name && font.sources.includes('downloaded'))) {
           failures.push((chineseNames.get(name) ?? name) + '未检测到下载版，请重新检测。');
@@ -476,33 +478,38 @@ function About() {
 const panes = [
   ['外观与编辑', Monitor],
   ['论文字体', Type],
+  ['使用手册', BookOpen],
   ['关于', Info],
 ] as const;
 
 export function PreferencesPanel({
   prefs,
   setPrefs,
-  initialFonts,
+  initial,
+  startSandbox,
+  inSandbox,
+  busy,
   close,
   ...controls
 }: Controls &
-  AppearanceProps & {
-    initialFonts: boolean;
+  AppearanceProps &
+  ManualProps & {
+    initial: (typeof panes)[number][0];
     close: () => void;
     changed: () => void;
   }) {
-  const [page, switchPage] = React.useState(initialFonts ? 1 : 0);
+  const [page, switchPage] = React.useState(initial);
   return (
-    <Modal icon="settings" title="设置" onClose={close} wide>
+    <Modal icon="settings" title="设置" onClose={close} busy={busy} wide>
       <div className="zt-split-dialog zt-settings">
         <nav aria-label="设置分类">
-          {panes.map(([label, Icon], i) => (
+          {panes.map(([label, Icon]) => (
             <button
               type="button"
-              aria-current={page === i}
-              data-guide={i === 1 ? 'fonts' : undefined}
+              aria-current={page === label}
+              data-guide={label === '论文字体' ? 'fonts' : undefined}
               key={label}
-              onClick={() => switchPage(i)}
+              onClick={() => switchPage(label)}
             >
               <Icon size={16} />
               {label}
@@ -513,10 +520,11 @@ export function PreferencesPanel({
             设置保存在本机
           </small>
         </nav>
-        <section key={page} aria-label={panes[page][0]} className="zt-scroll">
-          {page === 0 && <Appearance prefs={prefs} setPrefs={setPrefs} />}
-          {page === 1 && <Fonts {...controls} />}
-          {page === 2 && <About />}
+        <section key={page} aria-label={page} className="zt-scroll">
+          {page === '外观与编辑' && <Appearance prefs={prefs} setPrefs={setPrefs} />}
+          {page === '论文字体' && <Fonts {...controls} inSandbox={inSandbox} />}
+          {page === '使用手册' && <Manual startSandbox={startSandbox} inSandbox={inSandbox} busy={busy} />}
+          {page === '关于' && <About />}
         </section>
       </div>
     </Modal>

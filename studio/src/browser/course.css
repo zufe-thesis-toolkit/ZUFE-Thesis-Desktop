@@ -161,12 +161,6 @@
 .zt-guide-head button.zt-icon {
   flex: none;
 }
-.zt-workspace .zt-guide button.zt-later {
-  display: flex;
-  margin-top: 8px;
-  padding: 2px 0;
-}
-
 .zt-workspace .zt-guide-shade {
   position: absolute;
   inset: 0;

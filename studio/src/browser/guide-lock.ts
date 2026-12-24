@@ -46,6 +46,13 @@ export function guideLock(layer: HTMLElement) {
         return;
       }
       if (event.key === 'Tab') return containTab(event);
+      if (
+        contains(node) &&
+        node instanceof Element &&
+        node.matches('[role=spinbutton]') &&
+        ['ArrowUp', 'ArrowDown'].includes(event.key)
+      )
+        return;
       if (!contains(node) || /^(Arrow|Page|Home|End|Escape|F\d+$)/.test(event.key)) return blocked(event);
       const typing = node instanceof Element && node.closest('input,textarea,.monaco-editor');
       const writing = node instanceof Element && node.closest('.monaco-editor');
@@ -107,7 +114,8 @@ export function guideLock(layer: HTMLElement) {
         )
       )
         return blocked(event);
-      if (node instanceof Element && node.closest('.zt-caption-link,.scrollbar')) return blocked(event);
+      if (node instanceof Element && node.closest('.zt-caption-link:not([data-coach]),.scrollbar'))
+        return blocked(event);
     }
   }
   for (const type of [

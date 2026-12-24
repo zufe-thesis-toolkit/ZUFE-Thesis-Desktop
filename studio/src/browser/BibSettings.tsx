@@ -16,11 +16,13 @@ import '../../src/browser/bib-checks.css';
 export function BibSettings({
   bib,
   rules,
+  sandbox,
   apply,
   close,
 }: {
   bib: string;
   rules: BibRules;
+  sandbox: boolean;
   apply: (value: BibRules) => void;
   close: () => void;
 }) {
@@ -154,7 +156,10 @@ export function BibSettings({
             选择至少一个必填字段。
           </span>
         ) : (
-          <span className="zt-muted">{count ? '已选择 ' + count + ' 种类型' : '未启用检查'} · 设置保存在本机</span>
+          <span className="zt-muted">
+            {count ? '已选择 ' + count + ' 种类型' : '未启用检查'} ·{' '}
+            {sandbox ? '仅用于本次练习' : '设置保存在本机'}
+          </span>
         )}
         <button type="button" onClick={close}>
           取消

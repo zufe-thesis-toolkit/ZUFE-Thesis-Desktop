@@ -2,13 +2,11 @@ import * as React from 'react';
 import { createPortal } from 'react-dom';
 import { Check, Copy, GraduationCap, X } from 'lucide-react';
 import { editor } from '@theia/monaco-editor-core';
-import { course, setup } from './course-content';
-import type { CourseStep, TourContext } from './tour-types';
+import type { Lesson, TourContext } from './tour-types';
 import { IconButton } from './ui';
 import { guideLock, practiceResult, type Region } from './guide-lock';
 import '../../src/browser/course.css';
 
-const pages = course.flatMap((lesson) => lesson.steps.map((step) => ({ step, lesson })));
 const resourceDrag = '[data-guide^="place-"][draggable=true],[data-guide^="cite-"][draggable=true]';
 const manuscript = '.zt-source[data-focused="true"] .zt-monaco .monaco-editor';
 
@@ -18,6 +16,21 @@ function beginWriting(host: HTMLElement) {
   const view = editor.getEditors().find((e) => host.contains(e.getDomNode()));
   const model = view?.getModel();
   if (!view || !model) return;
+  const end = model.getFullModelRange().getEndPosition();
+  if (model.getValueLength() && model.getLineContent(end.lineNumber).trim()) {
+    view.executeEdits('practice', [
+      {
+        range: {
+          startLineNumber: end.lineNumber,
+          startColumn: end.column,
+          endLineNumber: end.lineNumber,
+          endColumn: end.column,
+        },
+        text: '\n\n',
+      },
+    ]);
+    view.pushUndoStop();
+  }
   const start = model.getFullModelRange().getEndPosition();
   view.setPosition(start);
   view.revealPosition(start);
@@ -129,7 +142,7 @@ function place(guide: HTMLElement, rect: DOMRect | null, target?: HTMLElement | 
   box.style.visibility = 'visible';
 }
 
-function Sample({ text }: { text: string }) {
+export function Sample({ text }: { text: string }) {
   const [copied, set] = React.useState('');
   React.useEffect(() => {
     if (!copied) return;
@@ -143,6 +156,7 @@ function Sample({ text }: { text: string }) {
         type="button"
         className="zt-link"
         aria-label="复制示例"
+        onMouseDown={(e) => e.preventDefault()}
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(text);
@@ -159,26 +173,21 @@ function Sample({ text }: { text: string }) {
   );
 }
 
-export type Intro = Pick<CourseStep, 'title' | 'body' | 'target'> & {
-  number: number;
-  action?: string;
-  secondary?: boolean;
-};
-type Props = { context?: TourContext; close: () => void; intro?: Intro; practice?: () => void };
-export function Course({ context, close, intro, practice }: Props) {
+type Props = { context: TourContext; close: () => void; lesson: Lesson };
+export function Course({ context, close, lesson }: Props) {
   const [index, go] = React.useState(0);
-  const finished = !!context && index === pages.length;
-  const page = pages[finished ? index - 1 : index];
+  const { steps } = lesson;
+  const finished = index >= steps.length;
   const [modal, setModal] = React.useState<HTMLDialogElement | null>(null);
   const [help, hint] = React.useState('');
   const [recover, returnTo] = React.useState(-1);
   const anchor = React.useRef<HTMLDivElement>(null);
   const layer = React.useRef<HTMLDivElement>(null);
-  const step: CourseStep = intro ?? (context ? page.step : setup[index]);
+  const step = steps[Math.min(index, steps.length - 1)];
   const current = React.useRef(context);
   current.current = context;
   const retry = React.useRef(false);
-  const previous = context ? pages[index - 1]?.step : setup[index - 1];
+  const previous = steps[index - 1];
 
   // An open native <dialog> makes its siblings inert. Mount within the top dialog
   // and keep the form, pointer targets and keyboard focus owned by the real UI.
@@ -205,17 +214,19 @@ export function Course({ context, close, intro, practice }: Props) {
       composing = false,
       target: HTMLElement | null = null;
     let complete = false;
+    let disposed = false;
     const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(sync);
+      if (!disposed && !frame) frame = requestAnimationFrame(sync);
     };
     const resize = new ResizeObserver(schedule);
     resize.observe(box);
     const advance = () => {
-      if (complete) return;
+      if (disposed || complete) return;
       complete = true;
       go((i) => i + 1);
     };
     function sync() {
+      if (disposed) return;
       frame = 0;
       if (finished) {
         lock.update([]);
@@ -230,9 +241,7 @@ export function Course({ context, close, intro, practice }: Props) {
       const selector = editing ? manuscript : step.target;
       const el = root.querySelector<HTMLElement>(selector);
       const writingError = editing || el?.matches(resourceDrag) ? ctx?.writingError : undefined;
-      const ready =
-        !writingError &&
-        (ctx ? step.done?.(ctx, el) : !intro && index === 0 && !!(el as HTMLInputElement)?.value.trim());
+      const ready = !writingError && step.done?.(ctx, el);
       if (ready && !retry.current && !composing && (!editing || (ctx?.active && !ctx.active.detached))) {
         if (!timer) timer = window.setTimeout(advance, el?.matches('input,textarea') ? 1000 : editing ? 650 : 240);
       } else {
@@ -259,12 +268,17 @@ export function Course({ context, close, intro, practice }: Props) {
         node = node.closest('[data-section]')?.querySelector('.zt-outline-section') ?? null;
         advice = '展开此分区以继续。';
       } else if (!node && !ready) {
-        back = pages.findIndex((p) => p.step.title === step.recover);
+        back = steps.findIndex((s) => s.title === step.recover);
         advice = back >= 0 ? '此窗口已关闭。请重新打开以继续。' : '请清除搜索条件或展开相应的分区。';
       }
       // A button cannot be used while the preceding input is invalid.
       // Keep the failing field editable instead of spotlighting a disabled action.
-      if (!ready && node?.matches('button:disabled') && previous?.target && previous.target !== 'editor') {
+      if (
+        !ready &&
+        node?.matches('button:disabled,button[type=submit]') &&
+        previous?.target &&
+        previous.target !== 'editor'
+      ) {
         const field = scope.querySelector<HTMLElement>(previous.target);
         if (
           field?.matches('input,textarea') &&
@@ -276,7 +290,8 @@ export function Course({ context, close, intro, practice }: Props) {
       }
       hint(writingError || (ready ? '' : advice));
       returnTo(back);
-      if (target !== node) {
+      const moved = target !== node;
+      if (moved) {
         if (target) {
           resize.unobserve(target);
           target.removeAttribute('data-coach');
@@ -303,7 +318,7 @@ export function Course({ context, close, intro, practice }: Props) {
       };
       let rect: DOMRect | null = null;
       if (target) {
-        const main = target.closest<HTMLElement>('.zt-tag-editor') ?? target;
+        const main = target.closest<HTMLElement>('.zt-tag-editor,.zt-percent') ?? target;
         rect = area === target ? writingLine(target) : main.getBoundingClientRect();
         add(main, rect);
         if (main.matches('input[data-at]')) {
@@ -339,6 +354,14 @@ export function Course({ context, close, intro, practice }: Props) {
         if (target.matches('.zt-quick input')) add(scope.querySelector(practiceResult));
       }
       lock.update(allowed);
+      if (moved && target) {
+        if (area)
+          editor
+            .getEditors()
+            .find((e) => area.contains(e.getDomNode()))
+            ?.focus();
+        else if (target.matches('input,textarea')) target.focus({ preventScroll: true });
+      }
       place(guide, rect, target);
     }
     function handle(e: Event) {
@@ -388,6 +411,10 @@ export function Course({ context, close, intro, practice }: Props) {
     refresh.current = schedule;
     sync();
     return () => {
+      // Layout effects can request one last refresh as React switches
+      // dialogs. A retired step must never steal focus from the next one.
+      disposed = true;
+      refresh.current = () => {};
       events.forEach((name) => window.removeEventListener(name, handle, true));
       releaseWriting?.();
       lock.dispose();
@@ -397,11 +424,8 @@ export function Course({ context, close, intro, practice }: Props) {
       cancelAnimationFrame(frame);
       clearTimeout(timer);
     };
-  }, [modal, step, finished, index, previous, intro]);
+  }, [modal, step, finished, index, previous, steps]);
 
-  const label = intro ? '开始之前' : context ? page.lesson.title : '新建练习论文';
-  const position = intro?.number ?? 4 + (context ? setup.length : 0) + index;
-  const total = 3 + setup.length + pages.length;
   const canRetry =
     !finished &&
     previous?.example &&
@@ -416,19 +440,19 @@ export function Course({ context, close, intro, practice }: Props) {
         <div className="zt-guide-content zt-scroll">
           <div className="zt-guide-head">
             <GraduationCap size={17} />
-            <span className="zt-truncate">{label}</span>
+            <span className="zt-truncate">{lesson.title}</span>
             <span className="zt-spacer" />
-            <progress aria-label="教程进度" max={total} value={Math.min(total, position)} />
-            <IconButton label="关闭教程" onClick={close}>
+            <progress aria-label="本节进度" max={steps.length} value={Math.min(steps.length, index + 1)} />
+            <IconButton label="结束跟练" onClick={close}>
               <X size={15} />
             </IconButton>
           </div>
           {finished ? (
             <>
               <h3>练习已完成</h3>
-              <p>你可以继续编辑练习稿。若要重新体验，请转到“设置”中的“关于”，选择“重新运行新手教程”。</p>
+              <p>现在可以在沙箱里自由尝试。要学习其他内容，请打开右上角的“使用手册”。</p>
               <button type="button" className="zt-primary" onClick={close}>
-                结束引导
+                继续探索
               </button>
             </>
           ) : (
@@ -441,19 +465,10 @@ export function Course({ context, close, intro, practice }: Props) {
                     .map((s, i) => (i % 2 ? <code key={i}>{s.slice(1, -1)}</code> : s))}
                 </p>
               </div>
-              {!help && step.example && <Sample text={step.example} />}
-              {intro?.action && (
-                <button
-                  type="button"
-                  className={intro.secondary ? 'zt-link zt-later' : 'zt-primary'}
-                  onClick={practice}
-                >
-                  {intro.action}
-                </button>
-              )}
+              {(!help || step.target === 'editor') && step.example && <Sample text={step.example} />}
               {recover >= 0 && help && (
                 <button type="button" className="zt-link" onClick={() => go(recover)}>
-                  返回“{pages[recover].step.title}”
+                  返回“{steps[recover].title}”
                 </button>
               )}
               <div className="zt-guide-actions">
@@ -470,7 +485,7 @@ export function Course({ context, close, intro, practice }: Props) {
                 )}
                 <span className="zt-spacer" />
                 <button type="button" onClick={close}>
-                  跳过教程
+                  退出跟练，保留本次练习
                 </button>
               </div>
             </div>

@@ -33,8 +33,11 @@ function cited(ctx: TourContext, page: Resource) {
     found = names
       .mentions(line)
       .some(
-        ({ key, block, from }) =>
-          !block && placed.has(key) && (from === 0 || !/[\p{L}\p{N}_@{]/u.test(line[from - 1])),
+        ({ key, block, from, to }) =>
+          !block &&
+          placed.has(key) &&
+          (from === 0 || !/[\p{L}\p{N}_@{]/u.test(line[from - 1])) &&
+          /[\p{L}\p{N}]/u.test(line.slice(0, from) + line.slice(to)),
       );
   });
   return found;
@@ -166,6 +169,67 @@ function captionSteps(page: Captioned, example: string): CourseStep[] {
   ];
 }
 
+function imageSettings(): CourseStep[] {
+  const edit = '从正文打开图注设置';
+  const resized = (ctx: TourContext) => placements(ctx, '图片').some((t) => (t.width ?? 100) < 100);
+  return [
+    {
+      title: edit,
+      panel: '图片',
+      body: '选择正文标记旁的“点此进行设置”。如果编辑区较窄，请选择标记旁的齿轮。这里也能看到刚才在左侧设置的图注。',
+      target: '.zt-caption-link',
+      done: () => !!document.querySelector('dialog[open] #zt-figure-width'),
+    },
+    {
+      title: '缩小图片',
+      panel: '图片',
+      target: '#zt-figure-width',
+      recover: edit,
+      body: '在“图片宽度”中输入 75，图片会按原宽度的 75% 显示。可输入 1 到 100 的整数，或使用上下箭头微调。',
+      example: '75',
+      done: (ctx, el) => resized(ctx) || /^[1-9][0-9]?$/.test(input(el)),
+    },
+    {
+      title: '应用图片宽度',
+      target: selector('caption-save', '图片'),
+      panel: '图片',
+      recover: edit,
+      body: '选择“确定”。在右侧 PDF 中查看缩小后的图片，确认图注仍然保留。',
+      done: resized,
+    },
+  ];
+}
+
+function renamePicture(original: string): CourseStep[] {
+  const settings = '打开图片设置';
+  const dialog = 'dialog[open][data-title="图片设置"]';
+  return [
+    {
+      title: settings,
+      panel: '图片',
+      target: '.zt-gallery button[aria-label^="图片设置 "]',
+      body: '选择上方“图片库”中原图旁的齿轮，或在日常编辑时右键单击原图。这里管理的是图片名称。',
+      done: () => !!document.querySelector(dialog),
+    },
+    {
+      title: '更改图片名称',
+      target: dialog + ' input',
+      recover: settings,
+      body: '换一个便于检索的名称。使用正式论文时，保存后图片文件也会一同改名。',
+      example: '入馆路线',
+      done: (_, el) => !!input(el) && input(el) !== original && el?.getAttribute('aria-invalid') !== 'true',
+    },
+    {
+      title: '同步更新正文中的名称',
+      target: dialog + ' button[type=submit]',
+      recover: settings,
+      body: '选择“确定”，查看正文里两处名称的变化。图注和宽度仍沿用刚才的设置。',
+      done: (ctx) =>
+        placements(ctx, '图片').some((t) => nameOf(t) !== original) && !document.querySelector(dialog),
+    },
+  ];
+}
+
 function cite(page: Resource, body: string): CourseStep {
   return {
     title: '在句子里引用' + page + '编号',
@@ -196,28 +260,41 @@ function tableStep(
   };
 }
 
-export function resourceTour(sample: typeof import('./course-content').courseExample): Lesson[] {
+export function resourceTour(sample: typeof import('../common/practice').courseExample): Lesson[] {
   const { image, table, equation, code } = sample;
   return [
     {
       id: 'images',
       title: '放入图片，写图注，引用图号',
       steps: [
-        panel(
-          '图片',
-          '在左侧选择“图片”。练习论文已包含“' +
-            image.name +
-            '”。黄色感叹号表示该图片尚未插入正文。撰写自己的论文时，可选择“导入图片”添加图片。',
-        ),
+        panel('图片', '选择左侧的“图片”。上方的图片库保存原图，下方的列表显示图片在正文中的位置。'),
+        {
+          title: '选择示例图片',
+          panel: '图片',
+          target: '[data-guide="sample-image"]',
+          body: '选择“导入示例图片”。写自己的论文时，可用上方的“导入图片”选择本机文件，或将图片拖到图片库。',
+          done: ({ paper }) =>
+            !!document.querySelector('dialog[data-title="导入图片"]') || !!paper.imagePaths?.length,
+        },
+        {
+          title: '确认图片名称',
+          panel: '图片',
+          target: 'dialog[data-title="导入图片"] button[type=submit]',
+          recover: '选择示例图片',
+          body: '选择“导入”，将“入口示意图”加入图片库。之后可以右键单击图片，在“图片设置”中改名。',
+          done: ({ paper }) => !!paper.imagePaths?.length,
+        },
         place(
           '图片',
-          '在正文末尾按两次 Enter 键，将“图片库”中的图片拖到空行。编辑器中会显示 `{@入口示意图}`，PDF 中会显示整张图片。',
+          '将“图片库”中的图片拖到正文中蓝色虚线标出的空行。编辑器中会显示 `{@入口示意图}`，PDF 中会显示整张图片。',
         ),
         ...captionSteps('图片', image.caption),
+        ...imageSettings(),
         cite(
           '图片',
-          '在正文末尾另起一段，输入“入口位置见”，再将“正文中的图片”下的记录拖到“见”后。`@入口示意图` 引用图号，`{@入口示意图}` 插入整张图片。',
+          '在虚线框中输入“入口位置见”，再将“正文中的图片”下的记录拖到“见”后。`@入口示意图` 引用图号，`{@入口示意图}` 插入整张图片。',
         ),
+        ...renamePicture(image.name),
       ],
     },
     {
@@ -258,7 +335,7 @@ export function resourceTour(sample: typeof import('./course-content').courseExa
         ...captionSteps('表格', table.caption),
         cite(
           '表格',
-          '在正文末尾另起一段，输入“每日记录见”，再将“正文中的表格”下的记录拖到“见”后。也可输入一个空格和 `@`，搜索表名并选择“引用表格”。',
+          '在虚线框中输入“每日记录见”，再将“正文中的表格”下的记录拖到“见”后。也可输入一个空格和 `@`，搜索表名并选择“引用表格”。',
         ),
       ],
     },
@@ -281,10 +358,7 @@ export function resourceTour(sample: typeof import('./course-content').courseExa
           '公式',
           '在正文末尾另起一段，将公式本身拖到空行。`{@日均人数}` 会在 PDF 中显示为算式和编号。选择公式旁的齿轮图标可修改算式。',
         ),
-        cite(
-          '公式',
-          '在正文末尾另起一段，输入“计算方法见”。将公式下方标有章节和行号的记录拖到“见”后，在句中引用公式编号。',
-        ),
+        cite('公式', '在虚线框中输入“计算方法见”。将公式下方标有章节的记录拖到“见”后，在句中引用公式编号。'),
         {
           title: '让手写公式自动收起',
           body: '在正文末尾另起一段，粘贴整行示例。算式前后各有两个 `$`。编辑器会将算式折叠为带花括号的标记，并将其添加到左侧公式列表。',
@@ -317,8 +391,16 @@ export function resourceTour(sample: typeof import('./course-content').courseExa
         ...captionSteps('代码', code.caption),
         cite(
           '代码',
-          '在正文末尾另起一段，输入“计算过程见”，再将“正文中的代码”下带题注的记录拖到“见”后。句中只会显示代码编号。',
+          '在虚线框中输入“计算过程见”，再将“正文中的代码”下带题注的记录拖到“见”后。句中只会显示代码编号。',
         ),
+        {
+          title: '用代码围栏插入程序',
+          body: '在空行粘贴示例。首行是三个英文反引号和语言名，最后一行只有三个反引号。代码会自动进入代码库，正文会留下插入标记。',
+          target: 'editor',
+          panel: '代码',
+          example: '```python\nprint("Hello")\n```',
+          done: (ctx) => new Set(placements(ctx, '代码').map((t) => t.block?.key)).size >= 2,
+        },
       ],
     },
   ];

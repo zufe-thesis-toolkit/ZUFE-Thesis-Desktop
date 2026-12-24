@@ -1194,6 +1194,12 @@
 }
 .zt-workspace .zt-recent > p {
   color: var(--zt-muted);
+  line-height: 1.7;
+  margin-bottom: 8px;
+}
+.zt-workspace .zt-recent > button.zt-link {
+  gap: 7px;
+  padding-inline: 0;
 }
 .zt-workspace .zt-recent > div {
   display: flex;

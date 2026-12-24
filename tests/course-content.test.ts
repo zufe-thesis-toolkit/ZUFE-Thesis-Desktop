@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { BlockEditor } from '../studio/src/browser/BlockEditor';
-import { course, courseExample } from '../studio/src/browser/course-content';
+import { course } from '../studio/src/browser/course-content';
 import { ResourceSettings } from '../studio/src/browser/ResourceSettings';
 import { TableEditor } from '../studio/src/browser/TableEditor';
 import { spreadsheetRows } from '../studio/src/browser/paste';
@@ -30,7 +30,7 @@ import {
 } from '../studio/src/common/document';
 import { manuscriptNames } from '../studio/src/common/names';
 import type { TourContext } from '../studio/src/browser/tour-types';
-import { entrance, practiceImage, practiceTitle } from '../studio/src/common/practice';
+import { courseExample, entrance, practiceImage, practiceTitle } from '../studio/src/common/practice';
 import type { Paper, Target } from '../studio/src/common/protocol';
 
 const steps = course.flatMap((l) => l.steps);
@@ -47,8 +47,6 @@ const context = (paper: Paper, panel = '', text?: string): TourContext => {
     active,
     panel,
     targets: targets(paper),
-    dirty: true,
-    exported: false,
     text: text ?? manuscriptNames(paper).display(active!.text),
   };
 };
@@ -104,6 +102,10 @@ test('the live bibliography task uses actual records and rejects a missing separ
   body.text = '@gateA;@gateB';
   assert.equal(refs[1].done!(context(p), null), false);
   assert.ok(writePaper(p).issues.some((i) => i.severity === 'error'));
+  for (const notGrouped of ['@gateA @gateB', '[@gateA； @gateB]', '[@gateA;@gateB]']) {
+    body.text = notGrouped;
+    assert.equal(refs[1].done!(context(p), null), false);
+  }
   body.text = refs[1].example!;
   assert.equal(refs[1].done!(context(p), null), true);
   assert.deepEqual(unused(), []);
@@ -144,7 +146,15 @@ test('actual placements, caption edits and real citations advance the four tours
             : setBlockCaption(p, target, '新的题注');
       assert.equal(completed('caption-save'), true);
     }
-    for (const value of [block, '`@' + name + '`', '```text\n@' + name + '\n```', '见@' + name, '见 @其他。'])
+    for (const value of [
+      block,
+      '@' + name,
+      '@' + name + '。',
+      '`@' + name + '`',
+      '```text\n@' + name + '\n```',
+      '见@' + name,
+      '见 @其他。',
+    ])
       assert.equal(completed('cite', value), false, value);
     assert.equal(completed('cite', '见 @' + name + '。'), true);
   }
@@ -192,10 +202,11 @@ function practiceManuscript() {
   const names = manuscriptNames(p);
   intro.text = names.encodeManuscript(
     [
-      ...editorSamples('start'),
+      '记录了三天的入馆人数。',
       ...editorSamples('syntax'),
       ...[image, table, equation, code].flatMap((item) => ['{@' + item.name + '}', '详见 @' + item.name + '。']),
       ...editorSamples('equations'),
+      ...editorSamples('code'),
       ...editorSamples('references'),
     ].join('\n\n'),
   );
@@ -221,7 +232,7 @@ test('the actual guided writing steps produce a manuscript that can be saved, re
   assert.deepEqual(reopened.tables![0].rows, table.rows);
   assert.deepEqual(unusedBibliography(reopened), []);
   const ctx = context(reopened);
-  for (const step of lesson('equations').steps.filter((s) => s.target === 'editor'))
+  for (const step of [...lesson('equations').steps, ...lesson('code').steps].filter((s) => s.target === 'editor'))
     assert.equal(step.done!(ctx, null), true);
   const caption = (kind: Target['kind']) => {
     const t = ctx.targets.find((t) => t.kind === kind)!;

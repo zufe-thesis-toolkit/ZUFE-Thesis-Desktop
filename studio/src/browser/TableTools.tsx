@@ -120,6 +120,7 @@ export function TableTools(props: Props) {
           <button
             key={value}
             type="button"
+            aria-label={title}
             title={props.diagonal ? '斜线两侧的文字自动对齐' : title}
             disabled={!!props.diagonal}
             aria-pressed={!props.diagonal && props.alignment === value}

@@ -1,41 +1,7 @@
 import { keywordProblem } from '../common/keywords';
-import { practiceImage, practiceTitle } from '../common/practice';
+import { courseExample } from '../common/practice';
 import { resourceTour } from './resource-tour';
 import type { CourseStep, Lesson } from './tour-types';
-
-export const courseExample = {
-  image: { name: practiceImage, caption: '图书馆入口位置' },
-  table: {
-    name: '每日人数',
-    caption: '三个观测日的入馆人数',
-    rows: [
-      ['日期', '人数'],
-      ['周一', '120'],
-      ['周二', '150'],
-      ['周三', '180'],
-    ],
-  },
-  equation: { name: '日均人数', source: '\\frac{120+150+180}{3}=150' },
-  code: {
-    name: '均值计算',
-    source: 'counts = [120, 150, 180]\nprint(sum(counts) / len(counts))',
-    caption: '计算三天的平均入馆人数',
-    language: 'python',
-  },
-  bib: [
-    '@misc{gateA,',
-    '  author = {{观察练习组}},',
-    '  title = {入馆人数记录表（模拟资料）},',
-    '  year = {2025}',
-    '}',
-    '',
-    '@misc{gateB,',
-    '  author = {{观察练习组}},',
-    '  title = {入馆计数说明（模拟资料）},',
-    '  year = {2025}',
-    '}',
-  ].join('\n'),
-};
 
 const value = (el: HTMLElement | null) => (el as HTMLInputElement | null)?.value.trim() ?? '';
 const modal = (kind: string) => 'dialog[data-title="' + kind + '"]';
@@ -55,39 +21,7 @@ const panel = (name: string, title: string, body: string, key = name): CourseSte
   target: '.zt-rail [aria-label="' + name + '"]',
   done: (ctx) => ctx.panel === key,
 });
-export const setup: CourseStep[] = [
-  {
-    title: '给练习论文起名',
-    target: 'dialog[data-title="新建练习论文"] input[data-focus]',
-    body: '输入练习稿的题目，也可以复制下方的示例。练习内容不会写入现有论文。',
-    example: practiceTitle,
-    done: (_, el) => !!value(el),
-  },
-  {
-    title: '单独存放这篇练习稿',
-    target: 'dialog[data-title="新建练习论文"] button[type=submit]',
-    body: '单击“选择保存位置”，然后指定一个新文件夹。',
-  },
-];
 export const course: Lesson[] = [
-  {
-    id: 'start',
-    title: '第一段正文',
-    steps: [
-      write(
-        '在引言里写一句话',
-        '在“引言”末尾输入一句话，说明观察对象。句末加上句号，右侧的 PDF 预览会自动更新。',
-        '我们记录了三天的入馆人数。',
-        /[^\s。！？.?!][。！？.?!]/,
-      ),
-      {
-        title: '保存刚写的内容',
-        target: '[data-guide="save"]',
-        body: '选择“保存”，将更改写入论文文件夹。底部状态栏会从“未保存”变为“已保存”。',
-        done: ({ dirty, text }) => !!text && !dirty,
-      },
-    ],
-  },
   {
     id: 'properties',
     title: '封面与关键词',
@@ -102,7 +36,7 @@ export const course: Lesson[] = [
         title: '在封面署名',
         panel: '属性',
         target: '[data-guide="author"]',
-        body: '在“姓名”中输入练习用的名字。更改会自动保存，右侧预览会显示姓名所在的页面。',
+        body: '在“姓名”中输入一个虚构的名字，观察右侧封面。正式论文会自动保存属性，沙箱中的更改仅在本次练习有效。',
         example: '小周',
         done: ({ paper }) => !!String(paper.info.author ?? '').trim(),
       },
@@ -188,7 +122,7 @@ export const course: Lesson[] = [
     steps: [
       write(
         '给内容分小节',
-        '在正文末尾按两次 Enter 键。输入 `##` 和一个空格，再输入小节标题。“大纲”会自动显示小节编号。',
+        '章名由大纲管理。在引言中输入 `##` 和一个空格，再输入小节标题。“大纲”会自动显示小节编号。',
         '## 观察方法',
         /^## [^\s]/m,
       ),
@@ -203,6 +137,18 @@ export const course: Lesson[] = [
         '另起一段，在重点词的前后各输入 `**`。编辑器会以蓝色显示该词，PDF 中会显示为粗体。',
         '每天在**上午**观察。',
         /\*\*[^*\n]+\*\*/,
+      ),
+      write(
+        '让文字倾斜',
+        '另起一段，在要强调的词语两侧各加一个星号。请在右侧查看斜体效果。',
+        '记录单位为 *visits*。',
+        /(?<!\*)\*[^*\n]+\*(?!\*)/,
+      ),
+      write(
+        '标记行内代码',
+        '在变量名前后各加一个英文反引号。多行程序的写法见“代码”模块。',
+        '变量 `counts` 存放每日人数。',
+        /`[^`\n]+`/,
       ),
       write(
         '列出操作步骤',
@@ -327,46 +273,16 @@ export const course: Lesson[] = [
       },
       write(
         '引用第一条文献',
-        '在正文末尾另起一段，输入“记录方法见”。留一个空格，输入 `@ga` 并选择 `gateA`。引用会显示为粉色，无需添加花括号。',
-        '记录方法见 @gateA。',
-        /(?:^|\s)@gateA(?![\w-])/m,
+        '在句末留一个空格，使用英文方括号包住引用键。输入 `[@gateA]`，正文里的文献键会变成粉色。',
+        '记录方法见 [@gateA]。',
+        /\[@gateA\]/m,
       ),
       write(
         '同时引用两条文献',
-        '另起一段，在句末留一个空格，输入 `@gateA @gateB`。两个引用键之间用空格分隔，也可写成 `[@gateA; @gateB]`。两条文献旁的黄色感叹号都会消失。',
-        '两项资料相互印证 @gateA @gateB。',
-        /(?:^|[\s\[])@gateA;?[ \t]+@gateB(?![\w-])/m,
+        '将两条引用放在同一对英文方括号内。用英文分号和一个空格隔开，每条都要保留 `@`。查看右侧自动生成的编号。',
+        '两项资料相互印证 [@gateA; @gateB]。',
+        /\[@gateA;[ \t]+@gateB\]/m,
       ),
-    ],
-  },
-  {
-    id: 'finish',
-    title: '检查与导出',
-    steps: [
-      {
-        title: '检查排版问题',
-        target: '.zt-status [aria-label="论文检查"]',
-        body: '选择左下角的错误和警告计数，打开“论文检查”。红色错误可能影响排版，请优先处理，再逐项核对黄色警告。',
-        done: () => !!document.querySelector(modal('论文检查')),
-      },
-      {
-        title: '看完检查结果',
-        target: modal('论文检查') + ' [aria-label="关闭"]',
-        body: '查看检查结果，然后选择“关闭”。选择问题可定位到相关位置。如果缺少字体，可在“设置”的“论文字体”中下载。',
-        done: () => !document.querySelector(modal('论文检查')),
-      },
-      {
-        title: '保存所有改动',
-        target: '[data-guide="save"]',
-        body: '选择“保存”。如果保存失败，请先检查左下角是否有红色错误。',
-        done: ({ dirty }) => !dirty,
-      },
-      {
-        title: '导出第一份 PDF',
-        target: '[data-guide="export"]',
-        body: '选择“导出 PDF”，然后选择保存位置。提交前请核对封面、目录和图表编号。匿名评阅时，请确认导出的文件不含真实姓名。',
-        done: ({ exported }) => exported,
-      },
     ],
   },
 ];

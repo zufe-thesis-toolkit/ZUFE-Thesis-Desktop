@@ -2,7 +2,15 @@ import * as React from 'react';
 import { draftPaper, foldBlocks, mapNativeIssue, visibleChapters, writePaper } from '../common/document';
 import { writingIssues } from '../common/writing-checks';
 import { keywordProblem } from '../common/keywords';
-import type { Draft, Issue, Project, Render, Snapshot, ThesisService } from '../common/protocol';
+import {
+  isSandbox,
+  type Draft,
+  type Issue,
+  type Project,
+  type Render,
+  type Snapshot,
+  type ThesisService,
+} from '../common/protocol';
 import type { WorkspaceProps } from './props';
 import { errorText } from './ui';
 import { opened, reconcile, type Session } from './project-session';
@@ -25,9 +33,10 @@ function prepare({ project, draft, bodyDirty }: Session) {
   }
 }
 
-function reminders({ paper }: Draft): Issue[] {
+function reminders({ paper }: Draft, guided: boolean): Issue[] {
+  // A practice sheet starts blank. Still flag actual mistakes in the learner's input.
   const list: Issue[] = [];
-  for (const chapter of visibleChapters(paper)) {
+  for (const chapter of guided ? [] : visibleChapters(paper)) {
     if (!chapter.text.trim() && chapter.kind !== 'appendix' && !chapter.readonly) {
       list.push({ severity: 'warning', message: chapter.title + '尚未填写', chapterId: chapter.id });
     }
@@ -41,7 +50,7 @@ function reminders({ paper }: Draft): Issue[] {
       const message = keywordProblem(key, value);
       if (message) list.push({ message, severity: 'warning', path: 'index.typ' });
     }
-    if (!String(paper.info[key] ?? '').replace(/[,，;；\s]/g, '')) {
+    if (!guided && !String(paper.info[key] ?? '').replace(/[,，;；\s]/g, '')) {
       list.push({ severity: 'warning', message: name + '尚未填写', path: 'index.typ' });
     }
   }
@@ -115,6 +124,7 @@ export function useProject(
   { service, dialogs, setDirty, setFlush }: WorkspaceProps,
   report: Notify,
   preview: boolean,
+  guided: boolean,
 ) {
   const [session, setSession] = React.useState<Session>();
   const [busy, setBusy] = React.useState(false);
@@ -122,7 +132,10 @@ export function useProject(
   const current = React.useRef(session);
   const protection = React.useRef<Promise<void>>(Promise.resolve());
   const autoSaving = React.useRef<Promise<void> | undefined>(undefined);
-  const deferred = React.useDeferredValue(session);
+  const parsed = React.useDeferredValue(session);
+  // Deferring is useful while typing. Switching papers must replace all
+  // references and checks immediately, including when leaving a sandbox.
+  const deferred = parsed?.project.root === session?.project.root ? parsed : session;
   const compiled = React.useMemo(() => deferred && prepare(deferred), [deferred]);
   const valid = !compiled?.issues.some((i) => i.severity === 'error');
   // Deferred parsing can still refer to the previous disk revision for a
@@ -138,12 +151,24 @@ export function useProject(
     const native = currentProject
       ? result.issues.map((i) => mapNativeIssue(deferred.draft.paper, i, compiled.snapshot?.files))
       : [];
-    return [...compiled.issues, ...native, ...reminders(deferred.draft)].sort(
+    return [...compiled.issues, ...native, ...reminders(deferred.draft, guided)].sort(
       (a, b) => Number(a.severity === 'warning') - Number(b.severity === 'warning'),
     );
-  }, [deferred, compiled, result.issues, currentProject]);
+  }, [deferred, compiled, result.issues, currentProject, guided]);
 
-  const update = React.useCallback((next: Session) => {
+  const root = session?.project.root;
+  const sandbox = isSandbox(root);
+  React.useEffect(
+    () => () => {
+      if (root && isSandbox(root))
+        void service.releaseSandbox(root).catch(() => {
+          // A lost connection disposes its own preview.
+        });
+    },
+    [root, service],
+  );
+
+  const update = React.useCallback((next?: Session) => {
     current.current = next;
     setSession(next);
   }, []);
@@ -151,14 +176,16 @@ export function useProject(
   const modify = React.useCallback(
     (patch: Partial<Draft>) => {
       const latest = current.current;
-      if (latest) update(reconcile(latest, { ...latest.draft, ...patch }));
+      // An async import may finish after leaving its workspace.
+      if (latest && latest.project.root === root) update(reconcile(latest, { ...latest.draft, ...patch }));
     },
-    [update],
+    [update, root],
   );
 
   const persist = React.useCallback(
     (item: Session, data: Draft | null) => {
       const { root, revision } = item.project;
+      if (isSandbox(root)) return Promise.resolve();
       // Serialize backup writes with each other, including the final close request.
       const task = protection.current
         .catch(() => {})
@@ -172,7 +199,8 @@ export function useProject(
   const saveInfo = React.useCallback(async () => {
     if (autoSaving.current) await autoSaving.current;
     const last = current.current;
-    if (!last?.infoDirty || !String(last.draft.paper.info.title ?? '').trim()) return;
+    if (!last?.infoDirty || isSandbox(last.project.root) || !String(last.draft.paper.info.title ?? '').trim())
+      return;
     const task = (async () => {
       try {
         await protection.current.catch(() => {});
@@ -210,23 +238,26 @@ export function useProject(
     }
   }, [service, update, persist]);
   React.useEffect(() => {
-    if (!session?.infoDirty || busy) return;
+    if (!session?.infoDirty || busy || sandbox) return;
     const timer = setTimeout(() => void saveInfo(), 450);
     return () => clearTimeout(timer);
-  }, [session?.draft.paper.info, session?.infoDirty, session?.project, busy, saveInfo]);
-  React.useEffect(() => {
-    setFlush(async () => {
-      await saveInfo();
-      const latest = current.current;
-      if (latest?.dirty) await persist(latest, latest.draft);
-    });
-  }, [persist, setFlush, saveInfo]);
+  }, [session?.draft.paper.info, session?.infoDirty, session?.project, busy, sandbox, saveInfo]);
+  const flush = React.useCallback(async () => {
+    await saveInfo();
+    const latest = current.current;
+    if (latest?.dirty && !isSandbox(latest.project.root)) await persist(latest, latest.draft);
+  }, [persist, saveInfo]);
+  React.useEffect(() => setFlush(flush), [setFlush, flush]);
 
   const previous = React.useRef<Session | undefined>(undefined);
   React.useLayoutEffect(() => {
     const before = previous.current;
     previous.current = session;
-    setDirty(!!session?.dirty);
+    setDirty(!sandbox && !!session?.dirty);
+    if (sandbox) {
+      warn('');
+      return;
+    }
     if (!session?.dirty) {
       warn('');
       // Undo back to the saved state must also retire the older recovery
@@ -248,7 +279,7 @@ export function useProject(
         });
     }, 320);
     return () => clearTimeout(timer);
-  }, [session, setDirty, persist]);
+  }, [session, setDirty, persist, sandbox]);
 
   const load = (project: Project) => {
     const next = opened(project);
@@ -261,7 +292,7 @@ export function useProject(
   const discard = async () => {
     if (autoSaving.current) await autoSaving.current;
     const last = current.current;
-    if (!last) return false;
+    if (!last || isSandbox(last.project.root)) return false;
     setBusy(true);
     try {
       await persist(last, null);
@@ -279,7 +310,7 @@ export function useProject(
   const save = async () => {
     if (autoSaving.current) await autoSaving.current;
     const last = current.current;
-    if (!last || busy) return false;
+    if (!last || isSandbox(last.project.root) || busy) return false;
     if (!last.dirty) return true;
     // A save shortcut can arrive before the editor's block-folding timer.
     // Compile that same transformation now, without losing edits made in flight.
@@ -318,7 +349,7 @@ export function useProject(
   const exportPdf = async () => {
     if (autoSaving.current) await autoSaving.current;
     const last = current.current;
-    if (!last || busy) return;
+    if (!last || isSandbox(last.project.root) || busy) return;
     const next = last === deferred ? compiled! : prepare(last);
     const problem = next.issues.find((i) => i.severity === 'error');
     if (!next.snapshot || problem) {
@@ -345,6 +376,11 @@ export function useProject(
 
   return {
     session,
+    sandbox,
+    flush,
+    leaveSandbox: () => {
+      if (isSandbox(current.current?.project.root)) update();
+    },
     modify,
     load,
     save,

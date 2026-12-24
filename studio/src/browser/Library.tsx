@@ -306,10 +306,12 @@ export function References({
   rules,
   setRules,
   checks,
+  sandbox,
 }: Common & {
   rules: BibRules;
   setRules: (value: BibRules) => void;
   checks: BibProblem[];
+  sandbox: boolean;
   usedKeys: Set<string>;
   source: boolean;
   setSource: (active: boolean, line?: number) => void;
@@ -400,7 +402,15 @@ export function References({
           导入
         </button>
       </div>
-      {checking && <BibSettings bib={paper.bib} rules={rules} apply={setRules} close={() => configure(false)} />}
+      {checking && (
+        <BibSettings
+          sandbox={sandbox}
+          bib={paper.bib}
+          rules={rules}
+          apply={setRules}
+          close={() => configure(false)}
+        />
+      )}
       {detail && (
         <Modal icon="bib" title="文献详情" onClose={() => view(undefined)}>
           <div className="zt-modal-body zt-stack zt-reference-detail">

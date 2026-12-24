@@ -1,5 +1,8 @@
 import * as React from 'react';
 import {
+  BookOpen,
+  LogOut,
+  FlaskConical,
   Check,
   CircleAlert,
   LoaderCircle,
@@ -11,7 +14,11 @@ import {
   FolderOpen,
   Settings,
 } from 'lucide-react';
-import { checkBibFields, readBibRules } from '../common/bib-checks';
+import { sandboxProject } from '../common/sandbox';
+import { isSandbox } from '../common/protocol';
+import { Course } from './Course';
+import type { Lesson } from './tour-types';
+import { checkBibFields, readBibRules, type BibRules } from '../common/bib-checks';
 import { manuscriptJump } from './sync';
 import { editorText, type SourceRange } from './selection-map';
 import { manuscriptNames, restoreHeadingLabels } from '../common/names';
@@ -68,7 +75,7 @@ const views = [
 ] as const;
 const mac = navigator.platform.startsWith('Mac');
 type View = (typeof views)[number][0];
-type Overlay = 'jump' | 'settings' | 'fonts' | 'new' | 'issues';
+type Overlay = 'jump' | 'settings' | 'fonts' | 'manual' | 'new' | 'issues';
 type Recent = { root: string; title: string };
 type Start = 'new' | 'open';
 
@@ -126,6 +133,7 @@ function StartPage({
   recent,
   forget,
   settings,
+  manual,
   settingsOpen,
   busy,
 }: {
@@ -133,6 +141,7 @@ function StartPage({
   recent: Recent[];
   forget: (path: string) => void;
   settings: () => void;
+  manual: () => void;
   settingsOpen: boolean;
   busy: boolean;
 }) {
@@ -203,7 +212,13 @@ function StartPage({
                   </div>
                 ))
               ) : (
-                <p>选择“新建论文”开始写作。已有论文？选择“打开论文”，然后选择论文所在的文件夹。</p>
+                <>
+                  <p>在沙箱中试写一篇范文，或按步骤练习插图、制表和引用文献。退出后，练习内容会自动重置。</p>
+                  <button type="button" className="zt-link" onClick={manual} disabled={busy}>
+                    <BookOpen size={16} aria-hidden="true" />
+                    打开使用手册
+                  </button>
+                </>
               )}
             </div>
           </section>
@@ -313,11 +328,15 @@ export function Workspace(props: WorkspaceProps) {
   const [ratio, setRatio] = useStoredSize('zufe.editor.width', 50, 28, 72);
   const dark = useDark(prefs.theme);
   const [preview, setPreview] = React.useState(true);
+  const [lesson, practice] = React.useState<Lesson>();
   const [notice, notify] = React.useState<{ message: string; error: boolean } | ExportedPdf>();
   const dismiss = React.useCallback(() => notify(undefined), []);
   const report = React.useCallback((message: string, error = false) => notify({ message, error }), []);
   const {
     session,
+    sandbox,
+    flush,
+    leaveSandbox,
     modify,
     load,
     save,
@@ -331,10 +350,12 @@ export function Workspace(props: WorkspaceProps) {
     draftWarning,
     exportPdf,
     references: rawReferences,
-  } = useProject(props, report, preview);
+  } = useProject(props, report, preview, !!lesson);
   // Completeness rules apply to submission. Incomplete records still belong
   // in the editable paper, so they must not suspend preview or prevent saving.
-  const [bibRules, setBibRules] = useStored('zufe.bib-checks.v1', {}, readBibRules);
+  const permanentChecks = useStored('zufe.bib-checks.v1', {}, readBibRules);
+  const [practiceRules, setPracticeRules] = React.useState<BibRules>({});
+  const [bibRules, setBibRules] = sandbox ? [practiceRules, setPracticeRules] : permanentChecks;
   const bibSource = session?.draft.paper.bib ?? '';
   const bibProblems = React.useMemo(() => checkBibFields(bibSource, bibRules), [bibSource, bibRules]);
   // A matching prefix is still being chosen. All save/export validation and
@@ -361,6 +382,14 @@ export function Workspace(props: WorkspaceProps) {
     { line: 1, column: 1 },
     { line: 1, column: 1 },
   ]);
+  const [returnPoint, returnTo] = React.useState<{
+    root: string;
+    editors: typeof editors;
+    positions: typeof positions;
+    visible: boolean;
+    panel: View;
+    preview: boolean;
+  }>();
   const [jump, setJump] = React.useState<NonNullable<EditorProps['jump']> & { index: number }>();
   const [selection, setSelection] = React.useState<SourceRange>();
   const [propertyFocus, focusProperty] = React.useState<{ field: string }>();
@@ -413,7 +442,7 @@ export function Workspace(props: WorkspaceProps) {
   }, [paper, panel, references]);
   const changes = React.useMemo(() => {
     const set = new Map<string, 'added' | 'dirty'>();
-    if (session?.dirty && paper && original) {
+    if (!sandbox && session?.dirty && paper && original) {
       const changedTables = new Set<string>();
       if (paper.tables !== original.tables) {
         const saved = new Map(original.tables?.map((t) => [t.key, t]));
@@ -448,7 +477,7 @@ export function Workspace(props: WorkspaceProps) {
       if (paper.bib !== original.bib) set.set(bibFile, 'dirty');
     }
     return set;
-  }, [session, paper, original]);
+  }, [session, paper, original, sandbox]);
   const dirty = !!session?.dirty;
   const blocked = busy || opening;
   const errors = issues.filter((i) => i.severity === 'error').length;
@@ -474,10 +503,10 @@ export function Workspace(props: WorkspaceProps) {
   }, [notice, dismiss]);
 
   React.useEffect(() => {
-    if (!session || dirty) return;
+    if (!session || dirty || sandbox) return;
     const root = session.project.root;
     remember((old) => [{ root, title }, ...old.filter((p) => p.root !== root)].slice(0, 6));
-  }, [session?.project.root, title, dirty, remember]);
+  }, [session?.project.root, title, dirty, sandbox, remember]);
 
   const close = () => show(undefined);
   const activate = (view: View) => {
@@ -560,24 +589,91 @@ export function Workspace(props: WorkspaceProps) {
     const exported = await exportPdf();
     if (exported) notify(exported);
   };
-  const loaded = (project: Project) => {
+  const loaded = (project: Project, guide?: Lesson) => {
     dismiss();
+    if (!isSandbox(project.root)) returnTo(undefined);
+    practice(guide);
+    setQuery(undefined);
     undoDelete(undefined);
     requestFold(undefined);
     editResource(undefined);
     setPasted(undefined);
     const next = load(project);
-    activate('outline');
-    const initial = visibleChapters(next).find((c) => c.kind === 'body') ?? next.chapters[0];
-    setEditors(single(initial?.id));
-    setJump(undefined);
-    setPreview(true);
-    setPdfJump(initial ? { title: initial.title } : undefined);
+    const available = visibleChapters(next);
+    // The original paper might have changed while the sandbox was open.
+    // Restore only tabs which still exist and are available in this format.
+    const resume =
+      returnPoint?.root === project.root &&
+      returnPoint.editors.groups.every((g) =>
+        g.tabs.every(
+          (id) => id === bibFile || next.chapters.some((c) => c.id === id && !templateHides(next.info, c.kind)),
+        ),
+      )
+        ? returnPoint
+        : undefined;
+    const focus = resume?.editors.focus ?? 0;
+    const initial = resume
+      ? next.chapters.find((c) => c.id === resume.editors.groups[focus].active)
+      : (available.find((c) => c.kind === 'body') ?? available[0]);
+    const position = resume?.positions[focus];
+    select(resume?.panel ?? 'outline');
+    toggle(resume?.visible ?? true);
+    setSelection(undefined);
+    setInsertion(undefined);
+    focusProperty(undefined);
+    setEditors(resume?.editors ?? single(initial?.id));
+    setPositions(
+      resume?.positions ?? [
+        { line: 1, column: 1 },
+        { line: 1, column: 1 },
+      ],
+    );
+    setJump(position ? { index: focus, ...position } : undefined);
+    setPreview(resume?.preview ?? true);
+    setPdfJump(initial && !initial.detached ? manuscriptJump(next, initial, position?.line ?? 0) : undefined);
     close();
+  };
+  const startSandbox = async (guide?: Lesson) => {
+    if (blocked) return;
+    setOpening(true);
+    try {
+      const project = sandboxProject(!!guide);
+      if (!sandbox) {
+        // Do not commit a half-written real manuscript just to run an exercise.
+        // Keep the settings dialog modal until its recovery copy is safe.
+        if (dirty) await flush();
+        returnTo(root ? { root, editors, positions, visible, panel, preview } : undefined);
+      }
+      setPracticeRules({});
+      loaded(project, guide);
+      if (!sandbox && dirty) report('已保留原论文草稿。退出沙箱后可继续编辑。');
+    } catch (error) {
+      close();
+      report('无法启动沙箱。' + errorText(error), true);
+    } finally {
+      setOpening(false);
+    }
+  };
+  const exitSandbox = async () => {
+    if (!sandbox || blocked) return;
+    setOpening(true);
+    dismiss();
+    practice(undefined);
+    undoDelete(undefined);
+    try {
+      if (returnPoint) loaded(await service.open(returnPoint.root));
+      else leaveSandbox();
+    } catch (error) {
+      leaveSandbox();
+      report('已退出沙箱。无法重新打开原论文。' + errorText(error), true);
+    } finally {
+      returnTo(undefined);
+      setOpening(false);
+    }
   };
   const start = async (action: Start, path?: string, confirmed = false) => {
     if (blocked) return;
-    if (!confirmed && dirty) {
+    if (!confirmed && dirty && !sandbox) {
       ask(action);
       return;
     }
@@ -617,12 +713,13 @@ export function Workspace(props: WorkspaceProps) {
     } else if (issue.message.includes('字体')) show('fonts');
   };
   const submit = () => {
-    if (!blocked) void save();
+    if (sandbox) report('沙箱仅供练习，退出后会重置。要保存正式内容，请新建或打开论文。');
+    else if (!blocked) void save();
   };
   React.useEffect(() => {
     const shortcuts = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || event.isComposing) return;
-      if (document.querySelector('dialog[open]')) return;
+      if (document.querySelector('dialog[open], .zt-guide')) return;
       const key = event.key.toLowerCase();
       if (!['n', 's', 'o', ',', 'b', 'w', '\\'].includes(key)) return;
       if (!session && !['n', 'o', ','].includes(key)) return;
@@ -726,7 +823,8 @@ export function Workspace(props: WorkspaceProps) {
           start={start}
           recent={recent}
           settings={() => show('settings')}
-          settingsOpen={overlay === 'settings' || overlay === 'fonts'}
+          manual={() => show('manual')}
+          settingsOpen={overlay === 'settings' || overlay === 'fonts' || overlay === 'manual'}
           busy={blocked}
           forget={(root) => remember(recent.filter((item) => item.root !== root))}
         />
@@ -779,30 +877,57 @@ export function Workspace(props: WorkspaceProps) {
                 <Icon name={preview ? 'layout-sidebar-right' : 'layout-sidebar-right-off'} />
               </IconButton>
               <span className="zt-line" />
-              <button
-                className="zt-file-action"
-                disabled={blocked}
-                data-guide="save"
-                onClick={submit}
-                aria-description={dirty ? '有未保存的更改' : '已保存'}
-                title={(dirty ? '有未保存的更改，单击保存' : '保存论文') + (mac ? ' (⌘S)' : ' (Ctrl+S)')}
-              >
-                <span className="zt-save-icon" aria-hidden="true">
-                  <Save size={16} />
-                  {dirty && <span className="zt-save-dot" />}
-                </span>
-                保存
-              </button>
-              <button
-                className="zt-file-action zt-primary"
-                disabled={blocked}
-                data-guide="export"
-                title="将当前论文导出为 PDF 文件"
-                onClick={() => void exportDocument()}
-              >
-                <Download size={16} />
-                导出 PDF
-              </button>
+              {sandbox ? (
+                <>
+                  <button
+                    type="button"
+                    className="zt-file-action"
+                    onClick={() => show('manual')}
+                    disabled={blocked}
+                    title="阅读使用手册或切换练习"
+                  >
+                    <BookOpen size={16} aria-hidden="true" />
+                    使用手册
+                  </button>
+                  <button
+                    type="button"
+                    className="zt-file-action zt-primary"
+                    disabled={blocked}
+                    onClick={() => void exitSandbox()}
+                    title={returnPoint ? '清除练习内容，返回原论文' : '清除练习内容，返回欢迎页'}
+                  >
+                    <LogOut size={16} aria-hidden="true" />
+                    退出沙箱
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    className="zt-file-action"
+                    disabled={blocked}
+                    data-guide="save"
+                    onClick={submit}
+                    aria-description={dirty ? '有未保存的更改' : '已保存'}
+                    title={(dirty ? '有未保存的更改，单击保存' : '保存论文') + (mac ? ' (⌘S)' : ' (Ctrl+S)')}
+                  >
+                    <span className="zt-save-icon" aria-hidden="true">
+                      <Save size={16} />
+                      {dirty && <span className="zt-save-dot" />}
+                    </span>
+                    保存
+                  </button>
+                  <button
+                    className="zt-file-action zt-primary"
+                    disabled={blocked}
+                    data-guide="export"
+                    title="将当前论文导出为 PDF 文件"
+                    onClick={() => void exportDocument()}
+                  >
+                    <Download size={16} />
+                    导出 PDF
+                  </button>
+                </>
+              )}
             </div>
           </header>
           <main className="zt-row-body" key={session.project.root}>
@@ -828,7 +953,7 @@ export function Workspace(props: WorkspaceProps) {
               ))}
               <span className="zt-spacer" />
               <SettingsButton
-                open={overlay === 'settings' || overlay === 'fonts'}
+                open={overlay === 'settings' || overlay === 'fonts' || overlay === 'manual'}
                 onClick={() => show('settings')}
               />
             </nav>
@@ -879,6 +1004,7 @@ export function Workspace(props: WorkspaceProps) {
                     <References
                       {...shared}
                       checks={bibProblems}
+                      sandbox={sandbox}
                       rules={bibRules}
                       setRules={setBibRules}
                       paper={paper}
@@ -1058,24 +1184,34 @@ export function Workspace(props: WorkspaceProps) {
                 {issues.length - errors}
               </span>
             </button>
-            <span
-              title={
-                busy || opening
-                  ? undefined
-                  : dirty
-                    ? '有更改尚未写入论文文件夹，请单击右上角的保存图标'
-                    : '所有更改已写入论文文件夹'
-              }
-            >
-              {busy || opening ? (
-                <LoaderCircle className="zt-spin" size={13} />
-              ) : dirty ? (
-                <span className="zt-dot" />
-              ) : (
-                <Icon name="check" />
-              )}
-              {busy || opening ? '处理中' : dirty ? '未保存' : '已保存'}
-            </span>
+            {sandbox ? (
+              <span
+                className="zt-sandbox-label"
+                title="练习内容仅在本次沙箱中有效。打开其他论文或关闭应用会重置沙箱。"
+              >
+                <FlaskConical size={14} aria-hidden="true" />
+                沙箱工作区 · 退出后重置
+              </span>
+            ) : (
+              <span
+                title={
+                  busy || opening
+                    ? undefined
+                    : dirty
+                      ? '有更改尚未写入论文文件夹，请单击右上角的保存图标'
+                      : '所有更改已写入论文文件夹'
+                }
+              >
+                {busy || opening ? (
+                  <LoaderCircle className="zt-spin" size={13} />
+                ) : dirty ? (
+                  <span className="zt-dot" />
+                ) : (
+                  <Icon name="check" />
+                )}
+                {busy || opening ? '处理中' : dirty ? '未保存' : '已保存'}
+              </span>
+            )}
             {draftWarning && (
               <span title={draftWarning} className="zt-error zt-truncate">
                 {draftWarning}
@@ -1161,7 +1297,7 @@ export function Workspace(props: WorkspaceProps) {
           }}
         />
       )}
-      {(overlay === 'settings' || overlay === 'fonts') && (
+      {(overlay === 'settings' || overlay === 'fonts' || overlay === 'manual') && (
         <PreferencesPanel
           service={service}
           dialogs={dialogs}
@@ -1169,7 +1305,26 @@ export function Workspace(props: WorkspaceProps) {
           setPrefs={setPrefs}
           close={close}
           changed={refresh}
-          initialFonts={overlay === 'fonts'}
+          initial={overlay === 'fonts' ? '论文字体' : overlay === 'manual' ? '使用手册' : '外观与编辑'}
+          startSandbox={startSandbox}
+          inSandbox={sandbox}
+          busy={blocked}
+        />
+      )}
+      {sandbox && lesson && paper && names && (
+        <Course
+          key={root}
+          lesson={lesson}
+          context={{
+            paper,
+            active: chapter,
+            text: chapter ? editorText(chapter, names) : '',
+            panel: visible ? panel : '',
+            targets: references,
+            writingError: previewIssues.find((i) => i.severity === 'error' && i.chapterId === chapter?.id)
+              ?.message,
+          }}
+          close={() => practice(undefined)}
         />
       )}
       {overlay === 'issues' && <Problems paper={paper} issues={issues} close={close} visit={visit} />}

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { ImagePlus } from 'lucide-react';
-import type { Asset, ThesisService } from '../common/protocol';
+import { isSandbox, type Asset, type ThesisService } from '../common/protocol';
+import { entrance, practiceImage } from '../common/practice';
 import { errorText, Modal } from './ui';
 import { LibraryEntry, ResourceEmpty, type libraryPictures, type ValidateName } from './ResourceItems';
 
@@ -314,6 +315,17 @@ export function ImageLibrary({
           event.currentTarget.value = '';
         }}
       />
+      {isSandbox(root) && !assets.length && !filter.trim() && (
+        <button
+          type="button"
+          className="zt-link"
+          data-guide="sample-image"
+          onClick={() => setFiles([new File([entrance], practiceImage + '.svg', { type: 'image/svg+xml' })])}
+        >
+          <ImagePlus size={15} aria-hidden="true" />
+          导入示例图片
+        </button>
+      )}
       {!assets.length && !filter.trim() ? (
         <button type="button" className="zt-drop" onClick={() => input.current?.click()}>
           <ImagePlus size={16} aria-hidden="true" />

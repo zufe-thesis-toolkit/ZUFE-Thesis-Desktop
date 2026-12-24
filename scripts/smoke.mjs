@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { _electron } from 'playwright-core';
+import { checkManual, checkSandboxReturn } from './manual-smoke.mjs';
 
 const executablePath = process.argv[2] && resolve(process.argv[2]);
 const fontDir = process.env.ZUFE_FONT_PATH && resolve(process.env.ZUFE_FONT_PATH);
@@ -1309,6 +1310,7 @@ try {
   await checkRecentPapers(page);
   await captureConnection(page);
   const available = await checkFonts(page);
+  await checkManual(page, profile, available);
   await edit(page, available);
   for (const label of ['新建论文', '打开论文']) await button(page, label).locator('svg').waitFor();
   await checkPdf(app, page, available);
@@ -1392,6 +1394,7 @@ try {
   await checkBibRules(page, available);
   await checkWritingHints(page);
   await checkProtectedParts(page);
+  await checkSandboxReturn(page, { profile, project, intro, focusManuscriptEnd });
   await checkExternalEdit(page);
   const labels = await app.evaluate(
     ({ Menu }) => Menu.getApplicationMenu()?.items.map((item) => item.label) ?? [],

@@ -1,0 +1,125 @@
+.zt-workspace .zt-sandbox-label,
+.zt-manual-start svg,
+.zt-manual summary svg:nth-child(2) {
+  color: var(--zt-accent);
+}
+.zt-manual-start,
+.zt-workspace .zt-manual h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.zt-workspace .zt-manual h3 {
+  font-size: calc(var(--zt-size) + 3px);
+  color: var(--zt-active);
+}
+.zt-manual-start {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.zt-manual-start button svg {
+  color: inherit;
+}
+.zt-workspace .zt-manual-start button.zt-primary {
+  gap: 6px;
+  min-height: 29px;
+  padding: 4px 11px;
+  font-size: var(--zt-size);
+}
+.zt-workspace .zt-manual > p {
+  color: var(--zt-muted);
+  margin: 9px 0 16px;
+  line-height: 1.7;
+}
+.zt-workspace .zt-manual details {
+  border-top: 1px solid var(--zt-line);
+  scroll-margin-block: 8px;
+}
+.zt-workspace .zt-manual details:last-of-type {
+  border-bottom: 1px solid var(--zt-line);
+}
+.zt-workspace .zt-manual summary {
+  cursor: pointer;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 15px 18px 6.4em minmax(0, 1fr);
+  gap: 9px;
+  min-height: 43px;
+  padding: 7px 6px;
+}
+.zt-manual summary::-webkit-details-marker {
+  display: none;
+}
+.zt-manual summary svg:first-child {
+  color: var(--zt-muted);
+}
+.zt-workspace .zt-manual summary strong {
+  color: var(--zt-active);
+  font-weight: 500;
+}
+.zt-workspace .zt-manual summary small {
+  color: var(--zt-muted);
+  font-size: var(--zt-small);
+}
+.zt-workspace .zt-manual summary:hover {
+  background: var(--zt-hover);
+}
+.zt-workspace .zt-manual summary:focus-visible {
+  outline: 1px solid var(--zt-accent);
+  outline-offset: -1px;
+}
+.zt-workspace .zt-manual details[open] > summary {
+  background: var(--zt-selected);
+  box-shadow: inset 2px 0 var(--zt-accent);
+}
+.zt-manual details[open] > summary svg:first-child {
+  transform: rotate(90deg);
+}
+.zt-manual-content {
+  padding: 9px 12px 16px 28px;
+  user-select: text;
+  cursor: auto;
+}
+.zt-workspace .zt-manual-content > button.zt-link {
+  padding: 3px 0;
+  gap: 6px;
+}
+.zt-workspace .zt-manual-content ol {
+  list-style: decimal;
+  margin: 10px 0 0;
+  padding: 0 0 0 2em;
+}
+.zt-manual-content li::marker {
+  color: var(--zt-accent);
+  font-variant-numeric: tabular-nums;
+}
+.zt-manual-content li + li {
+  margin-top: 16px;
+}
+.zt-manual-content li > p {
+  margin: 5px 0 0;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.zt-workspace .zt-manual-content .zt-guide-example {
+  background: var(--zt-panel);
+  margin-top: 7px;
+  padding: 6px 10px;
+}
+.zt-workspace .zt-manual-content .zt-guide-example pre {
+  max-height: none;
+  line-height: 1.65;
+  font-family: Menlo, Consolas, monospace;
+}
+@container (max-width:410px) {
+  .zt-workspace .zt-manual summary {
+    grid-template-columns: 15px 18px 1fr;
+    row-gap: 3px;
+  }
+  .zt-manual summary small {
+    grid-column: 3;
+  }
+  .zt-manual-content {
+    padding-inline: 8px;
+  }
+}

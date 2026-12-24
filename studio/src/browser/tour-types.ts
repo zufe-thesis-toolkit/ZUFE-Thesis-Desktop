@@ -5,10 +5,8 @@ export interface TourContext {
   text: string;
   targets: Target[];
   panel: string;
-  dirty: boolean;
   active?: Chapter;
   writingError?: string;
-  exported: boolean;
 }
 export interface CourseStep {
   title: string;
@@ -21,8 +19,10 @@ export interface CourseStep {
   panel?: string;
   recover?: string;
 }
+export type Topic =
+  'outline' | 'syntax' | 'properties' | 'workspace' | 'images' | 'tables' | 'equations' | 'code' | 'references';
 export interface Lesson {
-  id: string;
+  id: Topic;
   title: string;
   steps: CourseStep[];
 }

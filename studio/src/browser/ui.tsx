@@ -12,6 +12,7 @@ import {
   Save,
   FilePlus2,
   ClipboardCheck,
+  FlaskConical,
   SlidersHorizontal,
 } from 'lucide-react';
 import { keywordProblem } from '../common/keywords';
@@ -186,6 +187,7 @@ export const icons = {
   save: Save,
   new: FilePlus2,
   checks: ClipboardCheck,
+  sandbox: FlaskConical,
 } as const;
 
 export function Modal({
