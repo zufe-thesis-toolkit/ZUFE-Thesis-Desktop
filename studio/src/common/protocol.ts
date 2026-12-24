@@ -151,7 +151,11 @@ export interface ThesisService {
 }
 export interface Dialogs {
   folder(title: string): Promise<string | undefined>;
-  save(title: string, name: string): Promise<string | undefined>; // path picker for e.g. project directory / export PDF
+  save(title: string, name: string): Promise<string | undefined>;
+  pdf: {
+    choose(name: string): Promise<string | undefined>;
+    action(path: string, action: 'open' | 'reveal'): Promise<string | undefined>;
+  };
 }
 export const PROJECT_NOT_OPEN = '请先打开论文。';
 export const SERVICE_PATH = '/services/zufe-thesis';

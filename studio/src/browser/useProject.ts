@@ -331,15 +331,15 @@ export function useProject(
     }
     setBusy(true);
     try {
-      const destination = await dialogs.save('导出 PDF', safeName(last.draft.paper.info.title) + '.pdf');
+      const destination = await dialogs.pdf.choose(safeName(last.draft.paper.info.title) + '.pdf');
       if (!destination) return;
       const output = await service.exportPdf(next.snapshot, destination);
       const error = output.issues.find((i) => i.severity === 'error');
-      if (error) report(error.message, true);
-      else if (output.reviewPath)
-        report('已导出论文。含真实信息的评阅表已另存为 ' + output.reviewPath + '，请勿用于盲审。');
-      else report('已导出至 ' + destination);
-      return !error;
+      if (error || !output.pdf) {
+        report(error?.message || '未能导出 PDF。请检查论文后重试。', true);
+        return;
+      }
+      return { path: destination, reviewPath: output.reviewPath };
     } catch (e) {
       report(errorText(e), true);
     } finally {

@@ -24,6 +24,7 @@
   },
   "theiaExtensions": [
     {
+      "preload": "lib/electron/preload",
       "frontendPreload": "lib/browser/desktop-connection",
       "frontend": "lib/browser/frontend-module",
       "backend": "lib/node/backend-module"

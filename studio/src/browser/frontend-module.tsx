@@ -28,16 +28,15 @@ const dialogs: Dialogs = {
     });
     return paths?.[0];
   },
-  async save(title, name) {
-    const pdf = /\.pdf$/i.test(name);
+  save(title, name) {
     return window.electronTheiaFilesystem.showSaveDialog({
       title,
       path: name,
       modal: true,
-      buttonLabel: pdf ? '导出' : '创建',
-      filters: pdf ? [{ name: 'PDF', extensions: ['pdf'] }] : undefined,
+      buttonLabel: '创建',
     });
   },
+  pdf: window.thesisPdf,
 };
 
 // Keep the native menu from desktop/bootstrap.cjs across Theia keybinding changes.

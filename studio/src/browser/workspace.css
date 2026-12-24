@@ -703,6 +703,38 @@
   user-select: text;
   overflow-wrap: anywhere;
 }
+.zt-workspace .zt-export-toast {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  width: 360px;
+  gap: 2px 9px;
+  padding: 9px 10px 13px 14px;
+  border-color: var(--zt-input-border);
+  background: var(--zt-surface);
+  box-shadow: 0 4px 16px #0004;
+}
+.zt-export-toast .zt-export-file {
+  grid-column: 2;
+  color: var(--zt-muted);
+}
+.zt-export-toast p {
+  grid-column: 2 / -1;
+  margin: 5px 5px 0 0;
+  font-size: var(--zt-small);
+}
+.zt-export-buttons {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin: 11px 4px 0 0;
+}
+.zt-workspace .zt-export-buttons button:not(.zt-primary) {
+  background-color: color-mix(in srgb, var(--zt-fg) 12%, var(--zt-surface));
+}
+.zt-workspace .zt-export-buttons button:not(.zt-primary):hover:enabled {
+  background-color: color-mix(in srgb, var(--zt-fg) 20%, var(--zt-surface));
+}
 .zt-workspace .zt-tools {
   display: none;
 }
@@ -1182,6 +1214,6 @@
 .zt-workspace .zt-tag-editor input[aria-invalid='true'] {
   color: var(--zt-danger);
 }
-.zt-workspace .zt-toast button {
+.zt-workspace .zt-toast:not(.zt-export-toast) button {
   color: var(--zt-link, var(--zt-accent));
 }

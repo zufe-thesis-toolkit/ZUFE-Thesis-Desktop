@@ -13,7 +13,7 @@ const work = await mkdtemp(join(tmpdir(), 'zufe-smoke-'));
 const profile = join(work, 'profile');
 const project = join(work, '论文 ①');
 const intro = join(project, 'article', 'introduction.typ');
-const output = join(work, '论文 ①.pdf');
+const output = join(work, '论文 ① #%25.pdf');
 const sentence = '数字化转型对学生的影响有待进一步研究。';
 const manuscript = '## 研究背景\n\n背景说明。\n\n### 研究思路\n\n' + sentence;
 const button = (scope, name) => scope.getByRole('button', { name, exact: true });
@@ -464,7 +464,69 @@ async function checkTables(page) {
   console.log('PASS 表格导入、网格编辑与撤销、插入与引用、多格对齐、单独改表注、改名、悬浮预览、重开及粘贴大表');
 }
 
-async function checkPdf(page, available) {
+async function checkExportActions(app, page, toast) {
+  // Exercise the real export, notification and IPC. Stop at the OS boundary
+  // so a smoke run cannot leave a PDF reader or a file manager window open.
+  await app.evaluate(({ shell }) => {
+    const calls = (globalThis.pdfActions = []);
+    shell.openPath = async (path) => {
+      calls.push(['open', path]);
+      return '';
+    };
+    shell.showItemInFolder = (path) => calls.push(['reveal', path]);
+  });
+  const open = button(toast, '打开 PDF');
+  const reveal = button(toast, '打开所在文件夹');
+  assert.equal(await toast.locator('.zt-export-file').getAttribute('title'), output);
+  assert.ok(
+    await open.evaluate((node) => {
+      const css = getComputedStyle(node);
+      const [r, g, b] = css.backgroundColor.match(/\d+/g).map(Number);
+      return css.color === 'rgb(255, 255, 255)' && b > g && g > r;
+    }),
+  );
+  await open.click();
+  await reveal.click();
+  await page.waitForFunction(() => !document.querySelector('.zt-export-buttons button:disabled'));
+  assert.deepEqual(await app.evaluate(() => globalThis.pdfActions), [
+    ['open', output],
+    ['reveal', output],
+  ]);
+  assert.ok(await page.evaluate((path) => window.thesisPdf.action(path, 'open'), join(work, 'other.pdf')));
+  await rm(output);
+  await open.click();
+  await toast
+    .getByRole('alert')
+    .filter({ hasText: /已移动或删除/ })
+    .waitFor();
+  assert.equal(await app.evaluate(() => globalThis.pdfActions.length), 2);
+  await app.evaluate(({ dialog }) => {
+    globalThis.pickDestination = dialog.showSaveDialog;
+    dialog.showSaveDialog = async () => ({ canceled: true });
+  });
+  const start = button(page, '导出 PDF');
+  await start.click();
+  await toast.waitFor({ state: 'detached' });
+  await page.waitForFunction(() => !document.querySelector('[data-guide="export"]').disabled);
+  assert.ok(await page.evaluate((path) => window.thesisPdf.action(path, 'reveal'), output));
+  await app.evaluate(
+    ({ dialog }, filePath) => {
+      dialog.showSaveDialog = async () => ({ canceled: false, filePath });
+    },
+    join(work, '论文.txt'),
+  );
+  await start.click();
+  await page.locator('.zt-toast[role="alert"]').waitFor();
+  assert.equal(await toast.innerText(), '请使用 .pdf 文件名。');
+  assert.equal(await open.count(), 0);
+  await button(toast, '关闭提示').click();
+  await app.evaluate(({ dialog }) => {
+    dialog.showSaveDialog = globalThis.pickDestination;
+  });
+  console.log('PASS 导出通知的打开 PDF、定位文件、拦截无关路径、文件移动、取消与无效扩展名');
+}
+
+async function checkPdf(app, page, available) {
   if (!available) {
     await button(page.locator('.zt-status'), '下载缺失字体').waitFor();
     await button(page, '论文检查').click();
@@ -484,6 +546,7 @@ async function checkPdf(page, available) {
   const pdf = await readFile(output);
   assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
   assert.match(pdf.subarray(-32).toString(), /%%EOF\s*$/);
+  await checkExportActions(app, page, toast);
   const heading = page.getByRole('treeitem', { name: '1.1.1 研究思路', exact: true });
   await heading.locator(':scope > .zt-outline-row').click();
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End');
@@ -749,7 +812,7 @@ try {
   const available = await checkFonts(page);
   await edit(page);
   for (const label of ['新建论文', '打开论文']) await button(page, label).locator('svg').waitFor();
-  await checkPdf(page, available);
+  await checkPdf(app, page, available);
   await checkChapters(page);
   await checkResources(page);
   await button(page, '关闭 2 调查分析').click();

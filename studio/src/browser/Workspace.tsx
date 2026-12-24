@@ -38,6 +38,7 @@ import type { Asset, Info, Issue, Paper, Project, Chapter, Target } from '../com
 import type { PreviewProps, WorkspaceProps } from './props';
 import { Editor, closeBuffers } from './editor';
 import { Preview } from './Preview';
+import { ExportNotice, type ExportedPdf } from './ExportNotice';
 import { Outline, Properties } from './Structure';
 import { TableEditor } from './TableEditor';
 import { Resources, References, ResourceSettings } from './Library';
@@ -285,7 +286,8 @@ export function Workspace(props: WorkspaceProps) {
   const [ratio, setRatio] = useStored('zufe.editor.width', 50);
   const dark = useDark(prefs.theme);
   const [preview, setPreview] = React.useState(true);
-  const [notice, notify] = React.useState<{ message: string; error: boolean }>();
+  const [notice, notify] = React.useState<{ message: string; error: boolean } | ExportedPdf>();
+  const dismiss = React.useCallback(() => notify(undefined), []);
   const report = React.useCallback((message: string, error = false) => notify({ message, error }), []);
   const {
     session,
@@ -419,10 +421,10 @@ export function Workspace(props: WorkspaceProps) {
   );
 
   React.useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => notify(undefined), notice.error ? 9000 : 3600);
+    if (!notice || 'path' in notice) return;
+    const timer = setTimeout(dismiss, notice.error ? 9000 : 3600);
     return () => clearTimeout(timer);
-  }, [notice]);
+  }, [notice, dismiss]);
 
   React.useEffect(() => {
     if (!session || dirty) return;
@@ -475,7 +477,13 @@ export function Workspace(props: WorkspaceProps) {
     setJump({ index: 1, line: positions[index].line });
     setInsertion(undefined);
   };
+  const exportDocument = async () => {
+    dismiss();
+    const exported = await exportPdf();
+    if (exported) notify(exported);
+  };
   const loaded = (project: Project) => {
+    dismiss();
     undoDelete(undefined);
     requestFold(undefined);
     editResource(undefined);
@@ -703,7 +711,8 @@ export function Workspace(props: WorkspaceProps) {
                 className="zt-file-action zt-primary"
                 disabled={blocked}
                 data-guide="export"
-                onClick={() => void exportPdf()}
+                title="将当前论文导出为 PDF 文件"
+                onClick={() => void exportDocument()}
               >
                 <Download size={16} />
                 导出 PDF
@@ -1070,19 +1079,22 @@ export function Workspace(props: WorkspaceProps) {
           </IconButton>
         </div>
       )}
-      {notice && (
-        <div className="zt-toast" role={notice.error ? 'alert' : 'status'}>
-          {notice.error ? (
-            <CircleAlert size={16} className="zt-error" />
-          ) : (
-            <Check size={16} className="zt-success" />
-          )}
-          <span>{notice.message}</span>
-          <IconButton label="关闭提示" onClick={() => notify(undefined)}>
-            <X size={14} />
-          </IconButton>
-        </div>
-      )}
+      {notice &&
+        ('path' in notice ? (
+          <ExportNotice {...notice} pdf={dialogs.pdf} dismiss={dismiss} />
+        ) : (
+          <div className="zt-toast" role={notice.error ? 'alert' : 'status'}>
+            {notice.error ? (
+              <CircleAlert size={16} className="zt-error" />
+            ) : (
+              <Check size={16} className="zt-success" />
+            )}
+            <span>{notice.message}</span>
+            <IconButton label="关闭提示" onClick={dismiss}>
+              <X size={14} />
+            </IconButton>
+          </div>
+        ))}
     </div>
   );
 }

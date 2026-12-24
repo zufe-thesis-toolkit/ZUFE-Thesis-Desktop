@@ -1,4 +1,5 @@
-const { app, Menu } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, shell } = require('electron');
+const { fileURLToPath } = require('node:url');
 const path = require('node:path');
 const fs = require('node:fs');
 
@@ -12,6 +13,57 @@ process.env.ZUFE_RUNTIME = runtime;
 process.env.ZUFE_DATA = data;
 process.env.THEIA_CONFIG_DIR = path.join(data, 'workbench');
 if (app.isPackaged) delete process.env.ZUFE_FONT_PATH;
+
+// Only the window that chose this destination can act on its most recent PDF.
+// Never forward arbitrary renderer paths, URLs or shell commands to the OS.
+const destinations = new WeakMap();
+function isWorkspace({ sender, senderFrame }) {
+  return (
+    senderFrame &&
+    senderFrame === sender.mainFrame &&
+    senderFrame.url.startsWith('file:') &&
+    path.relative(__dirname, fileURLToPath(senderFrame.url)) === path.join('lib', 'frontend', 'index.html')
+  );
+}
+
+ipcMain.handle('zufe:pdf:choose', async (event, name) => {
+  if (!isWorkspace(event) || typeof name !== 'string') return;
+  const win = BrowserWindow.fromWebContents(event.sender);
+  if (!win) return;
+  destinations.delete(event.sender);
+  const { canceled, filePath } = await dialog.showSaveDialog(win, {
+    title: '导出 PDF',
+    buttonLabel: '导出',
+    defaultPath: path.basename(name),
+    filters: [{ name: 'PDF', extensions: ['pdf'] }],
+  });
+  if (canceled || !filePath) return;
+  // The export service reports invalid names in the editor, before writing.
+  if (path.isAbsolute(filePath) && path.extname(filePath).toLowerCase() === '.pdf') {
+    destinations.set(event.sender, filePath);
+  }
+  return filePath;
+});
+
+ipcMain.handle('zufe:pdf:action', async (event, file, action) => {
+  if (
+    !isWorkspace(event) ||
+    !file ||
+    file !== destinations.get(event.sender) ||
+    (action !== 'open' && action !== 'reveal')
+  ) {
+    return '请重新导出 PDF 后再试。';
+  }
+  try {
+    if (!(await fs.promises.lstat(file)).isFile()) return '导出位置的文件已更改，请重新导出 PDF。';
+    if (action === 'reveal') shell.showItemInFolder(file);
+    else if (await shell.openPath(file)) return '无法打开 PDF。请尝试使用其他 PDF 阅读器。';
+  } catch (error) {
+    if (error.code === 'ENOENT') return '找不到导出的 PDF。文件可能已移动或删除。';
+    return '无法访问导出的 PDF。请检查文件权限。';
+  }
+});
+
 app.whenReady().then(() => {
   const mac = process.platform === 'darwin';
   Menu.setApplicationMenu(
