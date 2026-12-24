@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { setBlockCaption, setFigureCaption, setTableCaption } from '../common/document';
-import { imageWidth, widthMessage } from '../common/images';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+import { imageWidth } from '../common/images';
 import { manuscriptNames } from '../common/names';
 import type { Paper, Target } from '../common/protocol';
 import { BlockEditor } from './BlockEditor';
@@ -36,14 +37,82 @@ export function ResourceSettings(props: Props) {
   return null;
 }
 
+function PictureWidth({ percent, resize }: { percent: number; resize: (value: number) => void }) {
+  // Allow a momentarily empty field during replacement, but keep the most
+  // recent valid size in the preview and in the form's submission state.
+  const [empty, clear] = React.useState(false);
+  const [invalid, warn] = React.useState(false);
+  const change = (value: string | number) => {
+    const next = imageWidth(value);
+    clear(value === '');
+    warn(!next && value !== '');
+    if (next) resize(next);
+  };
+  const step = (amount: number) => change(Math.max(1, Math.min(100, percent + amount)));
+  return (
+    <div className="zt-figure-width">
+      <label className="zt-field" htmlFor="zt-figure-width">
+        图片宽度
+      </label>
+      <div className="zt-percent">
+        <input
+          id="zt-figure-width"
+          role="spinbutton"
+          inputMode="numeric"
+          aria-valuemin={1}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+          aria-valuetext={percent + '%'}
+          value={empty ? '' : String(percent)}
+          placeholder={String(percent)}
+          aria-describedby="zt-figure-size-hint"
+          onChange={(e) => change(e.currentTarget.value)}
+          onFocus={(e) => e.currentTarget.select()}
+          onBlur={() => {
+            clear(false);
+            warn(false);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              step(e.key === 'ArrowUp' ? 1 : -1);
+            }
+          }}
+        />
+        <span aria-hidden="true">%</span>
+        <button
+          type="button"
+          aria-label="增大图片宽度"
+          title="增大 1%"
+          disabled={percent === 100}
+          onClick={() => step(1)}
+        >
+          <ChevronUp size={13} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          aria-label="减小图片宽度"
+          title="减小 1%"
+          disabled={percent === 1}
+          onClick={() => step(-1)}
+        >
+          <ChevronDown size={13} aria-hidden="true" />
+        </button>
+      </div>
+      <span id="zt-figure-size-hint" className={invalid ? 'zt-warning' : 'zt-muted'} aria-live="polite">
+        {invalid ? '请输入 1 到 100 之间的整数。已保留 ' + percent + '%。' : '100% 为原始宽度。仅调整此处的图片。'}
+      </span>
+    </div>
+  );
+}
+
 function CaptionEditor({ paper, target, change, close, images }: Props) {
   const isCode = target.kind === 'code';
   const isTable = target.kind === 'table';
   const isImage = target.kind === 'figure';
   const label = isTable ? '表注' : isCode ? '题注' : '图注';
   const resource = isTable ? '表格' : isCode ? '代码' : '图片';
-  const [width, resize] = React.useState(String(target.width ?? 100));
-  const percent = imageWidth(width);
+  const [percent, resize] = React.useState(target.width ?? 100);
   const names = React.useMemo(() => manuscriptNames(paper), [paper]);
   const original = names.display(isCode ? (target.caption ?? '') : target.title);
   const [value, edit] = React.useState(original);
@@ -58,7 +127,6 @@ function CaptionEditor({ paper, target, change, close, images }: Props) {
         onSubmit={(event) => {
           event.preventDefault();
           try {
-            if (!percent) return;
             if (value.trim() !== original || percent !== (target.width ?? 100)) {
               const caption = names.encode(value.trim());
               change(
@@ -92,10 +160,7 @@ function CaptionEditor({ paper, target, change, close, images }: Props) {
           )}
           {isTable && target.table && <TablePreview table={target.table} display={names.display} />}
           {asset && images && (
-            <div
-              className="zt-image-edit"
-              style={{ '--picture-scale': (percent ?? target.width ?? 100) / 100 } as React.CSSProperties}
-            >
+            <div className="zt-image-edit" style={{ '--picture-scale': percent / 100 } as React.CSSProperties}>
               <Thumbnail asset={asset} root={images.root} service={images.service} />
             </div>
           )}
@@ -116,49 +181,7 @@ function CaptionEditor({ paper, target, change, close, images }: Props) {
               }}
             />
           </label>
-          {isImage && (
-            <div className="zt-figure-width">
-              <label className="zt-field" htmlFor="zt-figure-width">
-                图片宽度
-              </label>
-              <div>
-                <input
-                  type="range"
-                  aria-label="调整图片宽度"
-                  min="1"
-                  max="100"
-                  step="1"
-                  value={percent ?? target.width ?? 100}
-                  aria-valuetext={(percent ?? target.width ?? 100) + '%'}
-                  onChange={(e) => resize(e.currentTarget.value)}
-                />
-                <input
-                  id="zt-figure-width"
-                  inputMode="numeric"
-                  value={width}
-                  aria-describedby="zt-figure-size-hint"
-                  aria-invalid={!percent}
-                  onChange={(e) =>
-                    resize(
-                      e.currentTarget.value
-                        .normalize('NFKC')
-                        .trim()
-                        .replace(/^(\d+)\s*%$/, '$1'),
-                    )
-                  }
-                  onFocus={(e) => e.currentTarget.select()}
-                />
-                <span aria-hidden="true">%</span>
-              </div>
-              <span
-                className={percent ? 'zt-muted' : 'zt-error'}
-                role={percent ? undefined : 'alert'}
-                id="zt-figure-size-hint"
-              >
-                {percent ? '100% 为原始宽度。仅调整此处的图片，保持原比例。' : widthMessage}
-              </span>
-            </div>
-          )}
+          {isImage && <PictureWidth percent={percent} resize={resize} />}
           {error ? (
             <span className="zt-error" role="alert">
               {error}
@@ -175,7 +198,7 @@ function CaptionEditor({ paper, target, change, close, images }: Props) {
             type="submit"
             className="zt-primary"
             data-guide={'caption-save-' + resource}
-            disabled={!value.trim() || !percent}
+            disabled={!value.trim()}
           >
             确定
           </button>

@@ -512,14 +512,39 @@ async function checkPictures(page) {
   await caption.getByLabel('图注', { exact: true }).fill('研究流程示意图');
   const width = caption.getByLabel('图片宽度', { exact: true });
   assert.equal(await width.inputValue(), '100');
-  await caption.getByRole('slider').fill('50');
+  assert.equal(await caption.getByRole('slider').count(), 0);
+  const up = button(caption, '增大图片宽度'),
+    down = button(caption, '减小图片宽度');
+  assert.ok(await up.isDisabled());
+  const top = await up.boundingBox(),
+    bottom = await down.boundingBox(),
+    field = await width.boundingBox();
+  assert.ok(
+    top.y >= field.y && top.y + top.height <= bottom.y && bottom.y + bottom.height <= field.y + field.height,
+  );
+  await down.click();
+  assert.equal(await width.inputValue(), '99');
+  await width.fill('1');
+  assert.ok(await down.isDisabled());
+  await up.click();
+  assert.equal(await width.inputValue(), '2');
+  await width.fill('50');
+  await width.press('ArrowUp');
+  assert.equal(await width.inputValue(), '51');
+  await width.press('ArrowDown');
   assert.equal(await width.inputValue(), '50');
-  for (const typo of ['-1', '0%', '101%', '太宽了', '8cm', '75%%', '50px', '75.1', '']) {
+  await width.fill('');
+  await width.blur();
+  assert.equal(await width.inputValue(), '50');
+  for (const typo of ['-1', '0%', '101%', '太宽了', '8cm', '75%%', '50px', '75.1']) {
     await width.fill(typo);
-    await caption.getByRole('alert').waitFor();
-    assert.equal(await button(caption, '确定').isDisabled(), true);
+    assert.equal(await width.inputValue(), '50');
+    assert.ok(await button(caption, '确定').isEnabled());
   }
   await width.fill('７５％');
+  assert.equal(await width.inputValue(), '75');
+  await width.fill('200');
+  assert.equal(await width.inputValue(), '75');
   await button(caption, '确定').click();
   await button(page, '保存').click();
   await page.locator('.zt-status').getByText('已保存', { exact: true }).waitFor();
@@ -533,7 +558,7 @@ async function checkPictures(page) {
   await page.locator('.zt-caption-link').last().click();
   assert.equal(await width.inputValue(), '75');
   await width.fill('100');
-  assert.equal(await caption.getByRole('slider').inputValue(), '100');
+  assert.ok(await up.isDisabled());
   await button(caption, '取消').click();
   await page.locator('.zt-caption-link').last().click();
   assert.equal(await width.inputValue(), '75');
