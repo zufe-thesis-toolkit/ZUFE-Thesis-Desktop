@@ -59,6 +59,11 @@ async function checkRecentPapers(page) {
   await page.locator('.zt-sandbox-label').waitFor();
   await button(page, '退出沙箱').click();
   await recent.waitFor();
+  // Exit immediately, even if the first PDF has not arrived yet. The page
+  // error listener also checks for rejected worker promises after unmount.
+  await button(page, '启动沙箱工作区').click();
+  await button(page, '退出沙箱').press('Enter');
+  await recent.waitFor();
   assert.equal(await recent.count(), 1);
   assert.equal(await entry.locator('span').first().textContent(), title);
   await button(recent, '从最近打开中移除').click();

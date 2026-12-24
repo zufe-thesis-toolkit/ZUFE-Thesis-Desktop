@@ -128,10 +128,13 @@ export function Preview({
     ),
   );
   const worker = useRef<PDFWorker | undefined>(undefined);
-  useEffect(() => {
-    const active = (worker.current = new PDFWorker());
-    return () => active.destroy();
-  }, []);
+  useEffect(
+    () => () => {
+      worker.current?.destroy();
+      worker.current = undefined;
+    },
+    [],
+  );
   const previous = useRef(width);
   useEffect(() => {
     const node = viewport.current!;
@@ -166,7 +169,9 @@ export function Preview({
     let ready = false;
     const task = getDocument({
       data: decode(encoded),
-      worker: worker.current,
+      // Start the worker with its first consumer. Closing an empty preview
+      // during startup otherwise rejects a promise no document is awaiting.
+      worker: (worker.current ??= new PDFWorker()),
       wasmUrl: new URL('./wasm/', document.baseURI).href,
       standardFontDataUrl: new URL('./standard_fonts/', document.baseURI).href,
     });
