@@ -18,6 +18,7 @@ import {
   SlidersHorizontal,
   Settings,
 } from 'lucide-react';
+import { checkBibFields, readBibRules } from '../common/bib-checks';
 import { manuscriptJump } from './sync';
 import { editorText, type SourceRange } from './selection-map';
 import { manuscriptNames, restoreHeadingLabels } from '../common/names';
@@ -273,6 +274,14 @@ function Problems({
   visit: (i: Issue) => void;
 }) {
   const labels = paper && new Map(paper.chapters.map((c) => [c.id, chapterLabel(paper, c)]));
+  const location = (i: Issue) =>
+    i.line &&
+    [
+      i.path === 'references.bib' ? '文献库' : i.chapterId && labels?.get(i.chapterId),
+      i.line && '第 ' + i.line + ' 行',
+    ]
+      .filter(Boolean)
+      .join(' · ');
   return (
     <Modal title="论文检查" onClose={close}>
       <div className="zt-modal-body zt-problems">
@@ -286,8 +295,7 @@ function Problems({
             )}
             <span>
               {i.message}
-              {i.chapterId && labels?.has(i.chapterId) && <small> · {labels.get(i.chapterId)}</small>}
-              {i.line && <small> · 第 {i.line} 行</small>}
+              {location(i) && <small>{location(i)}</small>}
             </span>
           </button>
         ))}
@@ -320,7 +328,7 @@ export function Workspace(props: WorkspaceProps) {
     save,
     discard,
     busy,
-    issues: diagnostics,
+    issues: projectIssues,
     pdf,
     synchronized,
     refresh,
@@ -329,14 +337,20 @@ export function Workspace(props: WorkspaceProps) {
     exportPdf,
     references: rawReferences,
   } = useProject(props, report, preview);
+  // Completeness rules apply to submission. Incomplete records still belong
+  // in the editable paper, so they must not suspend preview or prevent saving.
+  const [bibRules, setBibRules] = useStored('zufe.bib-checks.v1', {}, readBibRules);
+  const bibSource = session?.draft.paper.bib ?? '';
+  const bibProblems = React.useMemo(() => checkBibFields(bibSource, bibRules), [bibSource, bibRules]);
   // A matching prefix is still being chosen. All save/export validation and
   // unrelated errors remain live while the completion menu is open.
   const [query, setQuery] = React.useState<{ chapterId: string; line: number; text: string }>();
-  const issues = query
-    ? diagnostics.filter(
+  const previewIssues = query
+    ? projectIssues.filter(
         (i) => i.missingReference !== query.text || i.chapterId !== query.chapterId || i.line !== query.line,
       )
-    : diagnostics;
+    : projectIssues;
+  const issues = bibProblems.length ? [...bibProblems, ...previewIssues] : previewIssues;
   const [settingsTarget, editResource] = React.useState<Target>();
   const [pasted, setPasted] = React.useState<string[][]>();
   const [overlay, show] = React.useState<Overlay>();
@@ -443,7 +457,7 @@ export function Workspace(props: WorkspaceProps) {
   const dirty = !!session?.dirty;
   const blocked = busy || opening;
   const errors = issues.filter((i) => i.severity === 'error').length;
-  const fontIssue = issues.some((i) => i.message.includes('字体'));
+  const fontIssue = previewIssues.some((i) => !i.path && !i.chapterId && i.message.includes('字体'));
   const title = String(paper?.info.title || '未命名论文');
   const inArticle = React.useMemo(() => (paper ? visibleChapters(paper) : []), [paper]);
   const words = React.useMemo(
@@ -539,6 +553,10 @@ export function Workspace(props: WorkspaceProps) {
   };
   const exportDocument = async () => {
     dismiss();
+    if (bibProblems.length) {
+      show('issues');
+      return;
+    }
     const exported = await exportPdf();
     if (exported) notify(exported);
   };
@@ -579,8 +597,7 @@ export function Workspace(props: WorkspaceProps) {
   };
   const visit = (issue: Issue) => {
     close();
-    if (issue.message.includes('字体')) show('fonts');
-    else if (issue.chapterId) {
+    if (issue.chapterId) {
       activate('outline');
       go(issue.chapterId, issue.line);
     } else if (issue.path === 'references.bib') {
@@ -597,7 +614,7 @@ export function Workspace(props: WorkspaceProps) {
             ?.focus(),
         );
       }
-    }
+    } else if (issue.message.includes('字体')) show('fonts');
   };
   const submit = () => {
     if (!blocked) void save();
@@ -861,6 +878,9 @@ export function Workspace(props: WorkspaceProps) {
                   {panel === 'references' && (
                     <References
                       {...shared}
+                      checks={bibProblems}
+                      rules={bibRules}
+                      setRules={setBibRules}
                       paper={paper}
                       usedKeys={usedKeys}
                       source={source}
@@ -1004,7 +1024,7 @@ export function Workspace(props: WorkspaceProps) {
                       zoom={prefs.zoom}
                       jump={pdfJump}
                     />
-                    {!!errors && (
+                    {previewIssues.some((i) => i.severity === 'error') && (
                       <button
                         type="button"
                         className="zt-stale"

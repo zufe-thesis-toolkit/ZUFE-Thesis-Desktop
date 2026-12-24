@@ -1,0 +1,123 @@
+.zt-workspace .zt-side-title button.zt-bib-setup {
+  padding: 2px 5px;
+  min-height: 24px;
+  font-size: var(--zt-small);
+  color: var(--zt-accent);
+  gap: 5px;
+}
+.zt-workspace .zt-entry button.zt-bib-missing {
+  display: flex;
+  width: calc(100% - 24px);
+  min-height: 22px;
+  justify-content: flex-start;
+  margin: -6px 0 8px 18px;
+  padding: 0 4px;
+  gap: 4px;
+  font-size: var(--zt-small);
+  color: var(--zt-danger);
+}
+.zt-workspace .zt-entry button.zt-bib-missing:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+.zt-workspace .zt-entry:has(.zt-bib-missing) .zt-tools {
+  bottom: 30px;
+}
+.zt-workspace .zt-bib-checks {
+  display: grid;
+  grid-template-columns: minmax(174px, 29%) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: min(475px, 90vh - 123px);
+}
+.zt-workspace .zt-bib-checks :is(nav, section) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.zt-workspace .zt-bib-checks nav {
+  border-right: 1px solid var(--zt-line);
+  background: var(--zt-panel);
+  padding-top: 14px;
+}
+.zt-workspace .zt-bib-checks .zt-scroll {
+  flex: 1;
+  padding-bottom: 12px;
+}
+.zt-workspace .zt-bib-type {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-left: 14px;
+}
+.zt-workspace .zt-bib-checks input[type='checkbox'] {
+  margin: 0;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.zt-workspace .zt-bib-type:hover,
+.zt-workspace .zt-bib-fields label:hover {
+  background: var(--zt-hover);
+}
+.zt-workspace .zt-bib-type[data-active='true'] {
+  background: var(--zt-selected);
+  box-shadow: inset 2px 0 var(--zt-accent);
+}
+.zt-workspace .zt-bib-checks .zt-bib-type button {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  justify-content: space-between;
+  padding: 7px 12px 7px 2px;
+  background: transparent;
+}
+.zt-workspace .zt-bib-checks span small {
+  display: block;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+.zt-workspace .zt-bib-checks section {
+  padding: 14px 16px 0;
+}
+.zt-workspace .zt-bib-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.zt-workspace .zt-bib-heading small {
+  font-weight: 400;
+  margin-left: 5px;
+}
+.zt-workspace .zt-bib-checks p {
+  margin: 6px 4px 12px;
+  font-size: var(--zt-small);
+  line-height: 1.6;
+}
+.zt-workspace .zt-bib-checks nav p {
+  padding-inline: 10px;
+}
+.zt-workspace .zt-bib-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 2px 6px;
+  border-top: 1px solid var(--zt-line);
+  padding-top: 7px;
+}
+.zt-workspace .zt-bib-fields label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.zt-workspace .zt-bib-fields label:has(input:disabled) {
+  cursor: default;
+  color: var(--zt-muted);
+  background: transparent;
+}
+.zt-workspace .zt-bib-footer > span {
+  margin-right: auto;
+  font-size: var(--zt-small);
+}

@@ -823,6 +823,90 @@ async function checkBibliographySelection(page) {
   console.log('PASS 从文献源码定位到排版条目，再从 PDF 返回引用键');
 }
 
+async function checkBibRules(page, available) {
+  const open = button(page, '自动检查');
+  if (!(await open.isVisible())) await button(page, '文献').click();
+  await button(page, '粘贴').click();
+  const paste = page.getByRole('dialog', { name: '粘贴 BibTeX 文献' });
+  const input = paste.getByLabel('BibTeX 文献', { exact: true });
+  await input.fill('@book{probeBook,title={本草纲目} author={李时珍}}');
+  await button(paste, '导入').click();
+  assert.match(await paste.getByRole('alert').innerText(), /第 1 行.*逗号/);
+  await input.fill(
+    '@book{probeBook,title={本草纲目},author={李时珍},year={1596}}\n\n' +
+      '@online{probeWeb,title={浙江财经大学},url={https://www.zufe.edu.cn}}',
+  );
+  await paste.getByRole('alert').waitFor({ state: 'detached' });
+  await button(paste, '导入').click();
+  const missing = page.locator('.zt-bib-missing');
+  assert.equal(await missing.count(), 0);
+  await open.click();
+  const settings = page.getByRole('dialog', { name: '文献自动检查' });
+  const check = (name) => settings.getByRole('checkbox', { name, exact: true });
+  const search = settings.getByLabel('搜索文献类型');
+  await search.fill('不存在的类型');
+  await settings.getByText('未找到匹配的类型。').waitFor();
+  await search.fill('@Book');
+  await check('检查 book').check();
+  assert.ok(await check('必填 publisher').isChecked());
+  for (const field of ['author', 'title', 'year', 'publisher']) await check('必填 ' + field).uncheck();
+  assert.ok(await button(settings, '确定').isDisabled());
+  await button(settings, '恢复推荐').click();
+  await check('必填 isbn').check();
+  await check('必填 isbn').uncheck();
+  await search.fill('');
+  await check('检查 online').check();
+  assert.ok(await check('必填 urldate').isChecked());
+  await button(settings, '确定').click();
+  await missing.filter({ hasText: '缺少出版者' }).waitFor();
+  await missing.filter({ hasText: '缺少访问日期' }).waitFor();
+  await open.click();
+  await check('检查 book').uncheck();
+  await button(settings, '取消').click();
+  assert.equal(await missing.count(), 2);
+  assert.equal(await page.locator('.zt-stale').count(), 0, '文献缺项不会阻止预览');
+  const status = page.locator('.zt-status');
+  await button(page, '保存').click();
+  await status.getByText('已保存', { exact: true }).waitFor();
+  const file = join(project, 'references.bib');
+  const partial = await readFile(file, 'utf8');
+  const line = (prefix) => partial.split('\n').findIndex((row) => row.startsWith(prefix)) + 1;
+  assert.ok(line('@online{probeWeb') > 0);
+  await button(page, '导出 PDF').click();
+  const problems = page.getByRole('dialog', { name: '论文检查' });
+  const web = problems.getByRole('button').filter({ hasText: '@probeWeb' });
+  assert.match(await web.innerText(), /访问日期.*urldate/);
+  await web.click();
+  await status.getByText('行 ' + line('@online{probeWeb') + '，列 1', { exact: true }).waitFor();
+  await missing.filter({ hasText: '缺少出版者' }).click();
+  await status.getByText('行 ' + line('@book{probeBook') + '，列 1', { exact: true }).waitFor();
+  await focusManuscriptEnd(page);
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+a' : 'Control+a');
+  await page.keyboard.insertText(
+    partial
+      .replace('probeBook,', 'probeBook,publisher={金陵本},')
+      .replace('probeWeb,', 'probeWeb,urldate={2026-01-01},'),
+  );
+  await missing.first().waitFor({ state: 'detached' });
+  await button(page, '保存').click();
+  await status.getByText('已保存', { exact: true }).waitFor();
+  assert.match(await readFile(file, 'utf8'), /金陵本/);
+  if (available) {
+    await button(page, '导出 PDF').click();
+    await page.locator('.zt-toast').filter({ hasText: '已导出' }).waitFor();
+    assert.equal((await readFile(output)).subarray(0, 5).toString(), '%PDF-');
+  }
+  await page.reload();
+  await button(page, '打开论文').first().click();
+  await button(page, '文献').click();
+  await open.click();
+  assert.ok(await check('检查 book').isChecked());
+  assert.ok(await check('检查 online').isChecked());
+  await button(settings, '取消').click();
+  assert.equal(await missing.count(), 0);
+  console.log('PASS 文献导入纠错、按类型检查、缺项定位、补齐、保存及重启后保留设置');
+}
+
 async function checkTableLayout(page) {
   const modal = page.getByRole('dialog');
   const at = (address) => modal.getByLabel(address, { exact: true });
@@ -1175,6 +1259,7 @@ try {
     await checkCrossPageSelection(page);
   }
   await checkReconnect(page);
+  await checkBibRules(page, available);
   await checkExternalEdit(page);
   const labels = await app.evaluate(
     ({ Menu }) => Menu.getApplicationMenu()?.items.map((item) => item.label) ?? [],

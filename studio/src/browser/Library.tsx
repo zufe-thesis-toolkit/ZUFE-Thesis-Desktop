@@ -1,9 +1,11 @@
 import * as React from 'react';
 import { ClipboardPaste, FileUp, Search, Settings, Plus, Upload } from 'lucide-react';
+import type { BibProblem, BibRules } from '../common/bib-checks';
 import { deleteBib, mergeBib } from '../common/bibliography';
 import { manuscriptNames } from '../common/names';
 import type { Asset, Paper, Target, ThesisService } from '../common/protocol';
 import { Confirm, Empty, errorText, IconButton, Modal, Tabs, useStoredSize } from './ui';
+import { BibSettings } from './BibSettings';
 import { CitationList } from './CitationList';
 import { BlockEditor } from './BlockEditor';
 import { CodeLibrary } from './CodeLibrary';
@@ -300,13 +302,21 @@ export function References({
   update,
   usedKeys,
   report,
+  rules,
+  setRules,
+  checks,
 }: Common & {
+  rules: BibRules;
+  setRules: (value: BibRules) => void;
+  checks: BibProblem[];
   usedKeys: Set<string>;
   source: boolean;
   setSource: (active: boolean, line?: number) => void;
   update: (bib: string) => void;
 }) {
   const [filter, change] = React.useState('');
+  const [checking, configure] = React.useState(false);
+  const missing = React.useMemo(() => new Map(checks.map((p) => [p.key, p])), [checks]);
   const [paste, edit] = React.useState<string>();
   const [error, setError] = React.useState('');
   const [pending, remove] = React.useState<Target>();
@@ -324,6 +334,15 @@ export function References({
     <>
       <div className="zt-side-title">
         <h2>文献管理</h2>
+        <button
+          type="button"
+          className="zt-bib-setup"
+          title="选择要检查的文献类型和必填字段"
+          onClick={() => configure(true)}
+        >
+          <Settings size={14} aria-hidden="true" />
+          自动检查
+        </button>
       </div>
       <Tabs
         labels={['文献列表', 'BibTeX 源码']}
@@ -356,6 +375,7 @@ export function References({
         )}
         <CitationList
           entries={entries}
+          missing={missing}
           usedKeys={usedKeys}
           openSource={(line) => setSource(true, line)}
           remove={remove}
@@ -379,12 +399,14 @@ export function References({
           导入
         </button>
       </div>
+      {checking && <BibSettings bib={paper.bib} rules={rules} apply={setRules} close={() => configure(false)} />}
       {detail && (
         <Modal title="文献详情" onClose={() => view(undefined)}>
           <div className="zt-modal-body zt-stack zt-reference-detail">
             <strong>{detail.title.split(' · ')[0]}</strong>
             {detail.title.includes(' · ') && <span>{detail.title.split(' · ').slice(1).join(' · ')}</span>}
             <code>@{detail.key}</code>
+            {missing.has(detail.key) && <span className="zt-error">{missing.get(detail.key)!.message}</span>}
             {!usedKeys.has(detail.key) && <span className="zt-muted">正文尚未引用这条文献。</span>}
           </div>
           <footer>
@@ -423,7 +445,10 @@ export function References({
                 rows={10}
                 value={paste}
                 placeholder="@article{…}"
-                onChange={(e) => edit(e.currentTarget.value)}
+                onChange={(e) => {
+                  setError('');
+                  edit(e.currentTarget.value);
+                }}
               />
               {error && (
                 <p role="alert" className="zt-error">
