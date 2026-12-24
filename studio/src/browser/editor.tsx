@@ -248,6 +248,18 @@ export function Editor(props: EditorProps) {
       if (pos) last.current.onCursor(pos.lineNumber, pos.column);
     };
     editor.onDidChangeCursorPosition(cursor);
+    editor.onDidChangeCursorSelection(({ selection, source }) => {
+      if (syncing || source === 'zufe.preview' || !editor.hasTextFocus()) return;
+      last.current.onSelection(
+        selection.isEmpty()
+          ? undefined
+          : {
+              id: last.current.chapterId,
+              start: model.getOffsetAt(selection.getStartPosition()),
+              end: model.getOffsetAt(selection.getEndPosition()),
+            },
+      );
+    });
     editor.onDidFocusEditorText(() => last.current.onFocus());
     cursor();
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => last.current.onSave());
@@ -361,6 +373,19 @@ export function Editor(props: EditorProps) {
   useEffect(() => {
     if (!props.jump) return;
     const editor = instance.current!;
+    if ('range' in props.jump) {
+      const { range, keepFocus } = props.jump;
+      const model = editor.getModel()!;
+      if (props.chapterId !== range.id) return;
+      const selected = monaco.Range.fromPositions(
+        model.getPositionAt(range.start),
+        model.getPositionAt(range.end),
+      );
+      editor.setSelection(selected, 'zufe.preview');
+      editor.revealRangeInCenterIfOutsideViewport(selected, monaco.editor.ScrollType.Immediate);
+      if (!keepFocus) editor.focus();
+      return;
+    }
     editor.setPosition({ lineNumber: props.jump.line, column: props.jump.column ?? 1 });
     editor.revealLineInCenterIfOutsideViewport(props.jump.line);
     editor.focus();

@@ -1,5 +1,6 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import type { Chapter, Paper } from '../common/protocol';
+import { pageText } from './pdf-text';
 import { sectionPath } from '../common/numbering';
 import type { PreviewProps } from './props';
 
@@ -12,7 +13,7 @@ const textCache = new WeakMap<
   Map<number, Promise<{ text: string; positions: { end: number; ratio: number }[] }>>
 >();
 const compact = (s: string) => s.replace(/\s/g, '');
-const numberedTitle = (s: string) => compact(s.replace(/^\s*第\s*(\d+)\s*章\s*/, '$1 '));
+export const numberedTitle = (s: string) => compact(s.replace(/^\s*第\s*(\d+)\s*章\s*/, '$1 '));
 const normalize = (s: string) => compact(s.replace(/^\s*(?:第\s*)?\d+(?:\.\d+)*(?:\s+|章)/, ''));
 
 export function manuscriptJump(paper: Paper, chapter: Chapter, line: number, editing = false, column = 1): Jump {
@@ -68,7 +69,7 @@ async function outline(pdf: PDFDocumentProxy) {
   }
   return task;
 }
-async function destination(pdf: PDFDocumentProxy, item: Outline[number]): Promise<Location | undefined> {
+export async function destination(pdf: PDFDocumentProxy, item: Outline[number]): Promise<Location | undefined> {
   const dest = typeof item.dest === 'string' ? await pdf.getDestination(item.dest) : item.dest;
   if (dest?.[0] == null) return;
   const num = 1 + (typeof dest[0] === 'number' ? dest[0] : await pdf.getPageIndex(dest[0]));
@@ -83,13 +84,13 @@ async function textOnPage(pdf: PDFDocumentProxy, num: number) {
   }
   let task = pages.get(num);
   if (!task) {
-    task = pdf.getPage(num).then(async (page) => {
+    task = pageText(pdf, num).then(({ runs }) => {
       const positions: { end: number; ratio: number }[] = [];
       let text = '';
-      for (const item of (await page.getTextContent()).items) {
-        if (!('str' in item)) continue;
+      for (const item of runs) {
+        if (item.artifact) continue;
         text += compact(item.str);
-        positions.push({ end: text.length, ratio: 1 - item.transform[5] / page.view[3] });
+        positions.push({ end: text.length, ratio: item.ratio });
       }
       return { text, positions };
     });

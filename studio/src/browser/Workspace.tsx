@@ -19,7 +19,8 @@ import {
   Settings,
 } from 'lucide-react';
 import { manuscriptJump } from './sync';
-import { manuscriptNames, hideHeadingLabels, restoreHeadingLabels } from '../common/names';
+import { editorText, type SourceRange } from './selection-map';
+import { manuscriptNames, restoreHeadingLabels } from '../common/names';
 import { chapterLabel, referenceLabels } from '../common/numbering';
 import { Icon, TabBar, Breadcrumbs, JumpTo } from './Tabs';
 import { bibFile, single, openTab, closeTab, moveTab, split } from './groups';
@@ -33,7 +34,7 @@ import {
   unusedBibliography,
 } from '../common/document';
 import type { Asset, Info, Issue, Paper, Project, Chapter, Target } from '../common/protocol';
-import type { PreviewProps, WorkspaceProps } from './props';
+import type { EditorProps, PreviewProps, WorkspaceProps } from './props';
 import { Editor, closeBuffers } from './editor';
 import { Preview } from './Preview';
 import { ExportNotice, type ExportedPdf } from './ExportNotice';
@@ -345,7 +346,9 @@ export function Workspace(props: WorkspaceProps) {
     { line: 1, column: 1 },
     { line: 1, column: 1 },
   ]);
-  const [jump, setJump] = React.useState<{ line: number; column?: number; index: number }>();
+  const [jump, setJump] = React.useState<NonNullable<EditorProps['jump']> & { index: number }>();
+  const [selection, setSelection] = React.useState<SourceRange>();
+  const [propertyFocus, focusProperty] = React.useState<{ field: string }>();
   const [pdfJump, setPdfJump] = React.useState<PreviewProps['jump']>();
   const [insertion, setInsertion] = React.useState<{ text: string; index: number }>();
   const paper = session?.draft.paper;
@@ -359,6 +362,10 @@ export function Workspace(props: WorkspaceProps) {
         ? referenceLabels(paper, rawReferences).map((t) => ({ ...t, displayName: names.displayName(t.key) }))
         : [],
     [paper, rawReferences, names],
+  );
+  const manuscript = React.useMemo(
+    () => (paper && names ? { paper, names, targets: references } : undefined),
+    [paper, names, references],
   );
   const [pendingFold, requestFold] = React.useState<string>();
   React.useLayoutEffect(() => {
@@ -436,10 +443,13 @@ export function Workspace(props: WorkspaceProps) {
   const words = React.useMemo(
     () =>
       inArticle.reduce(
-        (count, c) => count + (c.text.match(/\p{Script=Han}|(?:(?!\p{Script=Han})[\p{L}\p{N}])+/gu)?.length ?? 0),
+        (count, c) =>
+          count +
+          ((names ? editorText(c, names) : c.text).match(/\p{Script=Han}|(?:(?!\p{Script=Han})[\p{L}\p{N}])+/gu)
+            ?.length ?? 0),
         0,
       ),
-    [inArticle],
+    [inArticle, names],
   );
 
   React.useEffect(() => {
@@ -456,6 +466,8 @@ export function Workspace(props: WorkspaceProps) {
 
   const close = () => show(undefined);
   const activate = (view: View) => {
+    setSelection(undefined);
+    focusProperty(undefined);
     if (source && view !== 'references') editBib(false);
     if (view === 'properties') setPdfJump({ title: '__cover__' });
     else if (panel === 'properties' && chapter && paper) setPdfJump(manuscriptJump(paper, chapter, cursor.line));
@@ -464,6 +476,7 @@ export function Workspace(props: WorkspaceProps) {
     setInsertion(undefined);
   };
   const selectTab = (index: number, id: string, line?: number, titleHint?: string, column?: number) => {
+    setSelection(undefined);
     setEditors((old) => openTab(old, id, Math.min(index, old.groups.length - 1)));
     setInsertion(undefined);
     setJump(line ? { index, line, column } : undefined);
@@ -475,7 +488,26 @@ export function Workspace(props: WorkspaceProps) {
   };
   const go = (id: string, line?: number, title?: string, column?: number) =>
     selectTab(editors.focus, id, line, title, column);
+  const fromPreview: PreviewProps['onNavigate'] = (target, keepFocus) => {
+    if (blocked || overlay || !paper) return;
+    setSelection(undefined);
+    setInsertion(undefined);
+    // A reverse jump must leave the PDF where the reader was looking.
+    setPdfJump(undefined);
+    if ('field' in target) {
+      select('properties');
+      toggle(true);
+      focusProperty(target);
+      return;
+    }
+    if (target.id !== bibFile && !paper.chapters.some((c) => c.id === target.id && !c.detached)) return;
+    const existing = editors.groups.findIndex((group) => group.active === target.id);
+    const index = active === target.id || existing < 0 ? editors.focus : existing;
+    setEditors((old) => openTab(old, target.id, index));
+    setJump({ index, range: target, keepFocus });
+  };
   const hideTab = (index: number, id: string) => {
+    setSelection(undefined);
     setInsertion(undefined);
     setJump(undefined);
     const next = closeTab(editors, id, index);
@@ -794,6 +826,7 @@ export function Workspace(props: WorkspaceProps) {
                   )}
                   {panel === 'properties' && (
                     <Properties
+                      focus={propertyFocus}
                       info={paper.info}
                       key={root}
                       update={(patch) => {
@@ -884,11 +917,12 @@ export function Workspace(props: WorkspaceProps) {
                               chapterId={group.active}
                               onSettings={editResource}
                               onQuery={setQuery}
-                              value={bib ? paper.bib : hideHeadingLabels(names.display(current!.text))}
+                              value={bib ? paper.bib : editorText(current!, names)}
                               onSave={submit}
                               onFocus={() => {
                                 if (!focused) selectTab(index, group.active);
                               }}
+                              onSelection={setSelection}
                               onCursor={(line, column) =>
                                 setPositions((old) =>
                                   old[index].line === line && old[index].column === column
@@ -897,6 +931,7 @@ export function Workspace(props: WorkspaceProps) {
                                 )
                               }
                               onChange={(value, line, column, undo) => {
+                                setSelection(undefined);
                                 if (bib) return change({ ...paper, bib: value });
                                 if (!current) return;
                                 const text = restoreHeadingLabels(
@@ -956,6 +991,9 @@ export function Workspace(props: WorkspaceProps) {
                     <Preview
                       key={session.project.root}
                       pdf={pdf}
+                      manuscript={manuscript!}
+                      selection={selection?.id === active ? selection : undefined}
+                      onNavigate={fromPreview}
                       synchronized={synchronized}
                       zoom={prefs.zoom}
                       jump={pdfJump}

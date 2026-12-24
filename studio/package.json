@@ -13,6 +13,7 @@
     "@theia/preferences": "1.78.0",
     "@vscode/codicons": "0.0.45",
     "codemirror-lang-typst": "0.6.0",
+    "diff": "9.0.0",
     "katex": "0.19.1",
     "lucide-react": "1.94.0",
     "pdfjs-dist": "6.5.438",

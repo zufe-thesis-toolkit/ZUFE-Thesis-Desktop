@@ -1,3 +1,4 @@
+import type { Manuscript, SourceRange } from './selection-map';
 import type { ManuscriptNames } from '../common/names';
 import type { Dialogs, ThesisService, Asset, Issue, Target, ThesisTable, ThesisBlock } from '../common/protocol';
 export interface WorkspaceProps {
@@ -32,11 +33,15 @@ export interface EditorProps {
   assets: Asset[];
   targets: Target[];
   issues: Issue[];
-  jump?: { line: number; column?: number };
+  onSelection: (range?: SourceRange) => void;
+  jump?: { line: number; column?: number } | { range: SourceRange; keepFocus: boolean };
   insert?: { text: string };
 }
 export interface PreviewProps {
   pdf?: string;
+  manuscript: Manuscript;
+  selection?: SourceRange;
+  onNavigate: (target: SourceRange | { field: string }, keepFocus: boolean) => void;
   /** True only when the PDF belongs to the current editor snapshot. */
   synchronized: boolean;
   jump?: {

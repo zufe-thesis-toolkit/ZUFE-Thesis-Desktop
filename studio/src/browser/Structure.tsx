@@ -742,7 +742,25 @@ export function Outline({ paper, active, change, go, issues, targets, cursorLine
   );
 }
 
-export function Properties({ info, update }: { info: Info; update: (patch: Info) => void }) {
+export function Properties({
+  info,
+  update,
+  focus,
+}: {
+  info: Info;
+  update: (patch: Info) => void;
+  focus?: { field: string };
+}) {
+  const root = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    if (!focus) return;
+    const input = root.current?.querySelector<HTMLInputElement>('[data-field="' + CSS.escape(focus.field) + '"]');
+    if (!input) return;
+    const details = input.closest('details');
+    if (details) details.open = true;
+    input.focus({ preventScroll: true });
+    input.scrollIntoView({ block: 'nearest' });
+  }, [focus]);
   const isBachelor = info.degree === 'bachelor';
   const field = (key: string, label: string, type = 'text', placeholder = '') => (
     <label className="zt-field" key={key}>
@@ -750,6 +768,7 @@ export function Properties({ info, update }: { info: Info; update: (patch: Info)
       <input
         type={type}
         data-guide={key}
+        data-field={key}
         value={String(info[key] ?? '')}
         placeholder={placeholder}
         onChange={(e) => update({ [key]: e.currentTarget.value })}
@@ -778,7 +797,7 @@ export function Properties({ info, update }: { info: Info; update: (patch: Info)
       <div className="zt-side-title">
         <h2>论文属性</h2>
       </div>
-      <div className="zt-scroll zt-properties">
+      <div className="zt-scroll zt-properties" ref={root}>
         <h3>基本信息</h3>
         <Degree info={info} onChange={update} />
         {field('title', '中文题目')}

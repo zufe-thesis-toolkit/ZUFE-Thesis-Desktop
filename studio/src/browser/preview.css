@@ -121,3 +121,61 @@
     padding: 1px;
   }
 }
+
+.zp-sheet {
+  position: relative;
+}
+.zp-canvas,
+.zp-text-host,
+.zp-text {
+  position: absolute;
+  inset: 0;
+}
+.zp-text-host {
+  overflow: clip;
+}
+.zp-text {
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  color-scheme: light;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-align: initial;
+  text-size-adjust: none;
+  transform-origin: 0 0;
+  user-select: text;
+  forced-color-adjust: none;
+}
+.zp-text :is(span, br) {
+  --scale-x: 1;
+  --rotate: 0deg;
+  --font-height: 0;
+  position: absolute;
+  color: transparent;
+  cursor: text;
+  white-space: pre;
+  user-select: text;
+  transform-origin: 0 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(calc(1 / var(--min-font-size)));
+}
+.zp-text span[data-artifact] {
+  user-select: none;
+  cursor: default;
+}
+.zp-text span::selection,
+.zp-text span::highlight(zufe-pdf-selection) {
+  color: transparent;
+  background-color: rgb(255 207 30 / 52%);
+}
+.zp-text br::selection {
+  background: transparent;
+}
+
+.zp-figure-selection {
+  position: absolute;
+  background: rgb(255 207 30 / 14%);
+  outline: 2px solid rgb(255 189 0 / 85%);
+  pointer-events: none;
+}

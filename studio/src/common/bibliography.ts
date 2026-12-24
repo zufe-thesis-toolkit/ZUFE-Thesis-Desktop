@@ -3,9 +3,11 @@ import type { Issue, Target } from './protocol';
 interface Entry extends Target {
   start: number;
   end: number;
+  keyAt: number;
+  workTitle?: string;
 }
 
-// Keep each BibTeX entry verbatim. Only the list view needs decoded fields.
+// Keep each BibTeX entry verbatim. Decode fields only for display and preview matching.
 function fieldEnd(source: string, start: number): number {
   const left = source[start];
   if (left !== '{' && left !== '(' && left !== '"') {
@@ -43,7 +45,7 @@ function fields(body: string): Record<string, string> {
   return out;
 }
 
-function scan(bib: string, issues: Issue[] = []): Entry[] {
+export function bibEntries(bib: string, issues: Issue[] = []): Entry[] {
   const entries: Entry[] = [];
   const pattern = /%[^\r\n]*|@([a-zA-Z][\w-]*)\s*([{(])/g;
   let match;
@@ -60,7 +62,8 @@ function scan(bib: string, issues: Issue[] = []): Entry[] {
       problem('这条文献缺少配对的括号或引号。');
       break;
     }
-    const body = bib.slice(pattern.lastIndex, end - 1);
+    const bodyStart = pattern.lastIndex;
+    const body = bib.slice(bodyStart, end - 1);
     pattern.lastIndex = end;
     if (/^(?:comment|string|preamble)$/i.test(match[1])) continue;
     const key = /^\s*([^\s,{}()]+)\s*,/.exec(body)?.[1];
@@ -72,21 +75,22 @@ function scan(bib: string, issues: Issue[] = []): Entry[] {
     const title = [data.title ?? key, data.author ?? data.editor, data.year ?? data.date]
       .filter(Boolean)
       .join(' · ');
-    entries.push({ kind: 'bib', key, title, line, start, end });
+    const keyAt = bodyStart + body.indexOf(key);
+    entries.push({ kind: 'bib', key, title, line, start, end, keyAt, workTitle: data.title });
   }
   return entries;
 }
 
 export function bibTargets(bib: string, issues: Issue[]): Target[] {
-  return scan(bib, issues).map(({ kind, key, title, line }) => ({ kind, key, title, line }));
+  return bibEntries(bib, issues).map(({ kind, key, title, line }) => ({ kind, key, title, line }));
 }
 
 export function mergeBib(current: string, incoming: string): { bib: string; added: number; skipped: number } {
   const issues: Issue[] = [];
-  const entries = scan(incoming, issues);
+  const entries = bibEntries(incoming, issues);
   if (issues.length) throw new Error(issues[0].message);
   if (!entries.length) throw new Error('未找到文献，请粘贴完整的 BibTeX 条目。');
-  const seen = new Set(scan(current).map((entry) => entry.key));
+  const seen = new Set(bibEntries(current).map((entry) => entry.key));
   const additions: string[] = [];
   for (const { key, start, end } of entries) {
     if (seen.has(key)) continue;
@@ -103,7 +107,7 @@ export function mergeBib(current: string, incoming: string): { bib: string; adde
 }
 
 export function deleteBib(bib: string, key: string): string {
-  const entry = scan(bib).find((item) => item.key === key);
+  const entry = bibEntries(bib).find((item) => item.key === key);
   if (!entry) return bib;
   return bib.slice(0, entry.start) + bib.slice(entry.end).replace(/^(?:\r?\n){1,2}/, '');
 }

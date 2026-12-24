@@ -13,6 +13,7 @@
 | [React、React DOM](https://github.com/facebook/react) 和 [Lucide](https://github.com/lucide-icons/lucide) | React 采用 MIT。Lucide 采用 ISC，源自 Feather 的部分图标采用 MIT。 |
 | [codemirror-lang-typst](https://github.com/kxxt/codemirror-lang-typst)、[Lezer](https://lezer.codemirror.net/) 和 [tex2typst](https://github.com/qwinsi/tex2typst) | Typst 语法解析与数学公式转换，依次采用 Apache-2.0、MIT、Apache-2.0。 |
 | [KaTeX](https://github.com/KaTeX/KaTeX) | 编辑区公式与悬停预览，MIT。 |
+| [jsdiff 9.0.0](https://github.com/kpdecker/jsdiff) | Kevin Decker，BSD-3-Clause。用于对齐编辑器和 PDF 的文本。 |
 | [PDF.js](https://github.com/mozilla/pdf.js) | Mozilla，Apache-2.0。随附的标准字体、图像解码器及 WebAssembly 组件保留各自的许可。 |
 
 ## 排版组件

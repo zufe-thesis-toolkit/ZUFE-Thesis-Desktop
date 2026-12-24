@@ -1,53 +1,16 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FileText } from 'lucide-react';
-import { getDocument, GlobalWorkerOptions, PDFWorker, type PDFDocumentProxy, type RenderTask } from 'pdfjs-dist';
+import { getDocument, GlobalWorkerOptions, PDFWorker, type PDFDocumentProxy } from 'pdfjs-dist';
+import { Sheet, pdfHit } from './PdfSheet';
+import { SelectionMap, type PdfRange } from './selection-map';
+import { pageText } from './pdf-text';
 import { followOffset, manuscriptLocation, type Location } from './sync';
 import type { PreviewProps } from './props';
 import '../../src/browser/preview.css';
 
 GlobalWorkerOptions.workerSrc = new URL('./pdf.worker.min.mjs', document.baseURI).href;
 
-function Sheet({ pdf, num, width }: { pdf: PDFDocumentProxy; num: number; width: number }) {
-  const node = useRef<HTMLDivElement>(null);
-  const [visible, show] = useState(false);
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => show(entry.isIntersecting), { rootMargin: '45px' });
-    observer.observe(node.current!);
-    return () => observer.disconnect();
-  }, []);
-  useEffect(() => {
-    const host = node.current!;
-    if (!visible) {
-      host.replaceChildren();
-      return;
-    }
-    let cancelled = false;
-    let task: RenderTask | undefined;
-    async function paint() {
-      const page = await pdf.getPage(num);
-      if (cancelled) return;
-      const density = Math.min(window.devicePixelRatio || 1, 2.5, 3000 / width);
-      const viewport = page.getViewport({ scale: (width * density) / page.getViewport({ scale: 1 }).width });
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.floor(viewport.width);
-      canvas.height = Math.floor(viewport.height);
-      task = page.render({ canvas, viewport });
-      await task.promise;
-      if (!cancelled) host.replaceChildren(canvas);
-    }
-    void paint().catch((e) => {
-      if (!cancelled) {
-        host.textContent = '本页显示失败';
-        console.error(e);
-      }
-    });
-    return () => {
-      cancelled = true;
-      task?.cancel();
-    };
-  }, [pdf, num, width, visible]);
-  return <div ref={node} className="zp-sheet" aria-label={'第 ' + num + ' 页'} style={{ width }} />;
-}
+const noHighlights: PdfRange[] = [];
 
 const normalize = (s: string) => s.replace(/^\s*\d+(?:\.\d+)*\s+/, '').replace(/\s/g, '');
 async function resolveChapter(pdf: PDFDocumentProxy, title: string): Promise<number | undefined> {
@@ -100,14 +63,13 @@ async function locate(
     ? Math.min(pdf.numPages, (await resolveChapter(pdf, english ? '目录' : 'Abstract')) ?? (start ?? 1) + 6)
     : (start ?? 1);
   for (let num = start ?? 1; num <= end; num++) {
-    const page = await pdf.getPage(num);
-    const text = await page.getTextContent();
+    const { runs } = await pageText(pdf, num);
     let line = '';
-    for (const item of text.items) {
-      if (!('str' in item)) continue;
+    for (const item of runs) {
+      if (item.artifact) continue;
       line += item.str.replace(/\s/g, '');
       if (label?.test(line) || (!label && needle && line.includes(needle))) {
-        return { num, ratio: 1 - item.transform[5] / page.view[3] };
+        return { num, ratio: item.ratio };
       }
       line = line.slice(-Math.max(48, needle?.length ?? 0));
     }
@@ -119,7 +81,15 @@ function decode(value: string) {
   return typed.fromBase64?.(value) ?? Uint8Array.from(atob(value), (c) => c.charCodeAt(0));
 }
 
-export function Preview({ pdf: encoded, synchronized, jump, zoom }: PreviewProps) {
+export function Preview({
+  pdf: encoded,
+  synchronized,
+  jump,
+  zoom,
+  manuscript,
+  selection,
+  onNavigate,
+}: PreviewProps) {
   const viewport = useRef<HTMLDivElement>(null);
   const [documentState, setDocument] = useState<{ pdf: PDFDocumentProxy; encoded: string }>();
   const pdf = documentState?.pdf;
@@ -132,7 +102,9 @@ export function Preview({ pdf: encoded, synchronized, jump, zoom }: PreviewProps
   const [current, setCurrent] = useState(1);
   const [typed, setTyped] = useState<string>();
   const manual = useRef<PreviewProps['jump']>(undefined);
+  const movement = useRef(0);
   const userScrolled = () => {
+    movement.current++;
     manual.current = jump;
   };
   const pages = pdf?.numPages ?? 0;
@@ -218,8 +190,66 @@ export function Preview({ pdf: encoded, synchronized, jump, zoom }: PreviewProps
   // A jump must not search the previous PDF (or an intermediate typing
   // frame). PDF.js also loads the new document asynchronously after compilation.
   const ready = synchronized && documentState?.encoded === encoded;
+  const mapping = useMemo(
+    () => (pdf && ready ? new SelectionMap(pdf, manuscript) : undefined),
+    [pdf, manuscript, ready],
+  );
+  const [marked, mark] = useState<{ map: SelectionMap; ranges: PdfRange[] }>();
+  const highlights = mapping && marked?.map === mapping && selection ? marked.ranges : noHighlights;
+  const read = useRef(onNavigate);
+  read.current = onNavigate;
+  const gesture = useRef<number | undefined>(undefined);
   useLayoutEffect(() => {
-    if (!pdf || !jump || manual.current === jump || aligned.current === jump) return;
+    // Invalidate pending pointer operations on document replacement.
+    return () => {
+      gesture.current = undefined;
+      movement.current++;
+    };
+  }, [mapping]);
+  const pick = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0 || event.pointerId !== gesture.current || !mapping) return;
+    gesture.current = undefined;
+    if (!pdf) return;
+    const before = movement.current;
+    void pdfHit(pdf, event.currentTarget, event.clientX, event.clientY)
+      .then(async (hit) => {
+        if (!hit || movement.current !== before) return;
+        const target = await mapping.toSource(hit.start, hit.end);
+        if (target && movement.current === before) read.current(target, !!hit.end);
+      })
+      .catch(() => {
+        // The PDF worker can be replaced during a pointer gesture.
+      });
+  };
+  useLayoutEffect(() => {
+    mark(undefined);
+    if (!mapping || !selection) return;
+    let active = true;
+    const before = movement.current;
+    const timer = setTimeout(() => {
+      void mapping
+        .toPdf(selection)
+        .then((ranges) => {
+          if (!active || !ranges.length) return;
+          mark({ map: mapping, ranges });
+          const view = viewport.current;
+          const { start, ratio } = ranges[0];
+          const sheet = view?.children[start.num - 1] as HTMLElement | undefined;
+          if (!view || !sheet || movement.current !== before) return;
+          const offset = followOffset(view, sheet, { num: start.num, ratio }, true);
+          if (offset !== undefined) view.scrollTop = offset;
+        })
+        .catch(() => {
+          // Selection is optional when the PDF has no usable text layer.
+        });
+    }, 28);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [mapping, selection]);
+  useLayoutEffect(() => {
+    if (!pdf || !jump || selection || manual.current === jump || aligned.current === jump) return;
     const editing = !!jump.anchors || !!jump.field;
     if (!ready && editing) return;
     let active = true;
@@ -249,12 +279,12 @@ export function Preview({ pdf: encoded, synchronized, jump, zoom }: PreviewProps
     return () => {
       active = false;
     };
-  }, [pdf, jump, ready]);
+  }, [pdf, jump, ready, selection]);
   const adjust = (step: number) => setCustom(Math.min(2 * full, Math.max(200, width + step * 0.1 * full)));
   return (
     <section className="zp-preview" aria-label="PDF 预览">
       <header onPointerDown={userScrolled}>
-        <span className="zp-title">
+        <span className="zp-title" title="单击预览中的文字定位到正文，拖选文字可同时选中源码。">
           <i className="codicon codicon-file-pdf" />
           PDF 预览
         </span>
@@ -271,6 +301,7 @@ export function Preview({ pdf: encoded, synchronized, jump, zoom }: PreviewProps
           </button>
           <input
             aria-label="跳转到页"
+            title="输入页码，按 Enter 跳转"
             inputMode="numeric"
             value={typed ?? (pages ? current : 0)}
             disabled={!pages}
@@ -284,6 +315,11 @@ export function Preview({ pdf: encoded, synchronized, jump, zoom }: PreviewProps
               setTyped(undefined);
             }}
             onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                setTyped(undefined);
+                e.currentTarget.select();
+              }
               if (e.key === 'Enter') e.currentTarget.blur();
             }}
           />
@@ -334,7 +370,15 @@ export function Preview({ pdf: encoded, synchronized, jump, zoom }: PreviewProps
         className="zp-pages"
         ref={viewport}
         onWheel={userScrolled}
-        onPointerDown={userScrolled}
+        onPointerDown={(event) => {
+          userScrolled();
+          gesture.current =
+            event.button === 0 && (event.target as Element).closest('.zp-text') ? event.pointerId : undefined;
+        }}
+        onPointerUp={pick}
+        onPointerCancel={() => {
+          gesture.current = undefined;
+        }}
         onTouchStart={userScrolled}
         onScroll={(e) => {
           if (pages)
@@ -350,7 +394,9 @@ export function Preview({ pdf: encoded, synchronized, jump, zoom }: PreviewProps
         }}
       >
         {pdf ? (
-          Array.from({ length: pages }, (_, i) => <Sheet key={i} num={i + 1} width={width} pdf={pdf} />)
+          Array.from({ length: pages }, (_, i) => (
+            <Sheet key={i} num={i + 1} width={width} pdf={pdf} interactive={ready} selection={highlights} />
+          ))
         ) : (
           <div className="zp-empty">
             <FileText size={32} strokeWidth={1.2} />

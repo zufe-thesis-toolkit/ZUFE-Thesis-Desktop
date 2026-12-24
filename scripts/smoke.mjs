@@ -95,7 +95,86 @@ async function checkSaveBadge(page) {
   assert.ok(Math.abs(badge.y + badge.height - icon.y - icon.height - 2) < 1);
 }
 
-async function edit(page) {
+async function pdfPoint(sheet, needle, delta = 0, right = false, last = false) {
+  return sheet.locator('.zp-text').evaluate(
+    (layer, { needle, delta, right, last }) => {
+      const start = last ? layer.textContent.lastIndexOf(needle) : layer.textContent.indexOf(needle);
+      if (start < 0) throw new Error('预览中没有找到“' + needle + '”');
+      let offset = start + delta;
+      for (const span of layer.querySelectorAll('span[data-run]')) {
+        if (offset >= span.textContent.length) {
+          offset -= span.textContent.length;
+          continue;
+        }
+        const range = new Range();
+        range.setStart(span.firstChild, offset);
+        range.setEnd(span.firstChild, offset + 1);
+        const rect = range.getBoundingClientRect();
+        return [rect.left + rect.width * (right ? 0.8 : 0.2), rect.top + rect.height / 2];
+      }
+      throw new Error('找不到目标文字');
+    },
+    { needle, delta, right, last },
+  );
+}
+
+async function checkPdfLinks(page) {
+  const pages = page.locator('.zp-pages');
+  const status = page.locator('.zt-status');
+  const dot = button(page, '保存').locator('.zt-save-dot');
+  const line = '数字经济与区域差异。';
+  const modifier = process.platform === 'darwin' ? 'Meta' : 'Control';
+  await focusManuscriptEnd(page);
+  await page.keyboard.insertText(line + '\n\n' + line);
+  await dot.waitFor();
+  await checkDraft(line);
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowUp' : 'Control+Home');
+  await page.keyboard.down('Shift');
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
+  await page.keyboard.up('Shift');
+  const highlighted = () =>
+    page.waitForFunction(
+      () =>
+        Array.from(CSS.highlights.get('zufe-pdf-selection') ?? [])
+          .map((r) => r.toString())
+          .join('') === '数字经济',
+    );
+  await highlighted();
+  await pages.locator('..').getByTitle('放大', { exact: true }).click();
+  await highlighted();
+  const sheet = pages.locator('.zp-sheet').filter({ hasText: line });
+  const first = await pdfPoint(sheet, line);
+  const last = await pdfPoint(sheet, line, 3, true);
+  const again = await pdfPoint(sheet, line, 2, false, true);
+  const top = await pages.evaluate((node) => node.scrollTop);
+  await page.mouse.click(...again);
+  await status.getByText('行 3，列 3', { exact: true }).waitFor();
+  await page.mouse.move(...first);
+  await page.mouse.down();
+  await page.mouse.move(...last, { steps: 8 });
+  await page.mouse.up();
+  await status.getByText('行 1，列 5', { exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => document.getSelection()?.toString()), '数字经济');
+  assert.equal(await pages.evaluate((node) => node.scrollTop), top);
+  await page.mouse.click(...again);
+  await status.getByText('行 3，列 3', { exact: true }).waitFor();
+  // Monaco groups newlines and typed text into separate undo steps.
+  for (let i = 0; i < 5 && (await dot.isVisible()); i++) {
+    await page.keyboard.press(modifier + '+z');
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
+  }
+  await dot.waitFor({ state: 'hidden' });
+  await status.getByText('已保存', { exact: true }).waitFor();
+  await pages.locator('..').getByTitle('适应宽度', { exact: true }).first().click();
+  for (let i = 0; i < 80 && (await readdir(join(profile, 'drafts'))).some((x) => x.endsWith('.json')); i++)
+    await delay(50);
+  assert.ok(!(await readdir(join(profile, 'drafts'))).some((x) => x.endsWith('.json')));
+  console.log('PASS PDF 双向选区、缩放、重复文字精确定位、保存黄点及撤销后清理恢复草稿');
+}
+
+async function edit(page, available) {
   const title = '教育数字化与大学生创新能力研究';
   await button(page, '新建论文').click();
   const dialog = page.getByRole('dialog', { name: '新建论文' });
@@ -114,6 +193,7 @@ async function edit(page) {
   await tab(1, '1 引言').waitFor();
   assert.ok((await readFile(join(project, 'index.typ'), 'utf8')).includes(title));
   assert.ok((await readFile(join(project, 'typst.toml'), 'utf8')).includes('version = "' + version + '"'));
+  if (available) await checkPdfLinks(page);
   for (const mode of ['escape', 'outside', 'empty', 'select']) {
     await page.locator('.zt-command').click();
     const search = page.getByPlaceholder('搜索论文中的章节');
@@ -643,6 +723,25 @@ async function checkAboutAndSyntax(app, page) {
   console.log('PASS 关于页、标题、加粗与引用配色');
 }
 
+async function checkBibliographySelection(page) {
+  await button(page, 'BibTeX 源码').click();
+  await focusManuscriptEnd(page);
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+a' : 'Control+a');
+  await page.waitForFunction(() =>
+    Array.from(CSS.highlights.get('zufe-pdf-selection') ?? [])
+      .map((range) => range.toString())
+      .join('')
+      .includes('Sample'),
+  );
+  const sheet = page.locator('.zp-sheet').filter({ hasText: 'Sample' });
+  const coordinate = await pdfPoint(sheet, 'Sample', 3);
+  await page.mouse.click(...coordinate);
+  await page.locator('.zt-status').getByText('行 1，列 7', { exact: true }).waitFor();
+  await button(page, '关闭 references.bib').click();
+  await page.getByRole('tab', { name: '1 研究缘起', exact: true }).click();
+  console.log('PASS 从文献源码定位到排版条目，再从 PDF 返回引用键');
+}
+
 async function checkTableLayout(page) {
   const modal = page.getByRole('dialog');
   const at = (address) => modal.getByLabel(address, { exact: true });
@@ -708,6 +807,41 @@ async function checkTableLayout(page) {
   console.log('PASS 表格合并、拆分、双向斜线、选择、撤销及跨会话预览');
 }
 
+// Scroll far enough to virtualize the page on which the drag started.
+async function checkCrossPageSelection(page) {
+  const view = page.locator('.zp-pages');
+  const marker = '本节对录入的数据';
+  const last = Number(await view.locator('.zp-sheet').filter({ hasText: marker }).getAttribute('data-page'));
+  await page.locator('.zp-preview').getByTitle('显示整页', { exact: true }).click();
+  const position = async (num) => {
+    const sheet = view.locator('[data-page="' + num + '"]');
+    await sheet.evaluate((el) => (el.parentElement.scrollTop = el.offsetTop - 16));
+    await sheet.locator('.zp-text').waitFor();
+    return sheet;
+  };
+  const first = await position(last - 2);
+  const start = await pdfPoint(first, '受访者来自');
+  await page.mouse.move(...start);
+  await page.mouse.down();
+  await page.mouse.move(start[0] + 30, start[1], { steps: 5 });
+  const mid = await position(last - 1);
+  await page.mouse.move(...(await pdfPoint(mid, '受访者来自')), { steps: 4 });
+  const end = await position(last);
+  await first.locator('canvas').waitFor({ state: 'detached' });
+  const point = await pdfPoint(end, marker, 4, true);
+  await page.mouse.move(...point, { steps: 4 });
+  await page.mouse.up();
+  await page
+    .locator('.zt-status')
+    .getByText(/行 [0-9]+，列 6$/)
+    .waitFor();
+  const selected = await page.evaluate(() => document.getSelection().toString().replace(/\s/g, ''));
+  assert.ok(selected.startsWith('受访者来自') && selected.endsWith('本节对录入'));
+  await page.mouse.click(...point);
+  await first.locator('.zp-text').waitFor({ state: 'detached' });
+  console.log('PASS 跨三页拖选保留起点，离屏画布和选区文字按需释放');
+}
+
 async function checkReadingPosition(page) {
   // Keep the paragraph far from the section bookmark. Checking just the final
   // page misses a jump to the bookmark and back in consecutive animation frames.
@@ -717,7 +851,7 @@ async function checkReadingPosition(page) {
   await page.keyboard.insertText(
     '\n\n## 抽样复核\n\n' +
       Array.from(
-        { length: 24 },
+        { length: 64 },
         (_, i) =>
           '第' +
           (i + 1) +
@@ -849,7 +983,7 @@ try {
   assert.equal(await page.getByRole('region', { name: '跟练引导' }).count(), 0);
   await captureConnection(page);
   const available = await checkFonts(page);
-  await edit(page);
+  await edit(page, available);
   for (const label of ['新建论文', '打开论文']) await button(page, label).locator('svg').waitFor();
   await checkPdf(app, page, available);
   await checkChapters(page);
@@ -859,6 +993,27 @@ try {
   await button(page, '打开章节').waitFor();
   await button(page, '属性').click();
   const keyword = page.getByLabel('中文关键词', { exact: true });
+  if (available) {
+    const english = page.getByLabel('英文关键词', { exact: true });
+    await keyword.fill('研');
+    await page.waitForFunction(() =>
+      Array.from(document.querySelectorAll('.zp-text')).some((el) => el.textContent.includes('关键词：研')),
+    );
+    await page.keyboard.press('Enter');
+    await english.fill('Edu');
+    await page.waitForFunction(() =>
+      Array.from(document.querySelectorAll('.zp-text')).some((el) =>
+        el.textContent.replace(/\s/g, '').includes('Keywords:Edu'),
+      ),
+    );
+    await page.keyboard.press('Enter');
+    await button(page, '移除 研').click();
+    await button(page, '移除 Edu').click();
+    await page.locator('.zt-status').getByText('已保存', { exact: true }).waitFor();
+    assert.equal(await page.getByRole('tab').count(), 0);
+    assert.doesNotMatch(await readFile(join(project, 'index.typ'), 'utf8'), /zufe:keywords/);
+    console.log('PASS 无摘要正文时输入中英文关键词即可预览，清空后退回原布局');
+  }
   await keyword.fill('invalid');
   await page.keyboard.press('Enter');
   const bad = page.locator('.zt-tag[aria-invalid=true]');
@@ -902,7 +1057,11 @@ try {
   assert.ok(blocks.some((b) => b.source === 'a^2+b^2'));
   console.log('PASS 章节改名保留引用，快速保存也会收录独立公式');
   await checkAboutAndSyntax(app, page);
-  if (available) await checkReadingPosition(page);
+  if (available) {
+    await checkBibliographySelection(page);
+    await checkReadingPosition(page);
+    await checkCrossPageSelection(page);
+  }
   await checkReconnect(page);
   const labels = await app.evaluate(
     ({ Menu }) => Menu.getApplicationMenu()?.items.map((item) => item.label) ?? [],
@@ -919,6 +1078,7 @@ try {
       await page
         .locator('.zt-workspace')
         .innerText({ timeout: 1500 })
+        .then((text) => (text.length > 2300 ? text.slice(0, 1300) + ' … ' + text.slice(-1000) : text))
         .catch(() => '未加载工作区'),
     );
   }

@@ -451,6 +451,7 @@ export function TagField({
           aria-label={label}
           value={pending.text}
           aria-invalid={!!pendingProblem}
+          data-field={field}
           title={pendingProblem}
           placeholder="输入后按回车添加"
           onBlur={finish}
