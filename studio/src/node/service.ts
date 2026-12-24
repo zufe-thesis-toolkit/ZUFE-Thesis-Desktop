@@ -205,7 +205,7 @@ export class Service implements ThesisService {
     if (extname(path).toLowerCase() !== '.pdf') throw new Error('请使用 .pdf 文件名。');
     const local = await destinationPath(s.root, path);
     if (/^(?:\.git|\.zufe|assets|article)(?:\/|$)/i.test(local.split(sep).join('/'))) {
-      throw new Error('请把 PDF 保存在论文的 assets 和 .zufe 文件夹以外。');
+      throw new Error('此文件夹用于存放论文源码或资源。请将 PDF 保存到论文文件夹的顶层或另选位置。');
     }
     const { after } = await this.serial(s.root, () => this.snapshot(s));
     return this.serial(path, () => this.compiler.render(s.root, after, path));

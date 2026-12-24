@@ -99,7 +99,11 @@ test('invalid or conflicting project paths are never written', async (t) => {
     /同名/,
   );
   await assert.rejects(service.exportPdf(project, join(root, 'index.typ')), /pdf/);
-  await assert.rejects(service.exportPdf(project, join(root, 'assets/source.pdf')), /资源/);
+  for (const folder of ['assets', 'article', '.zufe', '.git']) {
+    const output = join(root, folder, 'source.pdf');
+    await assert.rejects(service.exportPdf(project, output), /资源.*另选位置/);
+    assert.equal(existsSync(output), false);
+  }
   assert.equal(existsSync(join(work, 'escape.typ')), false);
   if (!win) {
     await symlink(work, join(root, 'assets'));
