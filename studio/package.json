@@ -10,12 +10,9 @@
     "@theia/filesystem": "1.78.0",
     "@theia/monaco": "1.78.0",
     "@theia/monaco-editor-core": "1.144.1",
-    "@theia/plugin-ext": "1.78.0",
-    "@theia/plugin-ext-vscode": "1.78.0",
-    "@theia/workspace": "1.78.0",
+    "@theia/preferences": "1.78.0",
     "@vscode/codicons": "0.0.45",
     "codemirror-lang-typst": "0.6.0",
-    "diff": "9.0.0",
     "katex": "0.19.1",
     "lucide-react": "1.94.0",
     "pdfjs-dist": "6.5.438",
@@ -27,6 +24,7 @@
   },
   "theiaExtensions": [
     {
+      "frontendPreload": "lib/browser/desktop-connection",
       "frontend": "lib/browser/frontend-module",
       "backend": "lib/node/backend-module"
     }

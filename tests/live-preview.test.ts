@@ -4,10 +4,7 @@ import { resolve } from 'node:path';
 import { test } from 'node:test';
 import { LivePreview } from '../studio/src/node/live-preview';
 
-const exe = resolve(
-  'runtime/plugins/tinymist/extension/out',
-  process.platform === 'win32' ? 'tinymist.exe' : 'tinymist',
-);
+const exe = resolve('runtime/tinymist/out', process.platform === 'win32' ? 'tinymist.exe' : 'tinymist');
 test(
   'incremental preview follows unsaved chapters and resources and discards stale output on errors',
   { skip: !existsSync(exe) && 'requires the bundled Tinymist runtime' },

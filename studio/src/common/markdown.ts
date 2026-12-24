@@ -1,3 +1,4 @@
+import { layoutFigure } from './typst-table';
 import { nativeMath } from './equations';
 import { captionAt, fenceAt, labeled } from './code-blocks';
 import { nativeReferences, parse, part } from './typst';
@@ -349,24 +350,26 @@ export function fromMarkdown(
       rendered = '#figure(' + element + ', caption: [' + inline(title) + '])' + target('figure', title, key, file);
     } else if (tableBlock) {
       imports.add('thesis-table');
-      const { rows, rules, caption, end, valid, alignment } = tableBlock;
+      const { rows, rules, caption, end, valid, alignment, cells } = tableBlock;
       i = end;
       const title = caption?.title ?? '';
       if (!valid || rows.length < 2)
         issue('表格需要一行表头和至少一行数据。每行列数应相同，第二行请使用 | --- | 分隔。');
+      const data = { rows, ...(alignment && { alignment }), ...(cells && { cells }) };
       const align = typstAlignment(alignment);
-      rendered =
-        '#figure(\n  thesis-table(columns: ' +
-        rules.length +
-        align +
-        ',\n' +
-        rows.map((cells) => '    ' + cells.map((cell) => '[' + inline(cell) + ']').join(', ') + ',').join('\n') +
-        '\n  ),\n  caption: [' +
-        inline(title) +
-        '],\n)' +
-        target('table', title, caption?.key, title || JSON.stringify(rows));
+      rendered = cells
+        ? '#figure' + layoutFigure(data, inline, title)
+        : '#figure(\n  thesis-table(columns: ' +
+          rules.length +
+          align +
+          ',\n' +
+          rows.map((cells) => '    ' + cells.map((cell) => '[' + inline(cell) + ']').join(', ') + ',').join('\n') +
+          '\n  ),\n  caption: [' +
+          inline(title) +
+          '],\n)';
+      rendered += target('table', title, caption?.key, title || JSON.stringify(rows));
       const entry = targets[targets.length - 1];
-      entry.table = { key: entry.key, name: title || '表格 ' + line, rows, ...(alignment && { alignment }) };
+      entry.table = { key: entry.key, name: title || '表格 ' + line, ...data };
     } else if (list) {
       rendered = list[1] + (list[2].endsWith('.') ? list[2] : '-') + ' ' + inline(list[3]);
     } else if (/^>\s/.test(row)) {
@@ -379,7 +382,7 @@ export function fromMarkdown(
     if (original && implicitKey) pendingLabels.push({ index: blocks.length, key: implicitKey });
     const native = original ?? rendered;
     blocks.push(native);
-    const table = rendered.startsWith('#figure(\n  thesis-table(');
+    const table = !!tableBlock;
     const formula = row.trim() === '$$';
     for (const [offset] of native.split('\n').entries()) {
       const delta = table ? (offset < 3 ? 0 : offset - 1) : formula ? 1 : offset;

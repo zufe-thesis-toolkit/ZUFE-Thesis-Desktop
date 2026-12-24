@@ -252,15 +252,7 @@ export function Course({ context, close, intro, practice }: Props) {
           advice = '选择左侧的“' + step.panel + '”以继续。';
         }
       }
-      if (
-        modal?.querySelector('.zt-versions') &&
-        step.recover === '打开历史版本' &&
-        !node &&
-        modal.querySelector('[data-guide=enable-git]')
-      ) {
-        node = modal.querySelector('[data-guide=enable-git]');
-        advice = '选择“开启本地版本记录”，然后输入版本说明。';
-      } else if (modal && !modal.contains(node) && !ready) {
+      if (modal && !modal.contains(node) && !ready) {
         node = modal.querySelector('[aria-label="关闭"]');
         advice = '请完成当前操作，或关闭此窗口以继续。';
       } else if (node?.closest('[inert]')) {

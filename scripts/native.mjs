@@ -35,7 +35,6 @@ for (const [name, target] of [
   ['keytar', 'keytar.node'],
   ['native-keymap', 'keymapping.node'],
   ['drivelist', 'drivelist.node'],
-  ...(windows ? [['@vscode/windows-ca-certs', 'crypt32.node']] : []),
 ]) {
   const cwd = join(modules, name);
   const binary = join(cwd, 'build/Release', target);

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { closeSync, createReadStream, openSync, readSync, readdirSync } from 'node:fs';
+import { closeSync, createReadStream, openSync, readSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const targets = {
@@ -74,32 +74,19 @@ export function checkBinary(path, target) {
 export function checkRuntime(runtime, target) {
   const win = target === 'win32-x64';
   const exe = win ? '.exe' : '';
-  for (const path of [
-    'typst/typst' + exe,
-    'plugins/tinymist/extension/out/tinymist' + exe,
-    ...(win ? ['git/cmd/git.exe', 'git/ucrt64/bin/git.exe'] : ['git/bin/git']),
-  ])
+  for (const path of ['typst/typst' + exe, 'tinymist/out/tinymist' + exe])
     checkBinary(join(runtime, path), target);
 }
 
 export function checkTheia(lib, target) {
   const win = target === 'win32-x64';
-  const native = [
-    'drivelist.node',
-    'keymapping.node',
-    'keytar.node',
-    'watcher.node',
-    ...(win ? ['rg.exe', 'crypt32.node'] : ['rg']),
-  ];
+  const native = ['drivelist.node', 'keymapping.node', 'keytar.node', 'watcher.node'];
   for (const file of native) checkBinary(join(lib, 'backend/native', file), target);
   checkBinary(join(lib, 'backend', win ? 'windows-trash.exe' : 'macos-trash'), target);
-  const prebuilds = join(lib, 'prebuilds');
-  if (readdirSync(prebuilds).some((name) => name !== target))
-    throw new Error('终端组件混入了其他平台，请清理 desktop/lib 后重新构建。');
-  for (const file of win
-    ? ['conpty.node', 'conpty_console_list.node', 'conpty/conpty.dll', 'conpty/OpenConsole.exe']
-    : ['pty.node', 'spawn-helper'])
-    checkBinary(join(prebuilds, target, file), target);
+  for (const unused of ['prebuilds', 'backend/plugin-host.js', 'frontend/plugin-worker.js', 'webview']) {
+    if (existsSync(join(lib, unused)))
+      throw new Error('构建目录中残留终端或扩展组件，请清理 desktop/lib 后重新构建。');
+  }
   for (const file of readdirSync(join(lib, 'backend/native'))) {
     if (!native.includes(file) && /\.(node|dll|dylib|exe)$/i.test(file))
       checkBinary(join(lib, 'backend/native', file), target);

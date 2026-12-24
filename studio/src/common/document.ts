@@ -688,6 +688,7 @@ function draftTables(chapters: Chapter[], tables: ThesisTable[], occupied: Set<s
         key,
         name: block.caption?.title || key,
         rows: block.rows,
+        ...(block.cells && { cells: block.cells }),
         ...(block.alignment && { alignment: block.alignment }),
       });
       occupied.add(key);
@@ -976,14 +977,16 @@ function ensureFreeKey(state: Inspection, key: string, previous?: string) {
 
 export function upsertTable(paper: Paper, table: ThesisTable, oldKey?: string): Paper {
   const previous = paper.tables?.find((t) => t.key === oldKey);
-  const alignment =
-    table.alignment ??
-    (previous?.alignment &&
-    previous.rows.length === table.rows.length &&
-    previous.rows[0].length === table.rows[0]?.length
-      ? previous.alignment
-      : undefined);
-  const item = checkedTable({ ...table, alignment }, oldKey);
+  const sameShape =
+    previous && previous.rows.length === table.rows.length && previous.rows[0].length === table.rows[0]?.length;
+  const item = checkedTable(
+    {
+      ...table,
+      alignment: table.alignment ?? (sameShape ? previous.alignment : undefined),
+      cells: table.cells ?? (sameShape ? previous.cells : undefined),
+    },
+    oldKey,
+  );
   const state = inspect(paper);
   const tables = [...(paper.tables ?? [])];
   const index = tables.findIndex((t) => t.key === oldKey);

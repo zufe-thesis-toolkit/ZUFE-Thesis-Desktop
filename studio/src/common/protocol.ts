@@ -1,6 +1,20 @@
 export type Files = Record<string, string>; // Editable UTF-8 sources and resource catalogs.
 export type CellAlignment = 'left' | 'center' | 'right';
-export type ThesisTable = { key: string; name: string; rows: string[][]; alignment?: CellAlignment[][] };
+// Coordinates are zero based. A merged cell owns the text at its top left.
+// For a diagonal, that text is the lower label. The upper label is independent.
+export type TableCellLayout = {
+  row: number;
+  column: number;
+  rowSpan: number;
+  colSpan: number;
+  diagonal?: { direction: 'down' | 'up'; upper: string };
+};
+export type TableData = {
+  rows: string[][];
+  alignment?: CellAlignment[][];
+  cells?: TableCellLayout[];
+};
+export type ThesisTable = TableData & { key: string; name: string };
 export type ThesisBlock = {
   kind: 'code' | 'equation';
   key: string;
@@ -87,7 +101,6 @@ export interface Project {
   files: Files;
   assets: Asset[];
   revision: string;
-  git: boolean;
   draft?: Draft;
 }
 export interface Snapshot {
@@ -101,28 +114,6 @@ export interface Render {
   issues: Issue[];
   reviewPath?: string;
 } // raw base64, no prefix
-export interface Version {
-  hash: string;
-  message: string;
-  date: string;
-}
-export interface GitChanges {
-  added: string[];
-  modified: string[];
-  head: string;
-  branch: string;
-}
-export interface GitSnapshot extends Snapshot {
-  deleted?: { chapter: Chapter; index: number };
-}
-export interface GitReview {
-  token: string;
-  diff: string;
-  head: string;
-  staged: string[];
-  undoable: string[];
-  canCommit: boolean;
-}
 export interface TemplateStatus {
   current: string;
   bundled: string;
@@ -141,9 +132,10 @@ export interface Font {
 }
 export interface ThesisService {
   open(root: string): Promise<Project>;
-  create(root: string, files: Files, git: boolean, practice?: boolean): Promise<Project>; // root is new or empty
-  save(s: Snapshot): Promise<Project>;
-  saveInfo(root: string, revision: string, info: Info, draft: Draft | null): Promise<Project>;
+  create(root: string, files: Files): Promise<Project>; // root is new or empty
+  /** A retry after transport loss reuses the same request id. Never persisted to the thesis. */
+  save(s: Snapshot, requestId?: string): Promise<Project>;
+  saveInfo(root: string, revision: string, info: Info, draft: Draft | null, requestId?: string): Promise<Project>;
   draft(root: string, revision: string, data: Draft | null): Promise<void>;
   render(s: Snapshot): Promise<Render>;
   exportPdf(s: Snapshot, destination: string): Promise<Render>;
@@ -155,18 +147,11 @@ export interface ThesisService {
   checkTemplate(): Promise<TemplateStatus>;
   updateTemplate(version: string): Promise<TemplateStatus>;
   resetTemplate(): Promise<TemplateStatus>;
-  enableGit(root: string): Promise<void>;
-  changes(root: string): Promise<GitChanges>;
-  reviewChanges(snapshot: GitSnapshot): Promise<GitReview>;
-  undoChange(snapshot: GitSnapshot, token: string, path: string, hunk?: number): Promise<Snapshot>;
-  history(root: string): Promise<Version[]>;
-  diff(root: string, hash?: string): Promise<string>; // no hash = working tree
-  commit(root: string, message: string): Promise<void>;
-  restore(root: string, hash: string, destination: string): Promise<void>; // separate copy
   asset(root: string, path: string): Promise<string>; // raw base64 for preview
 }
 export interface Dialogs {
   folder(title: string): Promise<string | undefined>;
   save(title: string, name: string): Promise<string | undefined>; // path picker for e.g. project directory / export PDF
 }
+export const PROJECT_NOT_OPEN = '请先打开论文。';
 export const SERVICE_PATH = '/services/zufe-thesis';

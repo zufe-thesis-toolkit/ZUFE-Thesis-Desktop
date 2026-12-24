@@ -258,8 +258,7 @@
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-.zt-pref-license summary,
-.zt-workspace .zt-settings section > button.zt-pref-learn {
+.zt-pref-license summary {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -349,8 +348,7 @@
     min-height: 32px;
     padding-block: 2px;
   }
-  .zt-pref-license summary,
-  .zt-workspace .zt-settings section > button.zt-pref-learn {
+  .zt-pref-license summary {
     padding: 4px 0;
   }
 }

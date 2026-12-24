@@ -190,9 +190,6 @@
   object-fit: contain;
   border: 0;
 }
-.zt-workspace .zt-image-edit .zt-thumb {
-  height: min(24vh, 180px);
-}
 .zt-workspace .zt-equation-preview {
   display: block;
   width: 100%;
@@ -334,4 +331,44 @@
 .zt-workspace .zt-resource-preview pre {
   max-height: 40vh;
   user-select: text;
+}
+.zt-workspace .zt-modal:has(.zt-caption-form, .zt-image-edit) {
+  width: min(580px, 92vw);
+}
+.zt-workspace .zt-modal:has(.zt-caption-form .zt-table-preview) {
+  width: min(700px, 92vw);
+}
+.zt-workspace .zt-caption-form .zt-modal-body {
+  gap: 10px;
+  padding: 16px 20px 20px;
+}
+.zt-workspace .zt-caption-context {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  color: var(--zt-muted);
+  font-size: var(--zt-small);
+}
+.zt-workspace .zt-caption-context > :first-child {
+  color: var(--zt-key);
+  font-size: var(--zt-size);
+}
+.zt-workspace .zt-caption-form :is(.zt-image-edit, .zt-table-preview, pre) {
+  flex: 0 1 auto;
+  min-height: 68px;
+  max-height: min(34vh, 310px);
+  background: var(--zt-panel);
+  border: 1px solid var(--zt-input-border);
+  border-radius: 4px;
+  overflow: auto;
+  margin: 0 0 5px;
+}
+.zt-workspace .zt-image-edit .zt-thumb {
+  height: min(30vh, 260px);
+  border-radius: 3px;
+}
+.zt-workspace .zt-caption-form input {
+  width: 100%;
+  min-height: 34px;
 }

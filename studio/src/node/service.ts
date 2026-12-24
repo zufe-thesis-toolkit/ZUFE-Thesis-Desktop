@@ -1,21 +1,17 @@
 import { mkdir, readFile, realpath, rm } from 'node:fs/promises';
-import { basename, dirname, extname, isAbsolute, join, relative, sep } from 'node:path';
+import { basename, dirname, extname, join, relative, sep } from 'node:path';
 import type {
   Draft,
   Files,
   Info,
   Font,
   FontSource,
-  GitChanges,
-  GitReview,
-  GitSnapshot,
   Project,
   Render,
   Snapshot,
   ThesisService,
-  Version,
 } from '../common/protocol';
-import { entrance, practiceImage } from '../common/practice';
+import { PROJECT_NOT_OPEN } from '../common/protocol';
 import { Compiler } from './compiler';
 import { blank, writeInfo } from '../common/document';
 import {
@@ -33,14 +29,12 @@ import {
   revision,
   scan,
 } from './files';
-import { LocalHistory } from './history';
 import { downloadFont, supportsDownload } from './font-download';
 import { TemplateStore } from './template-store';
 
 export interface ServiceOptions {
   template: string;
   typst: string;
-  git: string;
   dataDir: string;
   fonts?: string;
   runtime?: string;
@@ -59,6 +53,9 @@ export class Service implements ThesisService {
   private readonly compiler: Compiler;
   private readonly templates: TemplateStore;
   private readonly sessions = new Map<string, string>();
+  // A connection can disappear after publish but before the reply. Keep only
+  // the last write token per open project, not the manuscript or its edits.
+  private static readonly completed = new Map<string, { id: string; before: string; after: string }>();
   private static readonly operations = new Map<string, Promise<unknown>>();
   private projectFonts?: string;
   private previewBase?: { root: string; revision: string; entries: Entries };
@@ -77,6 +74,11 @@ export class Service implements ThesisService {
       options.templateRequest,
     );
     if (options.runtime) this.compiler.initialize();
+  }
+
+  dispose() {
+    this.compiler.disposePreview();
+    this.previewBase = undefined;
   }
 
   templateStatus() {
@@ -108,7 +110,7 @@ export class Service implements ThesisService {
 
   private session(root: string): string {
     const active = this.sessions.get(root);
-    if (!active) throw new Error('请先打开论文。');
+    if (!active) throw new Error(PROJECT_NOT_OPEN);
     return active;
   }
 
@@ -117,11 +119,7 @@ export class Service implements ThesisService {
   }
 
   private async project(root: string, entries: Entries): Promise<Project> {
-    const project: Project = {
-      root,
-      ...describe(entries),
-      git: await new LocalHistory(this.options.git, root).enabled(),
-    };
+    const project: Project = { root, ...describe(entries) };
     const draft = this.archive(root, project.revision);
     if ((await inspect(draft))?.isFile()) project.draft = JSON.parse(await readFile(draft, 'utf8'));
     this.sessions.set(root, project.revision);
@@ -134,42 +132,60 @@ export class Service implements ThesisService {
     return this.serial(root, async () => this.project(root, await scan(root)));
   }
 
-  async create(path: string, files: Files, git: boolean, practice = false): Promise<Project> {
+  async create(path: string, files: Files): Promise<Project> {
     const root = absolute(path);
     return this.serial(root, async () => {
       const entries = compose(await this.templates.entries(), { files, assets: [] });
-      if (practice) entries.set('assets/' + practiceImage + '.svg', Buffer.from(entrance));
       await newFolder(root, entries);
-      if (git) await new LocalHistory(this.options.git, root).enable();
       return this.project(root, entries);
     });
   }
 
+  private async checkedEntries(root: string, expected: string): Promise<Entries> {
+    if (this.session(root) !== expected) throw conflict();
+    const entries = await scan(root);
+    if (revision(entries) !== expected) throw conflict();
+    return entries;
+  }
+
   private async snapshot(s: Snapshot): Promise<{ before: Entries; after: Entries }> {
-    if (this.session(s.root) !== s.revision) throw conflict();
-    const before = await scan(s.root);
-    if (revision(before) !== s.revision) throw conflict();
+    const before = await this.checkedEntries(s.root, s.revision);
     return { before, after: compose(before, s) };
   }
 
-  async save(s: Snapshot): Promise<Project> {
-    return this.serial(s.root, async () => {
-      const { before, after } = await this.snapshot(s);
-      await new LocalHistory(this.options.git, s.root).remember(this.options.dataDir, before, after);
+  private write(root: string, rev: string, id: string | undefined, apply: (before: Entries) => Promise<Entries>) {
+    return this.serial(root, async () => {
+      const last = Service.completed.get(root);
+      if (id && last?.id === id && last.before === rev) {
+        // Only acknowledge the exact revision that reached disk. A third-party
+        // edit since the first attempt must still surface as a conflict.
+        return this.project(root, await this.checkedEntries(root, last.after));
+      }
+      const before = await this.checkedEntries(root, rev);
+      const result = await this.project(root, await apply(before));
+      Service.completed.delete(root);
+      if (id) {
+        Service.completed.set(root, { id, before: rev, after: result.revision });
+        if (Service.completed.size > 16) Service.completed.delete(Service.completed.keys().next().value!);
+      }
+      return result;
+    });
+  }
+
+  save(s: Snapshot, requestId?: string): Promise<Project> {
+    return this.write(s.root, s.revision, requestId, async (before) => {
+      const after = compose(before, s);
       await publish(s.root, before, after);
       await rm(this.archive(s.root, s.revision), { force: true });
-      return this.project(s.root, after);
+      return after;
     });
   }
 
   // Save only metadata against the last disk revision. A half-written chapter,
   // unsaved deletion or newly imported image must never ride along with it.
-  async saveInfo(root: string, rev: string, info: Info, draft: Draft | null): Promise<Project> {
-    return this.serial(root, async () => {
-      if (this.session(root) !== rev) throw conflict();
-      const before = await scan(root);
+  saveInfo(root: string, rev: string, info: Info, draft: Draft | null, requestId?: string): Promise<Project> {
+    return this.write(root, rev, requestId, async (before) => {
       const saved = describe(before);
-      if (saved.revision !== rev) throw conflict();
       const after = new Map(before);
       after.set('index.typ', Buffer.from(writeInfo(saved.files, info)));
       const next = revision(after);
@@ -180,7 +196,7 @@ export class Service implements ThesisService {
       }
       await publish(root, before, after);
       if (next !== rev || !draft) await rm(this.archive(root, rev), { force: true });
-      return this.project(root, after);
+      return after;
     });
   }
 
@@ -254,62 +270,5 @@ export class Service implements ThesisService {
     return this.serial(join(this.options.dataDir, 'fonts'), () =>
       this.compiler.importFonts(directory, this.projectFonts),
     );
-  }
-
-  private git<T>(root: string, task: (repo: LocalHistory) => Promise<T>): Promise<T> {
-    return this.serial(root, async () => {
-      this.session(root);
-      return task(new LocalHistory(this.options.git, root));
-    });
-  }
-
-  enableGit(root: string): Promise<void> {
-    return this.git(root, (repo) => repo.enable());
-  }
-
-  history(root: string): Promise<Version[]> {
-    return this.git(root, (repo) => repo.history());
-  }
-
-  changes(root: string): Promise<GitChanges> {
-    return this.git(root, (repo) => repo.changes());
-  }
-
-  reviewChanges(s: GitSnapshot): Promise<GitReview> {
-    return this.git(s.root, async (repo) => {
-      const { before, after } = await this.snapshot(s);
-      return (await repo.review(this.options.dataDir, s, before, after)).result;
-    });
-  }
-
-  undoChange(s: GitSnapshot, token: string, path: string, hunk?: number): Promise<Snapshot> {
-    return this.git(s.root, async (repo) => {
-      const { before, after } = await this.snapshot(s);
-      const current = await repo.review(this.options.dataDir, s, before, after);
-      if (revision(await scan(s.root)) !== s.revision) throw conflict();
-      return current.undo(token, path, hunk);
-    });
-  }
-
-  diff(root: string, hash?: string): Promise<string> {
-    return this.git(root, (repo) => repo.diff(hash));
-  }
-
-  commit(root: string, message: string): Promise<void> {
-    return this.git(root, async (repo) => {
-      if (revision(await scan(root)) !== this.session(root)) throw conflict();
-      await repo.commit(message);
-    });
-  }
-
-  restore(root: string, hash: string, destination: string): Promise<void> {
-    return this.git(root, async (repo) => {
-      const path = absolute(destination);
-      const local = await destinationPath(root, path);
-      if (!local.startsWith('..' + sep) && !isAbsolute(local)) {
-        throw new Error('请将恢复的副本放在原论文文件夹之外。');
-      }
-      return repo.restore(hash, path);
-    });
   }
 }

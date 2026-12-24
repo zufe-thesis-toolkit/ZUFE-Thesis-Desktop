@@ -170,14 +170,13 @@ test(
     const config = {
       template,
       typst,
-      git: 'unused',
       dataDir,
       runtime: resolve('runtime'),
       templateRequest: remote.request,
     };
     const service = new Service(config);
     const manuscript = blank({ title: '示例' });
-    const old = await service.create(join(dataDir, 'old'), manuscript, false);
+    const old = await service.create(join(dataDir, 'old'), manuscript);
     assert.equal(remote.calls.length, 0);
     assert.equal((await service.checkTemplate()).latest, '2.0.8');
     assert.equal((await service.updateTemplate('2.0.8')).current, '2.0.8');
@@ -187,14 +186,14 @@ test(
         throw new Error('offline');
       },
     });
-    const fresh = await offline.create(join(dataDir, 'new'), manuscript, false);
+    const fresh = await offline.create(join(dataDir, 'new'), manuscript);
     assert.ok(!existsSync(join(fresh.root, 'article/sample.typ')));
     assert.ok(!existsSync(join(fresh.root, '.docker/run.sh')));
     assert.match(await readFile(join(fresh.root, '.zufe/lib.typ'), 'utf8'), /published update/);
     assert.match(await readFile(join(fresh.root, 'typst.toml'), 'utf8'), /2.0.8/);
     assert.equal((await offline.open(old.root)).revision, old.revision);
     assert.equal((await offline.resetTemplate()).current, '2.0.7');
-    const after = await offline.create(join(dataDir, 'after'), manuscript, false);
+    const after = await offline.create(join(dataDir, 'after'), manuscript);
     assert.equal(after.revision, old.revision);
     assert.equal((await offline.open(fresh.root)).revision, fresh.revision);
   },

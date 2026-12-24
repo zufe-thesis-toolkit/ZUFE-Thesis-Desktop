@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import type { Chapter, Paper } from '../studio/src/common/protocol';
-import { manuscriptJump, manuscriptLocation } from '../studio/src/browser/sync';
+import { followOffset, manuscriptJump, manuscriptLocation } from '../studio/src/browser/sync';
 
 const paragraph = '同一段落在上一页开始，接着核对各组样本记录，剔除重复数据并复查结果。';
 const chapter: Chapter = {
@@ -100,7 +100,7 @@ test('paragraph text spanning pages follows reflow in the newly compiled PDF and
   const jump = manuscriptJump(paper, chapter, 4, true, paragraph.length + 1);
   assert.deepEqual(await manuscriptLocation(preview(7).pdf, jump, active), { num: 7, ratio: 0.5 });
   const moved = preview(8);
-  assert.deepEqual(await manuscriptLocation(moved.pdf, jump, active), { num: 5, ratio: 0.25 });
+  assert.deepEqual(await manuscriptLocation(moved.pdf, jump, active), { num: 5, ratio: 0.25, fallback: true });
   assert.ok(!moved.read.includes(9));
 });
 
@@ -115,4 +115,30 @@ test('an identical sentence above the section on the same page is ignored', asyn
   })) as unknown as PDFDocumentProxy['getPage'];
   const jump = manuscriptJump(paper, chapter, 3);
   assert.deepEqual(await manuscriptLocation(pdf, { ...jump, anchors: [anchor] }, active), { num: 5, ratio: 0.8 });
+});
+
+test('typing never recenters a visible line, while deliberate outline navigation still aligns it', () => {
+  const sheet = { offsetTop: 2085, offsetHeight: 675 };
+  const point = { num: 4, ratio: 0.52 };
+  assert.equal(followOffset({ scrollTop: 2131, clientHeight: 610 }, sheet, point, true), undefined);
+  assert.equal(followOffset({ scrollTop: 2131, clientHeight: 610 }, sheet, point, false), 2161.5);
+  assert.equal(followOffset({ scrollTop: 0, clientHeight: 610 }, sheet, point, true), 2161.5);
+  assert.equal(followOffset({ scrollTop: 3100, clientHeight: 610 }, sheet, point, true), 2161.5);
+});
+
+test('a nearby edit checks the last page first, and a blank line does not jump back to the chapter', async () => {
+  const { pdf, read } = preview();
+  const jump = manuscriptJump(paper, chapter, 4, true, paragraph.length + 1);
+  const previous = { num: 6, ratio: 0.5 };
+  assert.deepEqual(await manuscriptLocation(pdf, jump, active, previous), previous);
+  assert.deepEqual(read, [6]);
+  const empty = { ...jump, anchors: [] };
+  assert.deepEqual(await manuscriptLocation(pdf, empty, active, previous), { ...previous, fallback: true });
+  assert.deepEqual(await manuscriptLocation(pdf, empty, active, { num: 9, ratio: 0.8 }), {
+    num: 5,
+    ratio: 0.25,
+    fallback: true,
+  });
+  assert.equal(await manuscriptLocation(pdf, jump, () => false, previous), undefined);
+  assert.deepEqual(await manuscriptLocation(preview(7).pdf, jump, active, previous), { num: 7, ratio: 0.5 });
 });

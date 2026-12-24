@@ -289,9 +289,7 @@ export class Compiler {
     if (incremental && this.runtime && !destination) {
       const exe = join(
         this.runtime,
-        'plugins',
         'tinymist',
-        'extension',
         'out',
         process.platform === 'win32' ? 'tinymist.exe' : 'tinymist',
       );

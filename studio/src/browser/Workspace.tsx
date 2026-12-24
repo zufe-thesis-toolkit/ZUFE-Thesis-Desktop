@@ -6,7 +6,6 @@ import {
   TriangleAlert,
   X,
   Save,
-  History,
   Download,
   FilePlus2,
   FolderOpen,
@@ -42,8 +41,6 @@ import { Preview } from './Preview';
 import { Outline, Properties } from './Structure';
 import { TableEditor } from './TableEditor';
 import { Resources, References, ResourceSettings } from './Library';
-import { Versions, useVersions } from './Versions';
-import { Course, type Intro } from './Course';
 import { PreferencesPanel } from './PreferencesPanel';
 import { safeName, useProject } from './useProject';
 import {
@@ -73,9 +70,9 @@ const views = [
 ] as const;
 const mac = navigator.platform.startsWith('Mac');
 type View = (typeof views)[number][0];
-type Overlay = 'practice' | 'jump' | 'settings' | 'fonts' | 'new' | 'versions' | 'issues';
+type Overlay = 'jump' | 'settings' | 'fonts' | 'new' | 'issues';
 type Recent = { root: string; title: string };
-type Start = 'new' | 'open' | 'practice';
+type Start = 'new' | 'open';
 
 function StatusMark() {
   return (
@@ -88,7 +85,7 @@ function StatusMark() {
 function SettingsButton({ open, onClick }: { open: boolean; onClick: () => void }) {
   return (
     <IconButton label="设置" aria-haspopup="dialog" aria-expanded={open} onClick={onClick}>
-      <Settings size={22} aria-hidden="true" />
+      <Settings size={24} strokeWidth={1.65} aria-hidden="true" />
       设置
     </IconButton>
   );
@@ -293,17 +290,15 @@ export function Workspace(props: WorkspaceProps) {
   const {
     session,
     modify,
-    snapshot,
-    restore,
     load,
     save,
     discard,
     busy,
     issues,
     pdf,
+    synchronized,
     refresh,
     rendering,
-    enableGit,
     draftWarning,
     exportPdf,
     references: rawReferences,
@@ -311,18 +306,6 @@ export function Workspace(props: WorkspaceProps) {
   const [settingsTarget, editResource] = React.useState<Target>();
   const [pasted, setPasted] = React.useState<string[][]>();
   const [overlay, show] = React.useState<Overlay>();
-  const [seen, markSeen] = useStored('zufe.guide.seen', false);
-  const [preparing, prepare] = React.useState(!seen);
-  const [following, follow] = React.useState(false);
-  const [exported, setExported] = React.useState(false);
-  React.useEffect(() => {
-    if (!seen) markSeen(true);
-  }, [seen, markSeen]);
-  const learn = () => {
-    close();
-    follow(false);
-    prepare(true);
-  };
   const [removed, undoDelete] = React.useState<{ chapter: Chapter; index: number; label: string }>();
   const [pending, ask] = React.useState<Start>();
   const [opening, setOpening] = React.useState(false);
@@ -382,11 +365,8 @@ export function Workspace(props: WorkspaceProps) {
     const unused = new Set(unusedBibliography(paper).map((t) => t.key));
     return new Set(references.filter((t) => t.kind === 'bib' && !unused.has(t.key)).map((t) => t.key));
   }, [paper, panel, references]);
-  const versions = useVersions(service, session?.project, overlay === 'versions');
   const changes = React.useMemo(() => {
     const set = new Map<string, 'added' | 'dirty'>();
-    for (const c of paper?.chapters ?? []) if (versions.status.added.includes(c.path)) set.set(c.id, 'added');
-    if (versions.status.added.includes(bibFile)) set.set(bibFile, 'added');
     if (session?.dirty && paper && original) {
       const changedTables = new Set<string>();
       if (paper.tables !== original.tables) {
@@ -422,7 +402,7 @@ export function Workspace(props: WorkspaceProps) {
       if (paper.bib !== original.bib) set.set(bibFile, 'dirty');
     }
     return set;
-  }, [session, paper, original, versions.status]);
+  }, [session, paper, original]);
   const dirty = !!session?.dirty;
   const blocked = busy || opening;
   const errors = issues.filter((i) => i.severity === 'error').length;
@@ -497,9 +477,6 @@ export function Workspace(props: WorkspaceProps) {
   };
   const loaded = (project: Project) => {
     undoDelete(undefined);
-    follow(false);
-    setExported(false);
-    prepare(false);
     requestFold(undefined);
     editResource(undefined);
     setPasted(undefined);
@@ -518,7 +495,7 @@ export function Workspace(props: WorkspaceProps) {
       ask(action);
       return;
     }
-    if (action === 'new' || action === 'practice') {
+    if (action === 'new') {
       show(action);
       return;
     }
@@ -560,7 +537,7 @@ export function Workspace(props: WorkspaceProps) {
   React.useEffect(() => {
     const shortcuts = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || event.isComposing) return;
-      if (document.querySelector('dialog[open], .zt-guide')) return;
+      if (document.querySelector('dialog[open]')) return;
       const key = event.key.toLowerCase();
       if (!['n', 's', 'o', ',', 'b', 'w', '\\'].includes(key)) return;
       if (!session && !['n', 'o', ','].includes(key)) return;
@@ -645,22 +622,6 @@ export function Workspace(props: WorkspaceProps) {
     setJump(undefined);
     setInsertion({ text, index: editors.focus });
   };
-  const intro = preparing
-    ? (step: Intro) => (
-        <Course
-          intro={step}
-          close={() => {
-            prepare(false);
-            close();
-          }}
-          practice={() => {
-            prepare(false);
-            close();
-            void start('practice');
-          }}
-        />
-      )
-    : undefined;
   const shared = { targets: references, report, readOnly: !chapter || !!chapter.readonly, insert };
 
   return (
@@ -739,24 +700,10 @@ export function Workspace(props: WorkspaceProps) {
                 保存
               </button>
               <button
-                className="zt-file-action"
-                disabled={blocked}
-                data-guide="history"
-                onClick={() => show('versions')}
-                title={versions.pending || dirty ? '当前改动未被版本化管理' : '查看和保存历史版本'}
-              >
-                <span className="zt-history-icon" data-pending={versions.pending || dirty}>
-                  <History size={16} />
-                </span>
-                历史版本
-              </button>
-              <button
                 className="zt-file-action zt-primary"
                 disabled={blocked}
                 data-guide="export"
-                onClick={async () => {
-                  if (await exportPdf()) setExported(true);
-                }}
+                onClick={() => void exportPdf()}
               >
                 <Download size={16} />
                 导出 PDF
@@ -780,7 +727,7 @@ export function Workspace(props: WorkspaceProps) {
                     }
                   }}
                 >
-                  <Tool size={22} aria-hidden="true" />
+                  <Tool size={24} strokeWidth={1.65} aria-hidden="true" />
                   {label}
                 </IconButton>
               ))}
@@ -966,7 +913,13 @@ export function Workspace(props: WorkspaceProps) {
                     fraction
                   />
                   <section className="zt-pdf" aria-label="PDF 预览">
-                    <Preview key={session.project.root} pdf={pdf} zoom={prefs.zoom} jump={pdfJump} />
+                    <Preview
+                      key={session.project.root}
+                      pdf={pdf}
+                      synchronized={synchronized}
+                      zoom={prefs.zoom}
+                      jump={pdfJump}
+                    />
                     {!!errors && (
                       <button type="button" className="zt-stale" onClick={() => show('issues')}>
                         <CircleAlert size={14} />
@@ -1076,76 +1029,13 @@ export function Workspace(props: WorkspaceProps) {
           }}
         />
       )}
-      {!overlay &&
-        !pending &&
-        intro?.({
-          number: 1,
-          title: '我们已为你准备好写作环境',
-          body: '论文模板、Typst 排版引擎、PDF 预览和本地版本管理均已内置。无需安装其他软件或配置环境。选择左下角的“设置”，检查论文字体。',
-          target: '.zt-rail [aria-label="设置"]',
-        })}
-      {overlay === 'practice' && <Course key="setup" close={close} />}
-      {following &&
-        paper &&
-        names &&
-        !pending &&
-        !['practice', 'new', 'settings', 'fonts'].includes(overlay ?? '') && (
-          <Course
-            key={root}
-            close={() => follow(false)}
-            context={{
-              paper,
-              active: chapter,
-              writingError: snapshot
-                ? undefined
-                : issues.find((i) => i.severity === 'error' && (!i.chapterId || i.chapterId === chapter?.id))
-                    ?.message,
-              dirty,
-              targets: references,
-              panel: visible ? panel : '',
-              text: chapter ? hideHeadingLabels(names.display(chapter.text)) : '',
-              exported,
-            }}
-          />
-        )}
-      {(overlay === 'new' || overlay === 'practice') && (
+      {overlay === 'new' && (
         <NewProject
-          practice={overlay === 'practice'}
           onClose={close}
-          onCreate={async (info, git) => {
+          onCreate={async (info) => {
             const root = await dialogs.save('新建论文文件夹', safeName(info.title));
-            if (!root) return;
-            const exercise = overlay === 'practice';
-            loaded(await service.create(root, blank(info), git, exercise));
-            if (exercise) {
-              follow(true);
-            }
+            if (root) loaded(await service.create(root, blank(info)));
           }}
-        />
-      )}
-      {overlay === 'versions' && session && (
-        <Versions
-          service={service}
-          dialogs={dialogs}
-          project={session.project}
-          snapshot={snapshot}
-          deleted={removed}
-          onRestore={async (next, base) => {
-            const restored = await restore(next, base);
-            if (restored.chapters.some((c) => c.id === removed?.chapter.id)) undoDelete(undefined);
-            reconcile(restored);
-            setInsertion(undefined);
-          }}
-          chapters={session.draft.paper.chapters.map((c) => ({
-            ...c,
-            title: chapterLabel(session.draft.paper, c),
-          }))}
-          dirty={dirty}
-          enabled={enableGit}
-          pending={versions.pending || dirty}
-          status={versions.status}
-          refresh={versions.reload}
-          close={close}
         />
       )}
       {(overlay === 'settings' || overlay === 'fonts') && (
@@ -1157,8 +1047,6 @@ export function Workspace(props: WorkspaceProps) {
           close={close}
           changed={refresh}
           initialFonts={overlay === 'fonts'}
-          intro={intro}
-          learn={learn}
         />
       )}
       {overlay === 'issues' && <Problems paper={paper} issues={issues} close={close} visit={visit} />}

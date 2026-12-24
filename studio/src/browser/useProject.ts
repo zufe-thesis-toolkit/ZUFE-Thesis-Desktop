@@ -72,7 +72,9 @@ function reminders({ paper }: Draft): Issue[] {
 }
 
 function usePreview(service: ThesisService, root?: string, snapshot?: Snapshot) {
-  const [result, publish] = React.useState<Render & { pending?: boolean; root?: string }>({ issues: [] });
+  const [result, publish] = React.useState<Render & { pending?: boolean; root?: string; source?: Snapshot }>({
+    issues: [],
+  });
   const [generation, refresh] = React.useReducer((n) => n + 1, 0);
   // One active compile per workspace. Coalesce rapid typing to the newest
   // snapshot, and retain the last good canvas when compilation fails.
@@ -99,7 +101,13 @@ function usePreview(service: ThesisService, root?: string, snapshot?: Snapshot) 
       running.current = true;
       try {
         const rendered = await service.render(snapshot);
-        if (!stale) publish((last) => ({ ...rendered, root, pdf: rendered.pdf ?? last.pdf }));
+        if (!stale)
+          publish((last) => ({
+            ...rendered,
+            root,
+            source: rendered.pdf ? snapshot : undefined,
+            pdf: rendered.pdf ?? last.pdf,
+          }));
         else if (rendered.pdf && queued.current) {
           // During a continuous burst, allow an intermediate frame. Never
           // apply stale diagnostics, or show another project's document.
@@ -311,53 +319,6 @@ export function useProject(
     }
   };
 
-  const restore = async (next: Snapshot, base: Snapshot) => {
-    if (autoSaving.current) await autoSaving.current;
-    const last = current.current;
-    const snapshot = last && prepare(last).snapshot;
-    if (!last || !snapshot || JSON.stringify(snapshot) !== JSON.stringify(base))
-      throw new Error('修改已发生变化，请重新查看。');
-    const restored = readPaper(next.files, next.assets);
-    const changes = new Set(Object.keys(next.files).filter((path) => base.files[path] !== next.files[path]));
-    if (!last.dirty) {
-      const project = await service.save(next);
-      if (current.current !== last) throw new Error('文件已更新，请重新打开论文。');
-      update(opened(project));
-      return restored;
-    }
-    const saved = last.project;
-    const clean =
-      Object.keys(next.files).length === Object.keys(saved.files).length &&
-      Object.keys(saved.files).every((path) => next.files[path] === saved.files[path]) &&
-      next.assets.length === saved.assets.length &&
-      next.assets.every(
-        (item) =>
-          !item.data &&
-          !item.originalPath &&
-          !item.referenceEdited &&
-          saved.assets.some((a) => a.path === item.path),
-      );
-    if (clean) {
-      await persist(last, null);
-      if (current.current !== last) throw new Error('请重新查看当前改动。');
-      update(opened(saved));
-      return restored;
-    }
-    restored.chapters = restored.chapters.map((c) =>
-      changes.has(c.path)
-        ? c
-        : (last.draft.paper.chapters.find((prev) => prev.id === c.id && !!prev.detached === !!c.detached) ?? c),
-    );
-    update({
-      ...last,
-      draft: { paper: restored, assets: assignReferences(next.assets, restored.imageReferences) },
-      dirty: true,
-      bodyDirty: true,
-      infoDirty: false,
-    });
-    return restored;
-  };
-
   const exportPdf = async () => {
     if (autoSaving.current) await autoSaving.current;
     const last = current.current;
@@ -388,8 +349,6 @@ export function useProject(
 
   return {
     session,
-    snapshot: valid ? compiled?.snapshot : undefined,
-    restore,
     modify,
     load,
     save,
@@ -402,10 +361,7 @@ export function useProject(
     references: compiled?.references ?? [],
     rendering: result.pending || deferred !== session,
     pdf: result.pdf,
-    enableGit: () => {
-      const last = current.current;
-      if (last) update({ ...last, project: { ...last.project, git: true } });
-    },
+    synchronized: deferred === session && !!compiled?.snapshot && result.source === compiled.snapshot,
   };
 }
 

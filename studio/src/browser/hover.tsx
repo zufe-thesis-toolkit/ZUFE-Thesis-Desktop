@@ -6,7 +6,7 @@ import { formulas, type Formula } from '../common/inline-math';
 import { referenceAt, types } from './reference-hover';
 import { render } from './math';
 import { Thumbnail } from './ImageLibrary';
-import { TablePreview } from './TableEditor';
+import { TablePreview } from './TablePreview';
 
 function Equation({ latex }: { latex: string }) {
   const node = React.useRef<HTMLDivElement>(null);
@@ -27,10 +27,7 @@ function Preview({
   const [label, icon] = types[item.kind];
   // A pasted spreadsheet can be thousands of rows. A tooltip only needs a
   // sample, never an offscreen rendering of the whole source table.
-  const sample =
-    table && (table.rows.length > 6 || table.rows[0].length > 6)
-      ? { ...table, rows: table.rows.slice(0, 6).map((row) => row.slice(0, 6)) }
-      : table;
+  const limit = 6;
   return (
     <>
       <div className="zt-reference-heading">
@@ -51,12 +48,12 @@ function Preview({
           <Thumbnail asset={asset} root={root} service={service} />
         </div>
       )}
-      {sample && (
+      {table && (
         <div className="zt-reference-table">
-          <TablePreview table={sample} display={names.display} />
+          <TablePreview table={table} limit={limit} display={names.display} />
         </div>
       )}
-      {table && sample !== table && (
+      {table && (table.rows.length > limit || table.rows[0].length > limit) && (
         <small className="zt-reference-count">
           仅预览部分单元格，共 {table.rows.length} 行 × {table.rows[0].length} 列
         </small>

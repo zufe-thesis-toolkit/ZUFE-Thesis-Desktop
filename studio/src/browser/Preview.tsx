@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FileText } from 'lucide-react';
 import { getDocument, GlobalWorkerOptions, PDFWorker, type PDFDocumentProxy, type RenderTask } from 'pdfjs-dist';
-import { manuscriptLocation } from './sync';
+import { followOffset, manuscriptLocation, type Location } from './sync';
 import type { PreviewProps } from './props';
 import '../../src/browser/preview.css';
 
@@ -78,9 +78,14 @@ const coverLabels: Record<string, RegExp> = {
 };
 // Resolve against the PDF itself. A long abstract may move the keywords onto
 // the next page, and undergraduate abstracts often share a single page.
-async function locate(pdf: PDFDocumentProxy, jump: NonNullable<PreviewProps['jump']>, active: () => boolean) {
+async function locate(
+  pdf: PDFDocumentProxy,
+  jump: NonNullable<PreviewProps['jump']>,
+  active: () => boolean,
+  previous?: Location,
+) {
   if (jump.trail) {
-    const result = await manuscriptLocation(pdf, jump, active);
+    const result = await manuscriptLocation(pdf, jump, active, previous);
     if (result) return result;
   }
   const { title, field, value } = jump;
@@ -114,9 +119,12 @@ function decode(value: string) {
   return typed.fromBase64?.(value) ?? Uint8Array.from(atob(value), (c) => c.charCodeAt(0));
 }
 
-export function Preview({ pdf: encoded, page, jump, zoom }: PreviewProps) {
+export function Preview({ pdf: encoded, synchronized, jump, zoom }: PreviewProps) {
   const viewport = useRef<HTMLDivElement>(null);
-  const [pdf, setPdf] = useState<PDFDocumentProxy>();
+  const [documentState, setDocument] = useState<{ pdf: PDFDocumentProxy; encoded: string }>();
+  const pdf = documentState?.pdf;
+  const lastMatch = useRef<{ section: string; line: number; point: Location } | undefined>(undefined);
+  const aligned = useRef<PreviewProps['jump']>(undefined);
   const [error, setError] = useState(false);
   const [box, setBox] = useState({ width: 440, height: 700 });
   const [custom, setCustom] = useState<number>();
@@ -156,7 +164,7 @@ export function Preview({ pdf: encoded, page, jump, zoom }: PreviewProps) {
     setMode(zoom);
     setCustom(undefined);
   }, [zoom]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = viewport.current!;
     if (width !== previous.current)
       el.scrollTop *= (width * Math.SQRT2 + 15) / (previous.current * Math.SQRT2 + 15);
@@ -172,7 +180,7 @@ export function Preview({ pdf: encoded, page, jump, zoom }: PreviewProps) {
   );
   useEffect(() => {
     if (!encoded) {
-      setPdf(undefined);
+      setDocument(undefined);
       return;
     }
     let active = true;
@@ -188,7 +196,7 @@ export function Preview({ pdf: encoded, page, jump, zoom }: PreviewProps) {
         if (active) {
           ready = true;
           setError(false);
-          setPdf(doc);
+          setDocument({ pdf: doc, encoded });
         }
       })
       .catch(() => {
@@ -207,30 +215,41 @@ export function Preview({ pdf: encoded, page, jump, zoom }: PreviewProps) {
     if (child) el.scrollTop = child.offsetTop - 16;
     setCurrent(target);
   };
-  useEffect(() => {
-    if (page) go(page);
-  }, [page]);
-  useEffect(() => {
-    if (!pdf || !jump) return;
-    if (manual.current === jump) return;
+  // A jump must not search the previous PDF (or an intermediate typing
+  // frame). PDF.js also loads the new document asynchronously after compilation.
+  const ready = synchronized && documentState?.encoded === encoded;
+  useLayoutEffect(() => {
+    if (!pdf || !jump || manual.current === jump || aligned.current === jump) return;
+    const editing = !!jump.anchors || !!jump.field;
+    if (!ready && editing) return;
     let active = true;
-    void locate(pdf, jump, () => active && manual.current !== jump)
-      .then(({ num, ratio }) => {
-        if (!active || !num || !viewport.current || manual.current === jump) return;
-        go(num);
-        const child = viewport.current.children[num - 1] as HTMLElement | undefined;
-        if (child && ratio) {
-          const offset = Math.max(0, ratio * child.offsetHeight - viewport.current.clientHeight * 0.45);
-          viewport.current.scrollTop = child.offsetTop - 16 + offset;
-        }
+    const valid = () => active && manual.current !== jump;
+    const section = JSON.stringify(jump.trail ?? jump.title);
+    const last = lastMatch.current;
+    const previous =
+      jump.line !== undefined && last?.section === section && Math.abs(jump.line - last.line) <= 2
+        ? last.point
+        : undefined;
+    void locate(pdf, jump, valid, previous)
+      .then((target) => {
+        const el = viewport.current;
+        if (!valid() || !target.num || !el) return;
+        const sheet = el.children[target.num - 1] as HTMLElement | undefined;
+        if (!sheet) return;
+        const point: Location = { ...target, num: target.num };
+        const offset = followOffset(el, sheet, point, editing);
+        if (jump.line !== undefined && !point.fallback) lastMatch.current = { section, line: jump.line, point };
+        else if (!jump.anchors) lastMatch.current = undefined;
+        if (ready) aligned.current = jump;
+        if (offset !== undefined) el.scrollTop = offset;
       })
       .catch(() => {
-        /* canceled during recompile */
+        /* The PDF was replaced while resolving a bookmark. */
       });
     return () => {
       active = false;
     };
-  }, [pdf, jump]);
+  }, [pdf, jump, ready]);
   const adjust = (step: number) => setCustom(Math.min(2 * full, Math.max(200, width + step * 0.1 * full)));
   return (
     <section className="zp-preview" aria-label="PDF 预览">

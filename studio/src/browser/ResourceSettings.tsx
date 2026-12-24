@@ -1,11 +1,11 @@
 import * as React from 'react';
-import { setBlockCaption, setFigureCaption } from '../common/document';
+import { setBlockCaption, setFigureCaption, setTableCaption } from '../common/document';
 import { manuscriptNames } from '../common/names';
 import type { Paper, Target } from '../common/protocol';
 import { BlockEditor } from './BlockEditor';
 import { Thumbnail, type ImageSource } from './ImageLibrary';
 import type { ValidateName } from './ResourceItems';
-import { TableEditor } from './TableEditor';
+import { TablePreview } from './TablePreview';
 import { Modal, errorText } from './ui';
 
 type Props = {
@@ -19,18 +19,6 @@ type Props = {
 
 export function ResourceSettings(props: Props) {
   const { paper, change, target, close, validateName } = props;
-  if (target.kind === 'table')
-    return (
-      <TableEditor
-        mode="caption"
-        paper={paper}
-        change={change}
-        validateName={validateName}
-        target={target}
-        table={target.table}
-        close={close}
-      />
-    );
   if (target.kind === 'equation' && target.block)
     return (
       <BlockEditor
@@ -42,26 +30,34 @@ export function ResourceSettings(props: Props) {
         close={close}
       />
     );
-  if (target.kind === 'figure' || target.kind === 'code') return <CaptionEditor {...props} />;
+  if (target.kind === 'figure' || target.kind === 'code' || target.kind === 'table')
+    return <CaptionEditor {...props} />;
   return null;
 }
 
 function CaptionEditor({ paper, target, change, close, images }: Props) {
   const isCode = target.kind === 'code';
+  const isTable = target.kind === 'table';
+  const label = isTable ? '表注' : isCode ? '代码题注' : '图注';
+  const resource = isTable ? '表格' : isCode ? '代码' : '图片';
+  const saveCaption = isTable ? setTableCaption : isCode ? setBlockCaption : setFigureCaption;
   const names = React.useMemo(() => manuscriptNames(paper), [paper]);
   const original = names.display(isCode ? (target.caption ?? '') : target.title);
   const [value, edit] = React.useState(original);
   const [error, report] = React.useState('');
   const asset = images?.assets.find((a) => a.path === target.assetPath);
+  const name = target.displayName || asset?.name || target.table?.name || target.block?.name;
+  const location = target.sectionLabel || target.chapterLabel;
   return (
-    <Modal title={isCode ? '编辑代码题注' : '编辑图注'} onClose={close}>
+    <Modal title={'编辑' + label} onClose={close}>
       <form
+        className="zt-caption-form"
         onSubmit={(event) => {
           event.preventDefault();
           try {
             if (value.trim() !== original) {
               const caption = names.encode(value.trim());
-              change(isCode ? setBlockCaption(paper, target, caption) : setFigureCaption(paper, target, caption));
+              change(saveCaption(paper, target, caption));
             }
             close();
           } catch (err) {
@@ -70,6 +66,21 @@ function CaptionEditor({ paper, target, change, close, images }: Props) {
         }}
       >
         <div className="zt-modal-body zt-stack zt-resource-preview">
+          {(name || location) && (
+            <div className="zt-caption-context">
+              {name && (
+                <span className="zt-truncate" title={'@' + name}>
+                  @{name}
+                </span>
+              )}
+              {location && (
+                <span className="zt-truncate" title={location}>
+                  {location}
+                </span>
+              )}
+            </div>
+          )}
+          {isTable && target.table && <TablePreview table={target.table} display={names.display} />}
           {asset && images && (
             <div className="zt-image-edit">
               <Thumbnail asset={asset} root={images.root} service={images.service} />
@@ -77,10 +88,13 @@ function CaptionEditor({ paper, target, change, close, images }: Props) {
           )}
           {isCode && target.block && <pre>{target.block.source}</pre>}
           <label className="zt-field">
-            {isCode ? '代码题注' : '图注'}
+            {label}
             <input
               data-focus
-              data-guide={isCode ? 'caption-input-代码' : 'caption-input-图片'}
+              data-guide={'caption-input-' + resource}
+              placeholder={'输入' + label + '，编号由模板自动生成'}
+              aria-invalid={!!error}
+              required
               value={value}
               onFocus={(event) => event.currentTarget.select()}
               onChange={(event) => {
@@ -94,7 +108,7 @@ function CaptionEditor({ paper, target, change, close, images }: Props) {
               {error}
             </span>
           ) : (
-            <span className="zt-muted">只修改正文中这一处的{isCode ? '题注' : '图注'}。</span>
+            <span className="zt-muted">仅修改此处的{label}。编号由模板自动生成。</span>
           )}
         </div>
         <footer>
@@ -104,7 +118,7 @@ function CaptionEditor({ paper, target, change, close, images }: Props) {
           <button
             type="submit"
             className="zt-primary"
-            data-guide={isCode ? 'caption-save-代码' : 'caption-save-图片'}
+            data-guide={'caption-save-' + resource}
             disabled={!value.trim()}
           >
             确定

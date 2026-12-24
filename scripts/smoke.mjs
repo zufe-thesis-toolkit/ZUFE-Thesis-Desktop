@@ -88,6 +88,7 @@ async function edit(page) {
   const title = '教育数字化与大学生创新能力研究';
   await button(page, '新建论文').click();
   const dialog = page.getByRole('dialog', { name: '新建论文' });
+  assert.doesNotMatch(await dialog.innerText(), /Git|版本管理/);
   await dialog.getByLabel('论文题目').fill(title);
   await button(dialog, '选择保存位置').click();
   const group = (n) => page.getByRole('region', { name: '源码编辑 ' + n });
@@ -118,6 +119,12 @@ async function edit(page) {
   await page.keyboard.insertText(manuscript);
   await status.getByText('未保存', { exact: true }).waitFor();
   await page.locator('.zt-tab[data-active=true] [data-state=dirty]').waitFor();
+  assert.equal(
+    await page
+      .locator('.zt-tab[data-active=true] [data-state=dirty]')
+      .evaluate((el) => getComputedStyle(el).backgroundColor),
+    'rgb(230, 182, 76)',
+  );
 
   const heading = '1.1.1 研究思路';
   await item(heading).waitFor();
@@ -206,6 +213,12 @@ async function checkChapters(page) {
   await button(page, '创建').click();
   await row('调查分析').waitFor();
   await page.locator('.zt-tab[data-active=true] [data-state=added]').waitFor();
+  assert.equal(
+    await page
+      .locator('.zt-tab[data-active=true] [data-state=added]')
+      .evaluate((el) => getComputedStyle(el).backgroundColor),
+    'rgb(86, 200, 129)',
+  );
   await page.locator('.monaco-editor .view-lines').click();
   await page.keyboard.insertText('暂不纳入正文的内容。');
   await save();
@@ -225,17 +238,10 @@ async function checkChapters(page) {
   console.log('PASS 编辑未加入的章节、重开论文、拖入正文、自动编号');
 }
 
-async function checkHistoryAndResources(page) {
+async function checkResources(page) {
   const status = page.locator('.zt-status');
-  const history = button(page, '历史版本');
-  const pending = page.locator('.zt-history-icon[data-pending=true]');
-  await pending.waitFor();
-  await history.click();
-  await page.getByPlaceholder('简述这次修改').fill('初稿');
-  await button(page, '提交版本').click();
-  await page.getByText('版本已记录', { exact: true }).waitFor();
-  await button(page.getByRole('dialog'), '关闭').click();
-  await page.locator('.zt-history-icon[data-pending=false]').waitFor();
+  assert.equal(await button(page, '历史版本').count(), 0);
+  assert.ok(!(await readdir(project)).includes('.git'));
 
   const row = page.getByRole('treeitem', { name: '2 调查分析', exact: true }).locator(':scope > .zt-outline-row');
   for (const saved of [false, true]) {
@@ -247,11 +253,9 @@ async function checkHistoryAndResources(page) {
       await button(page, '保存').click();
       await status.getByText('已保存', { exact: true }).waitFor();
     }
-    await history.click();
-    await button(page, '撤销删除 调查分析').click();
-    await page.getByText('已撤销文件改动。', { exact: true }).waitFor();
-    await page.keyboard.press('Escape');
+    await button(page, '撤销删除').click();
     await row.waitFor();
+    await button(page, '保存').click();
     await status.getByText('已保存', { exact: true }).waitFor();
   }
   await row.click();
@@ -295,18 +299,6 @@ async function checkHistoryAndResources(page) {
   assert.doesNotMatch(await source.innerText(), /lst-|\$literal\$/);
   await button(page, '保存').click();
   await status.getByText('已保存', { exact: true }).waitFor();
-  await pending.waitFor();
-  await history.click();
-  await page.locator('.zt-pending').filter({ hasText: '当前改动未被版本化管理' }).waitFor();
-  const articleFile = page.locator('.zt-change-file[data-path^="article/"]').first();
-  const header = articleFile.locator('.zt-file-summary');
-  const diff = articleFile.locator('.zt-file-diff');
-  await diff.locator('[data-kind=add]').filter({ hasText: '$literal$' }).first().waitFor();
-  await header.click();
-  await diff.waitFor({ state: 'hidden' });
-  await header.click();
-  await diff.waitFor();
-  await page.keyboard.press('Escape');
   await button(page, '打开论文').click();
   await page.getByRole('tab', { name: '1 引言', selected: true, exact: true }).waitFor();
   await button(page, '代码').click();
@@ -333,7 +325,7 @@ async function checkHistoryAndResources(page) {
   await page.mouse.move(15, 150);
   await button(page, '保存').click();
   await status.getByText('已保存', { exact: true }).waitFor();
-  console.log('PASS 历史提示、逐文件对比、公式预览与编辑、代码围栏保存与重开');
+  console.log('PASS 公式预览与编辑、代码围栏保存与重开');
 }
 
 async function checkPictures(page) {
@@ -509,104 +501,17 @@ async function checkPdf(page, available) {
   console.log('PASS 渲染预览、导出 PDF、从封面跟随正文再次编辑');
 }
 
-async function checkFirstLaunch(page) {
-  const guide = page.getByRole('region', { name: '跟练引导' });
-  await button(guide, '跳过教程').waitFor();
-  await guide.locator('.zt-guide-ring').waitFor();
-  const shade = guide.locator('.zt-guide-shade');
-  assert.match(await shade.evaluate((el) => getComputedStyle(el).clipPath), /^path/);
-  assert.equal(await guide.getByRole('progressbar').count(), 1);
-  const outside = await button(page, '新建论文').boundingBox();
-  const x = outside.x + outside.width / 2,
-    y = outside.y + outside.height / 2;
-  assert.ok(await shade.evaluate((el, [x, y]) => el === document.elementFromPoint(x, y), [x, y]));
-  await page.mouse.click(x, y);
-  await page.mouse.click(x, y, { button: 'right' });
-  for (const key of [
-    'Tab',
-    'ArrowUp',
-    'PageDown',
-    'Escape',
-    process.platform === 'darwin' ? 'Meta+n' : 'Control+n',
-  ])
-    await page.keyboard.press(key);
-  assert.equal(await page.getByRole('dialog').count(), 0);
-  assert.equal(await guide.isVisible(), true);
-  await button(guide, '跳过教程').click();
-  await guide.waitFor({ state: 'hidden' });
-  console.log('PASS 首次启动自动引导、遮罩拦截、键盘限制与跳过');
-}
-
-async function checkWalkthrough(app, page) {
-  const practice = join(work, '练习论文');
-  await app.evaluate(({ dialog }, filePath) => {
-    dialog.showSaveDialog = async () => ({ canceled: false, filePath });
-  }, practice);
+async function checkAboutAndSyntax(app, page) {
   const settings = page.getByRole('dialog', { name: '设置', exact: true });
   const openSettings = () => button(page.getByRole('navigation', { name: '论文工具' }), '设置').click();
-  const guide = page.getByRole('region', { name: '跟练引导' });
-  const step = (name) => guide.getByRole('heading', { name, exact: true }).waitFor();
   await openSettings();
   await button(settings, '关于').click();
   await settings.getByText('Copyright © 2026 Xinlei Zhou').waitFor();
   const { version } = JSON.parse(await readFile(new URL('../desktop/package.json', import.meta.url), 'utf8'));
   await settings.getByText(version, { exact: true }).waitFor();
   if (executablePath) assert.equal(await app.evaluate(({ app }) => app.getVersion()), version);
-  assert.equal(await settings.getByRole('progressbar').count(), 0);
-  assert.equal(await button(settings, '新手教程').count(), 0);
-  await button(settings, '重新运行新手教程').click();
-  await step('我们已为你准备好写作环境');
-  await openSettings();
-  await step('检查论文字体');
-  await button(settings, '论文字体').click();
-  await guide.getByRole('button', { name: /新建练习论文|先练习|现有字体练习/ }).click();
-  await step('给练习论文起名');
-  const projectForm = page.getByRole('dialog', { name: '新建练习论文' });
-  const title = projectForm.getByLabel('论文题目');
-  await title.focus();
-  await title.dispatchEvent('compositionstart');
-  await title.fill('练');
-  await delay(1150);
-  assert.equal(await title.getAttribute('data-coach'), 'true');
-  await title.dispatchEvent('compositionend');
-  await title.fill('一次自由练习');
-  await page.keyboard.press('Enter');
-  await page.keyboard.press('Escape');
-  assert.ok(await projectForm.isVisible());
-  await step('单独存放这篇练习稿');
-  await button(projectForm, '选择保存位置').click();
-  await step('在引言里写一句话');
-  await guide.locator('.zt-guide-ring').waitFor();
-  const lines = page.locator('.monaco-editor .view-lines');
-  await lines.click({ position: { x: 10, y: 10 } });
-  await page.keyboard.insertText('资料见 @abc。');
-  await guide.getByText(/找不到 @abc/).waitFor();
-  await delay(750);
-  await step('在引言里写一句话');
-  for (let i = 0; i < 5; i++) await page.keyboard.press('Backspace');
-  await page.keyboard.insertText('这是我写的第一句话。');
-  await step('保存刚写的内容');
-  await button(page, '保存').click();
-  await step('找到论文属性');
-  await button(page, '属性').click();
-  await step('在封面署名');
-  const author = page.locator('[data-guide="author"][data-coach]');
-  await author.click();
-  const scroller = page.locator('.zt-properties');
-  const before = await scroller.evaluate((el) => el.scrollTop);
-  await page.mouse.wheel(0, 600);
-  for (const key of ['ArrowDown', 'PageDown', 'Escape']) await page.keyboard.press(key);
-  await delay(150);
-  assert.equal(await scroller.evaluate((el) => el.scrollTop), before);
-  assert.ok(await author.isVisible());
-  await button(guide, '关闭教程').click();
-  await guide.waitFor({ state: 'hidden' });
-  await button(page, '图片').click();
-  await focusManuscriptEnd(page);
-  await page.keyboard.insertText('\n\n{@入口示意图}');
-  await page.locator('[data-guide="caption-图片"]').click();
-  await page.locator('[data-guide="caption-input-图片"]').fill('真实操作');
-  await page.locator('[data-guide="caption-save-图片"]').click();
+  assert.equal(await button(settings, '重新运行新手教程').count(), 0);
+  await button(settings, '关闭').click();
   await button(page, '文献').click();
   await button(page, '粘贴').click();
   await page.getByLabel('BibTeX 文献', { exact: true }).fill('@misc{gateA,title={Sample},year={2025}}');
@@ -632,15 +537,178 @@ async function checkWalkthrough(app, page) {
   });
   await button(page, '保存').click();
   await page.locator('.zt-status').getByText('已保存', { exact: true }).waitFor();
-  assert.match(await readFile(join(practice, 'article/introduction.typ'), 'utf8'), /真实操作/);
-  assert.doesNotMatch(await readFile(intro, 'utf8'), /真实操作/);
-  console.log('PASS 关于页重新跟练、输入与滚动保护、关闭后恢复编辑、图片题注设置、独立练习稿与引用配色');
+  assert.match(await readFile(intro, 'utf8'), /gateA/);
+  console.log('PASS 关于页、标题、加粗与引用配色');
+}
+
+async function checkTableLayout(page) {
+  const modal = page.getByRole('dialog');
+  const at = (address) => modal.getByLabel(address, { exact: true });
+  const click = (label) => button(modal, label).click();
+  const save = async () => {
+    await button(page, '保存').click();
+    await page.locator('.zt-status').getByText('已保存', { exact: true }).waitFor();
+  };
+  await button(page, '表格设置 调查人数').click();
+  await at('B1').click();
+  await click('加列');
+  await at('B1').dragTo(at('C1'));
+  await click('合并单元格');
+  await modal.locator('td[colspan="2"]').waitFor();
+  await click('居中');
+  await at('A2').click();
+  await page.keyboard.press('Shift+ArrowDown');
+  await click('合并单元格');
+  assert.equal(await at('A2').inputValue(), '本科生 研究生');
+  await click('拆分单元格');
+  assert.equal(await at('A3').inputValue(), '');
+  await click('撤销');
+  await modal.locator('td[rowspan="2"]').waitFor();
+  await click('撤销');
+  assert.equal(await at('A3').inputValue(), '研究生');
+  await at('A1').click();
+  await click('下斜线');
+  await at('A1 上方文字').fill('组别');
+  for (const [key, label] of [
+    ['Tab', 'A1 下方文字'],
+    ['Tab', 'B1'],
+    ['Tab', 'A2'],
+    ['Shift+Tab', 'B1'],
+  ]) {
+    await page.keyboard.press(key);
+    await page.waitForFunction((name) => document.activeElement?.getAttribute('aria-label') === name, label);
+  }
+  await at('A1 上方文字').click();
+  await click('上斜线');
+  await click('无斜线');
+  assert.equal(await at('A1').inputValue(), '项目 组别');
+  await click('撤销');
+  assert.equal(await at('A1 上方文字').inputValue(), '组别');
+  await click('下斜线');
+  await at('C2').fill('样本');
+  await click('确定');
+  await save();
+  const data = JSON.parse(await readFile(join(project, 'assets', 'zufe-tables.json'), 'utf8'));
+  assert.equal(data.tables[0].cells[0].diagonal.upper, '组别');
+  assert.equal(data.tables[0].cells[1].colSpan, 2);
+  await button(page, '打开论文').click();
+  await page.getByRole('tab', { name: '1 引言', selected: true, exact: true }).waitFor();
+  await button(page, '表格').click();
+  await button(page, '预览表格 调查人数').click();
+  await modal.locator('.zt-diagonal[data-direction="down"]').getByText('组别').waitFor();
+  await modal.locator('th[colspan="2"]').waitFor();
+  await click('编辑表格');
+  assert.equal(await at('A1 下方文字').inputValue(), '项目');
+  assert.equal(await at('B2').inputValue(), '59');
+  await click('选择第 C 列');
+  assert.equal(await modal.locator('td[data-selection=true]').count(), 5);
+  await click('取消');
+  console.log('PASS 表格合并、拆分、双向斜线、选择、撤销及跨会话预览');
+}
+
+async function checkReadingPosition(page) {
+  // Keep the paragraph far from the section bookmark. Checking just the final
+  // page misses a jump to the bookmark and back in consecutive animation frames.
+  const pages = page.locator('.zp-pages');
+  const scroll = () => pages.evaluate((node) => node.scrollTop);
+  await focusManuscriptEnd(page);
+  await page.keyboard.insertText(
+    '\n\n## 抽样复核\n\n' +
+      Array.from(
+        { length: 24 },
+        (_, i) =>
+          '第' +
+          (i + 1) +
+          '组受访者来自不同的地区。研究采用分层抽样法，核对各组受访者的基本信息、就业意向和问卷填报时间。',
+      ).join('\n\n') +
+      '\n\n本节对录入的数据进行第二次复核。',
+  );
+  await page.waitForFunction(() => Number(document.querySelector('.zp-preview input')?.value) >= 5);
+  await delay(360);
+  await pages.hover();
+  await page.mouse.wheel(0, 46);
+  await delay(160);
+  const before = await scroll();
+  assert.ok(before > 100);
+  await pages.evaluate((node) => {
+    node.dataset.start = String(node.scrollTop);
+    node.dataset.movement = '0';
+    node.onscroll = () => {
+      node.dataset.movement = String(
+        Math.max(Number(node.dataset.movement), Math.abs(node.scrollTop - Number(node.dataset.start))),
+      );
+    };
+  });
+  for (const letter of '补充调研内容') {
+    await page.keyboard.insertText(letter);
+    await delay(135);
+  }
+  await page.waitForFunction(() => !document.querySelector('.zt-status')?.innerText.includes('预览中'));
+  await delay(300);
+  const movement = await pages.evaluate((node) => {
+    node.onscroll = null;
+    return Number(node.dataset.movement);
+  });
+  assert.ok(movement <= 1, '可见行输入时 PDF 跳动了 ' + movement + ' 像素');
+  await page.mouse.wheel(0, -100000);
+  await page.waitForFunction(() => document.querySelector('.zp-preview input').value === '1');
+  await page.keyboard.insertText('继续编辑。');
+  await page.waitForFunction((y) => document.querySelector('.zp-pages').scrollTop >= y - 120, before);
+  await button(page, '保存').click();
+  await page.locator('.zt-status').getByText('已保存', { exact: true }).waitFor();
+  console.log('PASS 手动微调滚动后连续输入，PDF 最大偏移 ' + movement + ' 像素，从封面返回实际编辑段落');
+}
+
+// Exercise a real, new Theia RPC session in this test profile. Only the
+// loopback workbench socket is interrupted. The editor stays mounted.
+async function captureConnection(page) {
+  await page.addInitScript(() => {
+    const sockets = new Set();
+    window.WebSocket = class extends WebSocket {
+      constructor(...args) {
+        super(...args);
+        const url = new URL(this.url);
+        if (['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) && url.pathname === '/socket.io/') {
+          sockets.add(this);
+          this.addEventListener('close', () => sockets.delete(this));
+        }
+      }
+    };
+    window.dropWorkbenchConnection = () => {
+      const live = [...sockets].filter((socket) => socket.readyState === WebSocket.OPEN);
+      for (const socket of live) socket.close();
+      return live.length;
+    };
+  });
+  await page.reload();
+}
+
+async function checkReconnect(page) {
+  await focusManuscriptEnd(page);
+  await page.keyboard.insertText('\n\n断线前尚未保存。');
+  assert.ok((await page.evaluate(() => window.dropWorkbenchConnection())) > 0);
+  // Save while the transport is still down, then save again on its new channel.
+  const saved = page.locator('.zt-status').getByText('已保存', { exact: true });
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+s' : 'Control+s');
+  await saved.waitFor();
+  assert.match(await readFile(intro, 'utf8'), /断线前尚未保存。/);
+  await focusManuscriptEnd(page);
+  await page.keyboard.insertText('重连后继续编辑。');
+  // An orphaned handshake listener surfaces on the second expired connection.
+  assert.equal(await page.evaluate(() => window.dropWorkbenchConnection()), 1);
+  await page.keyboard.insertText('再次断线仍可编辑。');
+  await button(page, '保存').click();
+  await saved.waitFor();
+  assert.match(await readFile(intro, 'utf8'), /断线前尚未保存。重连后继续编辑。再次断线仍可编辑。/);
+  assert.doesNotMatch(await page.locator('.zt-status').innerText(), /草稿保护失败|请先打开论文|reconnecting/);
+  assert.ok(!(await readdir(project)).includes('.git'));
+  console.log('PASS 连续两次断开后台连接后不丢失改动，保存结果写回原文件');
 }
 
 let app, page;
 try {
   await mkdir(profile);
-  const env = { ...process.env };
+  const env = { ...process.env, FRONTEND_CONNECTION_TIMEOUT: '0' };
   // Even in development, exercise the same settings UI used in a packaged app.
   delete env.ZUFE_FONT_PATH;
   app = await _electron.launch({
@@ -675,13 +743,15 @@ try {
     if (message.type() === 'error' && /TypeError|ReferenceError/.test(message.text()))
       errors.push(message.text().slice(0, 300));
   });
-  await checkFirstLaunch(page);
+  await button(page, '新建论文').first().waitFor();
+  assert.equal(await page.getByRole('region', { name: '跟练引导' }).count(), 0);
+  await captureConnection(page);
   const available = await checkFonts(page);
   await edit(page);
   for (const label of ['新建论文', '打开论文']) await button(page, label).locator('svg').waitFor();
   await checkPdf(page, available);
   await checkChapters(page);
-  await checkHistoryAndResources(page);
+  await checkResources(page);
   await button(page, '关闭 2 调查分析').click();
   await button(page, '关闭 1 引言').click();
   await button(page, '打开章节').waitFor();
@@ -710,6 +780,7 @@ try {
   console.log('PASS 关键词校验、撤销重做与属性自动保存，关闭全部标签后保持空白');
   await checkPictures(page);
   await checkTables(page);
+  await checkTableLayout(page);
   await button(page, '大纲').click();
   const firstChapter = page.getByRole('treeitem', { name: '1 引言', exact: true });
   await firstChapter.locator(':scope > .zt-outline-row').click({ button: 'right' });
@@ -728,7 +799,9 @@ try {
   const blocks = JSON.parse(await readFile(join(project, 'assets', 'zufe-blocks.json'), 'utf8')).blocks;
   assert.ok(blocks.some((b) => b.source === 'a^2+b^2'));
   console.log('PASS 章节改名保留引用，快速保存也会收录独立公式');
-  await checkWalkthrough(app, page);
+  await checkAboutAndSyntax(app, page);
+  if (available) await checkReadingPosition(page);
+  await checkReconnect(page);
   const labels = await app.evaluate(
     ({ Menu }) => Menu.getApplicationMenu()?.items.map((item) => item.label) ?? [],
   );

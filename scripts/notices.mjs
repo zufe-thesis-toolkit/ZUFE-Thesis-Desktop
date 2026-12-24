@@ -81,7 +81,7 @@ for (const path of [
   'node_modules/electron/dist/LICENSES.chromium.html',
   'runtime/typst/LICENSE',
   'runtime/typst/NOTICE',
-  'runtime/plugins/tinymist/extension/LICENSE.txt',
+  'runtime/tinymist/LICENSE.txt',
   'runtime/template/LICENSE',
   'runtime/template/LICENSE-MIT',
   'runtime/template/.zufe/SOURCES.md',

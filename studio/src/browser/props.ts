@@ -36,13 +36,15 @@ export interface EditorProps {
 }
 export interface PreviewProps {
   pdf?: string;
+  /** True only when the PDF belongs to the current editor snapshot. */
+  synchronized: boolean;
   jump?: {
     title: string;
     field?: string;
     value?: string;
     trail?: { label: string; title: string }[];
     anchors?: string[];
+    line?: number;
   };
-  page?: number;
   zoom: 'width' | 'page' | '100';
 }

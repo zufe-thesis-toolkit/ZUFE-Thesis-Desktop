@@ -11,9 +11,6 @@ if (!fs.existsSync(path.join(runtime, 'template', '.zufe', 'lib.typ'))) {
 process.env.ZUFE_RUNTIME = runtime;
 process.env.ZUFE_DATA = data;
 process.env.THEIA_CONFIG_DIR = path.join(data, 'workbench');
-process.env.THEIA_DEFAULT_PLUGINS = 'local-dir:' + path.join(runtime, 'plugins');
-delete process.env.THEIA_PLUGINS;
-delete process.env.THEIA_PLUGIN_PATH;
 if (app.isPackaged) delete process.env.ZUFE_FONT_PATH;
 app.whenReady().then(() => {
   const mac = process.platform === 'darwin';

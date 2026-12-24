@@ -30,7 +30,8 @@ test('每个原生平台有独立的下载校验值和安装包名，拒绝用�
   const lock = JSON.parse(readFileSync('scripts/runtime-lock.json', 'utf8'));
   const ids = Object.keys(targets);
   assert.deepEqual(ids.sort(), ['darwin-arm64', 'darwin-x64', 'win32-x64']);
-  for (const tool of ['typst', 'tinymist', 'git']) {
+  for (const id of ids) assert.equal(lock[id].git, undefined);
+  for (const tool of ['typst', 'tinymist']) {
     const checksums = ids.map((id) => lock[id][tool].checksum);
     assert.equal(new Set(checksums).size, 3);
     for (const hash of checksums) assert.match(hash, /^[a-f0-9]{64}$/);
@@ -83,12 +84,12 @@ test('从实际文件识别 Mach-O、通用程序与 PE32+，不接受混用的�
     'native/keymapping.node',
     'native/keytar.node',
     'native/watcher.node',
-    'native/rg',
     'macos-trash',
   ])
     writeFileSync(join(root, 'backend', file), arm);
+  checkTheia(root, 'darwin-arm64');
   mkdirSync(join(root, 'prebuilds/darwin-x64'), { recursive: true });
-  assert.throws(() => checkTheia(root, 'darwin-arm64'), /终端组件混入/);
+  assert.throws(() => checkTheia(root, 'darwin-arm64'), /残留终端或扩展组件/);
 });
 
 test('有未提交更改或远程版本不一致时不会触发工作流', async (t) => {

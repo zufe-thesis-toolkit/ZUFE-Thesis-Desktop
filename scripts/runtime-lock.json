@@ -7,10 +7,6 @@
     "tinymist": {
       "url": "https://github.com/Myriad-Dreamin/tinymist/releases/download/v0.15.14/tinymist-darwin-arm64.vsix",
       "checksum": "0365f354e02e40b4f6a22e6e5df8a35321d9a44ac126a6b86484213e8f4f01b3"
-    },
-    "git": {
-      "url": "https://github.com/desktop/dugite-native/releases/download/v2.56.1-1/dugite-native-v2.56.1-43cd244-macOS-arm64.tar.gz",
-      "checksum": "50d3cc0c2370304a137f52083912607b458fd05b2e1fed323379a8d264b5582a"
     }
   },
   "darwin-x64": {
@@ -21,10 +17,6 @@
     "tinymist": {
       "url": "https://github.com/Myriad-Dreamin/tinymist/releases/download/v0.15.14/tinymist-darwin-x64.vsix",
       "checksum": "01be016df4613a9eb776ef894b351e3e328382f8dc491d565b5d6b9ca5e3d7eb"
-    },
-    "git": {
-      "url": "https://github.com/desktop/dugite-native/releases/download/v2.56.1-1/dugite-native-v2.56.1-43cd244-macOS-x64.tar.gz",
-      "checksum": "4522e2bdcc52c8f205f5fe561d337a24fa0a16d190ac47eb85fcc09a5fdb9da4"
     }
   },
   "win32-x64": {
@@ -35,10 +27,6 @@
     "tinymist": {
       "url": "https://github.com/Myriad-Dreamin/tinymist/releases/download/v0.15.14/tinymist-win32-x64.vsix",
       "checksum": "00238ae8acae53ff162d8e941d51fd8612c40045a88efe6d83fca0340a6f05d4"
-    },
-    "git": {
-      "url": "https://github.com/desktop/dugite-native/releases/download/v2.56.1-1/dugite-native-v2.56.1-43cd244-windows-x64.tar.gz",
-      "checksum": "1f5d4b9bea63233fdf76edd66b5b9555da12e5ca6769fc5bed2937a7d9bd4725"
     }
   },
   "fonts": {

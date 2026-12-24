@@ -1,7 +1,9 @@
+import { headerRows } from '../common/table-layout';
 import * as React from 'react';
 import type { ThesisTable } from '../common/protocol';
 import { LibraryEntry, ResourceEmpty, type libraryTables, type LibraryProps } from './ResourceItems';
-import { TableEditor, TablePreview } from './TableEditor';
+import { TableEditor } from './TableEditor';
+import { TablePreview } from './TablePreview';
 
 export function TableLibrary({
   paper,
@@ -18,7 +20,7 @@ export function TableLibrary({
           key={table.key}
           kind="表格"
           name={table.name}
-          detail={table.rows.length - 1 + ' 行数据 · ' + table.rows[0].length + ' 列'}
+          detail={table.rows.length - headerRows(table.cells) + ' 行数据 · ' + table.rows[0].length + ' 列'}
           reference={table.key}
           used={used}
           preview={() => show({ mode: 'preview', table })}

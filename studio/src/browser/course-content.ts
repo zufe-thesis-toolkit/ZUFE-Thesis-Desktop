@@ -41,7 +41,6 @@ const value = (el: HTMLElement | null) => (el as HTMLInputElement | null)?.value
 const modal = (kind: string) => 'dialog[data-title="' + kind + '"]';
 const added = '新建章节';
 const bibliography = '粘贴练习文献';
-const history = '打开历史版本';
 const goBack = '搜索写过的章节';
 const write = (title: string, body: string, example: string, pattern: RegExp): CourseStep => ({
   title,
@@ -67,7 +66,7 @@ export const setup: CourseStep[] = [
   {
     title: '单独存放这篇练习稿',
     target: 'dialog[data-title="新建练习论文"] button[type=submit]',
-    body: '保留“启用本地版本记录”选项。单击“选择保存位置”，然后指定一个新文件夹。',
+    body: '单击“选择保存位置”，然后指定一个新文件夹。',
   },
 ];
 export const course: Lesson[] = [
@@ -342,7 +341,7 @@ export const course: Lesson[] = [
   },
   {
     id: 'finish',
-    title: '检查、版本与导出',
+    title: '检查与导出',
     steps: [
       {
         title: '检查排版问题',
@@ -361,35 +360,6 @@ export const course: Lesson[] = [
         target: '[data-guide="save"]',
         body: '选择“保存”。如果保存失败，请先检查左下角是否有红色错误。',
         done: ({ dirty }) => !dirty,
-      },
-      {
-        title: history,
-        target: '[data-guide="history"]',
-        body: '选择“历史版本”，查看本次更改。提交版本时可以添加说明，方便以后比较和恢复。',
-        done: () => !!document.querySelector('.zt-versions'),
-      },
-      {
-        title: '说明这次改了什么',
-        target: '.zt-versions input[aria-label="提交说明"]',
-        recover: history,
-        body: '在“当前改动”中展开文件，对比修改前后的内容。确认后，在“提交说明”中简要描述本次更改。',
-        example: '完成入馆人数初稿',
-        done: (_, el) => !!value(el),
-      },
-      {
-        title: '给初稿留一个版本',
-        target: '.zt-versions button[type=submit]',
-        recover: history,
-        body: '选择“提交版本”。新记录会显示在左侧。选择历史版本可查看差异，也可将其恢复到新文件夹。',
-        done: () =>
-          !!document.querySelector('.zt-versions .zt-version') &&
-          !document.querySelector('.zt-versions .zt-pending'),
-      },
-      {
-        title: '回到论文',
-        target: 'dialog:has(.zt-versions) [aria-label="关闭"]',
-        body: '选择“关闭”，返回论文。版本记录保存在本地论文文件夹中。备份时请复制整个文件夹。',
-        done: () => !document.querySelector('.zt-versions'),
       },
       {
         title: '导出第一份 PDF',

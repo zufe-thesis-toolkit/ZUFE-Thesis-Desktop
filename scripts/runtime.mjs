@@ -1,5 +1,5 @@
 // Only the build machine downloads the pinned runtime. Student projects
-// cannot change the compiler, plugins or bundled Git executable.
+// cannot change the compiler or preview server.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { basename, join } from 'node:path';
@@ -65,30 +65,23 @@ try {
     'lm/doc/fonts/lm/GUST-FONT-LICENSE.TXT',
   ]);
   unpack(lock.fonts.math, fonts, ['lm-math/opentype/latinmodern-math.otf', 'lm-math/doc/GUST-FONT-LICENSE.txt']);
-  const gitRoot = join(build, 'git');
   unpack(manifest.typst, join(build, 'typst'), ['--strip-components', '1']);
-  unpack(manifest.tinymist, join(build, 'plugins', 'tinymist'));
-  if (windows) {
-    // cmd/git.exe is a launcher. Keep its ucrt64 runtime and DLLs.
-    unpack(manifest.git, gitRoot);
-    if (!existsSync(join(gitRoot, 'ucrt64/bin/git.exe'))) throw new Error('缺少 Windows Git 主程序。');
-  } else {
-    // macOS bin/git uses system libraries only. All local-history commands
-    // are built-ins. The extra .NET credential manager is never needed.
-    unpack(manifest.git, gitRoot, ['./bin/git']);
-    copyFileSync(join(root, 'licenses/current/git-2.56.1-COPYING'), join(gitRoot, 'COPYING'));
-  }
-
   const exe = windows ? '.exe' : '';
-  const tinymist = join(build, 'plugins', 'tinymist', 'extension', 'out', 'tinymist' + exe);
+  // The preview server uses stdio directly. No VS Code extension host or webviews are needed.
+  const server = join(build, 'tinymist');
+  unpack(manifest.tinymist, server, [
+    '--strip-components',
+    '1',
+    'extension/out/tinymist' + exe,
+    'extension/LICENSE.txt',
+  ]);
+  const tinymist = join(server, 'out', 'tinymist' + exe);
   const typst = join(build, 'typst', 'typst' + exe);
-  const git = join(gitRoot, windows ? 'cmd' : 'bin', 'git' + exe);
   if (!windows) chmodSync(tinymist, 0o755);
   checkRuntime(build, platform);
   for (const [binary, version] of [
     [typst, '0.15.1'],
     [tinymist, '0.15.14'],
-    [git, '2.56.1'],
   ]) {
     if (!existsSync(binary)) throw new Error('缺少运行组件 ' + binary);
     const id = execFileSync(binary, ['--version'], { encoding: 'utf8' }).split('\n')[0];

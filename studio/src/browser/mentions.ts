@@ -16,6 +16,7 @@ export function mentionHints(editor: monaco.editor.IStandaloneCodeEditor, props:
       targets.set(target.line, target);
   }
   const ranges: monaco.editor.IModelDeltaDecoration[] = [];
+  const hints: Array<{ range: monaco.Range; text: string; label: string }> = [];
   const lines = model.getLinesContent();
   proseLines(lines, (line, i) => {
     if (!line.includes('@')) return;
@@ -34,39 +35,67 @@ export function mentionHints(editor: monaco.editor.IStandaloneCodeEditor, props:
           ? 'fig-' + props.assets.find((a) => a.path === target.assetPath)?.reference
           : target.key);
       if (canonical !== key && target.key !== key) continue;
-      const caption =
+      const label =
         target.kind === 'equation'
           ? '独立公式'
           : target.kind === 'code'
-            ? '代码题注：' + (target.caption || '未设置')
-            : (target.kind === 'figure' ? '图注 ' : '表注 ') + (target.title || '未设置');
-      // Constrain the hint to the available line; the full caption can be
-      // viewed on hover or by opening the settings action.
-      const space = editor.getLayoutInfo().contentWidth - (editor.getOffsetForColumn(n, to + 2) || 0);
-      const max = Math.min(
-        30,
-        Math.max(target.kind === 'code' ? 5 : 3, Math.floor((space - 116) / props.fontSize)),
-      );
-      const text = props.names.display(caption);
-      const hint = text.length > max ? text.slice(0, max) + '…' : text;
-      const cursorStops = monaco.editor.InjectedTextCursorStops.None;
-      const end = range.collapseToEnd();
-      ranges.push(
-        {
-          range,
-          options: { after: { content: '   ' + hint + '   ', inlineClassName: 'zt-caption-hint', cursorStops } },
-        },
-        {
-          range: end,
-          options: {
-            showIfCollapsed: true,
-            after: { content: '点此进行设置', inlineClassName: 'zt-caption-link zt-edit-line-' + n, cursorStops },
-          },
-        },
-      );
+            ? '代码题注：'
+            : target.kind === 'figure'
+              ? '图注'
+              : '表注';
+      const text =
+        target.kind === 'equation'
+          ? label
+          : target.kind === 'code'
+            ? label + (target.caption || '未设置')
+            : label + ' ' + (target.title || '未设置');
+      hints.push({ range, text: props.names.display(text), label });
     }
   });
-  const collection = editor.createDecorationsCollection(ranges);
+  const collection = editor.createDecorationsCollection();
+  const cursorStops = monaco.editor.InjectedTextCursorStops.None;
+  let columns = -1;
+  // Monaco wraps injected text using editor columns before applying its
+  // smaller CSS font. Reserve space for the whole link even in a split pane.
+  function fit(layout: monaco.editor.EditorLayoutInfo) {
+    if (columns === layout.viewportColumn) return;
+    columns = layout.viewportColumn;
+    const decorations = ranges.slice();
+    for (const { range, text, label } of hints) {
+      const end = range.collapseToEnd();
+      const available = columns + 1 - editor.getVisibleColumnFromPosition(end.getEndPosition());
+      const link = available >= 2 * text.length + 16 ? '点此进行设置' : '设置';
+      const room = available - 2 * link.length;
+      const limit = Math.min(30, Math.floor((room - 4) / 2));
+      let hint = '';
+      if (limit > label.length + 2) {
+        const letters = Array.from(text);
+        hint = '  ' + (letters.length > limit ? letters.slice(0, limit - 1).join('') + '…' : text) + '  ';
+      } else if (room >= label.length * 2 + 1) {
+        hint = ' ' + label + (label.endsWith('：') ? '' : ' ');
+      }
+      if (hint) {
+        decorations.push({
+          range,
+          options: { after: { content: hint, inlineClassName: 'zt-caption-hint', cursorStops } },
+        });
+      }
+      decorations.push({
+        range: end,
+        options: {
+          showIfCollapsed: true,
+          after: {
+            content: (hint ? '' : '  ') + link,
+            inlineClassName: 'zt-caption-link zt-edit-line-' + end.startLineNumber,
+            cursorStops,
+          },
+        },
+      });
+    }
+    collection.set(decorations);
+  }
+  fit(editor.getLayoutInfo());
+  const resize = hints.length ? editor.onDidLayoutChange(fit) : undefined;
   function open(e: MouseEvent) {
     if (e.button !== 0) return;
     const el = (e.target as Element)?.closest('.zt-caption-link');
@@ -80,6 +109,7 @@ export function mentionHints(editor: monaco.editor.IStandaloneCodeEditor, props:
   host.addEventListener('mousedown', open, true);
   return () => {
     host.removeEventListener('mousedown', open, true);
+    resize?.dispose();
     collection.clear();
   };
 }

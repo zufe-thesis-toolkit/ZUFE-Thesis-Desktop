@@ -1,16 +1,9 @@
-import type { SyntaxNode } from '@lezer/common';
-import { typstParser } from 'codemirror-lang-typst/lezer';
+import { children, named, newline, parse, part, stringValue, type Node, type Edit } from './typst-syntax';
+export * from './typst-syntax';
+import { readLayoutTable } from './typst-table';
 import { latexMath } from './equations';
 import { alignmentLine, nativeAlignment } from './tables';
 import type { OriginalBlock } from './markdown';
-
-export type Node = SyntaxNode;
-export type Span = { from: number; to: number };
-export type Edit = Span & { text: string };
-export const parse = (source: string) => typstParser.parse(source).topNode;
-export const part = (source: string, span?: Span | null) => (span ? source.slice(span.from, span.to) : '');
-export const span = (node: Span) => ({ from: node.from, to: node.to });
-export const newline = (source: string) => (source.includes('\r\n') ? '\r\n' : '\n');
 
 export function applyEdits(source: string, edits: Edit[]): string {
   const eol = newline(source);
@@ -18,12 +11,6 @@ export function applyEdits(source: string, edits: Edit[]): string {
     source = source.slice(0, from) + text.replace(/\r?\n/g, eol) + source.slice(to);
   }
   return source;
-}
-
-export function children(node: Node | null): Node[] {
-  const result: Node[] = [];
-  for (let c = node?.firstChild; c; c = c.nextSibling) result.push(c);
-  return result;
 }
 
 /** Inspect actual references inside custom Typst, ignoring comments, strings
@@ -39,20 +26,6 @@ export function nativeReferences(source: string, tree: Node): string[] {
     }
   } while (cursor.next());
   return keys;
-}
-
-export function named(source: string, node: Node | null, name: string): Node | null {
-  return node?.getChildren('Named').find((n) => part(source, n.firstChild) === name)?.lastChild ?? null;
-}
-
-export function stringValue(raw: string): string {
-  return raw.slice(1, -1).replace(/\\(u\{([0-9a-f]+)\}|.)/gi, (_, code: string, hex?: string) => {
-    if (hex) {
-      const point = parseInt(hex, 16);
-      return point > 0x10ffff ? '\uFFFD' : String.fromCodePoint(point);
-    }
-    return code === 'n' ? '\n' : code === 'r' ? '\r' : code === 't' ? '\t' : code;
-  });
 }
 
 function unsupported(): never {
@@ -82,6 +55,14 @@ export function toMarkdown(
 
   function figure(args: Node): string {
     const caption = markup(named(source, args, 'caption'));
+    if (
+      args.getChild('CodeBlock') &&
+      raw(named(source, args, 'kind')) === 'table' &&
+      args.getChildren('Named').length === 2 &&
+      !caption.includes('\n')
+    ) {
+      return readLayoutTable(source, args, caption, markup) ?? unsupported();
+    }
     const include = args.getChild('ModuleInclude');
     if (
       include &&

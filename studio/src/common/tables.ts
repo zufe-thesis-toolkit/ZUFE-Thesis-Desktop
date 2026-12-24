@@ -1,6 +1,7 @@
+import { checkedCells, mapLabels } from './table-layout';
 import { captionAt } from './code-blocks';
 import { proseLines, replaceReferences } from './images';
-import type { CellAlignment, Chapter, Files, Issue, Paper, TableUse, ThesisTable } from './protocol';
+import type { CellAlignment, Chapter, Files, Issue, Paper, TableUse, TableData, ThesisTable } from './protocol';
 
 export const tableCatalogPath = 'assets/zufe-tables.json';
 const format = 'zufe-tables-v1';
@@ -23,6 +24,7 @@ export function checkedTable(table: ThesisTable, originalKey?: string): ThesisTa
     throw new Error('表格引用名请以英文字母开头，后面可用字母、数字、下划线或连字符。');
   validateRows(table.rows);
   const { alignment, rows } = table;
+  const cells = checkedCells(table);
   if (
     alignment !== undefined &&
     (!Array.isArray(alignment) ||
@@ -36,6 +38,7 @@ export function checkedTable(table: ThesisTable, originalKey?: string): ThesisTa
     key: table.key,
     name: table.name.trim(),
     rows: rows.map((row) => row.slice()),
+    ...(cells && { cells }),
     ...(alignment?.some((row) => row.some((a) => a !== 'left')) && {
       alignment: alignment.map((row) => row.slice()),
     }),
@@ -116,8 +119,10 @@ const separator = /^\s*\|?\s*:?-+:?\s*\|/;
 export function markdownTable(lines: string[], start: number) {
   if (!lines[start]?.includes('|') || !separator.test(lines[start + 1] ?? '')) return;
   const rows = [splitCells(lines[start])];
-  const marker = /\s*<!--zufe-align:([lcr,]+)-->$/.exec(lines[start + 1]);
-  const rules = splitCells(lines[start + 1].slice(0, marker?.index));
+  const layout = /\s*<!--zufe-cells:(\S+)-->$/.exec(lines[start + 1]);
+  const ruleLine = lines[start + 1].slice(0, layout?.index);
+  const marker = /\s*<!--zufe-align:([lcr,]+)-->$/.exec(ruleLine);
+  const rules = splitCells(ruleLine.slice(0, marker?.index));
   let end = start + 1;
   while (lines[end + 1]?.includes('|') && !/^:\s/.test(lines[end + 1])) rows.push(splitCells(lines[++end]));
   const caption =
@@ -137,7 +142,15 @@ export function markdownTable(lines: string[], start: number) {
   const alignment = valid
     ? (matrix ?? (columns.some((a) => a !== 'left') ? rows.map(() => columns.slice()) : undefined))
     : undefined;
-  return { rows, rules, valid, caption, end, alignment };
+  let cells: TableData['cells'];
+  if (valid && layout) {
+    try {
+      cells = checkedCells({ rows, cells: JSON.parse(decodeURIComponent(layout[1])) });
+    } catch {
+      return { rows, rules, valid: false, caption, end, alignment };
+    }
+  }
+  return { rows, rules, valid, caption, end, alignment, cells };
 }
 
 /** Accept the standard spreadsheet clipboard format, CSV or a Markdown table. */
@@ -208,11 +221,12 @@ export function readCatalog(files: Files): TableCatalog {
   }
 }
 
-function appearance({ rows, alignment }: ThesisTable, title: string, key: string | undefined) {
+export function tableMarkdown({ rows, alignment, cells }: TableData, title: string, key?: string) {
   const line = (row: string[]) => '| ' + row.map((cell) => cell.replace(/\|/g, '\\|')).join(' | ') + ' |';
   return [
     line(rows[0]),
-    alignmentLine(rows[0].length, alignment),
+    alignmentLine(rows[0].length, alignment) +
+      (cells?.length ? ' <!--zufe-cells:' + encodeURIComponent(JSON.stringify(cells)) + '-->' : ''),
     ...rows.slice(1).map(line),
     ': ' + title + (key ? ' {#' + key + '}' : ''),
   ].join('\n');
@@ -234,7 +248,7 @@ export function projectTables(
     if (i < from || !row.includes('|')) return;
     const table = markdownTable(lines, i);
     if (!table?.valid || table.rows.length < 2 || !table.caption) return;
-    const { caption, rules, rows, end, alignment } = table;
+    const { caption, rules, rows, end, alignment, cells } = table;
     const key = caption.key;
     if (key && !key.startsWith('tbl-')) return;
     const original = lines.slice(i, end + 1).join('\n');
@@ -245,6 +259,7 @@ export function projectTables(
       definition &&
       catalog.inserted.includes(tableKey) &&
       (JSON.stringify(definition.rows) !== JSON.stringify(rows) ||
+        JSON.stringify(definition.cells) !== JSON.stringify(cells) ||
         JSON.stringify(definition.alignment) !== JSON.stringify(alignment))
     ) {
       // An external edit split a previously shared table. Keep both versions.
@@ -257,11 +272,14 @@ export function projectTables(
         key: tableKey,
         name: caption.title || '表格 ' + (catalog.tables.length + 1),
         rows,
+        ...(cells && { cells }),
         ...(alignment && { alignment }),
       };
       catalog.tables.push(definition);
     } else if (!catalog.inserted.includes(tableKey)) {
       definition.rows = rows;
+      if (cells) definition.cells = cells;
+      else delete definition.cells;
       if (alignment) definition.alignment = alignment;
       else delete definition.alignment;
     }
@@ -329,8 +347,9 @@ export function expandTables(chapter: Chapter, tables: ThesisTable[], occupied: 
       old.caption?.key === key &&
       old.caption?.title === use.title &&
       JSON.stringify(old.alignment) === JSON.stringify(table.alignment) &&
+      JSON.stringify(old.cells) === JSON.stringify(table.cells) &&
       JSON.stringify(old.rows) === JSON.stringify(table.rows);
-    const content = same ? use.original! : appearance(table, use.title, key);
+    const content = same ? use.original! : tableMarkdown(table, use.title, key);
     uses.push(use);
     for (const line of content.split('\n')) {
       out.push(line);
@@ -388,7 +407,11 @@ export function updateTableReferences(paper: Paper, old: string, next: string): 
   };
   return {
     ...paper,
-    tables: paper.tables?.map((t) => ({ ...t, rows: t.rows.map((row) => row.map(replace)) })),
+    tables: paper.tables?.map((t) => ({
+      ...t,
+      rows: t.rows.map((row) => row.map(replace)),
+      ...(t.cells && { cells: mapLabels(t.cells, replace) }),
+    })),
     chapters: paper.chapters.map((c) =>
       c.tableUses ? { ...c, tableUses: c.tableUses.map((u) => ({ ...u, title: replace(u.title) })) } : c,
     ),

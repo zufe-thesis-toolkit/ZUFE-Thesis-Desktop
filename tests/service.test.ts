@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
-import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { appendFile, cp, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test, type TestContext } from 'node:test';
@@ -12,7 +11,6 @@ import { diagnostics } from '../studio/src/node/compiler';
 import { Service } from '../studio/src/node/service';
 
 const win = process.platform === 'win32';
-const git = resolve('runtime/git', win ? 'cmd/git.exe' : 'bin/git');
 const typst = resolve('runtime/typst', win ? 'typst.exe' : 'typst');
 const template = resolve('resources/template');
 const fonts = resolve(process.env.ZUFE_FONT_PATH || '.cache/fonts');
@@ -45,13 +43,13 @@ const source = (review = 'none', anonymous = false): Files => ({
   'references.bib': '',
 });
 
-async function fixture(t: TestContext, gitEnabled = false) {
+async function fixture(t: TestContext) {
   const work = await mkdtemp(join(tmpdir(), 'zufe-test-'));
   t.after(() => rm(work, { recursive: true, force: true }));
   const root = join(work, '论文 ①');
-  const options = { template, git, typst, dataDir: join(work, 'private'), fonts };
+  const options = { template, typst, dataDir: join(work, 'private'), fonts };
   const service = new Service(options);
-  const project = await service.create(root, source(), gitEnabled);
+  const project = await service.create(root, source());
   return { work, root, options, service, project };
 }
 
@@ -80,7 +78,7 @@ test('manual saves preserve unsaved drafts privately, persist images, and reject
 
 test('invalid or conflicting project paths are never written', async (t) => {
   const { root, service, project, work } = await fixture(t);
-  await assert.rejects(service.create(root, source(), false), /空文件夹/);
+  await assert.rejects(service.create(root, source()), /空文件夹/);
   await assert.rejects(service.asset(root, 'assets/../../other.png'), /路径/);
   await assert.rejects(
     service.save({ ...project, files: { ...source(), 'article/../../escape.typ': '#' } }),
@@ -130,55 +128,6 @@ test('simultaneous saves cannot overwrite a newer revision', async (t) => {
   );
   assert.equal((await service.open(project.root)).files[chapter], '一');
 });
-
-test(
-  'local history records only thesis files, handles new chapters and restores a separate copy',
-  { skip: !existsSync(git) && 'run npm run prepare:runtime' },
-  async (t) => {
-    const { service, project, work, root } = await fixture(t, true);
-    assert.equal(project.git, true);
-    assert.deepEqual(await service.history(root), []);
-    await mkdir(join(root, '.zufe/fonts'));
-    await writeFile(join(root, '.zufe/fonts/restricted.ttf'), 'private');
-    await writeFile(join(root, 'unrelated.txt'), 'private');
-    await writeFile(join(root, 'manual.pdf'), 'private');
-    const run = (...args: string[]) => execFileSync(git, args, { cwd: root, encoding: 'utf8' });
-    const hooks = join(work, 'hooks');
-    await mkdir(hooks);
-    run('config', 'core.hooksPath', hooks);
-    await writeFile(join(hooks, 'post-commit'), '#!/bin/sh\necho called > unexpected-hook.txt\n', { mode: 0o700 });
-    run('add', '--', 'unrelated.txt');
-    assert.match(await service.diff(root), /第一章/);
-    assert.equal(run('diff', '--cached', '--name-only').trim(), 'unrelated.txt');
-    await service.commit(root, '第一版');
-    assert.equal(existsSync(join(root, 'unexpected-hook.txt')), false);
-    const [first] = await service.history(root);
-    assert.equal(first.message, '第一版');
-    assert.doesNotMatch(run('ls-tree', '-r', '--name-only', 'HEAD'), /private|unrelated|manual|restricted/);
-    assert.equal(run('diff', '--cached', '--name-only').trim(), 'unrelated.txt');
-    assert.equal(await service.diff(root), '');
-    await service.save({ ...project, files: { ...source(), 'article/第二章.typ': '= 新章节\n' } });
-    assert.match(await service.diff(root), /新章节/);
-    await writeFile(join(root, '.git', 'index.lock'), '');
-    await assert.rejects(service.commit(root, '有其他工具正在写入'), /其他工具/);
-    await rm(join(root, '.git', 'index.lock'));
-    await service.commit(root, '新增章节');
-    const versions = await service.history(root);
-    assert.equal(versions.length, 2);
-    assert.match(await service.diff(root, versions[0].hash), /新章节/);
-    await assert.rejects(service.diff(root, '--help'), /找不到/);
-    const copy = join(work, '副本');
-    await service.restore(root, first.hash, copy);
-    assert.deepEqual((await service.open(copy)).files, source());
-    assert.equal((await service.open(copy)).git, false);
-    assert.equal(existsSync(join(root, 'article/第二章.typ')), true);
-    await assert.rejects(service.restore(root, first.hash, root), /之外/);
-    await assert.rejects(service.restore(root, first.hash, copy), /空文件夹/);
-    await assert.rejects(service.commit(root, '无变化'), /没有需要/);
-    await appendFile(join(root, '.git/config'), '\n[filter "example"]\n clean = program\n');
-    await assert.rejects(service.diff(root), /外部版本管理配置/);
-  },
-);
 
 test(
   'preview uses unsaved native sources and reports a chapter error without touching disk',
@@ -298,7 +247,7 @@ test(
   async (t) => {
     const dataDir = await mkdtemp(join(tmpdir(), 'zufe-offline-'));
     t.after(() => rm(dataDir, { recursive: true, force: true }));
-    const service = new Service({ template, git, typst, runtime: resolve('runtime'), dataDir });
+    const service = new Service({ template, typst, runtime: resolve('runtime'), dataDir });
     const status = await service.fonts();
     assert.deepEqual(
       status
@@ -331,12 +280,11 @@ test(
       template: resolve('runtime/template'),
       runtime: resolve('runtime'),
       typst,
-      git,
       dataDir,
     });
     const original = await service.open(upstream);
     const root = join(work, '副本');
-    await service.create(root, original.files, false);
+    await service.create(root, original.files);
     await cp(join(upstream, 'assets'), join(root, 'assets'), { recursive: true });
     const project = await service.open(root);
     const status = await service.fonts();
@@ -545,15 +493,4 @@ test('an older draft cannot replace or remove an unrelated file at the table cat
   await assert.rejects(service.save({ ...project, files: source() }), /同名文件/);
   await assert.rejects(service.save({ ...project, files: { ...source(), [path]: '{}' } }), /同名文件/);
   assert.equal(await readFile(join(root, path), 'utf8'), '{"keep":true}');
-});
-
-test('only a separate tutorial project gets a ready-to-use example image', async (t) => {
-  const { service, project, work } = await fixture(t);
-  const root = join(work, '练习论文');
-  const tutorial = await service.create(root, source(), false, true);
-  assert.deepEqual(project.assets, []);
-  assert.equal(tutorial.assets[0].name, '入口示意图');
-  assert.match(await readFile(join(root, tutorial.assets[0].path), 'utf8'), /<svg /);
-  await assert.rejects(service.create(project.root, source(), false, true), /空文件夹/);
-  assert.deepEqual((await service.open(project.root)).assets, []);
 });

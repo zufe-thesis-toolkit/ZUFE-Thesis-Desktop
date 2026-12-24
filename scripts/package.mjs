@@ -57,7 +57,6 @@ async function checkPackage({ appOutDir, packager }) {
     'lib/backend/electron-main.js',
     'lib/backend/main.js',
     'lib/backend/package.json',
-    'lib/backend/plugin-host.js',
     'lib/frontend/index.html',
     'lib/frontend/pdf.worker.min.mjs',
     'lib/frontend/editor.worker.js',
@@ -117,6 +116,7 @@ checkElectron(mac ? join(electronDist, 'Electron.app/Contents') : electronDist, 
 if (readFileSync(join(electronDist, 'version'), 'utf8').trim().replace(/^v/, '') !== electronVersion)
   throw new Error('Electron 版本与 desktop/package.json 不一致。');
 checkRuntime(runtime, platform);
+if (existsSync(join(runtime, 'git'))) throw new Error('检测到旧运行环境，请先运行 npm run prepare:runtime。');
 checkTheia(join(desktop, 'lib'), platform);
 requireFile(join(runtime, 'template/.zufe/lib.typ'));
 requireFile(join(runtime, 'template/.gitignore'));
@@ -146,7 +146,12 @@ try {
   copyFileSync(join(desktop, main), join(app, main));
   cpSync(join(desktop, 'lib'), join(app, 'lib'), {
     recursive: true,
-    filter: (path) => !path.endsWith('.map') && basename(path) !== '.DS_Store',
+    // Our split views live in one React workspace. Theia also builds a
+    // second copy of Monaco for detachable IDE widgets, which are not exposed.
+    filter: (path) =>
+      !path.endsWith('.map') &&
+      basename(path) !== '.DS_Store' &&
+      !/^secondary-window\.(?:html|js|css)$/.test(basename(path)),
   });
   await build({
     projectDir: app,
