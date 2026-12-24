@@ -21,9 +21,9 @@ function supplement(name, path) {
   if (name.startsWith('@lumino/')) return 'See current/lumino-LICENSE.';
   if (name.startsWith('@msgpackr-extract/')) return read('node_modules/msgpackr-extract/LICENSE');
   if (name.startsWith('@napi-rs/canvas-')) return read('node_modules/@napi-rs/canvas/LICENSE');
-  if (name === 'fuzzy') return read('licenses/current/fuzzy-LICENSE-MIT');
-  if (name === '@tootallnate/once') return read('licenses/current/once-LICENSE');
-  if (name === 'resolve-package-path') return read('licenses/current/resolve-package-path-LICENSE');
+  if (name === 'fuzzy') return read('resources/licenses/current/fuzzy-LICENSE-MIT');
+  if (name === '@tootallnate/once') return read('resources/licenses/current/once-LICENSE');
+  if (name === 'resolve-package-path') return read('resources/licenses/current/resolve-package-path-LICENSE');
   if (name === 'font-awesome')
     return (
       'Font Awesome by Dave Gandy, https://fontawesome.io/\n' +
@@ -70,13 +70,13 @@ for (const [path, entry] of Object.entries(lock)) {
 mkdirSync(destination, { recursive: true });
 for (const path of [
   'LICENSE',
-  'NOTICE',
-  'THIRD_PARTY_NOTICES.md',
-  'licenses/current',
-  'licenses/krilla-Apache-2.0.txt',
-  'licenses/krilla-ICC-LICENSE.txt',
-  'licenses/krilla-MIT.txt',
-  'licenses/krilla-NOTICE.md',
+  '.github/NOTICE',
+  '.github/THIRD_PARTY_NOTICES.md',
+  'resources/licenses/current',
+  'resources/licenses/krilla-Apache-2.0.txt',
+  'resources/licenses/krilla-ICC-LICENSE.txt',
+  'resources/licenses/krilla-MIT.txt',
+  'resources/licenses/krilla-NOTICE.md',
   'node_modules/electron/dist/LICENSE',
   'node_modules/electron/dist/LICENSES.chromium.html',
   'runtime/typst/LICENSE',
@@ -87,7 +87,7 @@ for (const path of [
   'runtime/template/.zufe/SOURCES.md',
 ]) {
   const dest = path
-    .replace(/^licenses\//, '')
+    .replace(/^(?:\.github|resources\/licenses)\//, '')
     .replace(/^node_modules\/electron\/dist\//, 'electron/')
     .replace(/^runtime\//, '');
   cpSync(join(root, path), join(destination, dest), { recursive: true });

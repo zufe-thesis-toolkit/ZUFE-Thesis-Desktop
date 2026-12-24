@@ -1,6 +1,6 @@
 # ZUFE Thesis Desktop 第三方组件与来源
 
-应用源码采用 AGPL-3.0-or-later，见 [LICENSE](LICENSE)。早期版本基于 Oleafly，原始署名见 [NOTICE](NOTICE)。以下组件保留各自的许可和署名。
+应用源码采用 AGPL-3.0-or-later，见项目的 `LICENSE` 文件。早期版本基于 Oleafly，原始署名见 [NOTICE](NOTICE)。以下组件保留各自的许可和署名。
 
 ## 桌面与编辑器
 
@@ -40,10 +40,10 @@ Microsoft 的[最终用户许可协议](https://corefonts.sourceforge.net/eula.h
 
 宋体、黑体、楷体、仿宋和隶书不随安装包分发。请优先使用已有授权的本机字体。确认有权使用后，用户可在「设置 → 论文字体」导入字体文件夹，或按需下载缺失项。宋体、黑体、楷体和仿宋的下载来源为 Microsoft 字体服务，隶书来自模板指定的第三方镜像 [wuhongyi/fonts](https://github.com/wuhongyi/fonts/tree/e8383f638f73a30263ad48511b13f10fb468bdc1)。下载程序按固定文件大小和 SHA-256 校验下载内容，具体清单见源码仓库的 `studio/src/node/font-download.ts`。来源和校验信息本身不授予字体使用或再分发权。
 
-应用将导入和下载的字体保存在本机应用数据目录，建立论文版本时不加入这些字体或项目 `.zufe/fonts` 中的字体。
+导入和下载的字体保存在本机应用数据目录，不写入论文文件夹。
 
 ## 构建和分发
 
-在准备好 Electron 和原生组件后运行 `node scripts/notices.mjs`。脚本按 `package-lock.json` 汇总本平台实际安装的生产依赖及原生模块，在 `runtime/licenses/` 输出 `npm.txt` 和配套声明。上文中以 `current/`、`electron/`、`typst/` 和 `tinymist/` 开头的许可文件路径以该目录为基准。脚本会复制源码仓库的 `licenses/current/` 目录。仓库的 `licenses/` 顶层另存 KaTeX、Typst 和 Krilla 的许可与声明。
+打包时，`scripts/notices.mjs` 按 `package-lock.json` 汇总本平台实际安装的生产依赖和原生模块。文中的 `current/`、`electron/`、`typst/` 和 `tinymist/` 均相对于安装包内的 `runtime/licenses/`。KaTeX 等 npm 依赖的许可收录在 `npm.txt`，Typst 原版许可和声明随编译器一同提取到 `typst/`。Krilla 等组件的补充声明来自源码仓库的 `resources/licenses/`。
 
 发布二进制时应保留上述声明，并与发行包一同提供匹配的应用及相关组件的对应源码和构建脚本。上游链接用于追溯版本。

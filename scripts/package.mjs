@@ -172,11 +172,11 @@ try {
       files: ['package.json', main, 'lib/**/*'],
       extraResources: [{ from: runtime, to: 'runtime' }],
       mac: {
-        icon: join(root, 'public/brand/icon.icns'),
+        icon: join(root, 'resources/brand/icon.icns'),
         identity: null,
         category: 'public.app-category.education',
       },
-      win: { icon: join(root, 'public/brand/icon.ico') },
+      win: { icon: join(root, 'resources/brand/icon.ico') },
       nsis: { artifactName: filename, oneClick: true, perMachine: false },
       afterPack: checkPackage,
     },

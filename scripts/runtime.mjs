@@ -56,7 +56,7 @@ try {
   mkdirSync(packages);
   // Preserve the original distributions including their full manifests and license texts.
   for (const item of Object.values(lock.fonts)) copyFileSync(download(item), join(packages, basename(item.url)));
-  copyFileSync(join(root, 'licenses/current/corefonts.txt'), join(packages, 'corefonts.txt'));
+  copyFileSync(join(root, 'resources/licenses/current/corefonts.txt'), join(packages, 'corefonts.txt'));
   const fonts = join(build, 'fonts');
   unpack(lock.fonts.lm, fonts, [
     'lm/fonts/opentype/public/lm/lmmono9-regular.otf',

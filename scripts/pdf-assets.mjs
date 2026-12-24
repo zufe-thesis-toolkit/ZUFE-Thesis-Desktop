@@ -1,5 +1,5 @@
 import { cpSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const source = fileURLToPath(new URL('../node_modules/pdfjs-dist/', import.meta.url));
 const destination = fileURLToPath(new URL('../desktop/lib/frontend/', import.meta.url));
@@ -9,11 +9,10 @@ cpSync(join(source, 'build', 'pdf.worker.min.mjs'), join(destination, 'pdf.worke
 
 // Only the bundled renderer, local workers and the loopback Theia backend are needed.
 const html = join(destination, 'index.html');
-cpSync(fileURLToPath(new URL('../public/brand/app-icon.png', import.meta.url)), join(destination, 'app-icon.png'));
-cpSync(
-  fileURLToPath(new URL('../licenses/current/corefonts.txt', import.meta.url)),
-  join(destination, 'corefonts.txt'),
-);
+for (const name of ['brand/app-icon.png', 'licenses/current/corefonts.txt']) {
+  const asset = fileURLToPath(new URL('../resources/' + name, import.meta.url));
+  cpSync(asset, join(destination, basename(asset)));
+}
 const policy = [
   "default-src 'self'",
   // Theia generates runtime validators with Ajv.

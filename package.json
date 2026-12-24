@@ -10,6 +10,11 @@
   "engines": {
     "node": ">=22.22 <25"
   },
+  "prettier": {
+    "printWidth": 115,
+    "singleQuote": true,
+    "trailingComma": "all"
+  },
   "scripts": {
     "typecheck": "tsc -p studio --noEmit",
     "compile": "tsc -p studio",

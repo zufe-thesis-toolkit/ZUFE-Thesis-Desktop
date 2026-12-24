@@ -12,5 +12,4 @@
 *.pdf binary
 # Keep pinned upstream payloads byte-identical.
 resources/template/** -text
-licenses/krilla-NOTICE.md whitespace=-blank-at-eol
-licenses/current/** -text -whitespace
+resources/licenses/** -text -whitespace
