@@ -511,6 +511,10 @@ async function checkPictures(page) {
   const caption = page.getByRole('dialog', { name: '编辑图注' });
   await caption.getByLabel('图注', { exact: true }).fill('研究流程示意图');
   const width = caption.getByLabel('图片宽度', { exact: true });
+  const textRect = await caption.getByLabel('图注', { exact: true }).boundingBox();
+  const widthRect = await caption.locator('.zt-percent').boundingBox();
+  assert.ok(textRect.x + textRect.width < widthRect.x);
+  assert.ok(Math.abs(textRect.y - widthRect.y) < 1 && Math.abs(textRect.height - widthRect.height) < 1);
   assert.equal(await width.inputValue(), '100');
   assert.equal(await caption.getByRole('slider').count(), 0);
   const up = button(caption, '增大图片宽度'),

@@ -375,18 +375,18 @@
   transform: scale(var(--picture-scale, 1));
 }
 
-.zt-workspace .zt-figure-width {
+.zt-workspace .zt-figure-fields {
   display: grid;
-  align-items: center;
-  grid-template-columns: max-content 1fr;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: start;
   gap: 7px 14px;
-  margin-top: 4px;
 }
-.zt-workspace .zt-figure-width > label {
+.zt-workspace .zt-figure-fields > label.zt-field input {
+  height: 36px;
+}
+.zt-workspace .zt-figure-fields > span {
   grid-column: 1 / -1;
-}
-.zt-workspace .zt-figure-width > span {
-  line-height: 1.55;
+  justify-self: end;
   font-size: var(--zt-small);
 }
 .zt-workspace .zt-percent {

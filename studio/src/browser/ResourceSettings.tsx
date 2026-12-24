@@ -50,59 +50,62 @@ function PictureWidth({ percent, resize }: { percent: number; resize: (value: nu
   };
   const step = (amount: number) => change(Math.max(1, Math.min(100, percent + amount)));
   return (
-    <div className="zt-figure-width">
-      <label className="zt-field" htmlFor="zt-figure-width">
-        图片宽度
-      </label>
-      <div className="zt-percent">
-        <input
-          id="zt-figure-width"
-          role="spinbutton"
-          inputMode="numeric"
-          aria-valuemin={1}
-          aria-valuemax={100}
-          aria-valuenow={percent}
-          aria-valuetext={percent + '%'}
-          value={empty ? '' : String(percent)}
-          placeholder={String(percent)}
-          aria-describedby="zt-figure-size-hint"
-          onChange={(e) => change(e.currentTarget.value)}
-          onFocus={(e) => e.currentTarget.select()}
-          onBlur={() => {
-            clear(false);
-            warn(false);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-              e.preventDefault();
-              step(e.key === 'ArrowUp' ? 1 : -1);
-            }
-          }}
-        />
-        <span aria-hidden="true">%</span>
-        <button
-          type="button"
-          aria-label="增大图片宽度"
-          title="增大 1%"
-          disabled={percent === 100}
-          onClick={() => step(1)}
-        >
-          <ChevronUp size={13} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          aria-label="减小图片宽度"
-          title="减小 1%"
-          disabled={percent === 1}
-          onClick={() => step(-1)}
-        >
-          <ChevronDown size={13} aria-hidden="true" />
-        </button>
+    <>
+      <div className="zt-field zt-figure-width">
+        <label htmlFor="zt-figure-width">图片宽度</label>
+        <div className="zt-percent">
+          <input
+            id="zt-figure-width"
+            role="spinbutton"
+            inputMode="numeric"
+            aria-valuemin={1}
+            aria-valuemax={100}
+            aria-valuenow={percent}
+            aria-valuetext={percent + '%'}
+            value={empty ? '' : String(percent)}
+            placeholder={String(percent)}
+            title="按图片原始宽度等比例缩放，100% 恢复原样"
+            aria-describedby={invalid ? 'zt-figure-size-hint' : undefined}
+            onChange={(e) => change(e.currentTarget.value)}
+            onFocus={(e) => e.currentTarget.select()}
+            onBlur={() => {
+              clear(false);
+              warn(false);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                step(e.key === 'ArrowUp' ? 1 : -1);
+              }
+            }}
+          />
+          <span aria-hidden="true">%</span>
+          <button
+            type="button"
+            aria-label="增大图片宽度"
+            title="增大 1%"
+            disabled={percent === 100}
+            onClick={() => step(1)}
+          >
+            <ChevronUp size={13} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-label="减小图片宽度"
+            title="减小 1%"
+            disabled={percent === 1}
+            onClick={() => step(-1)}
+          >
+            <ChevronDown size={13} aria-hidden="true" />
+          </button>
+        </div>
       </div>
-      <span id="zt-figure-size-hint" className={invalid ? 'zt-warning' : 'zt-muted'} aria-live="polite">
-        {invalid ? '请输入 1 到 100 之间的整数。已保留 ' + percent + '%。' : '100% 为原始宽度。仅调整此处的图片。'}
-      </span>
-    </div>
+      {invalid && (
+        <span id="zt-figure-size-hint" className="zt-warning" role="status">
+          请输入 1 到 100 之间的整数。已保留 {percent}%。
+        </span>
+      )}
+    </>
   );
 }
 
@@ -165,23 +168,25 @@ function CaptionEditor({ paper, target, change, close, images }: Props) {
             </div>
           )}
           {isCode && target.block && <pre>{target.block.source}</pre>}
-          <label className="zt-field">
-            {label}
-            <input
-              data-focus
-              data-guide={'caption-input-' + resource}
-              placeholder={'输入' + label + '，编号自动生成'}
-              aria-invalid={!!error}
-              required
-              value={value}
-              onFocus={(event) => event.currentTarget.select()}
-              onChange={(event) => {
-                edit(event.currentTarget.value);
-                report('');
-              }}
-            />
-          </label>
-          {isImage && <PictureWidth percent={percent} resize={resize} />}
+          <div className={isImage ? 'zt-figure-fields' : undefined}>
+            <label className="zt-field">
+              {label}
+              <input
+                data-focus
+                data-guide={'caption-input-' + resource}
+                placeholder={'输入' + label + '，编号自动生成'}
+                aria-invalid={!!error}
+                required
+                value={value}
+                onFocus={(event) => event.currentTarget.select()}
+                onChange={(event) => {
+                  edit(event.currentTarget.value);
+                  report('');
+                }}
+              />
+            </label>
+            {isImage && <PictureWidth percent={percent} resize={resize} />}
+          </div>
           {error ? (
             <span className="zt-error" role="alert">
               {error}
