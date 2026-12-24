@@ -65,6 +65,9 @@ export interface Paper {
 export interface Issue {
   message: string;
   missingReference?: string;
+  // One-based UTF-16 columns for diagnostics in the visible editor text.
+  column?: number;
+  endColumn?: number;
   severity: 'error' | 'warning';
   chapterId?: string;
   line?: number;

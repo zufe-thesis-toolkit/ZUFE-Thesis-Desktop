@@ -25,6 +25,21 @@ async function focusManuscriptEnd(page) {
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End');
 }
 
+async function undoToSaved(page) {
+  const dot = page.locator('.zt-save-dot');
+  const status = page.locator('.zt-status');
+  const modifier = process.platform === 'darwin' ? 'Meta' : 'Control';
+  // Monaco groups newlines and typed text into separate undo steps.
+  for (let i = 0; i < 28 && (await dot.isVisible()); i++) {
+    await page.keyboard.press(modifier + '+z');
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
+  }
+  await dot.waitFor({ state: 'hidden' });
+  await status.getByText('已保存', { exact: true }).waitFor();
+}
+
 async function checkRecentPapers(page) {
   const root = join(work, '研究资料'.repeat(18), '试写项目');
   const title = '数字经济与区域创新能力研究';
@@ -149,7 +164,6 @@ async function checkPdfLinks(page) {
   const status = page.locator('.zt-status');
   const dot = button(page, '保存').locator('.zt-save-dot');
   const line = '数字经济与区域差异。';
-  const modifier = process.platform === 'darwin' ? 'Meta' : 'Control';
   await focusManuscriptEnd(page);
   await page.keyboard.insertText(line + '\n\n' + line);
   await dot.waitFor();
@@ -184,15 +198,7 @@ async function checkPdfLinks(page) {
   assert.equal(await pages.evaluate((node) => node.scrollTop), top);
   await page.mouse.click(...again);
   await status.getByText('行 3，列 3', { exact: true }).waitFor();
-  // Monaco groups newlines and typed text into separate undo steps.
-  for (let i = 0; i < 5 && (await dot.isVisible()); i++) {
-    await page.keyboard.press(modifier + '+z');
-    await page.evaluate(
-      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
-    );
-  }
-  await dot.waitFor({ state: 'hidden' });
-  await status.getByText('已保存', { exact: true }).waitFor();
+  await undoToSaved(page);
   await pages.locator('..').getByTitle('适应宽度', { exact: true }).first().click();
   for (let i = 0; i < 80 && (await readdir(join(profile, 'drafts'))).some((x) => x.endsWith('.json')); i++)
     await delay(50);
@@ -445,7 +451,15 @@ async function checkResources(page, available) {
   await button(page, '公式设置 公式1').click();
   const dialog = page.getByRole('dialog', { name: '公式设置' });
   await dialog.getByLabel('公式名称').fill('样本方差');
-  await dialog.getByLabel('LaTeX 源码').fill('x_2^2');
+  const latex = dialog.getByLabel('LaTeX 源码');
+  await latex.fill('x(');
+  assert.ok(await button(dialog, '确定').isDisabled());
+  await dialog.getByText(/圆括号/).waitFor();
+  await latex.fill('\\frac{a}');
+  await button(dialog, '确定').click();
+  await dialog.getByRole('alert').filter({ hasText: '分子和分母' }).waitFor();
+  await latex.fill('x_2^2');
+  assert.equal(await dialog.getByRole('alert').count(), 0);
   await button(dialog, '确定').click();
   await source.filter({ hasText: '{@样本方差}' }).waitFor();
   await page.locator('.zt-caption-hint').filter({ hasText: '样本方差' }).waitFor();
@@ -1123,6 +1137,50 @@ async function checkReconnect(page) {
   console.log('PASS 连续两次断开后台连接后不丢失改动，保存结果写回原文件');
 }
 
+async function checkWritingHints(page) {
+  const status = page.locator('.zt-status');
+  const problems = page.getByRole('dialog', { name: '论文检查' });
+  const stored = await readFile(intro, 'utf8');
+  await focusManuscriptEnd(page);
+  await page.keyboard.insertText('\n\n##小节标题\n\n请核对 **加粗文字。\n\n资料 [@probeBook, @probeWeb]。');
+  await page.locator('.monaco-editor .squiggly-warning').first().waitFor();
+  await button(page, '论文检查').click();
+  await problems.getByText(/标题标记后需要一个空格/).waitFor();
+  await problems.getByText(/英文分号和空格/).waitFor();
+  assert.equal(await page.locator('.zt-stale').count(), 0);
+  const bold = problems.getByRole('button').filter({ hasText: '双星号' });
+  const line = /第 (\d+) 行/.exec(await bold.innerText())[1];
+  await bold.click();
+  await status.getByText('行 ' + line + '，列 5', { exact: true }).waitFor();
+  await undoToSaved(page);
+  await page.locator('.monaco-editor .squiggly-warning').first().waitFor({ state: 'detached' });
+  await focusManuscriptEnd(page);
+  await page.keyboard.insertText('\n\n@');
+  const picker = page.getByRole('listbox', { name: '插入引用' });
+  await picker.waitFor();
+  assert.equal(await page.locator('.monaco-editor .squiggly-warning').count(), 0);
+  await page.keyboard.press('Escape');
+  await picker.waitFor({ state: 'hidden' });
+  await page.locator('.monaco-editor .squiggly-warning').first().waitFor();
+  await undoToSaved(page);
+  await focusManuscriptEnd(page);
+  await page.keyboard.insertText('\n\n$$\\frac{1}$$');
+  await page.locator('.zt-stale').waitFor();
+  await page.locator('.monaco-editor .view-lines').filter({ hasText: '\\frac{1}' }).waitFor();
+  await button(page, '保存').click();
+  const alert = page.locator('.zt-toast[role="alert"]').filter({ hasText: '分子和分母' });
+  await alert.waitFor();
+  assert.equal(await readFile(intro, 'utf8'), stored);
+  await button(alert, '关闭提示').click();
+  await focusManuscriptEnd(page);
+  await undoToSaved(page);
+  await page.locator('.zt-stale').waitFor({ state: 'detached' });
+  await button(page, '论文检查').click();
+  assert.doesNotMatch(await problems.innerText(), /双星号|英文分号|分子和分母|标题标记|请选择引用/);
+  await button(problems, '关闭').click();
+  console.log('PASS 正文警告定位、键入 @ 时暂缓提示、公式纠错、保护文件及撤销后清除标记');
+}
+
 async function checkExternalEdit(page) {
   const external = (await readFile(intro, 'utf8')) + '\n外部编辑器的更改。\n';
   await writeFile(intro, external);
@@ -1260,6 +1318,7 @@ try {
   }
   await checkReconnect(page);
   await checkBibRules(page, available);
+  await checkWritingHints(page);
   await checkExternalEdit(page);
   const labels = await app.evaluate(
     ({ Menu }) => Menu.getApplicationMenu()?.items.map((item) => item.label) ?? [],

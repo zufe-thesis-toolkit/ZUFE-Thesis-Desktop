@@ -27,11 +27,11 @@ export function referenceMenu(
     scheduled = false,
     disposed = false;
   let displayed: string | undefined;
-  function querying(line: number, text = '') {
-    const key = text ? line + ':' + text : undefined;
+  function querying(line: number, text?: string) {
+    const key = text !== undefined ? line + ':' + text : undefined;
     if (displayed === key) return;
     displayed = key;
-    props().onQuery(text ? { chapterId: props().chapterId, line, text } : undefined);
+    props().onQuery(text !== undefined ? { chapterId: props().chapterId, line, text } : undefined);
   }
   function close() {
     querying(0);
@@ -166,7 +166,7 @@ export function referenceMenu(
       rows();
     }
     picker.hidden = false;
-    querying(pos.lineNumber, items.length ? query.text : '');
+    querying(pos.lineNumber, items.length || !query.text ? query.text : undefined);
     place();
   }
   // Monaco emits content and cursor events separately, in both orders across

@@ -599,7 +599,7 @@ export function Workspace(props: WorkspaceProps) {
     close();
     if (issue.chapterId) {
       activate('outline');
-      go(issue.chapterId, issue.line);
+      go(issue.chapterId, issue.line, undefined, issue.column);
     } else if (issue.path === 'references.bib') {
       activate('references');
       editBib(true, issue.line);

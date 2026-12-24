@@ -1,5 +1,5 @@
 import { fenceAt } from './code-blocks';
-import { nativeMath } from './equations';
+import { mathError, nativeMath, unfinishedMath } from './equations';
 import { proseLines, replaceReferences } from './images';
 import { explicitKeys, provisionalLabel } from './markdown';
 import type { BlockUse, Chapter, Files, Issue, Paper, ThesisBlock } from './protocol';
@@ -37,7 +37,8 @@ export function checkedBlock(block: ThesisBlock): ThesisBlock {
   };
   if (equation) {
     result.source = result.source.trim();
-    if (!validEquation(result.source)) throw new Error('请检查 LaTeX 公式的命令、上下标和括号。');
+    const reason = equationProblem(result.source);
+    if (reason) throw new Error(reason);
   } else if (block.language) {
     if (!/^[a-zA-Z0-9_+#.-]+$/.test(block.language)) throw new Error('请检查代码语言。');
     result.language = block.language;
@@ -45,23 +46,12 @@ export function checkedBlock(block: ThesisBlock): ThesisBlock {
   return result;
 }
 
-function validEquation(source: string) {
-  if (!source.trim() || /(?<!\\)\$|[_^]\s*$/u.test(source)) return false;
-  let braces = 0;
-  for (let i = 0; i < source.length; i++) {
-    if (source[i] === '\\') {
-      i++;
-      continue;
-    }
-    if (source[i] === '{') braces++;
-    if (source[i] === '}' && --braces < 0) return false;
-  }
-  if (braces !== 0) return false;
+function equationProblem(source: string) {
+  if (/(?<!\\)\$/.test(source)) return '请检查公式中的美元符号。在公式编辑器中只需填写 LaTeX 源码。';
   try {
     nativeMath(source);
-    return true;
-  } catch {
-    return false;
+  } catch (error) {
+    return mathError(source, error);
   }
 }
 
@@ -153,26 +143,10 @@ function scan(lines: string[], visit: (block: Literal, start: number) => void) {
       .join('\n')
       .trim();
     const match = /^\$\$([\s\S]*?)\$\$\s*(?:\{#(eq-[\p{L}\p{N}_.:-]+)\})?$/u.exec(text);
-    if (match && validEquation(match[1]))
+    if (match && !equationProblem(match[1]))
       visit({ kind: 'equation', source: match[1].trim(), key: match[2], end }, i);
     i = end;
   }
-}
-
-// Stop short of hiding a syntactically unfinished expression during typing.
-// Mixed interval delimiters such as [0,1) are valid mathematics.
-function completeEquation(source: string) {
-  if (/[+=*/_-]\s*$/.test(source)) return false;
-  let depth = 0;
-  for (let i = 0; i < source.length; i++) {
-    if (source[i] === '\\') {
-      i++;
-      continue;
-    }
-    if (source[i] === '(' || source[i] === '[') depth++;
-    if ((source[i] === ')' || source[i] === ']') && --depth < 0) return false;
-  }
-  return depth === 0;
 }
 
 function sameSource(block: ThesisBlock, literal: Literal) {
@@ -214,7 +188,12 @@ export function projectBlocks(
   }
   scan(lines, (literal, i) => {
     const { kind, key, source, language, caption, end } = literal;
-    if (!importing && kind === 'equation' && !completeEquation(source)) return;
+    if (
+      kind === 'equation' &&
+      unfinishedMath(source) &&
+      (!importing || !key || !catalog.blocks.some((b) => b.key === (catalog.bindings[key] ?? key)))
+    )
+      return;
     if (!importing && key && catalog.blocks.some((b) => b.key === key)) return;
     const original = lines.slice(i, end + 1).join('\n');
     const label =

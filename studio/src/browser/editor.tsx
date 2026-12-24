@@ -359,13 +359,15 @@ export function Editor(props: EditorProps) {
         .filter((i) => i.line)
         .map((i) => {
           const line = Math.min(model.getLineCount(), Math.max(1, i.line!));
+          const max = model.getLineMaxColumn(line);
+          const start = Math.min(Math.max(1, i.column ?? 1), max);
           return {
             message: i.message,
             severity: i.severity === 'error' ? monaco.MarkerSeverity.Error : monaco.MarkerSeverity.Warning,
             startLineNumber: line,
             endLineNumber: line,
-            startColumn: 1,
-            endColumn: model.getLineMaxColumn(line),
+            startColumn: start,
+            endColumn: Math.min(Math.max(start + 1, i.endColumn ?? max), max),
           };
         }),
     );

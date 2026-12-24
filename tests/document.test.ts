@@ -25,6 +25,7 @@ import {
   writeInfo,
 } from '../studio/src/common/document';
 import type { Chapter, Files, Paper } from '../studio/src/common/protocol';
+import { writingIssues } from '../studio/src/common/writing-checks';
 
 function get(paper: Paper, kind: Chapter['kind'] = 'body'): Chapter {
   return paper.chapters.find((c) => c.kind === kind)!;
@@ -730,6 +731,8 @@ test(
     }
     const p = readPaper(files);
     assert.equal(p.chapters.length, 8);
+    const inspected = writePaper(p);
+    assert.deepEqual(writingIssues(p, inspected.references, inspected.issues), []);
     assert.ok(p.chapters.every((chapter) => !chapter.readonly && !/只读原文|\{=typst\}/.test(chapter.text)));
     assert.deepEqual(save(p), files);
     for (const chapter of p.chapters) {

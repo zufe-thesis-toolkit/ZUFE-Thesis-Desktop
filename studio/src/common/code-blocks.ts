@@ -1,6 +1,7 @@
 import type { Chapter } from './protocol';
 
-export const labeled = /\s*\{#([\p{L}\p{N}_.:-]+)\}\s*$/u;
+// Match the whitespace run once, even if pasted text contains thousands of spaces.
+export const labeled = /(?<!\s)\s*\{#([\p{L}\p{N}_.:-]+)\}\s*$/u;
 
 export interface CodeBlock {
   line: number;

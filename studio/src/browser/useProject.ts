@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { draftPaper, foldBlocks, mapNativeIssue, visibleChapters, writePaper } from '../common/document';
-import { manuscriptNames } from '../common/names';
+import { writingIssues } from '../common/writing-checks';
 import { keywordProblem } from '../common/keywords';
 import type { Draft, Issue, Project, Render, Snapshot, ThesisService } from '../common/protocol';
 import type { WorkspaceProps } from './props';
@@ -18,14 +18,8 @@ function prepare({ project, draft, bodyDirty }: Session) {
     // Build catalogs on the first manuscript edit, never just for opening or
     // previewing a native project. Keep diagnostics in the visible vocabulary.
     const { files, issues, references } = writePaper(draft.paper, bodyDirty);
-    if (issues.some((i) => i.message.includes('@') || i.message.includes('引用键'))) {
-      const names = manuscriptNames(draft.paper, references);
-      for (const issue of issues) {
-        issue.message = names.display(issue.message.replace(/引用键 (\S+) 重复/, '引用 @$1 重复'));
-      }
-    }
     const snapshot: Snapshot = { files, root: project.root, assets: draft.assets, revision: project.revision };
-    return { snapshot, issues, references };
+    return { snapshot, issues: writingIssues(draft.paper, references, issues), references };
   } catch (e) {
     return { issues: [{ message: errorText(e), severity: 'error' } as Issue], references: [] };
   }

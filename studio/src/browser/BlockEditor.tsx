@@ -1,5 +1,6 @@
 import * as React from 'react';
 import katex from 'katex';
+import { unfinishedMath } from '../common/equations';
 import { newKey, upsertBlock } from '../common/document';
 import type { Paper, ThesisBlock } from '../common/protocol';
 import type { ValidateName } from './ResourceItems';
@@ -78,8 +79,9 @@ export function BlockEditor({ paper, change, validateName, close, kind, block, p
   const [text, edit] = React.useState(block?.source ?? '');
   const [error, report] = React.useState('');
   const source = equation ? formulaSource(text) : text;
+  const hint = equation && source ? unfinishedMath(source) : undefined;
   const problem = name.trim() && name.trim() !== block?.name ? validateName(name.trim(), key) : '';
-  const disabled = !!problem || !name.trim() || !source.trim();
+  const disabled = !!problem || !name.trim() || !source.trim() || hint?.severity === 'error';
   function submit(event: React.FormEvent) {
     event.preventDefault();
     if (disabled) return;
@@ -180,6 +182,11 @@ export function BlockEditor({ paper, change, validateName, close, kind, block, p
             <div className="zt-resource-preview zt-block-result">
               {source ? <Formula tex={source} /> : <span className="zt-muted">公式预览</span>}
             </div>
+          )}
+          {hint && !problem && !error && (
+            <p className={hint.severity === 'error' ? 'zt-error' : 'zt-warning'} role="status">
+              {hint.message}
+            </p>
           )}
           {(problem || error) && (
             <p className="zt-error" role="alert">

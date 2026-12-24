@@ -1,5 +1,5 @@
 import { layoutFigure } from './typst-table';
-import { nativeMath } from './equations';
+import { mathError, nativeMath, unfinishedMath } from './equations';
 import { captionAt, fenceAt, labeled } from './code-blocks';
 import { nativeReferences, parse, part } from './typst';
 import { imageAt, proseLines, sizedImage } from './images';
@@ -55,8 +55,9 @@ const tokens = new RegExp(
   [
     /\\(?<escaped>[\\`*_[\]#$@~|!^])/,
     /(?<code>`[^`\n]+`)/,
-    /(?<email>[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})/,
+    /(?<email>(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})/,
     /(?<address>https?:\/\/[^\s，。；！\]）]+)/,
+    /(?<badDisplay>\${2,})/,
     /\$(?<tex>(?:\\.|[^$\\\n])+)\$/,
     /\*\*(?<strong>.+?)\*\*/,
     /\*(?<emph>[^*]+)\*/,
@@ -64,11 +65,11 @@ const tokens = new RegExp(
     /~~(?<strike>.+?)~~/,
     /\[(?<citations>@[\p{L}\p{N}_.:-]+(?:\s*;\s*@[\p{L}\p{N}_.:-]+)*)\]/u,
     /\[\^(?<namedNote>[\p{L}\p{N}_.:-]+)\]/u,
-    /\^\[(?<note>[^\]]+)\]/,
+    /\^\[(?<note>[^[\]]+)\]/,
     /\^(?<sup>(?:\\ |[^\s^])+?)\^/,
     /(?<!~)~(?<sub>(?:\\ |[^\s~])+?)~(?!~)/,
-    /\[(?<styled>[^\]\n]+)\]\{\.(?<style>songti|kaishu|fangsong|heiti|lishu|noindent)\}/,
-    /\[(?<label>[^\]]+)\]\((?<url>https?:\/\/[^)\s]+)\)/,
+    /\[(?<styled>[^[\]\n]+)\]\{\.(?<style>songti|kaishu|fangsong|heiti|lishu|noindent)\}/,
+    /\[(?<label>[^[\]]+)\]\((?<url>https?:\/\/[^)\s]+)\)/,
     /@(?<ref>[\p{L}\p{N}_:-]+(?:\.[\p{L}\p{N}_:-]+)*)/u,
   ]
     .map((part) => part.source)
@@ -181,9 +182,11 @@ export function fromMarkdown(
   function math(tex: string, display = false): string {
     try {
       const output = nativeMath(tex);
+      const hint = unfinishedMath(tex);
+      if (hint) issues.push({ ...hint, chapterId, line, path });
       return display ? '$ ' + output + ' $' : '$' + output + '$';
-    } catch {
-      issue('公式暂时无法转换，请检查 LaTeX 命令、上下标和括号。');
+    } catch (error) {
+      issue(mathError(tex, error));
       return '';
     }
   }
@@ -192,6 +195,7 @@ export function fromMarkdown(
     let result = '',
       position = 0,
       referenceEnd = -1;
+    let reportedDisplay = false;
     function plain(value: string) {
       if (value.includes('$')) issue('行内公式需要一对 $，书写美元符号请使用 \\$。');
       return escapeText(value);
@@ -204,7 +208,10 @@ export function fromMarkdown(
       if (token.escaped) result += escapeText(token.escaped);
       else if (token.code) result += token.code;
       else if (token.email || token.address) result += escapeText(m[0]);
-      else if (token.tex) result += math(token.tex);
+      else if (token.badDisplay) {
+        if (!reportedDisplay) issue('独立公式需要另起一段。行内公式请用一对 $，例如 $x^2$。');
+        reportedDisplay = true;
+      } else if (token.tex) result += math(token.tex);
       else if (token.strong) result += '*' + nested(token.strong) + '*';
       else if (token.emph || token.italic) result += '_' + nested(token.emph || token.italic) + '_';
       else if (token.strike) result += '#strike[' + nested(token.strike) + ']';
@@ -266,7 +273,7 @@ export function fromMarkdown(
     const code = fenceAt(lines, i);
     if (code) {
       i = code.endLine - 1;
-      if (i >= lines.length) issue('代码块缺少结尾的反引号。');
+      if (i >= lines.length) issue('代码块缺少结尾。请另起一行输入 ' + code.fence + '。');
       if (code.native) {
         rendered = code.text;
         const tree = parse(rendered);
@@ -292,7 +299,19 @@ export function fromMarkdown(
         const caption = code.title === undefined ? '' : ', caption: [' + inline(code.title) + ']';
         rendered = '#code-listing(\n' + source + '\n  lang: ' + literal(lang) + caption + ',\n)';
         if (code.title !== undefined) rendered += target('code', code.title, code.key, code.title || code.text);
-      } else rendered = lines.slice(line - 1, i + 1).join('\n');
+      } else {
+        if (code.language && !/^[A-Za-z0-9_-]+$/.test(code.language))
+          issues.push({
+            message: '请检查代码块开头的语言名称，例如 python。题注请写在代码块下方。',
+            column: row.indexOf(code.language, code.fence.length) + 1,
+            endColumn: row.length + 1,
+            severity: 'warning',
+            chapterId,
+            line,
+            path,
+          });
+        rendered = lines.slice(line - 1, i + 1).join('\n');
+      }
     } else if (/^:::\s+algorithm\s*$/.test(row)) {
       imports.add('algorithm');
       const steps: string[] = [];

@@ -1,3 +1,4 @@
+import { labeled } from './code-blocks';
 import { targets as inspectTargets } from './document';
 import { gallery, proseLines } from './images';
 import { headingList } from './numbering';
@@ -24,8 +25,8 @@ const stem = (s: string) =>
     .at(-1)!
     .replace(/\.[^.]+$/, '');
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const literal =
-  /\\.|`+[^`\n]*?`+|\$(?:\\.|[^$\\\n])+\$|https?:\/\/[^\s，。；！\]）]+|\]\(assets\/.+\)|[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}/;
+export const inlineLiteral =
+  /\\.|`+[^`\n]*?`+|\$(?:\\.|[^$\\\n])+\$|\]\(https?:\/\/[^)\s]+\)|https?:\/\/[^\s，。；！\]）]+|\]\(assets\/.+\)|(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}/;
 export type Mention = { from: number; to: number; key: string; block: boolean };
 
 // Match the longest name first. Do not consume following Chinese prose, or
@@ -33,7 +34,7 @@ export type Mention = { from: number; to: number; key: string; block: boolean };
 function matcher(map: Map<string, string>) {
   const options = [...map.keys()].sort((a, b) => b.length - a.length).map(escape);
   const pattern = options.length
-    ? new RegExp(literal.source + '|(@(' + options.join('|') + '))(?![\\w-]|[.:]\\w)', 'gu')
+    ? new RegExp(inlineLiteral.source + '|(@(' + options.join('|') + '))(?![\\w-]|[.:]\\w)', 'gu')
     : undefined;
   function scan(line: string) {
     const found: Mention[] = [];
@@ -113,6 +114,7 @@ export function manuscriptNames(paper: Paper, targets: Target[] = inspectTargets
   const displayName = (key: string) => byKey.get(key) ?? key;
   return {
     displayName,
+    isResource: (key: string) => placementKeys.has(key),
     display: (text: string) =>
       read.translate(text, (key, rest) => {
         const alt = alternatives.get(key);
@@ -159,11 +161,10 @@ export type ManuscriptNames = ReturnType<typeof manuscriptNames>;
 
 // Keep explicit Typst heading labels when an author edits or moves a section.
 // They are metadata, not part of the readable heading in the editor.
-const suffix = /[ \t]*\{#[\p{L}\p{N}_.:-]+\}[ \t]*$/u;
 export function hideHeadingLabels(text: string) {
   if (!text.includes('{#')) return text;
   const lines = text.split('\n');
-  for (const h of headingList(text)) lines[h.line - 1] = lines[h.line - 1].replace(suffix, '');
+  for (const h of headingList(text)) lines[h.line - 1] = lines[h.line - 1].replace(labeled, '');
   return lines.join('\n');
 }
 
@@ -178,7 +179,7 @@ export function restoreHeadingLabels(before: string, after: string, referenced: 
   for (const matchTitle of [true, false]) {
     for (const h of original) {
       const key = referenced.find((t) => t.line === h.line && t.title === h.title)?.key;
-      const tail = suffix.exec(old[h.line - 1])?.[0] ?? (key ? ' {#' + key + '}' : undefined);
+      const tail = labeled.exec(old[h.line - 1])?.[0] ?? (key ? ' {#' + key + '}' : undefined);
       if (!tail || assigned.has(h.line)) continue;
       const found = next.find(
         (n) =>
@@ -189,7 +190,7 @@ export function restoreHeadingLabels(before: string, after: string, referenced: 
       if (!found) continue;
       assigned.add(h.line);
       available.delete(found);
-      if (!suffix.test(lines[found.line - 1])) lines[found.line - 1] += tail;
+      if (!labeled.test(lines[found.line - 1])) lines[found.line - 1] += tail;
     }
   }
   return lines.join('\n');

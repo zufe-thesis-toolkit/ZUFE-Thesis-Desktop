@@ -1,3 +1,4 @@
+import { labeled } from './code-blocks';
 import type { Chapter, Paper, Target } from './protocol';
 
 export interface Heading {
@@ -23,7 +24,7 @@ export function headingList(text: string): Heading[] {
     }
     const match = /^(#{2,})[ \t]+(.+)/.exec(line);
     if (!match) continue;
-    const title = match[2].replace(/\s*\{#[\p{L}\p{N}_.:-]+\}\s*$/u, '').trim();
+    const title = match[2].replace(labeled, '').trim();
     if (title) result.push({ line: index + 1, depth: match[1].length, title });
   }
   return result;
