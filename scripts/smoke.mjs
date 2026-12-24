@@ -1,7 +1,7 @@
 // Usage: node scripts/smoke.mjs [packaged-executable]
 // Set ZUFE_FONT_PATH to a licensed font directory to exercise import and PDF export.
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, readdir, realpath, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -1001,6 +1001,14 @@ async function captureConnection(page) {
 }
 
 async function checkReconnect(page) {
+  await page.evaluate(() => {
+    const root = document.querySelector('.zt-pdf');
+    window.sawStalePreview = false;
+    window.previewObserver = new MutationObserver(() => {
+      if (root.querySelector('.zt-stale')) window.sawStalePreview = true;
+    });
+    window.previewObserver.observe(root, { childList: true, subtree: true });
+  });
   await focusManuscriptEnd(page);
   await page.keyboard.insertText('\n\n断线前尚未保存。');
   assert.ok((await page.evaluate(() => window.dropWorkbenchConnection())) > 0);
@@ -1018,8 +1026,30 @@ async function checkReconnect(page) {
   await saved.waitFor();
   assert.match(await readFile(intro, 'utf8'), /断线前尚未保存。重连后继续编辑。再次断线仍可编辑。/);
   assert.doesNotMatch(await page.locator('.zt-status').innerText(), /草稿保护失败|请先打开论文|reconnecting/);
+  await page.waitForFunction(() => !document.querySelector('.zt-status').innerText.includes('预览中'));
+  assert.equal(
+    await page.evaluate(() => {
+      window.previewObserver.disconnect();
+      return window.sawStalePreview;
+    }),
+    false,
+    '保存期间不应将旧预览请求的版本冲突显示给用户',
+  );
   assert.ok(!(await readdir(project)).includes('.git'));
   console.log('PASS 连续两次断开后台连接后不丢失改动，保存结果写回原文件');
+}
+
+async function checkExternalEdit(page) {
+  const external = (await readFile(intro, 'utf8')) + '\n外部编辑器的更改。\n';
+  await writeFile(intro, external);
+  await focusManuscriptEnd(page);
+  await page.keyboard.insertText('\n\n当前窗口的改动。');
+  await button(page, '保存').click();
+  await page.locator('.zt-toast[role="alert"]').filter({ hasText: '其他地方修改' }).waitFor();
+  await page.locator('.zt-status').getByText('未保存', { exact: true }).waitFor();
+  assert.equal(await readFile(intro, 'utf8'), external);
+  await page.locator('.monaco-editor .view-lines').filter({ hasText: '当前窗口的改动。' }).waitFor();
+  console.log('PASS 真正的外部改动仍会拦截保存，保留磁盘文件和当前窗口输入');
 }
 
 let app, page;
@@ -1145,6 +1175,7 @@ try {
     await checkCrossPageSelection(page);
   }
   await checkReconnect(page);
+  await checkExternalEdit(page);
   const labels = await app.evaluate(
     ({ Menu }) => Menu.getApplicationMenu()?.items.map((item) => item.label) ?? [],
   );

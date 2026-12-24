@@ -73,7 +73,9 @@ function usePreview(service: ThesisService, root?: string, snapshot?: Snapshot) 
       root,
       pdf: root === last.root ? last.pdf : undefined,
       pending: true,
-      issues: last.root === root ? last.issues : [],
+      // A preview queued before a save can fail its old revision check just
+      // after the save succeeds. Do not carry that failure into the new request.
+      issues: last.root === root && last.source?.revision === snapshot.revision ? last.issues : [],
     }));
     const run = async () => {
       if (stale) return;
@@ -129,18 +131,23 @@ export function useProject(
   const deferred = React.useDeferredValue(session);
   const compiled = React.useMemo(() => deferred && prepare(deferred), [deferred]);
   const valid = !compiled?.issues.some((i) => i.severity === 'error');
+  // Deferred parsing can still refer to the previous disk revision for a
+  // frame after save. Keep the PDF, but never start or report a stale request.
+  const currentProject = deferred?.project === session?.project;
   const { result, refresh } = usePreview(
     service,
     session?.project.root,
-    preview && valid ? compiled?.snapshot : undefined,
+    preview && valid && currentProject ? compiled?.snapshot : undefined,
   );
   const issues = React.useMemo<Issue[]>(() => {
     if (!deferred || !compiled) return [];
-    const native = result.issues.map((i) => mapNativeIssue(deferred.draft.paper, i, compiled.snapshot?.files));
+    const native = currentProject
+      ? result.issues.map((i) => mapNativeIssue(deferred.draft.paper, i, compiled.snapshot?.files))
+      : [];
     return [...compiled.issues, ...native, ...reminders(deferred.draft)].sort(
       (a, b) => Number(a.severity === 'warning') - Number(b.severity === 'warning'),
     );
-  }, [deferred, compiled, result.issues]);
+  }, [deferred, compiled, result.issues, currentProject]);
 
   const update = React.useCallback((next: Session) => {
     current.current = next;
