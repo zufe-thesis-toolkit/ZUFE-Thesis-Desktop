@@ -68,9 +68,5 @@ export function projectClient(remote: ThesisService, onConnect: (handler: () => 
     downloadFont: (name) => run(active?.root, () => remote.downloadFont(name)),
     selectFont: (name, source) => run(active?.root, () => remote.selectFont(name, source)),
     importFonts: (path) => run(active?.root, () => remote.importFonts(path)),
-    templateStatus: () => remote.templateStatus(),
-    checkTemplate: () => remote.checkTemplate(),
-    updateTemplate: (version) => remote.updateTemplate(version),
-    resetTemplate: () => remote.resetTemplate(),
   };
 }

@@ -116,12 +116,6 @@ export interface Render {
   issues: Issue[];
   reviewPath?: string;
 } // raw base64, no prefix
-export interface TemplateStatus {
-  current: string;
-  bundled: string;
-  latest?: string;
-  fallback?: boolean;
-}
 export type FontSource = 'bundled' | 'project' | 'downloaded' | 'imported' | 'system';
 export interface Font {
   name: string;
@@ -134,7 +128,7 @@ export interface Font {
 }
 export interface ThesisService {
   open(root: string): Promise<Project>;
-  create(root: string, info: Info, templateVersion?: string): Promise<Project>; // root is new or empty
+  create(root: string, info: Info): Promise<Project>; // root is new or empty
   /** A retry after transport loss reuses the same request id. Never persisted to the thesis. */
   save(s: Snapshot, requestId?: string): Promise<Project>;
   saveInfo(root: string, revision: string, info: Info, draft: Draft | null, requestId?: string): Promise<Project>;
@@ -145,10 +139,6 @@ export interface ThesisService {
   downloadFont(name: string): Promise<Font[]>;
   selectFont(name: string, source: FontSource | 'auto'): Promise<Font[]>;
   importFonts(directory: string): Promise<Font[]>;
-  templateStatus(): Promise<TemplateStatus>;
-  checkTemplate(): Promise<TemplateStatus>;
-  updateTemplate(version: string): Promise<TemplateStatus>;
-  resetTemplate(): Promise<TemplateStatus>;
   asset(root: string, path: string): Promise<string>; // raw base64 for preview
 }
 export interface Dialogs {

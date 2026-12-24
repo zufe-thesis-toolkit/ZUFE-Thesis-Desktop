@@ -20,7 +20,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { version as applicationVersion } from '../../package.json';
-import type { Dialogs, Font, FontSource, TemplateStatus, ThesisService } from '../common/protocol';
+import type { Dialogs, Font, FontSource, ThesisService } from '../common/protocol';
 import { defaults, editorFontSizes, errorText, Mark, Modal, Toggle, type Preferences } from './ui';
 import '../../src/browser/preferences.css';
 
@@ -250,7 +250,7 @@ function Fonts({ service, dialogs, changed }: Controls & { changed: () => void }
                 <div>
                   {chinese ?? name}
                   {chinese && <small>{name}</small>}
-                  {optional && <small title="仅供模板示例图使用，不影响导出">可选</small>}
+                  {optional && <small title="仅供示例图使用，不影响导出">可选</small>}
                   {unavailable && (
                     <small className="zt-pref-fallback">
                       {sourceLabels[unavailable]}暂不可用，当前{active}
@@ -440,100 +440,7 @@ function FontLicense() {
   );
 }
 
-function TemplateSettings({ service }: Pick<Controls, 'service'>) {
-  const [status, setStatus] = React.useState<TemplateStatus>();
-  const [busy, setBusy] = React.useState('');
-  const [message, setMessage] = React.useState('');
-  const [error, setError] = React.useState('');
-
-  const run = React.useCallback(
-    async (action: 'load' | 'check' | 'update' | 'reset', version?: string) => {
-      setBusy(action);
-      setMessage('');
-      setError('');
-      try {
-        let next: TemplateStatus;
-        if (action === 'check') {
-          next = await service.checkTemplate();
-          if (!next.latest) setMessage('已是最新正式版。');
-        } else if (action === 'update' && version) {
-          next = await service.updateTemplate(version);
-          setMessage('新建论文将使用 ' + next.current + '。');
-        } else if (action === 'reset') {
-          next = await service.resetTemplate();
-          setMessage('已恢复内置模板。');
-        } else next = await service.templateStatus();
-        setStatus(next);
-      } catch (err) {
-        setError(errorText(err));
-      } finally {
-        setBusy('');
-      }
-    },
-    [service],
-  );
-
-  React.useEffect(() => {
-    void run('load');
-  }, [run]);
-
-  return (
-    <div className="zt-pref-template">
-      <Heading icon={FileText}>论文模板</Heading>
-      <div className="zt-row">
-        <span>ZUFE-Thesis-Typst {status?.current}</span>
-        <div className="zt-actions">
-          {status && (status.current !== status.bundled || status.fallback) && (
-            <button
-              type="button"
-              className="zt-link"
-              disabled={!!busy}
-              title="新论文将使用内置模板，已有论文保持原样"
-              onClick={() => void run('reset')}
-            >
-              恢复内置模板
-            </button>
-          )}
-          {status?.latest && (
-            <button
-              type="button"
-              className="zt-primary"
-              disabled={!!busy}
-              title="下载并验证模板，供新建论文使用"
-              onClick={() => void run('update', status.latest)}
-            >
-              <Download size={14} />
-              {busy === 'update' ? '下载并校验中…' : '更新至 ' + status.latest}
-            </button>
-          )}
-          <button
-            type="button"
-            disabled={!!busy}
-            title="查看是否有可用的正式版模板"
-            onClick={() => void run('check')}
-          >
-            <RefreshCw size={14} className={busy === 'check' ? 'zt-spin' : ''} />
-            {busy === 'check' ? '正在检查…' : '检查更新'}
-          </button>
-        </div>
-      </div>
-      <small>仅对新建论文生效。检查 GitHub 正式版，下载优先使用国内加速，失败后自动直连。</small>
-      {status?.fallback && <p className="zt-warning">本机更新文件不完整，已使用内置模板。</p>}
-      {message && (
-        <p role="status" className="zt-success">
-          {message}
-        </p>
-      )}
-      {error && (
-        <p role="alert" className="zt-error">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function About({ service }: Pick<Controls, 'service'>) {
+function About() {
   return (
     <>
       <div className="zt-pref-brand">
@@ -544,7 +451,6 @@ function About({ service }: Pick<Controls, 'service'>) {
           <small lang="en">Copyright © 2026 Xinlei Zhou</small>
         </div>
       </div>
-      <TemplateSettings service={service} />
       <Heading icon={Info}>应用信息</Heading>
       <dl>
         <dt>应用版本</dt>
@@ -610,7 +516,7 @@ export function PreferencesPanel({
         <section key={page} aria-label={panes[page][0]} className="zt-scroll">
           {page === 0 && <Appearance prefs={prefs} setPrefs={setPrefs} />}
           {page === 1 && <Fonts {...controls} />}
-          {page === 2 && <About service={controls.service} />}
+          {page === 2 && <About />}
         </section>
       </div>
     </Modal>

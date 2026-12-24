@@ -20,8 +20,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tex2typst": "0.6.2",
-    "vscode-jsonrpc": "10.0.2",
-    "yauzl": "3.4.0"
+    "vscode-jsonrpc": "10.0.2"
   },
   "theiaExtensions": [
     {
@@ -31,8 +30,5 @@
       "backend": "lib/node/backend-module"
     }
   ],
-  "type": "module",
-  "devDependencies": {
-    "@types/yauzl": "3.4.0"
-  }
+  "type": "module"
 }

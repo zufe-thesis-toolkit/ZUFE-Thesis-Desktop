@@ -332,7 +332,7 @@ export class Compiler {
         );
         const plan = JSON.parse(stdout);
         if (!['none', 'append', 'separate'].includes(plan.mode) || typeof plan.key !== 'string') {
-          throw new Error('无法确认评阅表设置，请检查论文模板版本。');
+          throw new Error('无法确认评阅表设置，请检查论文文件夹中的排版文件是否完整。');
         }
         separate = plan.mode === 'separate' || (plan.anonymous && plan.mode === 'append');
         options.push('--input', 'zufe-export-key=' + plan.key);

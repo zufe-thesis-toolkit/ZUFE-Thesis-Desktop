@@ -88,7 +88,7 @@ function SettingsButton({ open, onClick }: { open: boolean; onClick: () => void 
   return (
     <IconButton
       label="设置"
-      title="设置外观、编辑器、字体和论文模板"
+      title="设置外观、编辑器和论文字体"
       aria-haspopup="dialog"
       aria-expanded={open}
       onClick={onClick}
@@ -1134,10 +1134,9 @@ export function Workspace(props: WorkspaceProps) {
       {overlay === 'new' && (
         <NewProject
           onClose={close}
-          service={service}
-          onCreate={async (info, version) => {
+          onCreate={async (info) => {
             const root = await dialogs.save('新建论文文件夹', safeName(info.title));
-            if (root) loaded(await service.create(root, info, version));
+            if (root) loaded(await service.create(root, info));
           }}
         />
       )}

@@ -35,10 +35,6 @@ function session(connection: RpcConnectionEventEmitter): ThesisService {
     importFonts: (d) => service.importFonts(d),
     downloadFont: (name) => service.downloadFont(name),
     selectFont: (name, source) => service.selectFont(name, source),
-    templateStatus: () => service.templateStatus(),
-    checkTemplate: () => service.checkTemplate(),
-    updateTemplate: (version) => service.updateTemplate(version),
-    resetTemplate: () => service.resetTemplate(),
     asset: (...args) => service.asset(...args),
   };
 }

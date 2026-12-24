@@ -246,18 +246,6 @@
     transform: rotate(360deg);
   }
 }
-.zt-workspace .zt-new-template {
-  display: grid;
-  gap: 6px;
-  line-height: 1.5;
-  font-size: var(--zt-small);
-  color: var(--zt-muted);
-}
-.zt-workspace .zt-new-template strong {
-  color: var(--zt-fg);
-  font-weight: 500;
-  margin-left: 8px;
-}
 .zt-workspace .zt-field {
   display: flex;
   flex-direction: column;

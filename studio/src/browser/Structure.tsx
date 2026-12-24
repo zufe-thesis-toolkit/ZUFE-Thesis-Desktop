@@ -545,7 +545,7 @@ export function Outline({ paper, active, change, go, issues, targets, cursorLine
             <span className="zt-twist">{editable && <SymbolIcon name="gripper" />}</span>
           )}
           {locked && (
-            <span className="zt-outline-lock" title="可以编辑内容。此部分由模板固定，无法移动或删除。">
+            <span className="zt-outline-lock" title="可以编辑内容。此部分的位置固定，无法移动或删除。">
               <SymbolIcon name="lock" />
             </span>
           )}
@@ -853,7 +853,6 @@ export function Properties({
             </label>
           )}
           {list('nocite', '补充文献键')}
-          {!info.anonymous && toggle('provenance', '标注模板来源', true)}
         </details>
       </div>
     </>

@@ -21,7 +21,6 @@ import {
 } from './files';
 import { downloadFont, supportsDownload } from './font-download';
 import { recover } from './recovery';
-import { TemplateStore } from './template-store';
 
 export interface ServiceOptions {
   template: string;
@@ -29,7 +28,6 @@ export interface ServiceOptions {
   dataDir: string;
   fonts?: string;
   runtime?: string;
-  templateRequest?: typeof fetch;
   livePreview?: boolean;
 }
 
@@ -42,7 +40,6 @@ async function destinationPath(root: string, path: string): Promise<string> {
 
 export class Service implements ThesisService {
   private readonly compiler: Compiler;
-  private readonly templates: TemplateStore;
   private readonly sessions = new Map<string, string>();
   // A connection can disappear after publish but before the reply. Keep only
   // the last write token per open project, not the manuscript or its edits.
@@ -53,39 +50,12 @@ export class Service implements ThesisService {
 
   constructor(private readonly options: ServiceOptions) {
     this.compiler = new Compiler(options.typst, options.dataDir, options.fonts, options.runtime);
-    this.templates = new TemplateStore(
-      options.template,
-      options.dataDir,
-      async (candidate) => {
-        const files = blank({ title: '模板排版检查', degree: 'bachelor' });
-        const sample = compose(candidate, { files, assets: [] });
-        const result = await this.compiler.render(options.template, sample);
-        if (!result.pdf) throw new Error('新模板排版检查失败。');
-      },
-      options.templateRequest,
-    );
     if (options.runtime) this.compiler.initialize();
   }
 
   dispose() {
     this.compiler.disposePreview();
     this.previewBase = undefined;
-  }
-
-  templateStatus() {
-    return this.templates.status();
-  }
-
-  checkTemplate() {
-    return this.templates.check();
-  }
-
-  updateTemplate(version: string) {
-    return this.serial(this.templates.directory, () => this.templates.update(version));
-  }
-
-  resetTemplate() {
-    return this.serial(this.templates.directory, () => this.templates.reset());
   }
 
   private async serial<T>(root: string, action: () => Promise<T>): Promise<T> {
@@ -122,12 +92,11 @@ export class Service implements ThesisService {
     return this.serial(root, async () => this.project(root, await scan(root)));
   }
 
-  async create(path: string, info: Info, templateVersion?: string): Promise<Project> {
+  async create(path: string, info: Info): Promise<Project> {
     const root = absolute(path);
     if (typeof info?.title !== 'string' || !info.title.trim()) throw new Error('请填写论文题目。');
-    // Take one verified version for this project, serialized with template
-    // updates. Subsequent opens only use the copy inside this workspace.
-    const template = await this.serial(this.templates.directory, () => this.templates.entries(templateVersion));
+    // Every new project owns a copy of the layout shipped with this app.
+    const template = await scan(this.options.template, true);
     const files = blank({ ...info, title: info.title.trim() });
     return this.serial(root, async () => {
       const entries = compose(template, { files, assets: [] });
@@ -236,7 +205,7 @@ export class Service implements ThesisService {
     if (extname(path).toLowerCase() !== '.pdf') throw new Error('请使用 .pdf 文件名。');
     const local = await destinationPath(s.root, path);
     if (/^(?:\.git|\.zufe|assets|article)(?:\/|$)/i.test(local.split(sep).join('/'))) {
-      throw new Error('请把 PDF 保存在论文资源和模板文件夹以外。');
+      throw new Error('请把 PDF 保存在论文的 assets 和 .zufe 文件夹以外。');
     }
     const { after } = await this.serial(s.root, () => this.snapshot(s));
     return this.serial(path, () => this.compiler.render(s.root, after, path));

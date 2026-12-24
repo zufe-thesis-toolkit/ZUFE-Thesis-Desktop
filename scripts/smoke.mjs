@@ -206,9 +206,7 @@ async function edit(page, available) {
   const dialog = page.getByRole('dialog', { name: '新建论文' });
   assert.doesNotMatch(await dialog.innerText(), /Git|版本管理/);
   await dialog.getByLabel('论文题目').fill(title);
-  const template = dialog.locator('.zt-new-template strong');
-  await template.waitFor();
-  const version = (await template.innerText()).split(' ').at(-1);
+  assert.doesNotMatch(await dialog.innerText(), /模板|检查更新|ZUFE-Thesis-Typst/);
   await button(dialog, '选择保存位置').click();
   const group = (n) => page.getByRole('region', { name: '源码编辑 ' + n });
   const tab = (n, name) => group(n).getByRole('tab', { name, selected: true, exact: true });
@@ -218,7 +216,12 @@ async function edit(page, available) {
   const lines = (n) => group(n).locator('.monaco-editor .view-lines');
   await tab(1, '1 引言').waitFor();
   assert.ok((await readFile(join(project, 'index.typ'), 'utf8')).includes(title));
-  assert.ok((await readFile(join(project, 'typst.toml'), 'utf8')).includes('version = "' + version + '"'));
+  for (const file of ['typst.toml', '.zufe/lib.typ', '.zufe/src/document.typ']) {
+    assert.deepEqual(
+      await readFile(join(project, file)),
+      await readFile(new URL('../resources/template/' + file, import.meta.url)),
+    );
+  }
   if (available) await checkPdfLinks(page);
   for (const mode of ['escape', 'outside', 'empty', 'select']) {
     await page.locator('.zt-command').click();
@@ -717,6 +720,7 @@ async function checkAboutAndSyntax(app, page) {
   await settings.getByText('Copyright © 2026 Xinlei Zhou').waitFor();
   const { version } = JSON.parse(await readFile(new URL('../desktop/package.json', import.meta.url), 'utf8'));
   await settings.getByText(version, { exact: true }).waitFor();
+  assert.doesNotMatch(await settings.innerText(), /模板|检查更新|ZUFE-Thesis-Typst/);
   if (executablePath) assert.equal(await app.evaluate(({ app }) => app.getVersion()), version);
   assert.equal(await button(settings, '重新运行新手教程').count(), 0);
   await button(settings, '关闭').click();

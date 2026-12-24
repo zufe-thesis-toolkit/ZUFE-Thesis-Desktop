@@ -103,8 +103,25 @@ export async function scan(root: string, template = false): Promise<Entries> {
     }
   }
   await visit('');
-  if (!entries.has('.zufe/lib.typ') || (!template && !entries.has('index.typ'))) {
-    throw new Error('请选择包含 index.typ 和 .zufe 模板的浙财论文文件夹。');
+  if (template) {
+    const required = [
+      '.zufe/lib.typ',
+      '.zufe/SOURCES.md',
+      '.zufe/src/document.typ',
+      '.zufe/src/config.typ',
+      '.zufe/src/structure.typ',
+      '.zufe/src/styles/fonts.typ',
+      '.zufe/src/styles/gb7714-2015-numeric.csl',
+      '.zufe/assets/school/schoolLogo.png',
+    ];
+    const manifest = entries.get('typst.toml')?.toString() ?? '';
+    if (
+      required.some((path) => !entries.get(path)?.length) ||
+      !/^version\s*=\s*"\d+\.\d+\.\d+"\s*$/m.test(manifest)
+    )
+      throw new Error('内置排版文件不完整，请重新安装应用。');
+  } else if (!entries.has('.zufe/lib.typ') || !entries.has('index.typ')) {
+    throw new Error('请选择包含 index.typ 和 .zufe 的浙财论文文件夹。');
   }
   return entries;
 }

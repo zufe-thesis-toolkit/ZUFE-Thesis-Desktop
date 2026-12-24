@@ -218,25 +218,6 @@
 .zt-pref-builtins .zt-row > small {
   text-align: right;
 }
-.zt-workspace .zt-settings .zt-pref-template :is(.zt-row, .zt-actions) {
-  flex-wrap: wrap;
-  height: auto;
-  margin: 0;
-}
-.zt-workspace .zt-settings .zt-pref-template .zt-row {
-  margin: 5px 0;
-}
-.zt-workspace .zt-settings .zt-pref-template .zt-actions {
-  margin-left: auto;
-}
-.zt-pref-template > small {
-  display: block;
-  margin-top: 7px;
-  line-height: 1.6;
-}
-.zt-pref-template p {
-  margin-top: 7px;
-}
 .zt-pref-brand {
   display: flex;
   align-items: center;
