@@ -81,9 +81,23 @@ export class Service implements ThesisService {
     return join(this.options.dataDir, 'drafts', digest(root + '\0' + rev) + '.json');
   }
 
-  private async project(root: string, entries: Entries, fresh = false): Promise<Project> {
+  private async project(
+    root: string,
+    entries: Entries,
+    mode: 'open' | 'new' | { savedFrom: string } = 'open',
+  ): Promise<Project> {
     const project: Project = { root, ...describe(entries) };
-    await recover(project, this.archive(root, project.revision), fresh);
+    try {
+      // Saving after an undo can reproduce the old revision. Its current
+      // draft is about to be retired, not a separate backup to quarantine.
+      if (typeof mode === 'string' || mode.savedFrom !== project.revision)
+        await recover(project, this.archive(root, project.revision), mode !== 'open');
+    } catch (error) {
+      // A private storage failure must not invalidate a successful disk
+      // commit or make a readable thesis impossible to open.
+      if (!(error as NodeJS.ErrnoException)?.code) throw error;
+      project.recoveryWarning = '无法访问本机草稿。请检查存储空间和文件夹权限，编辑后请手动保存。';
+    }
     this.sessions.set(root, project.revision);
     this.projectFonts = join(root, '.zufe', 'fonts');
     return project;
@@ -103,7 +117,7 @@ export class Service implements ThesisService {
     return this.serial(root, async () => {
       const entries = compose(template, { files, assets: [] });
       await newFolder(root, entries);
-      return this.project(root, entries, true);
+      return this.project(root, entries, 'new');
     });
   }
 
@@ -119,7 +133,12 @@ export class Service implements ThesisService {
     return { before, after: compose(before, s) };
   }
 
-  private write(root: string, rev: string, id: string | undefined, apply: (before: Entries) => Promise<Entries>) {
+  private write(
+    root: string,
+    rev: string,
+    id: string | undefined,
+    apply: (before: Entries) => Promise<{ after: Entries; keepDraft?: boolean }>,
+  ) {
     return this.serial(root, async () => {
       const last = Service.completed.get(root);
       if (id && last?.id === id && last.before === rev) {
@@ -128,7 +147,15 @@ export class Service implements ThesisService {
         return this.project(root, await this.checkedEntries(root, last.after));
       }
       const before = await this.checkedEntries(root, rev);
-      const result = await this.project(root, await apply(before));
+      const { after, keepDraft } = await apply(before);
+      const result = await this.project(root, after, keepDraft ? 'open' : { savedFrom: rev });
+      if (rev !== result.revision || !keepDraft) {
+        try {
+          await rm(this.archive(root, rev), { force: true });
+        } catch {
+          result.recoveryWarning = '论文已保存，但未能清理旧草稿。请检查本机存储空间和文件夹权限。';
+        }
+      }
       Service.completed.delete(root);
       if (id) {
         Service.completed.set(root, { id, before: rev, after: result.revision });
@@ -142,8 +169,7 @@ export class Service implements ThesisService {
     return this.write(s.root, s.revision, requestId, async (before) => {
       const after = compose(before, s);
       await publish(s.root, before, after);
-      await rm(this.archive(s.root, s.revision), { force: true });
-      return after;
+      return { after };
     });
   }
 
@@ -161,8 +187,7 @@ export class Service implements ThesisService {
         await atomicWrite(this.archive(root, next), JSON.stringify(draft));
       }
       await publish(root, before, after);
-      if (next !== rev || !draft) await rm(this.archive(root, rev), { force: true });
-      return after;
+      return { after, keepDraft: !!draft };
     });
   }
 

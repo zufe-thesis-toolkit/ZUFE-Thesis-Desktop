@@ -2,8 +2,11 @@ import { randomUUID } from 'node:crypto';
 import { readFile, rename } from 'node:fs/promises';
 import type { Draft, Project } from '../common/protocol';
 import { imageWidth } from '../common/images';
-import { checkedCells } from '../common/table-layout';
+import { checkedTable } from '../common/tables';
 import { inspect } from './files';
+
+const kinds = new Set(['body', 'abstract-cn', 'abstract-en', 'conclusion', 'appendix', 'acknowledgements']);
+const unique = (values: string[]) => new Set(values).size === values.length;
 
 // Older recovery files may omit the resource catalogs or include a cached
 // Typst parse. Never require either to recover an unfinished manuscript.
@@ -12,7 +15,8 @@ function parse(text: string): Draft | undefined {
   const paper = draft?.paper;
   const string = (value: unknown) => typeof value === 'string';
   const optional = (value: unknown) => value === undefined || string(value);
-  const use = (item: { line: number; key?: string }) => item && Number.isInteger(item.line) && optional(item.key);
+  const use = (item: { line: number; key?: string }) =>
+    item && Number.isSafeInteger(item.line) && item.line > 0 && optional(item.key);
   if (!paper || !string(paper.bib) || !paper.info || Array.isArray(paper.info) || typeof paper.info !== 'object')
     return;
   if (
@@ -34,6 +38,11 @@ function parse(text: string): Draft | undefined {
       (c) =>
         c &&
         [c.path, c.id, c.text, c.kind, c.title].every(string) &&
+        !!c.id &&
+        !!c.path &&
+        kinds.has(c.kind) &&
+        (c.readonly === undefined || typeof c.readonly === 'boolean') &&
+        (c.detached === undefined || typeof c.detached === 'boolean') &&
         (c.figures === undefined ||
           (Array.isArray(c.figures) &&
             c.figures.every(
@@ -54,6 +63,7 @@ function parse(text: string): Draft | undefined {
     )
   )
     return;
+  if (!unique(paper.chapters.map((c) => c.id))) return;
   if (
     paper.blocks !== undefined &&
     (!Array.isArray(paper.blocks) ||
@@ -66,28 +76,16 @@ function parse(text: string): Draft | undefined {
       ))
   )
     return;
+  if (paper.blocks && !unique(paper.blocks.map((b) => b.key))) return;
   if (paper.tables !== undefined) {
     if (!Array.isArray(paper.tables)) return;
-    for (const table of paper.tables) {
-      if (!table || !string(table.key) || !string(table.name)) return;
-      const { rows, alignment } = table;
-      if (
-        !Array.isArray(rows) ||
-        !rows.length ||
-        !rows.every((r) => Array.isArray(r) && r.length && r.every(string))
-      )
-        return;
-      if (
-        alignment !== undefined &&
-        (!Array.isArray(alignment) || !alignment.every((r) => Array.isArray(r) && r.every(string)))
-      )
-        return;
-      try {
-        checkedCells(table);
-      } catch {
-        return;
-      }
+    try {
+      // Use the same row, alignment and merge checks as the real editor.
+      for (const table of paper.tables) checkedTable(table, table?.key);
+    } catch {
+      return;
     }
+    if (!unique(paper.tables.map((t) => t.key))) return;
   }
   if (paper.imagePaths !== undefined && (!Array.isArray(paper.imagePaths) || !paper.imagePaths.every(string)))
     return;
@@ -103,17 +101,26 @@ function parse(text: string): Draft | undefined {
 // A truncated backup must neither prevent opening the saved project nor
 // be overwritten on the next keystroke. Keep suspect bytes privately.
 export async function recover(project: Project, path: string, fresh: boolean) {
-  if (!(await inspect(path))?.isFile()) return;
+  const file = await inspect(path);
+  if (!file) return;
+  if (!file.isFile()) {
+    project.recoveryWarning = '无法读取本机草稿。请检查草稿文件夹，编辑后请手动保存。';
+    return;
+  }
   if (!fresh) {
-    const text = await readFile(path, 'utf8');
+    const bytes = await readFile(path);
     try {
-      const draft = parse(text);
+      const draft = parse(new TextDecoder('utf8', { fatal: true }).decode(bytes));
       if (draft) {
         project.draft = draft;
         return;
       }
     } catch (error) {
-      if (!(error instanceof SyntaxError)) throw error;
+      if (
+        !(error instanceof SyntaxError) &&
+        (error as NodeJS.ErrnoException)?.code !== 'ERR_ENCODING_INVALID_ENCODED_DATA'
+      )
+        throw error;
     }
     project.recoveryWarning = '上次的草稿无法读取，已保留副本。现在打开的是已保存的论文。';
   }

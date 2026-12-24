@@ -225,7 +225,7 @@ export function useProject(
         const next = reconcile({ ...latest, project, baseline }, latest.draft);
         update(next);
         if (last.bodyDirty && !next.dirty) await persist(next, null);
-        warn('');
+        warn(project.recoveryWarning ?? '');
       } catch (e) {
         warn('属性保存失败 · ' + errorText(e));
       }
@@ -336,6 +336,7 @@ export function useProject(
       const done = latest.draft === last.draft;
       const saved = opened(project);
       update(done ? saved : reconcile(saved, latest.draft));
+      if (project.recoveryWarning) report(project.recoveryWarning, true);
 
       return done;
     } catch (e) {
