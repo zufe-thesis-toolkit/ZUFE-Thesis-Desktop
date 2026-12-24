@@ -23,6 +23,9 @@
     "prepare:native": "node scripts/native.mjs",
     "prepare:app": "npm run prepare:native && npm run prepare:runtime",
     "production": "npm run compile && npm run production -w desktop",
+    "stress": "tsx scripts/stress.ts",
+    "stress:gui": "node scripts/gui-stress.mjs",
+    "stress:pdf": "tsx scripts/stress-pdf.ts",
     "smoke": "node scripts/smoke.mjs",
     "format": "prettier --write studio/src tests scripts desktop/bootstrap.cjs"
   },
