@@ -198,3 +198,25 @@
 .zt-workspace .zt-outline-tree .zt-outline-row .zt-join[data-coach] ~ button.zt-more {
   display: none;
 }
+
+.zt-workspace .zt-guide-result {
+  border-left: 2px solid var(--coach-blue);
+  margin-top: 10px;
+  padding-left: 9px;
+  font-size: var(--zt-size);
+  line-height: 1.65;
+}
+.zt-workspace .zt-guide-result strong {
+  display: block;
+  font-weight: 500;
+  color: var(--coach-blue);
+}
+.zt-workspace .zt-guide-actions button.zt-primary {
+  margin-top: 0;
+  padding: 3px 12px;
+  min-width: 60px;
+  font-size: var(--zt-size);
+}
+.zt-workspace .zt-guide-actions button.zt-primary:hover:not(:disabled) {
+  color: white;
+}

@@ -1,3 +1,5 @@
+import { inlineTokens } from '../common/markdown';
+import { proseLines } from '../common/images';
 import { keywordProblem } from '../common/keywords';
 import { courseExample } from '../common/practice';
 import { resourceTour } from './resource-tour';
@@ -8,12 +10,50 @@ const modal = (kind: string) => 'dialog[data-title="' + kind + '"]';
 const added = '新建章节';
 const bibliography = '粘贴练习文献';
 const goBack = '搜索写过的章节';
-const write = (title: string, body: string, example: string, pattern: RegExp): CourseStep => ({
+// Only the current exercise counts. Fenced examples and inline code can
+// contain the exact same punctuation without producing the requested style.
+type Exercise =
+  | RegExp
+  | readonly ('strong' | 'emph' | 'code' | 'sup' | 'sub' | 'note' | 'tex' | 'ref' | 'citations' | 'group')[];
+function recognized(text: string, pattern: Exercise) {
+  const lines = text.split(/\r?\n/);
+  const visible = Array<string>(lines.length).fill('');
+  const found = new Set<string>();
+  proseLines(lines, (row, i) => {
+    if (pattern instanceof RegExp) {
+      visible[i] = row;
+      return;
+    }
+    for (const match of inlineTokens(row)) {
+      for (const kind of pattern) {
+        if (kind === 'group') {
+          if (/^@gateA;[ \t]+@gateB$/.test(match.groups?.citations ?? '')) found.add(kind);
+          continue;
+        }
+        const token = match.groups?.[kind];
+        if (!(kind === 'code' ? token?.slice(1, -1) : token)?.trim()) continue;
+        if (kind === 'ref' && (token !== '引言' || (match.index > 0 && !/\s/.test(row[match.index - 1]))))
+          continue;
+        if (kind === 'citations' && token !== '@gateA') continue;
+        found.add(kind);
+      }
+    }
+  });
+  return pattern instanceof RegExp ? pattern.test(visible.join('\n')) : pattern.every((k) => found.has(k));
+}
+const write = (
+  title: string,
+  body: string,
+  example: string,
+  pattern: Exercise,
+  description: string,
+): CourseStep => ({
   title,
   body,
   target: 'editor',
+  feedback: { target: 'text', description },
   example,
-  done: ({ text }) => pattern.test(text),
+  done: ({ text }) => recognized(text, pattern),
 });
 const panel = (name: string, title: string, body: string, key = name): CourseStep => ({
   title,
@@ -34,6 +74,7 @@ export const course: Lesson[] = [
       ),
       {
         title: '在封面署名',
+        feedback: { target: 'author', description: '封面上的姓名已更新。你可以继续修改，核对后再继续。' },
         panel: '属性',
         target: '[data-guide="author"]',
         body: '在“姓名”中输入一个虚构的名字，观察右侧封面。正式论文会自动保存属性，沙箱中的更改仅在本次练习有效。',
@@ -42,6 +83,10 @@ export const course: Lesson[] = [
       },
       ...(['中文', '英文'] as const).map((lang, i): CourseStep => ({
         title: '添加' + lang + '关键词',
+        feedback: {
+          target: i ? 'keywords-en' : 'keywords-cn',
+          description: lang + '关键词已排在摘要下方。你可以再添加一个关键词，观察分隔符的变化。',
+        },
         panel: '属性',
         target: '.zt-properties input[aria-label="' + lang + '关键词"]',
         body:
@@ -95,6 +140,10 @@ export const course: Lesson[] = [
       },
       {
         title: '把新章加入正文',
+        feedback: {
+          target: 'chapter',
+          description: '新章节已加入正文。对照左侧大纲和右侧标题，查看自动生成的章号。',
+        },
         target: '.zt-join',
         panel: '大纲',
         recover: added,
@@ -122,63 +171,73 @@ export const course: Lesson[] = [
     steps: [
       write(
         '给内容分小节',
-        '章名由大纲管理。在引言中输入 `##` 和一个空格，再输入小节标题。“大纲”会自动显示小节编号。',
+        '章名由大纲管理。在引言中输入 `##` 和一个空格，再输入至少两个字的小节标题。“大纲”会自动显示小节编号。',
         '## 观察方法',
-        /^## [^\s]/m,
+        /^ {0,3}##[ \t]+(?=[^#\s])(?=.*[\p{L}\p{N}].*[\p{L}\p{N}])/mu,
+        '这是刚写的小节。井号变成了节号，目录也会同步更新。',
       ),
       write(
         '再分一级',
-        '在下一行输入 `###` 和一个空格，再输入标题。新标题会在“大纲”中缩进一级。',
+        '在下一行输入 `###` 和一个空格，再输入至少两个字的标题。新标题会在“大纲”中缩进一级。',
         '### 记录时段',
-        /^### [^\s]/m,
+        /^ {0,3}###[ \t]+(?=[^#\s])(?=.*[\p{L}\p{N}].*[\p{L}\p{N}])/mu,
+        '小节下增加了一级编号。对照两级标题的字号和编号。',
       ),
       write(
         '标出重点',
         '另起一段，在重点词的前后各输入 `**`。编辑器会以蓝色显示该词，PDF 中会显示为粗体。',
         '每天在**上午**观察。',
-        /\*\*[^*\n]+\*\*/,
+        ['strong'],
+        '星号内的文字已加粗，星号本身不会印出来。',
       ),
       write(
         '让文字倾斜',
         '另起一段，在要强调的词语两侧各加一个星号。请在右侧查看斜体效果。',
         '记录单位为 *visits*。',
-        /(?<!\*)\*[^*\n]+\*(?!\*)/,
+        ['emph'],
+        '星号内的文字使用了斜体。试试改成英文，更容易看清倾斜效果。',
       ),
       write(
         '标记行内代码',
         '在变量名前后各加一个英文反引号。多行程序的写法见“代码”模块。',
         '变量 `counts` 存放每日人数。',
-        /`[^`\n]+`/,
+        ['code'],
+        '反引号内的变量以等宽字体排版，反引号本身不会显示。',
       ),
       write(
         '列出操作步骤',
         '空一行，分别以 `1.` 和 `2.` 开头输入两个步骤。每项占一行，英文句点后留一个空格。',
         '1. 记录人数\n2. 计算平均数',
-        /^1\. .+\n2\. .+/m,
+        /^1\. [ \t]*\S[^\n]*\n2\. [ \t]*\S/m,
+        '两项内容各占一行。查看编号和正文的缩进。',
       ),
       write(
         '写上下标',
         '另起一段，在上标文字的前后各输入一个 `^`，在下标文字的前后各输入一个 `~`。',
         '面积单位为 m^2^，同时记录 CO~2~ 浓度。',
-        /(?=[\s\S]*\^[^^\n]+\^)[\s\S]*~[^~\n]+~/,
+        ['sup', 'sub'],
+        '对比上下标与普通文字的高度和大小。',
       ),
       write(
         '补一条脚注',
         '在需要解释的词后输入 `^[说明]`，将“说明”替换为脚注内容。脚注会自动编号并显示在页底。',
         '观察期^[共三天]不含节假日。',
-        /\^\[[^\]\n]+\]/,
+        ['note'],
+        '正文中出现了脚注序号，说明文字排在本页底部。',
       ),
       write(
         '在句子里写公式',
         '在句中输入公式，在 LaTeX 算式的前后各加一个 `$`。将鼠标指针移到公式上可预览排版效果。',
         '共记录 $n=3$ 天。',
-        /(?:^|[^$])\$[^$\n]+\$(?!\$)/,
+        ['tex'],
+        '公式和文字排在同一行，两侧的美元符号不会显示。',
       ),
       write(
         '在句中引用章节',
         '在句中输入一个空格和 `@引`，然后选择“引言”或按 Enter 键。PDF 中会显示对应的章号。',
         '研究范围见 @引言。',
-        /(?:^|\s)@引言(?:$|[。，\s])/m,
+        ['ref'],
+        '章名引用已变为对应章号，编号会随大纲顺序更新。',
       ),
     ],
   },
@@ -275,13 +334,15 @@ export const course: Lesson[] = [
         '引用第一条文献',
         '在句末留一个空格，使用英文方括号包住引用键。输入 `[@gateA]`，正文里的文献键会变成粉色。',
         '记录方法见 [@gateA]。',
-        /\[@gateA\]/m,
+        ['citations'],
+        '引用键已变为文献编号，完整条目列在参考文献中。',
       ),
       write(
         '同时引用两条文献',
         '将两条引用放在同一对英文方括号内。用英文分号和一个空格隔开，每条都要保留 `@`。查看右侧自动生成的编号。',
         '两项资料相互印证 [@gateA; @gateB]。',
-        /\[@gateA;[ \t]+@gateB\]/m,
+        ['group'],
+        '两个引用键已排成一组编号。英文分号只用于分隔源码里的文献。',
       ),
     ],
   },

@@ -9,6 +9,7 @@ export function guideLock(layer: HTMLElement) {
   const card = layer.querySelector<HTMLElement>('.zt-guide-card')!;
   const events = new AbortController();
   let regions: Region[] = [];
+  let preview: HTMLElement | null = null;
   const blocked = (event: Event) => {
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -29,7 +30,7 @@ export function guideLock(layer: HTMLElement) {
     if (!(node instanceof Node)) return;
     if (event.type === 'cancel') return blocked(event);
     if (event.type === 'wheel' || event.type === 'touchmove') {
-      if (!card.contains(node)) blocked(event);
+      if (!card.contains(node) && !preview?.contains(node)) blocked(event);
       return;
     }
     if (event.type === 'focusin') {
@@ -141,15 +142,30 @@ export function guideLock(layer: HTMLElement) {
     window.addEventListener(type, guard, { capture: true, passive: false, signal: events.signal });
   }
   return {
-    update(next: Region[]) {
+    update(next: Region[], output: HTMLElement | null = null, readOnly: HTMLElement | null = null) {
       regions = next;
+      // A second opening shows the real PDF. Permit scrolling there, but
+      // never source navigation, drops or clicks through the spotlight.
+      preview = output;
       const { innerWidth: w, innerHeight: h } = window;
       let path = 'M0 0H' + w + 'V' + h + 'H0Z';
-      for (const { rect: r } of regions) {
+      const holes = regions.map((r) => r.rect);
+      if (readOnly) holes.push(readOnly.getBoundingClientRect());
+      const pdf = preview?.getBoundingClientRect();
+      if (pdf) holes.push(pdf);
+      for (const r of holes) {
         if (!r.width || !r.height) continue;
         const l = Math.max(0, r.left),
           t = Math.max(0, r.top),
-          right = Math.min(w, r.right),
+          // Clip a suggestion list at the preview edge. Overlapping holes in
+          // an even-odd path would darken the overlap a second time.
+          right = Math.min(
+            w,
+            r.right,
+            pdf && pdf !== r && r.left < pdf.left && r.top >= pdf.top && r.bottom <= pdf.bottom
+              ? pdf.left
+              : Infinity,
+          ),
           bottom = Math.min(h, r.bottom);
         if (right > l && bottom > t) path += 'M' + l + ' ' + t + 'V' + bottom + 'H' + right + 'V' + t + 'Z';
       }

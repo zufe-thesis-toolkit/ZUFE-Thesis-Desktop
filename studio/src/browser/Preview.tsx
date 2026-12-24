@@ -1,9 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FileText } from 'lucide-react';
-import { getDocument, GlobalWorkerOptions, PDFWorker, type PDFDocumentProxy } from 'pdfjs-dist';
+import { getDocument, GlobalWorkerOptions, PDFWorker, OPS, Util, type PDFDocumentProxy } from 'pdfjs-dist';
+import { LessonDetail } from './LessonDetail';
 import { Sheet, pdfHit } from './PdfSheet';
 import { SelectionMap, type PdfRange } from './selection-map';
 import { pageText } from './pdf-text';
+import { figureBoxes } from './pdf-figures';
+import { lessonBand, lessonLocation, type ResultBand } from './lesson-preview';
 import { followOffset, manuscriptLocation, type Location } from './sync';
 import type { PreviewProps } from './props';
 import '../../src/browser/preview.css';
@@ -83,6 +86,8 @@ function decode(value: string) {
 
 export function Preview({
   pdf: encoded,
+  lessonFocus,
+  teaching,
   synchronized,
   jump,
   zoom,
@@ -112,12 +117,14 @@ export function Preview({
   const width = Math.max(
     160,
     Math.round(
-      custom ??
-        (mode === '100'
-          ? full
-          : mode === 'page'
-            ? Math.min(box.width - 40, (box.height - 40) / Math.SQRT2)
-            : box.width - 40),
+      teaching
+        ? box.width - 40
+        : (custom ??
+            (mode === '100'
+              ? full
+              : mode === 'page'
+                ? Math.min(box.width - 40, (box.height - 40) / Math.SQRT2)
+                : box.width - 40)),
     ),
   );
   const worker = useRef<PDFWorker | undefined>(undefined);
@@ -194,6 +201,57 @@ export function Preview({
     () => (pdf && ready ? new SelectionMap(pdf, manuscript) : undefined),
     [pdf, manuscript, ready],
   );
+  // Only a matching source snapshot can acknowledge a lesson. First locate
+  // the actual output and reveal its page. Sheet acknowledges the canvas
+  // separately, after PDF.js has finished painting it at the current scale.
+  const [band, showBand] = useState<ResultBand>();
+  useLayoutEffect(() => {
+    if (!lessonFocus) return;
+    if (error) {
+      lessonFocus.result('unavailable');
+      return;
+    }
+    if (!mapping || !pdf) return;
+    const focus = lessonFocus;
+    let active = true;
+    const resolve = async (): Promise<ResultBand | undefined> => {
+      if (focus.source) {
+        const matches = await mapping.toPdf(focus.source);
+        if (active) return lessonBand(pdf, matches, focus, (num) => figureBoxes(pdf, num, { OPS, Util }));
+      } else if (focus.jump) {
+        const spot = await locate(pdf, focus.jump, () => active);
+        if (spot?.num) return lessonLocation(pdf, focus, spot.num, spot.ratio);
+      }
+    };
+    void resolve()
+      .then((found) => {
+        if (!active) return;
+        if (found) showBand(found);
+        else focus.result('unavailable');
+      })
+      .catch(() => {
+        if (active) focus.result('unavailable');
+      });
+    return () => {
+      active = false;
+      showBand(undefined);
+    };
+  }, [lessonFocus, pdf, mapping, error]);
+  const visibleBand = ready && band?.focus === lessonFocus ? band : undefined;
+  const detail = !!visibleBand && width < 660 && box.height >= 400;
+  useLayoutEffect(() => {
+    const view = viewport.current;
+    if (!visibleBand || !view) return;
+    const sheet = view.children[visibleBand.num - 1] as HTMLElement | undefined;
+    if (!sheet) return;
+    const top = sheet.offsetTop + sheet.offsetHeight * visibleBand.top;
+    const bottom = sheet.offsetTop + sheet.offsetHeight * visibleBand.bottom;
+    const usable = view.clientHeight - (detail ? 182 : 0);
+    if (top < view.scrollTop + 12 || bottom > view.scrollTop + usable - 12) {
+      view.scrollTop = Math.max(0, top - Math.max(14, (usable - (bottom - top)) / 2));
+    }
+    if (sheet.offsetWidth > view.clientWidth) view.scrollLeft = (view.scrollWidth - view.clientWidth) / 2;
+  }, [visibleBand, width, box.height, box.width, detail]);
   const [marked, mark] = useState<{ map: SelectionMap; ranges: PdfRange[] }>();
   const highlights = mapping && marked?.map === mapping && selection ? marked.ranges : noHighlights;
   const read = useRef(onNavigate);
@@ -223,7 +281,7 @@ export function Preview({
   };
   useLayoutEffect(() => {
     mark(undefined);
-    if (!mapping || !selection) return;
+    if (!mapping || !selection || lessonFocus) return;
     let active = true;
     const before = movement.current;
     const timer = setTimeout(() => {
@@ -247,9 +305,9 @@ export function Preview({
       active = false;
       clearTimeout(timer);
     };
-  }, [mapping, selection]);
+  }, [mapping, selection, lessonFocus]);
   useLayoutEffect(() => {
-    if (!pdf || !jump || selection || manual.current === jump || aligned.current === jump) return;
+    if (lessonFocus || !pdf || !jump || selection || manual.current === jump || aligned.current === jump) return;
     const editing = !!jump.anchors || !!jump.field;
     if (!ready && editing) return;
     let active = true;
@@ -279,7 +337,7 @@ export function Preview({
     return () => {
       active = false;
     };
-  }, [pdf, jump, ready, selection]);
+  }, [pdf, jump, ready, selection, lessonFocus]);
   const adjust = (step: number) => setCustom(Math.min(2 * full, Math.max(200, width + step * 0.1 * full)));
   return (
     <section className="zp-preview" aria-label="PDF 预览">
@@ -395,7 +453,15 @@ export function Preview({
       >
         {pdf ? (
           Array.from({ length: pages }, (_, i) => (
-            <Sheet key={i} num={i + 1} width={width} pdf={pdf} interactive={ready} selection={highlights} />
+            <Sheet
+              key={i}
+              num={i + 1}
+              width={width}
+              pdf={pdf}
+              interactive={ready}
+              selection={highlights}
+              band={visibleBand?.num === i + 1 ? visibleBand : undefined}
+            />
           ))
         ) : (
           <div className="zp-empty">
@@ -404,6 +470,7 @@ export function Preview({
           </div>
         )}
       </div>
+      {pdf && detail && <LessonDetail pdf={pdf} band={visibleBand} width={width} />}
     </section>
   );
 }

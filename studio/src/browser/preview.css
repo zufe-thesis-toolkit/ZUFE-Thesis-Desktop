@@ -1,4 +1,5 @@
 .zp-preview {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -178,4 +179,49 @@
   background: rgb(255 207 30 / 14%);
   outline: 2px solid rgb(255 189 0 / 85%);
   pointer-events: none;
+}
+
+.zp-sheet .zp-lesson-result {
+  position: absolute;
+  inset-inline: 10%;
+  pointer-events: none;
+  border-radius: 3px;
+  border: 1px solid #cd920c;
+  box-shadow: 0 0 0 3px #ffcb352e;
+  background: #ffe06326;
+}
+
+.zp-lesson-detail {
+  position: absolute;
+  inset-inline: 16px;
+  bottom: 16px;
+  pointer-events: none;
+  background: var(--zt-panel);
+  border: 1px solid var(--zt-input-border);
+  border-radius: 5px;
+  overflow: hidden;
+  box-shadow: 0 3px 16px #0002;
+  z-index: 3;
+}
+.zp-lesson-detail span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 29px;
+  padding: 0 10px;
+  color: var(--zt-fg);
+  font-size: var(--zt-small);
+}
+.zp-lesson-detail svg {
+  color: var(--zt-accent);
+}
+.zp-lesson-detail > div {
+  display: flex;
+  padding: 7px;
+  background: white;
+  justify-content: center;
+}
+.zp-lesson-detail canvas {
+  max-width: 100%;
+  display: block;
 }

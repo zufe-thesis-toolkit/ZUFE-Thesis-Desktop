@@ -18,6 +18,7 @@ import { sandboxProject } from '../common/sandbox';
 import { isSandbox } from '../common/protocol';
 import { Course } from './Course';
 import type { Lesson } from './tour-types';
+import type { LessonFocus } from './lesson-preview';
 import { checkBibFields, readBibRules, type BibRules } from '../common/bib-checks';
 import { manuscriptJump } from './sync';
 import { editorText, type SourceRange } from './selection-map';
@@ -134,6 +135,7 @@ function StartPage({
   forget,
   settings,
   manual,
+  startSandbox,
   settingsOpen,
   busy,
 }: {
@@ -142,6 +144,7 @@ function StartPage({
   forget: (path: string) => void;
   settings: () => void;
   manual: () => void;
+  startSandbox: () => void;
   settingsOpen: boolean;
   busy: boolean;
 }) {
@@ -181,6 +184,15 @@ function StartPage({
               <button disabled={busy} onClick={() => start('open')}>
                 <Icon name="folder-opened" />
                 打开论文
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={startSandbox}
+                title="打开内置范文，自由试写。退出后自动重置"
+              >
+                <FlaskConical size={18} aria-hidden="true" />
+                启动沙箱工作区
               </button>
               <button onClick={settings}>
                 <Icon name="settings-gear" />
@@ -329,6 +341,10 @@ export function Workspace(props: WorkspaceProps) {
   const dark = useDark(prefs.theme);
   const [preview, setPreview] = React.useState(true);
   const [lesson, practice] = React.useState<Lesson>();
+  const [lessonFocus, pointTo] = React.useState<LessonFocus>();
+  // A transient canvas or worker failure can leave the *same* PDF bytes
+  // in memory. An explicit retry must recreate the failed viewer too.
+  const [previewAttempt, restartPreview] = React.useReducer((n) => n + 1, 0);
   const [notice, notify] = React.useState<{ message: string; error: boolean } | ExportedPdf>();
   const dismiss = React.useCallback(() => notify(undefined), []);
   const report = React.useCallback((message: string, error = false) => notify({ message, error }), []);
@@ -826,6 +842,7 @@ export function Workspace(props: WorkspaceProps) {
           recent={recent}
           settings={() => show('settings')}
           manual={() => show('manual')}
+          startSandbox={() => void startSandbox()}
           settingsOpen={overlay === 'settings' || overlay === 'fonts' || overlay === 'manual'}
           busy={blocked}
           forget={(root) => remember(recent.filter((item) => item.root !== root))}
@@ -1142,8 +1159,10 @@ export function Workspace(props: WorkspaceProps) {
                   />
                   <section className="zt-pdf" aria-label="PDF 预览">
                     <Preview
-                      key={session.project.root}
+                      key={previewAttempt}
                       pdf={pdf}
+                      teaching={!!lesson && lesson.id !== 'workspace'}
+                      lessonFocus={lesson && lessonFocus?.paper === paper ? lessonFocus : undefined}
                       manuscript={manuscript!}
                       selection={selection?.id === active ? selection : undefined}
                       onNavigate={fromPreview}
@@ -1316,7 +1335,13 @@ export function Workspace(props: WorkspaceProps) {
         <Course
           key={root}
           lesson={lesson}
+          pointTo={pointTo}
+          recompile={() => {
+            restartPreview();
+            refresh();
+          }}
           context={{
+            previewError: !rendering ? previewIssues.find((i) => i.severity === 'error')?.message : undefined,
             paper,
             active: chapter,
             text: chapter ? editorText(chapter, names) : '',

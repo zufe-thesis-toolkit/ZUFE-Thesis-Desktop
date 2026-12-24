@@ -102,6 +102,17 @@ function place(page: Resource, body: string): CourseStep {
     title: '把' + page + '放进正文',
     body,
     target: selector('place', page),
+    fromLibrary: true,
+    feedback: {
+      target: 'block',
+      kind: kinds[page],
+      description: {
+        图片: '花括号让整张图片出现在正文中。接下来可以修改下方的图注。',
+        表格: '表头和数据已排成表格。看看“人数”这一列，数字已按刚才的设置靠右对齐。',
+        公式: '算式已单独成行并自动编号，分子和分母分别排在分数线两侧。',
+        代码: '程序按原来的换行和缩进排版。接下来可以修改题注。',
+      }[page],
+    },
     panel: page,
     recover: page === '图片' ? undefined : '新建' + page,
     done: (ctx) => placements(ctx, page).length > 0,
@@ -162,6 +173,16 @@ function captionSteps(page: Captioned, example: string): CourseStep[] {
       title: '确认' + noun,
       body: '选择“确定”，仅更新此处的' + noun + '。在其他位置插入相同的' + page + '时，可以单独填写说明。',
       target: selector('caption-save', page),
+      feedback: {
+        target: 'block',
+        kind: kinds[page],
+        description:
+          noun +
+          '已出现在' +
+          page +
+          (page === '图片' ? '下方。' : '上方。') +
+          '对照刚输入的文字和自动生成的编号。',
+      },
       panel: page,
       recover: edit,
       done: changed,
@@ -191,6 +212,11 @@ function imageSettings(): CourseStep[] {
     },
     {
       title: '应用图片宽度',
+      feedback: {
+        target: 'block',
+        kind: 'figure',
+        description: '图片已按所选百分比等比例缩小，图注和图号保持不变。',
+      },
       target: selector('caption-save', '图片'),
       panel: '图片',
       recover: edit,
@@ -235,6 +261,8 @@ function cite(page: Resource, body: string): CourseStep {
     title: '在句子里引用' + page + '编号',
     body,
     target: selector('cite', page),
+    fromLibrary: true,
+    feedback: { target: 'text', description: '这里仅显示' + page + '编号。对照上方用花括号插入的完整内容。' },
     panel: page,
     recover: '把' + page + '放进正文',
     done: (ctx) => cited(ctx, page),
@@ -253,6 +281,7 @@ function tableStep(
     title,
     body,
     target,
+    confirm: true,
     example,
     panel: '表格',
     recover: '新建表格',
@@ -361,6 +390,7 @@ export function resourceTour(sample: typeof import('../common/practice').courseE
         cite('公式', '在虚线框中输入“计算方法见”。将公式下方标有章节的记录拖到“见”后，在句中引用公式编号。'),
         {
           title: '让手写公式自动收起',
+          feedback: { target: 'text', description: '新算式已排在下方，编号接着上一条公式。' },
           body: '在正文末尾另起一段，粘贴整行示例。算式前后各有两个 `$`。编辑器会将算式折叠为带花括号的标记，并将其添加到左侧公式列表。',
           target: 'editor',
           panel: '公式',
@@ -395,6 +425,10 @@ export function resourceTour(sample: typeof import('../common/practice').courseE
         ),
         {
           title: '用代码围栏插入程序',
+          feedback: {
+            target: 'text',
+            description: '代码围栏已收起。右侧只显示程序内容，左侧代码库中也多了一条记录。',
+          },
           body: '在空行粘贴示例。首行是三个英文反引号和语言名，最后一行只有三个反引号。代码会自动进入代码库，正文会留下插入标记。',
           target: 'editor',
           panel: '代码',

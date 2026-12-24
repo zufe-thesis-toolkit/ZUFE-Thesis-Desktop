@@ -3,6 +3,7 @@ import { OPS, Util, TextLayer, type PDFDocumentProxy, type RenderTask } from 'pd
 import { figureBoxes } from './pdf-figures';
 import { pageText } from './pdf-text';
 import type { PdfPoint, PdfRange } from './selection-map';
+import type { ResultBand } from './lesson-preview';
 
 const highlightKey = 'zufe-pdf-selection';
 
@@ -29,15 +30,16 @@ function highlight(runs: HTMLElement[], num: number, ranges: PdfRange[]) {
 }
 
 type Frame = { pdf: PDFDocumentProxy; width: number; num: number };
-type Props = Frame & { interactive: boolean; selection: PdfRange[] };
+type Props = Frame & { interactive: boolean; selection: PdfRange[]; band?: ResultBand };
 
-export function Sheet({ pdf, num, width, interactive, selection }: Props) {
+export function Sheet({ pdf, num, width, interactive, selection, band }: Props) {
   const node = useRef<HTMLDivElement>(null);
   const paintHost = useRef<HTMLDivElement>(null);
   const textHost = useRef<HTMLDivElement>(null);
   const figures = useRef<HTMLDivElement>(null);
   const [visible, show] = useState(false);
   const [frame, setFrame] = useState<Frame>();
+  const [failed, setFailed] = useState<Frame>();
   const [layer, setLayer] = useState<TextLayer>();
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => show(entry.isIntersecting), { rootMargin: '120px' });
@@ -82,6 +84,7 @@ export function Sheet({ pdf, num, width, interactive, selection }: Props) {
     void paint().catch(() => {
       if (!cancelled) {
         setFrame(undefined);
+        setFailed({ pdf, width, num });
         host.textContent = '本页显示失败';
       }
     });
@@ -94,6 +97,15 @@ export function Sheet({ pdf, num, width, interactive, selection }: Props) {
   // Never let a stale text layer intercept input while the last successful
   // canvas is being retained. PDF painting does not wait for text extraction.
   const enabled = interactive && frame?.pdf === pdf && frame.width === width && frame.num === num;
+  useLayoutEffect(() => {
+    if (!band) return;
+    if (!enabled) {
+      if (failed?.pdf === pdf && failed.width === width) band.focus.result('unavailable');
+      return;
+    }
+    const frameId = requestAnimationFrame(() => band.focus.result('shown'));
+    return () => cancelAnimationFrame(frameId);
+  }, [band, enabled, failed, pdf, width]);
   useLayoutEffect(() => {
     if (!enabled) return;
     let cancelled = false;
@@ -163,6 +175,13 @@ export function Sheet({ pdf, num, width, interactive, selection }: Props) {
   return (
     <div ref={node} className="zp-sheet" data-page={num} aria-label={'第 ' + num + ' 页'} style={{ width }}>
       <div className="zp-canvas" ref={paintHost} />
+      {enabled && band && (
+        <div
+          className="zp-lesson-result"
+          aria-hidden="true"
+          style={{ top: band.top * 100 + '%', height: (band.bottom - band.top) * 100 + '%' }}
+        />
+      )}
       <div ref={figures} aria-hidden="true" />
       <div ref={textHost} className="zp-text-host" />
     </div>

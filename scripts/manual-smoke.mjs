@@ -49,9 +49,44 @@ async function startLesson(page, title) {
   await page.locator('.zt-guide-card').waitFor();
 }
 
+// A successful render must belong to this exercise and be on screen before
+// Continue is enabled. A previous canvas or a status string is not enough.
+async function confirmStep(page, review) {
+  const card = page.locator('.zt-guide-card');
+  const next = button(card, '继续');
+  await card.locator('button.zt-primary:enabled').waitFor({ timeout: 11500 });
+  assert.ok(await next.isEnabled({ timeout: 500 }), await card.innerText());
+  if (await card.getAttribute('data-output')) {
+    const mark = page.locator('.zp-lesson-result');
+    await mark.waitFor();
+    assert.ok(
+      await mark.evaluate((el) => {
+        const sheet = el.closest('.zp-sheet');
+        const page = el.closest('.zp-pages').getBoundingClientRect();
+        const rect = el.getBoundingClientRect();
+        const card = document.querySelector('.zt-guide-card').getBoundingClientRect();
+        const hit = document.elementFromPoint(rect.left + 8, Math.min(page.bottom - 2, rect.top + 8));
+        const canvas = sheet.querySelector('canvas');
+        return (
+          !!canvas?.width &&
+          !!canvas.height &&
+          rect.height > 0 &&
+          rect.top < page.bottom &&
+          rect.bottom > page.top &&
+          sheet.contains(hit) &&
+          card.right <= page.left + 1
+        );
+      }),
+      await card.innerText(),
+    );
+  }
+  await review?.();
+  await next.click();
+}
+
 // Follow real controls. No writes to the user's clipboard and no direct
 // manipulation of the React store, guide progress or editor models.
-export async function checkLesson(page, title) {
+export async function checkLesson(page, title, hooks = {}) {
   await startLesson(page, title);
   const card = page.locator('.zt-guide-card');
   const highlighted = page.locator('[data-coach=true]');
@@ -104,12 +139,18 @@ export async function checkLesson(page, title) {
         search: el.matches('.zt-quick input'),
         keyword: el.matches('.zt-tag-editor input'),
       }));
+      const activity = { title, step, card, highlighted, guide, writing };
+      await hooks.before?.(activity);
+      const confirms = await button(card, '继续').count();
       const example = card.locator('pre');
-      if (guide.startsWith('place-') || guide.startsWith('cite-')) await drag(guide.startsWith('cite-'));
-      else if (search) {
+      if (guide.startsWith('place-') || guide.startsWith('cite-')) {
+        if (hooks.choose) await hooks.choose(activity);
+        else await drag(guide.startsWith('cite-'));
+      } else if (search) {
         await page.keyboard.insertText('引言');
         await page.keyboard.press('Enter');
-      } else if (cell === '0-0') {
+      } else if (cell === '0-0' && hooks.enterCells) await hooks.enterCells(activity);
+      else if (cell === '0-0') {
         await highlighted.evaluate(
           (el, text) => {
             const data = new DataTransfer();
@@ -120,8 +161,9 @@ export async function checkLesson(page, title) {
           },
           await example.textContent(),
         );
-      } else if (await example.count()) {
-        const text = await example.textContent();
+      } else if (cell === '1-1' && hooks.select) await hooks.select(activity);
+      else if (await example.count()) {
+        const text = hooks.input?.[step] ?? (await example.textContent());
         examples.push(text);
         if (writing || tag === 'TEXTAREA') {
           await page.waitForFunction(() => document.activeElement?.closest('[data-coach=true]'), null, {
@@ -144,6 +186,7 @@ export async function checkLesson(page, title) {
           if (keyword) await page.keyboard.press('Enter');
         }
       } else await highlighted.click();
+      if (confirms) await confirmStep(page, () => hooks.review?.(activity));
       await change();
     } catch (error) {
       throw new Error(title + ' / ' + step + ' / ' + (await card.innerText()).slice(0, 145), { cause: error });
@@ -156,8 +199,11 @@ export async function checkLesson(page, title) {
     assert.equal(await page.locator('.zt-citations .zt-unused').count(), 0);
   }
   if (title === '图片') {
-    assert.equal(await page.locator('.zt-caption-hint').first().textContent(), '图注：图书馆入口位置');
-    assert.equal((await page.locator('.view-lines').innerText()).match(/@入馆路线/g)?.length, 2);
+    const caption = hooks.input?.['写一条图注'] ?? '图书馆入口位置';
+    assert.equal(await page.locator('.zt-caption-hint').first().textContent(), '图注：' + caption);
+    // Monaco also wraps inside a reference when an editor column is narrow.
+    const text = await page.locator('.view-lines').textContent();
+    assert.equal(text.match(/@入馆路线/g)?.length, 2);
   }
   await page.locator('.zt-status .zt-spin').waitFor({ state: 'detached' });
   assert.equal(await page.locator('.zt-stale').count(), 0);
@@ -286,14 +332,27 @@ export async function checkManual(page, profile, available) {
   assert.equal(await button(page, '收起侧栏').count(), 1);
   await editor.waitFor();
   assert.equal(await page.getByRole('dialog').count(), 0);
-  await page.keyboard.insertText('## 不完整的公式 $x');
+  await page.keyboard.insertText('## 研');
+  await delay(1100);
+  assert.equal(await card.getAttribute('data-step'), '给内容分小节');
+  assert.equal(await button(card, '继续').isEnabled(), false);
+  await page.keyboard.insertText('究');
+  await page.locator('.zp-lesson-result').waitFor();
+  await delay(1150);
+  assert.equal(await card.getAttribute('data-step'), '给内容分小节');
+  await page.keyboard.insertText('背景');
+  await page.locator('.zp-sheet:has(.zp-lesson-result) .zp-text').filter({ hasText: '研究背景' }).waitFor();
+  await page.keyboard.insertText('不完整的公式 $x');
   await card.getByText(/行内公式需要/).waitFor();
   assert.equal(await card.locator('pre').innerText(), '## 观察方法');
+  assert.equal(await button(card, '继续').isEnabled(), false);
   await page.keyboard.insertText('$');
+  await confirmStep(page);
   await card.getByText('再分一级').waitFor();
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('Backspace');
   await page.keyboard.insertText('### 继续');
+  await confirmStep(page);
   await card.getByText('标出重点').waitFor();
   assert.match(await editor.locator('.view-lines').innerText(), /不完整的公式\s+\$x\$/);
   await button(page, '结束跟练').click();

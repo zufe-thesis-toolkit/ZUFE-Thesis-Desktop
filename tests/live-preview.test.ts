@@ -33,3 +33,51 @@ test(
     assert.equal((await render('Recovered')).subarray(0, 5).toString(), '%PDF-');
   },
 );
+
+test(
+  'queued typesetting never returns a prior frame across bad edits, chapter changes or sessions',
+  { skip: !existsSync(exe) && 'requires the bundled Tinymist runtime', timeout: 60000 },
+  async (t) => {
+    const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    const live = new LivePreview(exe);
+    t.after(() => live.dispose());
+    const setup = { files: [], fallback: [] };
+    const frames = Array.from({ length: 64 }, (_, i) => {
+      const root = i % 32 < 16 ? '练习' : '论文';
+      const damaged = i % 11 === 4;
+      const label = 'Frame' + i.toString().padStart(4, '0') + 'Z';
+      const article = i % 16 < 8 ? 'first' : 'second';
+      const entries = new Map([
+        ['index.typ', Buffer.from('#include "article/' + article + '.typ"')],
+        ['article/' + article + '.typ', Buffer.from(damaged ? '#notAFunction()' : label)],
+      ]);
+      return { label, damaged, pending: live.render(root, setup, entries) };
+    });
+    const results = await Promise.allSettled(frames.map((f) => f.pending));
+    for (const [i, frame] of frames.entries()) {
+      const result = results[i];
+      assert.equal(result.status, frame.damaged ? 'rejected' : 'fulfilled', frame.label);
+      if (result.status === 'rejected') continue;
+      const task = getDocument({ data: new Uint8Array(result.value), useSystemFonts: false });
+      try {
+        const page = await (await task.promise).getPage(1);
+        const text = (await page.getTextContent()).items.map((item) => ('str' in item ? item.str : '')).join('');
+        assert.equal(text, frame.label);
+      } finally {
+        await task.destroy();
+      }
+    }
+  },
+);
+
+test(
+  'a missing incremental compiler fails promptly and releases its pending request',
+  { timeout: 10000 },
+  async (t) => {
+    const live = new LivePreview(exe + '.unavailable');
+    t.after(() => live.dispose());
+    const entries = new Map([['index.typ', Buffer.from('Test')]]);
+    for (let i = 0; i < 3; i++)
+      await assert.rejects(live.render('temporary', { files: [], fallback: [] }, entries));
+  },
+);

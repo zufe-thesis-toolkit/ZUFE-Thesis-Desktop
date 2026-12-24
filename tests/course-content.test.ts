@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { BlockEditor } from '../studio/src/browser/BlockEditor';
+import { lessonFocus } from '../studio/src/browser/lesson-preview';
 import { course } from '../studio/src/browser/course-content';
 import { ResourceSettings } from '../studio/src/browser/ResourceSettings';
 import { TableEditor } from '../studio/src/browser/TableEditor';
@@ -291,3 +292,66 @@ test(
     assert.equal(result.stdout.subarray(0, 4).toString(), '%PDF');
   },
 );
+
+test('live exercises distinguish completed syntax from literals, partial input and other formats', () => {
+  const ctx = context(readPaper(blank({ title: '跟练' })));
+  const exercises = lesson('syntax').steps;
+  for (const step of exercises) {
+    const accepts = (text: string) => step.done!({ ...ctx, text }, null);
+    assert.equal(accepts(step.example!), true, step.title);
+    assert.equal(accepts(''), false, step.title);
+    assert.equal(accepts('```text\n' + step.example + '\n```'), false, step.title);
+    assert.equal(accepts('$$\n' + step.example + '\n$$'), false, step.title);
+    assert.equal(step.feedback?.target, 'text');
+  }
+  for (const [index, invalid] of [
+    [
+      '# 观察方法',
+      '##',
+      '## ',
+      '## 研',
+      '## 𠀀',
+      '## 研！！！',
+      '##   # 标题',
+      '## 研\u200b',
+      '##观察方法',
+      '### 测试',
+    ],
+    ['## 记录时段', '### 观', '### 观  ', '#### 方法'],
+    ['`**文字**`', '**文字*', '\\*\\*加粗\\*\\*', '*文字*', '**  **'],
+    ['**重点**', '`*visits*`', '*visits', '* *'],
+    ['`变量', '` `', '\\`内容\\`'],
+    ['1. 第一点\n2.  ', '1. 第一点\n3. 第二点'],
+    ['H~2~O', 'm^2^', '`x^2^ CO~2~`'],
+    ['^[', '^[]', '`^[测试]`', '^[  ]'],
+    ['$$x$$', '$x', '`$x$`', '\\$x\\$', '$ $'],
+    ['{@引言}', '`@引言`', '@引', '没有空格@引言'],
+  ].entries()) {
+    const step = exercises[index];
+    for (const text of invalid) assert.equal(step.done!({ ...ctx, text }, null), false, step.title + ' / ' + text);
+  }
+  const [one, many] = lesson('references').steps.filter((s) => s.target === 'editor');
+  assert.equal(one.done!({ ...ctx, text: '`[@gateA]`' }, null), false);
+  assert.equal(many.done!({ ...ctx, text: '`[@gateA; @gateB]`' }, null), false);
+});
+
+test('feedback locates just this entry in editor coordinates, including multibyte characters and named resources', () => {
+  const paper = practiceManuscript();
+  const ctx = context(paper);
+  const text = '前一题。🌐\n\n## 课题范围\n';
+  const start = text.indexOf('##');
+  const focus = lessonFocus({ ...ctx, text }, lesson('syntax').steps[0], start, () => {});
+  assert.deepEqual(focus.source, { id: ctx.active!.id, start, end: text.trimEnd().length });
+  const graphic = lesson('images').steps.find((s) => s.feedback?.target === 'block')!;
+  const figure = lessonFocus(ctx, graphic, 0, () => {}).source!;
+  assert.equal(ctx.text.slice(figure.start, figure.end), '{@' + image.name + '}');
+  for (const lessonId of ['images', 'tables', 'equations', 'code']) {
+    const feedback = lesson(lessonId).steps.filter((step) => step.feedback);
+    assert.ok(feedback.length >= 2);
+    assert.equal(feedback[0].feedback?.target, 'block');
+    const block = lessonFocus(ctx, feedback[0], 0, () => {}).source!;
+    const name = { images: image.name, tables: table.name, equations: equation.name, code: code.name }[lessonId];
+    assert.equal(ctx.text.slice(block.start, block.end), '{@' + name + '}');
+    assert.ok(feedback.find((step) => step.target.includes('cite-'))?.feedback?.target === 'text');
+  }
+});

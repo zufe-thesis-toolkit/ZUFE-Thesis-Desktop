@@ -37,6 +37,8 @@ export interface EditorProps {
   insert?: { text: string };
 }
 export interface PreviewProps {
+  teaching?: boolean;
+  lessonFocus?: import('./lesson-preview').LessonFocus;
   pdf?: string;
   manuscript: Manuscript;
   selection?: SourceRange;

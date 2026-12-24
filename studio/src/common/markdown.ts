@@ -77,6 +77,10 @@ const tokens = new RegExp(
   'gu',
 );
 
+// Let the tutorial distinguish real emphasis, formulas and citations from
+// lookalikes inside literal code, escaped characters and URLs.
+export const inlineTokens = (input: string) => input.matchAll(tokens);
+
 export function inlineEquations(chapter: Chapter): { line: number; column: number; tex: string }[] {
   const result: { line: number; column: number; tex: string }[] = [];
   proseLines(chapter.text.split(/\r?\n/), (row, index) => {
@@ -201,7 +205,7 @@ export function fromMarkdown(
       return escapeText(value);
     }
     const nested = (s: string) => inline(s, depth + 1);
-    for (const m of input.matchAll(tokens)) {
+    for (const m of inlineTokens(input)) {
       result += plain(input.slice(position, m.index));
       position = m.index + m[0].length;
       const token = m.groups!;
