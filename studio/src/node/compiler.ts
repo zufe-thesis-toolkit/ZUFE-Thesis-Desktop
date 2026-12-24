@@ -17,7 +17,7 @@ import { mkdir, mkdtemp, readFile, realpath, rename, rm } from 'node:fs/promises
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, extname, isAbsolute, join, relative, sep } from 'node:path';
 import { promisify } from 'node:util';
-import type { Font, FontSource, Issue, Render } from '../common/protocol';
+import { isSandbox, type Font, type FontSource, type Issue, type Render } from '../common/protocol';
 import { absolute, atomicWrite, digest, Entries, inspect, materialize } from './files';
 
 const execute = promisify(execFile);
@@ -264,12 +264,12 @@ export class Compiler {
     }
   }
 
-  disposePreview() {
-    this.preview?.dispose();
+  disposePreview(onlyRoot?: string) {
+    this.preview?.dispose(onlyRoot);
   }
 
   async render(root: string, entries: Entries, destination?: string, incremental = false): Promise<Render> {
-    const project = join(root, '.zufe', 'fonts');
+    const project = isSandbox(root) ? '' : join(root, '.zufe', 'fonts');
     if (destination) this.cache.delete(project);
     const setup = await this.setup(project);
     const { fonts, files, fallback } = setup;

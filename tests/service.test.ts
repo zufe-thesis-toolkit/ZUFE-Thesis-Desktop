@@ -4,6 +4,8 @@ import { cp, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'n
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test, type TestContext } from 'node:test';
+import { sandboxProject } from '../studio/src/common/sandbox';
+import { opened } from '../studio/src/browser/project-session';
 import type { Draft, Files } from '../studio/src/common/protocol';
 import { downloadFolder, supportsDownload } from '../studio/src/node/font-download';
 import { chooseFonts, families, type LocatedFace } from '../studio/src/node/font-sources';
@@ -53,6 +55,44 @@ async function fixture(t: TestContext) {
   const project = await service.save({ ...empty, files: source() });
   return { work, root, options, service, project };
 }
+
+test('the sandbox cannot save, export, read project assets or replace a real recovery draft', async (t) => {
+  const { work, root, project, options, service } = await fixture(t);
+  const real = opened(project).draft;
+  real.paper.chapters[0].text = '保留真实草稿';
+  await service.draft(root, project.revision, real);
+  const before = await readdir(join(options.dataDir, 'drafts'));
+  const sample = sandboxProject();
+  const { draft } = opened(sample);
+  const blocked = /请先打开论文/;
+  await assert.rejects(service.save(sample), blocked);
+  await assert.rejects(service.saveInfo(sample.root, sample.revision, draft.paper.info, draft), blocked);
+  await assert.rejects(service.draft(sample.root, sample.revision, draft), blocked);
+  await assert.rejects(service.exportPdf(sample, join(work, 'sandbox.pdf')), blocked);
+  await assert.rejects(service.asset(sample.root, sample.assets[0].path), blocked);
+  await service.releaseSandbox(sample.root);
+  assert.deepEqual(await readdir(join(options.dataDir, 'drafts')), before);
+  assert.equal(existsSync(join(work, 'sandbox.pdf')), false);
+  assert.deepEqual((await service.open(root)).draft?.paper.chapters, real.paper.chapters);
+  assert.deepEqual((await service.open(root)).files, project.files);
+});
+
+test(
+  'the bundled sandbox and clean exercises compile with no filesystem project',
+  {
+    skip: !existsSync(typst) || !existsSync(fonts) ? 'Requires prepared runtime and authorized fonts' : false,
+  },
+  async (t) => {
+    const { service, root, project } = await fixture(t);
+    for (const sample of [sandboxProject(), sandboxProject(true)]) {
+      const rendered = await service.render(sample);
+      assert.deepEqual(rendered.issues, []);
+      assert.equal(Buffer.from(rendered.pdf!, 'base64').subarray(0, 5).toString(), '%PDF-');
+      await service.releaseSandbox(sample.root);
+    }
+    assert.deepEqual((await service.open(root)).files, project.files);
+  },
+);
 
 test('manual saves preserve unsaved drafts privately, persist images, and reject stale sessions', async (t) => {
   const { root, service, project, options } = await fixture(t);
@@ -387,6 +427,13 @@ test(
     assert.ok(original.pdf);
     await service.selectFont('SimSun', 'imported');
     await service.selectFont('SimHei', 'project');
+    const practice = await service.fonts(true);
+    assert.equal(
+      practice.some((f) => f.sources.includes('project')),
+      false,
+    );
+    await assert.rejects(service.selectFont('SimHei', 'project', true), /来源不可用/);
+    assert.equal((await service.fonts()).find((f) => f.name === 'SimHei')?.selected, 'project');
     const restarted = new Service({ ...options, runtime });
     await restarted.open(root);
     const restored = await restarted.fonts();

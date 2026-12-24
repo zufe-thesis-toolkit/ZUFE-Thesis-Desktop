@@ -13,3 +13,37 @@ export const entrance = `<svg xmlns="http://www.w3.org/2000/svg" width="520" hei
     <text x="435" y="76">借阅处</text><text x="320" y="158" fill="#0067ac">入口</text>
   </g>
 </svg>`;
+
+export const courseExample = {
+  image: { name: practiceImage, caption: '图书馆入口位置' },
+  table: {
+    name: '每日人数',
+    caption: '三个观测日的入馆人数',
+    rows: [
+      ['日期', '人数'],
+      ['周一', '120'],
+      ['周二', '150'],
+      ['周三', '180'],
+    ],
+  },
+  equation: { name: '日均人数', source: '\\frac{120+150+180}{3}=150' },
+  code: {
+    name: '均值计算',
+    source: 'counts = [120, 150, 180]\nprint(sum(counts) / len(counts))',
+    caption: '计算三天的平均入馆人数',
+    language: 'python',
+  },
+  bib: [
+    '@misc{gateA,',
+    '  author = {{观察练习组}},',
+    '  title = {入馆人数记录表（模拟资料）},',
+    '  year = {2025}',
+    '}',
+    '',
+    '@misc{gateB,',
+    '  author = {{观察练习组}},',
+    '  title = {入馆计数说明（模拟资料）},',
+    '  year = {2025}',
+    '}',
+  ].join('\n'),
+};

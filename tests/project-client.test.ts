@@ -44,8 +44,8 @@ test('one reconnect restores only the active window and coalesces concurrent req
         revisions.push(snapshot.revision);
         return { issues: [] };
       },
-      async fonts() {
-        assert.ok(ready);
+      async fonts(sandbox) {
+        if (!sandbox) assert.ok(ready);
         return [];
       },
       async asset() {
@@ -65,6 +65,8 @@ test('one reconnect restores only the active window and coalesces concurrent req
   connect();
   await client.create(opened.root, {});
   connect();
+  await client.fonts(true);
+  assert.deepEqual(openedPaths, []);
   await Promise.all([
     client.render(opened),
     client.draft(opened.root, opened.revision, draft),

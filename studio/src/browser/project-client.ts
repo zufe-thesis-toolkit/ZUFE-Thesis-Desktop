@@ -62,11 +62,17 @@ export function projectClient(remote: ThesisService, onConnect: (handler: () => 
       run(root, () => remote.saveInfo(root, rev, info, draft, id), true),
     draft: (...args) => run(args[0], () => remote.draft(...args), true),
     render: (s) => run(s.root, () => remote.render(s), true),
+    releaseSandbox: (root) => remote.releaseSandbox(root),
     exportPdf: (s, path) => run(s.root, () => remote.exportPdf(s, path)),
     asset: (root, path) => run(root, () => remote.asset(root, path), true),
-    fonts: () => run(active?.root, () => remote.fonts(), true),
-    downloadFont: (name) => run(active?.root, () => remote.downloadFont(name)),
-    selectFont: (name, source) => run(active?.root, () => remote.selectFont(name, source)),
-    importFonts: (path) => run(active?.root, () => remote.importFonts(path)),
+    // An exercise uses application fonts only. It must not reopen a
+    // disconnected paper to query that paper's private font directory.
+    fonts: (sandbox) => run(sandbox ? undefined : active?.root, () => remote.fonts(sandbox), true),
+    downloadFont: (name, sandbox) =>
+      run(sandbox ? undefined : active?.root, () => remote.downloadFont(name, sandbox)),
+    selectFont: (name, source, sandbox) =>
+      run(sandbox ? undefined : active?.root, () => remote.selectFont(name, source, sandbox)),
+    importFonts: (path, sandbox) =>
+      run(sandbox ? undefined : active?.root, () => remote.importFonts(path, sandbox)),
   };
 }

@@ -101,6 +101,11 @@ export interface Draft {
   paper: Paper;
   assets: Asset[];
 }
+// Non-path identity for an ephemeral editor session. It is never registered
+// as an open filesystem project, so normal write methods cannot target it.
+export const sandboxPrefix = 'zufe-sandbox:';
+export const isSandbox = (root?: string) => !!root?.startsWith(sandboxPrefix);
+
 export interface Project {
   root: string;
   files: Files;
@@ -138,11 +143,12 @@ export interface ThesisService {
   saveInfo(root: string, revision: string, info: Info, draft: Draft | null, requestId?: string): Promise<Project>;
   draft(root: string, revision: string, data: Draft | null): Promise<void>;
   render(s: Snapshot): Promise<Render>;
+  releaseSandbox(root: string): Promise<void>;
   exportPdf(s: Snapshot, destination: string): Promise<Render>;
-  fonts(): Promise<Font[]>;
-  downloadFont(name: string): Promise<Font[]>;
-  selectFont(name: string, source: FontSource | 'auto'): Promise<Font[]>;
-  importFonts(directory: string): Promise<Font[]>;
+  fonts(sandbox?: boolean): Promise<Font[]>;
+  downloadFont(name: string, sandbox?: boolean): Promise<Font[]>;
+  selectFont(name: string, source: FontSource | 'auto', sandbox?: boolean): Promise<Font[]>;
+  importFonts(directory: string, sandbox?: boolean): Promise<Font[]>;
   asset(root: string, path: string): Promise<string>; // raw base64 for preview
 }
 export interface Dialogs {

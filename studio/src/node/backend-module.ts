@@ -30,11 +30,12 @@ function session(connection: RpcConnectionEventEmitter): ThesisService {
     saveInfo: (...args) => service.saveInfo(...args),
     draft: (...args) => service.draft(...args),
     render: (s) => service.render(s),
+    releaseSandbox: (root) => service.releaseSandbox(root),
     exportPdf: (...args) => service.exportPdf(...args),
-    fonts: () => service.fonts(),
-    importFonts: (d) => service.importFonts(d),
-    downloadFont: (name) => service.downloadFont(name),
-    selectFont: (name, source) => service.selectFont(name, source),
+    fonts: (...args) => service.fonts(...args),
+    importFonts: (...args) => service.importFonts(...args),
+    downloadFont: (...args) => service.downloadFont(...args),
+    selectFont: (...args) => service.selectFont(...args),
     asset: (...args) => service.asset(...args),
   };
 }

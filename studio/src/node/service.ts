@@ -1,7 +1,7 @@
 import { mkdir, realpath, rm } from 'node:fs/promises';
 import { basename, dirname, extname, join, relative, sep } from 'node:path';
 import type { Draft, Info, Font, FontSource, Project, Render, Snapshot, ThesisService } from '../common/protocol';
-import { PROJECT_NOT_OPEN } from '../common/protocol';
+import { isSandbox, PROJECT_NOT_OPEN } from '../common/protocol';
 import { Compiler } from './compiler';
 import { blank, writeInfo } from '../common/document';
 import {
@@ -46,6 +46,7 @@ export class Service implements ThesisService {
   private static readonly completed = new Map<string, { id: string; before: string; after: string }>();
   private static readonly operations = new Map<string, Promise<unknown>>();
   private projectFonts?: string;
+  private sandboxTemplate?: Entries;
   private previewBase?: { root: string; revision: string; entries: Entries };
 
   constructor(private readonly options: ServiceOptions) {
@@ -55,6 +56,7 @@ export class Service implements ThesisService {
 
   dispose() {
     this.compiler.disposePreview();
+    this.sandboxTemplate = undefined;
     this.previewBase = undefined;
   }
 
@@ -180,7 +182,23 @@ export class Service implements ThesisService {
     return imageData(root, path);
   }
 
+  // A sandbox has no disk path, session or recovery archive. The bundled
+  // layout is read-only, and compose always works on a new map of files.
+  async releaseSandbox(root: string): Promise<void> {
+    if (!isSandbox(root)) return;
+    await this.serial(root, async () => {
+      this.compiler.disposePreview(root);
+      this.sandboxTemplate = undefined;
+    });
+  }
+
   async render(s: Snapshot): Promise<Render> {
+    if (isSandbox(s.root)) {
+      return this.serial(s.root, async () => {
+        const base = (this.sandboxTemplate ??= await scan(this.options.template, true));
+        return this.compiler.render(s.root, compose(base, s), undefined, this.options.livePreview);
+      });
+    }
     const after = await this.serial(s.root, async () => {
       // A typing burst should not repeatedly read every binary asset. Only
       // previews share this short-lived baseline. Writes and exports re-scan.
@@ -211,28 +229,28 @@ export class Service implements ThesisService {
     return this.serial(path, () => this.compiler.render(s.root, after, path));
   }
 
-  fonts(): Promise<Font[]> {
-    return this.compiler.fonts(this.projectFonts);
+  fonts(sandbox = false): Promise<Font[]> {
+    return this.compiler.fonts(sandbox ? undefined : this.projectFonts);
   }
 
-  downloadFont(name: string): Promise<Font[]> {
+  downloadFont(name: string, sandbox = false): Promise<Font[]> {
     return this.serial(join(this.options.dataDir, 'fonts'), async () => {
       this.compiler.requireMutable(name);
       if (!supportsDownload(name)) throw new Error('不支持下载此字体。');
       await downloadFont(this.options.dataDir, name);
-      return this.compiler.selectFont(name, 'downloaded', this.projectFonts);
+      return this.compiler.selectFont(name, 'downloaded', sandbox ? undefined : this.projectFonts);
     });
   }
 
-  selectFont(name: string, source: FontSource | 'auto'): Promise<Font[]> {
+  selectFont(name: string, source: FontSource | 'auto', sandbox = false): Promise<Font[]> {
     return this.serial(join(this.options.dataDir, 'fonts'), () =>
-      this.compiler.selectFont(name, source, this.projectFonts),
+      this.compiler.selectFont(name, source, sandbox ? undefined : this.projectFonts),
     );
   }
 
-  importFonts(directory: string): Promise<Font[]> {
+  importFonts(directory: string, sandbox = false): Promise<Font[]> {
     return this.serial(join(this.options.dataDir, 'fonts'), () =>
-      this.compiler.importFonts(directory, this.projectFonts),
+      this.compiler.importFonts(directory, sandbox ? undefined : this.projectFonts),
     );
   }
 }

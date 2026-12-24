@@ -98,6 +98,7 @@ async function start(executable: string, root: string, setup: Setup, entries: En
       return bytes;
     }
     return {
+      root,
       stop,
       compile,
       matches: (project: string, selection: Setup, next: Entries) => {
@@ -121,7 +122,8 @@ export class LivePreview {
   private idle?: NodeJS.Timeout;
   private tail: Promise<unknown> = Promise.resolve();
   constructor(private executable: string) {}
-  dispose() {
+  dispose(onlyRoot?: string) {
+    if (onlyRoot !== undefined && this.live?.root !== onlyRoot) return;
     clearTimeout(this.idle);
     this.live?.stop();
     this.live = undefined;
