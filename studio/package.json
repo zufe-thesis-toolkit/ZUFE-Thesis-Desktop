@@ -1,7 +1,7 @@
 {
   "name": "zufe-studio",
   "private": true,
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "license": "AGPL-3.0-or-later",
   "dependencies": {
     "@lezer/common": "1.5.7",

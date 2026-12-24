@@ -5,14 +5,14 @@
   "author": "ZUFE Thesis Toolkit",
   "license": "AGPL-3.0-or-later",
   "private": true,
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "main": "bootstrap.cjs",
   "scripts": {
     "build": "theia clean && theia build --mode development && node ../scripts/pdf-assets.mjs",
     "production": "theia clean && theia build --mode production && node ../scripts/pdf-assets.mjs"
   },
   "dependencies": {
-    "zufe-studio": "1.0.0-beta.1"
+    "zufe-studio": "1.0.0-beta.2"
   },
   "devDependencies": {
     "electron": "45.4.1"
