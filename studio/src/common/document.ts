@@ -133,13 +133,17 @@ const order: Chapter['kind'][] = [
   'acknowledgements',
 ];
 
+/** Match .zufe/src/config.typ without changing the stored chapter list.
+ * A hidden part remains included, even when saving a different type of paper. */
+export function templateHides(info: Info, kind: Chapter['kind']): boolean {
+  const practice = (info.degree ?? 'bachelor') === 'bachelor' && Number(info['report-style'] ?? 0) !== 0;
+  return kind === 'acknowledgements' && (!!info.anonymous || practice);
+}
+
 /** Empty sections remain editable even though the template omits them until filled. */
 export function visibleChapters(paper: Paper): Chapter[] {
-  const practice =
-    (paper.info.degree ?? 'bachelor') === 'bachelor' && Number(paper.info['report-style'] ?? 0) !== 0;
-  const hideThanks = paper.info.anonymous || practice;
   return paper.chapters
-    .filter((c) => !c.detached && !(hideThanks && c.kind === 'acknowledgements'))
+    .filter((c) => !c.detached && !templateHides(paper.info, c.kind))
     .sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
 }
 
@@ -936,6 +940,20 @@ export function targets(paper: Paper): Target[] {
 export function unusedBibliography(paper: Paper): Target[] {
   const { targets, used } = inspect(paper);
   return targets.filter((t) => t.kind === 'bib' && !used.has(t.key));
+}
+
+/** An unused entry in this PDF may still be needed when another part returns.
+ * Use parsed citations so literal code and keys with the same prefix stay independent. */
+export function omittedCitation(paper: Paper, key: string): Chapter | undefined {
+  const source = (paper as NativePaper).source;
+  for (const { chapter, section, body } of inspect(paper).entries) {
+    if (!chapter.detached && !templateHides(paper.info, chapter.kind)) continue;
+    if (body?.references.some((ref) => ref.key === key) || body?.customReferences.includes(key)) return chapter;
+    if (source && section?.original.readonly) {
+      const raw = part(source.files[chapter.path], section.content);
+      if (nativeReferences(raw, parse(raw)).includes(key)) return chapter;
+    }
+  }
 }
 
 function editImages(

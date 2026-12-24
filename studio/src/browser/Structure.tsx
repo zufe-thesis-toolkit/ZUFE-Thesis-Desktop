@@ -2,7 +2,7 @@ import * as React from 'react';
 import '../../src/browser/outline.css';
 import { SectionDivider, SidebarSection } from './SidebarSection';
 import { chapterLabel, chapterNumber, chapterName, numberedHeadings, type Heading } from '../common/numbering';
-import { newChapter, visibleChapters } from '../common/document';
+import { newChapter, templateHides, visibleChapters } from '../common/document';
 import type { Chapter, Info, Issue, Paper, Target } from '../common/protocol';
 import { Confirm, Degree, IconButton, Modal, TagField, Toggle, useStoredSize } from './ui';
 
@@ -801,6 +801,11 @@ export function Properties({
       <div className="zt-scroll zt-properties" ref={root}>
         <h3>基本信息</h3>
         <Degree info={info} onChange={update} />
+        {templateHides(info, 'acknowledgements') && (
+          <p role="status" className="zt-hidden-part">
+            致谢已隐藏，内容已保留。{info.anonymous ? '关闭匿名稿后，' : ''}毕业论文和学位论文会自动恢复显示。
+          </p>
+        )}
         {field('title', '中文题目')}
         {field('title-en', '英文题目')}
         {field('subtitle', '中文副标题')}

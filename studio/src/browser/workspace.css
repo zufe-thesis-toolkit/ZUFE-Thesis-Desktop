@@ -899,6 +899,12 @@
 .zt-workspace .zt-properties .zt-field {
   margin-bottom: 12px;
 }
+.zt-workspace .zt-properties .zt-hidden-part {
+  color: var(--zt-muted);
+  margin: -5px 0 12px;
+  line-height: 1.6;
+  font-size: var(--zt-small);
+}
 .zt-workspace .zt-properties h3,
 .zt-workspace .zt-properties summary {
   font-size: var(--zt-size);

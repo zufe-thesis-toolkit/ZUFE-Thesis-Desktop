@@ -1,3 +1,4 @@
+import { templateHides } from './document';
 import { proseLines } from './images';
 import { hideHeadingLabels, inlineLiteral, manuscriptNames, type ManuscriptNames } from './names';
 import type { Issue, Paper, Target } from './protocol';
@@ -136,21 +137,33 @@ function checkChapter(value: string, names: ManuscriptNames, emit: (line: number
 export function writingIssues(paper: Paper, targets: Target[], existing: Issue[]): Issue[] {
   const names = manuscriptNames(paper, targets);
   const lines = new Map<string, string[]>();
-  const issues = existing.map((issue) => {
-    if (!issue.chapterId) return issue;
-    const key = issue.missingReference;
-    const message =
-      key && names.isResource(key)
-        ? '尚未在正文中插入“' +
-          names.displayName(key) +
-          '”。请先用 {@' +
-          names.displayName(key) +
-          '} 放入资源，再引用编号。'
-        : names.display(issue.message.replace(/引用键 (\S+) 重复/, '引用 @$1 重复'));
-    return { ...issue, message };
-  });
+  const hidden = new Map(paper.chapters.filter((c) => templateHides(paper.info, c.kind)).map((c) => [c.id, c]));
+  // Never serialize a half-typed expression into an empty block. If saving
+  // requires fixing it, explain how to get back to the protected original.
+  const issues = existing
+    .filter((i) => !i.chapterId || !hidden.has(i.chapterId) || i.severity === 'error')
+    .map((issue) => {
+      if (!issue.chapterId) return issue;
+      const protectedPart = hidden.get(issue.chapterId);
+      if (protectedPart)
+        return {
+          ...issue,
+          message:
+            '「' + protectedPart.title + '」已隐藏。请恢复原来的论文类型和匿名稿设置后修改。' + issue.message,
+        };
+      const key = issue.missingReference;
+      const message =
+        key && names.isResource(key)
+          ? '尚未在正文中插入“' +
+            names.displayName(key) +
+            '”。请先用 {@' +
+            names.displayName(key) +
+            '} 放入资源，再引用编号。'
+          : names.display(issue.message.replace(/引用键 (\S+) 重复/, '引用 @$1 重复'));
+      return { ...issue, message };
+    });
   for (const chapter of paper.chapters) {
-    if (chapter.readonly) continue;
+    if (chapter.readonly || hidden.has(chapter.id)) continue;
     const value = hideHeadingLabels(names.display(chapter.text));
     if (value.includes('@')) lines.set(chapter.id, value.split(/\r?\n/));
     checkChapter(value, names, (line) => (message, offset, length = 1, pending) => {

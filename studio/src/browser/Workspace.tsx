@@ -22,6 +22,7 @@ import '@vscode/codicons/dist/codicon.css';
 import {
   assignReferences,
   visibleChapters,
+  templateHides,
   withAssets,
   renameImage,
   foldBlocks,
@@ -490,11 +491,16 @@ export function Workspace(props: WorkspaceProps) {
     setInsertion(undefined);
   };
   const selectTab = (index: number, id: string, line?: number, titleHint?: string, column?: number) => {
+    const selected = paper?.chapters.find((c) => c.id === id);
+    if (paper && selected && templateHides(paper.info, selected.kind)) {
+      activate('properties');
+      report('「' + selected.title + '」已隐藏。请先恢复原来的论文类型和匿名稿设置。');
+      return;
+    }
     setSelection(undefined);
     setEditors((old) => openTab(old, id, Math.min(index, old.groups.length - 1)));
     setInsertion(undefined);
     setJump(line ? { index, line, column } : undefined);
-    const selected = paper?.chapters.find((c) => c.id === id);
     if (selected && !selected.detached && paper) {
       const headingOnly = line === 1 && titleHint === selected.title;
       setPdfJump(manuscriptJump(paper, selected, headingOnly ? 0 : (line ?? 0)));
@@ -514,7 +520,7 @@ export function Workspace(props: WorkspaceProps) {
       focusProperty(target);
       return;
     }
-    if (target.id !== bibFile && !paper.chapters.some((c) => c.id === target.id && !c.detached)) return;
+    if (target.id !== bibFile && !inArticle.some((c) => c.id === target.id)) return;
     const existing = editors.groups.findIndex((group) => group.active === target.id);
     const index = active === target.id || existing < 0 ? editors.focus : existing;
     setEditors((old) => openTab(old, target.id, index));

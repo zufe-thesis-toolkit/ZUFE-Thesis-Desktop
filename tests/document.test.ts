@@ -13,6 +13,7 @@ import {
   mergeBib,
   newChapter,
   newKey,
+  omittedCitation,
   readPaper,
   renameImage,
   setBlockCaption,
@@ -166,6 +167,55 @@ test('template visibility preserves hidden content and cannot remove or detach f
       assert.deepEqual(result.files, original);
     }
   }
+});
+
+test('protected citations survive changes to the type, anonymous mode, autosave and reopening', () => {
+  const paper = readPaper(blank({}));
+  paper.bib = bib + '\n@book{lin, title={名字开头相同}}';
+  const original = '感谢图书馆。资料 [@lin2026]。\n\n行内示例 `@lin`。\n\n```text\n@lin\n```';
+  get(paper, 'acknowledgements').text = original;
+  get(paper, 'conclusion').text = '结论应始终保留。';
+  const files = save(paper);
+  const path = get(paper, 'acknowledgements').path;
+  let reopened = readPaper(files);
+  for (const [degree, style, anonymous] of [
+    ['bachelor', 1, false],
+    ['bachelor', 2, false],
+    ['master', 0, true],
+    ['doctor', 0, true],
+    ['bachelor', 0, false],
+  ] as const) {
+    const info = { ...reopened.info, degree, 'report-style': style, anonymous };
+    const current = save(reopened);
+    current['index.typ'] = writeInfo(current, info);
+    reopened = readPaper(current);
+    assert.equal(save(reopened)[path], files[path]);
+    assert.equal(omittedCitation(reopened, 'lin'), undefined);
+    assert.equal(omittedCitation(reopened, 'lin2026')?.kind, style || anonymous ? 'acknowledgements' : undefined);
+    assert.equal(get(reopened, 'conclusion').text, '结论应始终保留。');
+  }
+  const baseline = readPaper(files);
+  assert.equal(get(reopened, 'acknowledgements').text, get(baseline, 'acknowledgements').text);
+  assert.ok(reopened.blocks?.some((block) => block.source === '@lin'));
+  assert.deepEqual(reopened.blocks, baseline.blocks);
+});
+
+test('hidden parts suppress writing tips but keep a pending unsafe edit recoverable', () => {
+  const p = readPaper(blank({ anonymous: true }));
+  const thanks = get(p, 'acknowledgements');
+  const check = () => {
+    const { issues, references } = writePaper(p);
+    return writingIssues(p, references, issues);
+  };
+  thanks.text = '##未完成的小节';
+  assert.deepEqual(check(), []);
+  thanks.text = '$$\\frac{1}$$';
+  assert.ok(
+    check().some((i) => i.severity === 'error' && i.message.includes('致谢') && i.message.includes('隐藏')),
+  );
+  p.info.anonymous = false;
+  assert.equal(thanks.text, '$$\\frac{1}$$');
+  assert.ok(check().some((i) => i.severity === 'error' && !i.message.includes('隐藏')));
 });
 
 test('omitted chapters cannot supply references or block the paper with unused reference keys', () => {

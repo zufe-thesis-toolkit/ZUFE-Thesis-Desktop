@@ -1195,6 +1195,64 @@ async function checkWritingHints(page) {
   console.log('PASS 正文警告定位、键入 @ 时暂缓提示、公式纠错、保护文件及撤销后清除标记');
 }
 
+async function checkProtectedParts(page) {
+  const saved = page.locator('.zt-status').getByText('已保存', { exact: true });
+  const item = (title) => page.getByRole('treeitem', { name: title, exact: true });
+  const thanks = item('致谢');
+  const input = page.locator('.zt-properties').getByLabel('论文类型');
+  const open = async () => {
+    await page.reload();
+    await button(page, '打开论文').first().click();
+    await saved.waitFor();
+  };
+  const path = join(project, 'article', 'acknowledgements.typ');
+  const note = '感谢参与调研的同学';
+  await open();
+  await thanks.locator(':scope > .zt-outline-row').click();
+  await focusManuscriptEnd(page);
+  await page.keyboard.insertText(note + '。资料 [@probeWeb]。');
+  await button(page, '向右拆分编辑器').click();
+  await button(page, '属性').click();
+  await input.selectOption('1');
+  await page.getByText(/致谢已隐藏，内容已保留/).waitFor();
+  assert.equal(await page.getByRole('tab', { name: '致谢' }).count(), 0);
+  await button(page, '保存').click();
+  await saved.waitFor();
+  const preserved = await readFile(path, 'utf8');
+  assert.ok(preserved.includes(note) && preserved.includes('@probeWeb'));
+  assert.match(await readFile(join(project, 'index.typ'), 'utf8'), /report-style: 1/);
+  await open();
+  await item('结论').waitFor();
+  assert.equal(await thanks.count(), 0);
+  await page.locator('.zt-command').click();
+  await page.getByPlaceholder('搜索论文中的章节').fill('致谢');
+  assert.equal(await page.locator('.zt-quick [role=option]').count(), 0);
+  await page.keyboard.press('Escape');
+  await button(page, '文献').click();
+  const entry = page.locator('.zt-entry').filter({ hasText: '@probeWeb' });
+  await entry.hover();
+  await button(entry, '删除文献').click();
+  await button(page.getByRole('dialog'), '删除').click();
+  await page.getByRole('alert').filter({ hasText: '「致谢」仍引用' }).waitFor();
+  await entry.waitFor();
+  await button(page, '属性').click();
+  const anonymous = page.getByRole('switch', { name: '匿名稿' });
+  await anonymous.check();
+  await input.selectOption('0');
+  await saved.waitFor();
+  await open();
+  assert.equal(await thanks.count(), 0);
+  await button(page, '属性').click();
+  await anonymous.uncheck();
+  await saved.waitFor();
+  await open();
+  await thanks.locator(':scope > .zt-outline-row').click();
+  await page.locator('.monaco-editor .view-lines').filter({ hasText: note }).waitFor();
+  assert.equal(await readFile(path, 'utf8'), preserved);
+  await open();
+  console.log('PASS 分栏编辑致谢后切换专业实践与匿名稿，保护隐藏文献，重开恢复致谢原文');
+}
+
 async function checkExternalEdit(page) {
   const external = (await readFile(intro, 'utf8')) + '\n外部编辑器的更改。\n';
   await writeFile(intro, external);
@@ -1333,6 +1391,7 @@ try {
   await checkReconnect(page);
   await checkBibRules(page, available);
   await checkWritingHints(page);
+  await checkProtectedParts(page);
   await checkExternalEdit(page);
   const labels = await app.evaluate(
     ({ Menu }) => Menu.getApplicationMenu()?.items.map((item) => item.label) ?? [],

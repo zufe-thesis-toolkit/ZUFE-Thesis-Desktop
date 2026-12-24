@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { ClipboardPaste, FileUp, Search, Settings, Plus, Upload } from 'lucide-react';
 import type { BibProblem, BibRules } from '../common/bib-checks';
+import { omittedCitation } from '../common/document';
 import { deleteBib, mergeBib } from '../common/bibliography';
 import { manuscriptNames } from '../common/names';
 import type { Asset, Paper, Target, ThesisService } from '../common/protocol';
@@ -476,12 +477,12 @@ export function References({
           danger
           onClose={() => remove(undefined)}
           onAction={() => {
-            if (
-              usedKeys.has(pending.key) ||
-              paper.chapters.some((c) => c.detached && c.text.includes('@' + pending.key))
-            )
-              report('正文仍然引用这条文献，请先移除相关引用。', true);
-            else update(deleteBib(paper.bib, pending.key));
+            const protectedBy = omittedCitation(paper, pending.key);
+            if (usedKeys.has(pending.key)) report('正文仍然引用这条文献，请先移除相关引用。', true);
+            else if (protectedBy) {
+              const state = protectedBy.detached ? '未进入文章的章节' : '已隐藏的';
+              report(state + '「' + protectedBy.title + '」仍引用这条文献。请先移除引用。', true);
+            } else update(deleteBib(paper.bib, pending.key));
             remove(undefined);
           }}
         />
