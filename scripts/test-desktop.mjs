@@ -7,6 +7,16 @@ import { _electron } from 'playwright-core';
 
 const button = (scope, name) => scope.getByRole('button', { name, exact: true });
 
+export async function focusManuscriptEnd(page, scope = page) {
+  // Monaco moves .view-lines while scrolling and pins headings over the top
+  // of the viewport. Click halfway down, near the left edge to avoid links.
+  const viewport = scope.locator('.monaco-editor .editor-scrollable');
+  await viewport.waitFor({ state: 'visible' });
+  const y = await viewport.evaluate((el) => Math.floor(el.clientHeight / 2));
+  await viewport.click({ position: { x: 12, y } });
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End');
+}
+
 export async function closeDesktop(app) {
   if (!app) return;
   await app.evaluate(({ app }) => app.exit(0)).catch(() => {});

@@ -5,7 +5,7 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { launchDesktop, closeDesktop, checkFonts } from './test-desktop.mjs';
+import { launchDesktop, closeDesktop, checkFonts, focusManuscriptEnd } from './test-desktop.mjs';
 import { checkManual, checkSandboxReturn } from './manual-smoke.mjs';
 
 const executablePath = process.argv[2] && resolve(process.argv[2]);
@@ -18,13 +18,6 @@ const output = join(work, '论文 ① #%25.pdf');
 const sentence = '数字化转型对学生的影响有待进一步研究。';
 const manuscript = '## 研究背景\n\n背景说明。\n\n### 研究思路\n\n' + sentence;
 const button = (scope, name) => scope.getByRole('button', { name, exact: true });
-
-// Monaco translates .view-lines while scrolling. Its top-left corner can
-// sit behind the title bar on a small display. Click inside the fixed viewport.
-async function focusManuscriptEnd(page) {
-  await page.locator('.monaco-editor .editor-scrollable').click({ position: { x: 12, y: 14 } });
-  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End');
-}
 
 async function undoToSaved(page) {
   const dot = page.locator('.zt-save-dot');
@@ -1322,7 +1315,7 @@ try {
   await checkBibRules(page, available);
   await checkWritingHints(page);
   await checkProtectedParts(page);
-  await checkSandboxReturn(page, { profile, project, intro, focusManuscriptEnd });
+  await checkSandboxReturn(page, { profile, project, intro });
   await checkExternalEdit(page);
   const labels = await app.evaluate(
     ({ Menu }) => Menu.getApplicationMenu()?.items.map((item) => item.label) ?? [],

@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, readdir, readFile, rm, rename, writeFile } from 'node:f
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { checkFonts, launchDesktop, closeDesktop } from './test-desktop.mjs';
+import { checkFonts, launchDesktop, closeDesktop, focusManuscriptEnd } from './test-desktop.mjs';
 import { stressLessons } from './stress-lessons.mjs';
 
 const seed = Number(process.env.ZUFE_STRESS_SEED || 24122026);
@@ -78,10 +78,7 @@ const l = (selector) => page.locator(selector);
 const key = (name) => page.keyboard.press(name);
 const mod = process.platform === 'darwin' ? 'Meta' : 'Control';
 const type = (txt) => page.keyboard.insertText(txt);
-const focus = async () => {
-  await l('.monaco-editor .editor-scrollable').click({ position: { x: 12, y: 14 } });
-  await key(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End');
-};
+const focus = () => focusManuscriptEnd(page);
 const healthy = async () => {
   assert.deepEqual(errors, []);
   assert.equal(await l('.zt-workspace').count(), 1);

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { focusManuscriptEnd } from './test-desktop.mjs';
 
 const button = (scope, name) => scope.getByRole('button', { name, exact: true });
 const topic = (page, name) =>
@@ -384,7 +385,7 @@ export async function checkManual(page, profile, available) {
   assert.deepEqual(await state(page), before);
 }
 
-export async function checkSandboxReturn(page, { profile, project, intro, focusManuscriptEnd }) {
+export async function checkSandboxReturn(page, { profile, project, intro }) {
   const before = await state(page);
   const body = await readFile(intro, 'utf8');
   const index = await readFile(join(project, 'index.typ'), 'utf8');
@@ -410,7 +411,7 @@ export async function checkSandboxReturn(page, { profile, project, intro, focusM
   await button(page, '向右拆分编辑器').click();
   await page.getByRole('treeitem', { name: '结论', exact: true }).locator(':scope > .zt-outline-row').click();
   const second = page.locator('.zt-source[aria-label="源码编辑 2"][data-focused=true]');
-  await second.locator('.monaco-editor .editor-scrollable').click({ position: { x: 12, y: 14 } });
+  await focusManuscriptEnd(page, second);
   await page.keyboard.insertText('结论里的未完成思路');
   await launch(page);
   await button(page, '退出沙箱').click();
