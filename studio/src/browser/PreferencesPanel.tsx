@@ -493,7 +493,7 @@ export function PreferencesPanel({
   }) {
   const [page, switchPage] = React.useState(initialFonts ? 1 : 0);
   return (
-    <Modal title="设置" onClose={close} wide>
+    <Modal icon="settings" title="设置" onClose={close} wide>
       <div className="zt-split-dialog zt-settings">
         <nav aria-label="设置分类">
           {panes.map(([label, Icon], i) => (

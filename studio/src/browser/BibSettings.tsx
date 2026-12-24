@@ -56,7 +56,7 @@ export function BibSettings({
     });
   };
   return (
-    <Modal wide title="文献自动检查" onClose={close}>
+    <Modal icon="bib" wide title="文献自动检查" onClose={close}>
       <div className="zt-bib-checks">
         <nav aria-label="文献类型">
           <label className="zt-filter">

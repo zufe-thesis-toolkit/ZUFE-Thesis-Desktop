@@ -35,7 +35,7 @@ function ChapterForm({
   const noun = action.kind === 'body' ? '章节' : '附录';
   const title = value.trim();
   return (
-    <Modal title={(action.chapter ? '重命名' : '新建') + noun} onClose={close}>
+    <Modal icon="chapter" title={(action.chapter ? '重命名' : '新建') + noun} onClose={close}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -717,6 +717,7 @@ export function Outline({ paper, active, change, go, issues, targets, cursorLine
       {action && <ChapterForm action={action} apply={update} close={() => edit(undefined)} />}
       {pending && (
         <Confirm
+          icon="chapter"
           title={'删除「' + chapterLabel(paper, pending) + '」？'}
           message={
             used ? '其他章节仍引用这里的内容。请先修改引用，再删除本章。' : '保存后将删除本章及其全部内容。'

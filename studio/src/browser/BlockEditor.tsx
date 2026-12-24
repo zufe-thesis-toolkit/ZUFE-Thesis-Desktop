@@ -100,7 +100,7 @@ export function BlockEditor({ paper, change, validateName, close, kind, block, p
   }
   if (viewing && block)
     return (
-      <Modal title={noun + '预览 · ' + block.name} onClose={close} wide>
+      <Modal icon={kind} title={noun + '预览 · ' + block.name} onClose={close} wide>
         <div className="zt-modal-body zt-resource-preview">
           {equation ? <Formula tex={block.source} /> : <pre>{block.source}</pre>}
         </div>
@@ -132,7 +132,7 @@ export function BlockEditor({ paper, change, validateName, close, kind, block, p
     </label>
   );
   return (
-    <Modal title={block ? noun + '设置' : '新建' + noun} onClose={close} wide>
+    <Modal icon={kind} title={block ? noun + '设置' : '新建' + noun} onClose={close} wide>
       <form onSubmit={submit}>
         <div className="zt-modal-body zt-stack zt-code-form">
           {equation ? (

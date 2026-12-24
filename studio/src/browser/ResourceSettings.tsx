@@ -124,7 +124,7 @@ function CaptionEditor({ paper, target, change, close, images }: Props) {
   const name = target.displayName || asset?.name || target.table?.name || target.block?.name;
   const location = target.sectionLabel || target.chapterLabel;
   return (
-    <Modal title={'编辑' + label} onClose={close}>
+    <Modal icon={isCode ? 'code' : isTable ? 'table' : 'figure'} title={'编辑' + label} onClose={close}>
       <form
         className="zt-caption-form"
         onSubmit={(event) => {

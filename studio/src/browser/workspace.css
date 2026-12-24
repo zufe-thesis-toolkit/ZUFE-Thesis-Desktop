@@ -1027,7 +1027,16 @@
   border-bottom: 1px solid var(--zt-line);
 }
 .zt-workspace .zt-dialog-title h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
   font-size: calc(var(--zt-size) + 2px);
+}
+.zt-workspace .zt-dialog-title h2 > svg,
+.zt-workspace .zt-quick-field > svg {
+  flex: none;
+  color: var(--zt-accent);
 }
 .zt-workspace .zt-modal footer {
   justify-content: flex-end;
@@ -1225,6 +1234,19 @@
   padding: 6px;
   background: var(--zt-panel);
   box-shadow: 0 3px 10px #0006;
+}
+.zt-workspace .zt-quick-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.zt-workspace .zt-quick-field > svg {
+  position: absolute;
+  left: 8px;
+  pointer-events: none;
+}
+.zt-workspace .zt-quick-field input:not(.monaco-editor *) {
+  padding-left: 30px;
 }
 .zt-workspace .zt-quick::backdrop {
   background: none;

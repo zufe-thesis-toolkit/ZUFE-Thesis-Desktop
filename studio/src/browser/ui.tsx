@@ -1,5 +1,19 @@
 import * as React from 'react';
-import { Check, X } from 'lucide-react';
+import {
+  Check,
+  X,
+  FileText,
+  Image as ImageIcon,
+  Table2,
+  Sigma,
+  Code2,
+  LibraryBig,
+  Settings,
+  Save,
+  FilePlus2,
+  ClipboardCheck,
+  SlidersHorizontal,
+} from 'lucide-react';
 import { keywordProblem } from '../common/keywords';
 import type { Info } from '../common/protocol';
 
@@ -159,13 +173,30 @@ export function Toggle({
   );
 }
 
+// Keep the activity bar, dialogs and manual on the same visual vocabulary.
+export const icons = {
+  chapter: FileText,
+  figure: ImageIcon,
+  table: Table2,
+  equation: Sigma,
+  code: Code2,
+  bib: LibraryBig,
+  properties: SlidersHorizontal,
+  settings: Settings,
+  save: Save,
+  new: FilePlus2,
+  checks: ClipboardCheck,
+} as const;
+
 export function Modal({
+  icon,
   title,
   onClose,
   children,
   wide,
   busy = false,
 }: {
+  icon: keyof typeof icons;
   title: string;
   onClose: () => void;
   children: React.ReactNode;
@@ -174,6 +205,7 @@ export function Modal({
 }) {
   const ref = React.useRef<HTMLDialogElement>(null);
   const titleId = React.useId();
+  const Symbol = icons[icon];
   React.useEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
@@ -192,7 +224,12 @@ export function Modal({
       }}
     >
       <div className="zt-dialog-title">
-        <h2 id={titleId}>{title}</h2>
+        <h2 id={titleId}>
+          <Symbol size={18} strokeWidth={1.8} aria-hidden="true" />
+          <span className="zt-truncate" title={title}>
+            {title}
+          </span>
+        </h2>
         <IconButton label="关闭" onClick={onClose} disabled={busy}>
           <X size={17} />
         </IconButton>
@@ -203,6 +240,7 @@ export function Modal({
 }
 
 export function Confirm({
+  icon,
   title,
   message,
   action,
@@ -211,6 +249,7 @@ export function Confirm({
   discard,
   danger,
 }: {
+  icon: keyof typeof icons;
   title: string;
   message: string;
   action: string;
@@ -220,7 +259,7 @@ export function Confirm({
   danger?: boolean;
 }) {
   return (
-    <Modal title={title} onClose={onClose}>
+    <Modal icon={icon} title={title} onClose={onClose}>
       <div className="zt-modal-body zt-copy">{message}</div>
       <footer>
         {discard && (
@@ -255,7 +294,7 @@ export function NewProject({
   const [error, report] = React.useState('');
   const title = String(info.title).trim();
   return (
-    <Modal title="新建论文" onClose={onClose} busy={busy}>
+    <Modal icon="new" title="新建论文" onClose={onClose} busy={busy}>
       <form
         onSubmit={async (e) => {
           e.preventDefault();

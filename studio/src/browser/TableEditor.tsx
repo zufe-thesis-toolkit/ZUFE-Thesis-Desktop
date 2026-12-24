@@ -45,7 +45,7 @@ export function TableEditor(props: Options) {
   const [editing, edit] = React.useState(mode === 'edit');
   if (mode === 'preview' && !editing && table)
     return (
-      <Modal wide title={'表格预览 · ' + table.name} onClose={close}>
+      <Modal icon="table" wide title={'表格预览 · ' + table.name} onClose={close}>
         <div className="zt-modal-body zt-stack">
           <TablePreview table={table} display={names.display} />
           <div className="zt-table-meta">
@@ -348,7 +348,7 @@ function GridForm({
     }
   };
   return (
-    <Modal wide title={table ? '表格设置' : pasted ? '粘贴表格' : '新建表格'} onClose={close}>
+    <Modal icon="table" wide title={table ? '表格设置' : pasted ? '粘贴表格' : '新建表格'} onClose={close}>
       <form
         className="zt-table-form"
         onSubmit={submit}

@@ -61,7 +61,7 @@ function ImportImage({
   const [busy, setBusy] = React.useState(false);
   const [error, report] = React.useState('');
   return (
-    <Modal title="导入图片" onClose={close} busy={busy}>
+    <Modal icon="figure" title="导入图片" onClose={close} busy={busy}>
       <form
         onSubmit={async (e) => {
           e.preventDefault();
@@ -193,7 +193,7 @@ function ImageEditor({
   const problem =
     name && name !== asset.name ? validateName(name, asset.reference ? 'fig-' + asset.reference : '') : '';
   return (
-    <Modal title="图片设置" onClose={close}>
+    <Modal icon="figure" title="图片设置" onClose={close}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -337,7 +337,7 @@ export function ImageLibrary({
         </LibraryEntry>
       ))}
       {preview && (
-        <Modal wide title={'图片预览 · ' + preview.name} onClose={() => view(undefined)}>
+        <Modal icon="figure" wide title={'图片预览 · ' + preview.name} onClose={() => view(undefined)}>
           <div className="zt-modal-body zt-image-preview">
             <Thumbnail root={root} service={service} asset={preview} />
           </div>

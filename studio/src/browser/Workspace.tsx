@@ -9,13 +9,6 @@ import {
   Download,
   FilePlus2,
   FolderOpen,
-  FileText,
-  Image as ImageIcon,
-  Table2,
-  Sigma,
-  Code2,
-  LibraryBig,
-  SlidersHorizontal,
   Settings,
 } from 'lucide-react';
 import { checkBibFields, readBibRules } from '../common/bib-checks';
@@ -51,6 +44,7 @@ import {
   degrees,
   errorText,
   IconButton,
+  icons,
   Modal,
   Mark,
   NewProject,
@@ -63,13 +57,13 @@ import '../../src/browser/workspace.css';
 import '../../src/browser/table-editor.css';
 
 const views = [
-  ['outline', '大纲', FileText, '查看和调整章节顺序'],
-  ['图片', '图片', ImageIcon, '管理图片和图注'],
-  ['表格', '表格', Table2, '管理表格和表注'],
-  ['公式', '公式', Sigma, '管理独立公式'],
-  ['代码', '代码', Code2, '管理代码和题注'],
-  ['references', '文献', LibraryBig, '管理参考文献'],
-  ['properties', '属性', SlidersHorizontal, '编辑论文题目、作者和排版选项'],
+  ['outline', '大纲', icons.chapter, '查看和调整章节顺序'],
+  ['图片', '图片', icons.figure, '管理图片和图注'],
+  ['表格', '表格', icons.table, '管理表格和表注'],
+  ['公式', '公式', icons.equation, '管理独立公式'],
+  ['代码', '代码', icons.code, '管理代码和题注'],
+  ['references', '文献', icons.bib, '管理参考文献'],
+  ['properties', '属性', icons.properties, '编辑论文题目、作者和排版选项'],
 ] as const;
 const mac = navigator.platform.startsWith('Mac');
 type View = (typeof views)[number][0];
@@ -283,7 +277,7 @@ function Problems({
       .filter(Boolean)
       .join(' · ');
   return (
-    <Modal title="论文检查" onClose={close}>
+    <Modal icon="checks" title="论文检查" onClose={close}>
       <div className="zt-modal-body zt-problems">
         {issues.length === 0 && <span>未发现问题</span>}
         {issues.map((i, n) => (
@@ -1134,6 +1128,7 @@ export function Workspace(props: WorkspaceProps) {
       )}
       {pending && (
         <Confirm
+          icon="save"
           title="保存当前论文？"
           message="当前论文有尚未保存的修改。选择放弃将清除本机的未保存草稿。"
           action="保存并继续"

@@ -62,7 +62,7 @@
   background: var(--zt-selected);
   box-shadow: inset 2px 0 var(--zt-accent);
 }
-.zt-workspace .zt-bib-checks .zt-bib-type button {
+.zt-workspace .zt-bib-checks .zt-bib-type > button[aria-current] {
   flex: 1;
   min-width: 0;
   text-align: left;

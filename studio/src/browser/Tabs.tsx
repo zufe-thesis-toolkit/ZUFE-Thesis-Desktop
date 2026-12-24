@@ -1,3 +1,4 @@
+import { Search } from 'lucide-react';
 import * as React from 'react';
 import { visibleChapters } from '../common/document';
 import { chapterLabel, sections, sectionPath } from '../common/numbering';
@@ -198,27 +199,31 @@ export function JumpTo({
         if (e.target === e.currentTarget) close();
       }}
     >
-      <input
-        autoFocus
-        placeholder="搜索论文中的章节"
-        value={query}
-        onChange={(e) => {
-          search(e.target.value);
-          choose(0);
-        }}
-        onKeyDown={(e) => {
-          if (e.nativeEvent.isComposing || !matches.length) return;
-          if (e.key === 'Enter' && matches[active]) {
-            e.preventDefault();
-            e.stopPropagation();
-            select(matches[active]);
-          }
-          if (['ArrowUp', 'ArrowDown'].includes(e.key)) {
-            e.preventDefault();
-            choose((active + (e.key === 'ArrowUp' ? -1 : 1) + matches.length) % matches.length);
-          }
-        }}
-      />
+      <label className="zt-quick-field">
+        <Search size={15} aria-hidden="true" />
+        <input
+          aria-label="搜索论文中的章节"
+          autoFocus
+          placeholder="搜索论文中的章节"
+          value={query}
+          onChange={(e) => {
+            search(e.target.value);
+            choose(0);
+          }}
+          onKeyDown={(e) => {
+            if (e.nativeEvent.isComposing || !matches.length) return;
+            if (e.key === 'Enter' && matches[active]) {
+              e.preventDefault();
+              e.stopPropagation();
+              select(matches[active]);
+            }
+            if (['ArrowUp', 'ArrowDown'].includes(e.key)) {
+              e.preventDefault();
+              choose((active + (e.key === 'ArrowUp' ? -1 : 1) + matches.length) % matches.length);
+            }
+          }}
+        />
+      </label>
       <div role="listbox" className="zt-scroll">
         {matches.map((s, i) => (
           <button

@@ -842,6 +842,9 @@ async function checkBibRules(page, available) {
   if (!(await open.isVisible())) await button(page, '文献').click();
   await button(page, '粘贴').click();
   const paste = page.getByRole('dialog', { name: '粘贴 BibTeX 文献' });
+  const icon = '.zt-dialog-title h2 > svg[aria-hidden=true]';
+  const libraryIcon = await paste.locator(icon).getAttribute('class');
+  assert.ok(libraryIcon);
   const input = paste.getByLabel('BibTeX 文献', { exact: true });
   await input.fill('@book{probeBook,title={本草纲目} author={李时珍}}');
   await button(paste, '导入').click();
@@ -870,6 +873,17 @@ async function checkBibRules(page, available) {
   await check('必填 isbn').uncheck();
   await search.fill('');
   await check('检查 online').check();
+  assert.equal(await settings.locator(icon).getAttribute('class'), libraryIcon);
+  const row = settings.locator('.zt-bib-type').filter({ has: page.getByLabel('检查 online') });
+  const rowButton = row.getByRole('button');
+  const background = (node) => node.evaluate((el) => getComputedStyle(el).backgroundColor);
+  const activeColor = await background(row);
+  await rowButton.hover();
+  await rowButton.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  assert.equal(await background(rowButton), 'rgba(0, 0, 0, 0)', '文字按钮不应叠加第二层悬停背景');
+  assert.equal(await background(row), activeColor);
+  await check('检查 online').hover();
+  assert.equal(await background(row), activeColor);
   assert.ok(await check('必填 urldate').isChecked());
   await button(settings, '确定').click();
   await missing.filter({ hasText: '缺少出版者' }).waitFor();

@@ -401,7 +401,7 @@ export function References({
       </div>
       {checking && <BibSettings bib={paper.bib} rules={rules} apply={setRules} close={() => configure(false)} />}
       {detail && (
-        <Modal title="文献详情" onClose={() => view(undefined)}>
+        <Modal icon="bib" title="文献详情" onClose={() => view(undefined)}>
           <div className="zt-modal-body zt-stack zt-reference-detail">
             <strong>{detail.title.split(' · ')[0]}</strong>
             {detail.title.includes(' · ') && <span>{detail.title.split(' · ').slice(1).join(' · ')}</span>}
@@ -427,7 +427,7 @@ export function References({
         </Modal>
       )}
       {paste !== undefined && (
-        <Modal title="粘贴 BibTeX 文献" onClose={() => edit(undefined)}>
+        <Modal icon="bib" title="粘贴 BibTeX 文献" onClose={() => edit(undefined)}>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -469,6 +469,7 @@ export function References({
       )}
       {pending && (
         <Confirm
+          icon="bib"
           title="删除文献？"
           message={pending.title}
           action="删除"
