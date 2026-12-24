@@ -22,7 +22,7 @@ export function headingList(text: string): Heading[] {
       if (opening !== '$$' || !line.trimStart().slice(2).includes('$$')) fence = opening;
       continue;
     }
-    const match = /^(#{2,})[ \t]+(.+)/.exec(line);
+    const match = /^ {0,3}(#{2,})[ \t]+(.+)/.exec(line);
     if (!match) continue;
     const title = match[2].replace(labeled, '').trim();
     if (title) result.push({ line: index + 1, depth: match[1].length, title });
@@ -100,10 +100,21 @@ export function referenceLabels(paper: Paper, targets: Target[]): Target[] {
   return targets.map((target) => {
     const headings = target.chapterId && byId.get(target.chapterId);
     if (!headings) return target;
-    const chapterLabel = headings[0].label;
-    const sectionLabel = headings.findLast((s) => s.line <= (target.line ?? 1))?.label ?? chapterLabel;
-    if (target.kind !== 'section') return { ...target, chapterLabel: sectionLabel, sectionLabel };
-    const heading = headings.find((s) => s.line === target.line && s.title === target.title);
-    return { ...target, chapterLabel, title: heading?.label ?? target.title };
+    // Headings are ordered by source line. A resource belongs to the
+    // last heading at or before its line, including a subsection on line 1.
+    const line = target.line ?? 1;
+    let left = 0,
+      right = headings.length;
+    while (left + 1 < right) {
+      const mid = Math.floor((left + right) / 2);
+      if (headings[mid].line <= line) left = mid;
+      else right = mid;
+    }
+    const chapter = headings[0],
+      section = headings[left];
+    if (target.kind !== 'section') return { ...target, chapterLabel: section.label, sectionLabel: section.label };
+    const heading = line === 1 && chapter.title === target.title ? chapter : section;
+    const title = heading.line === target.line && heading.title === target.title ? heading.label : target.title;
+    return { ...target, chapterLabel: chapter.label, title };
   });
 }

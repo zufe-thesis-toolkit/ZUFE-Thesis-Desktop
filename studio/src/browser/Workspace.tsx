@@ -1100,7 +1100,7 @@ export function Workspace(props: WorkspaceProps) {
                                     : old.map((p, i) => (i === index ? { line, column } : p)),
                                 )
                               }
-                              onChange={(value, line, column, undo) => {
+                              onChange={(value, line, column, undo, edit) => {
                                 setSelection(undefined);
                                 if (bib) return change({ ...paper, bib: value });
                                 if (!current) return;
@@ -1108,6 +1108,7 @@ export function Workspace(props: WorkspaceProps) {
                                   current.text,
                                   names.encodeManuscript(value),
                                   names.referencedHeadings(current.id),
+                                  edit,
                                 );
                                 const edited = { ...current, text };
                                 if (!current.detached)

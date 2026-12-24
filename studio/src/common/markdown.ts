@@ -101,7 +101,13 @@ export function notePrefix(id: string) {
 
 // A provisional label must not silently point to a different block when another
 // is inserted above it before the first save. On disk the label is explicit.
-export function provisionalLabel(path: string, kind: ObjectKind, identity: string, used: Set<string>): string {
+export function provisionalLabel(
+  path: string,
+  kind: ObjectKind,
+  identity: string,
+  used: Set<string>,
+  nextSuffix?: Map<string, number>,
+): string {
   let fingerprint = 2166136261;
   for (const char of path + '\n' + identity) {
     fingerprint = Math.imul(fingerprint ^ char.codePointAt(0)!, 16777619);
@@ -110,7 +116,12 @@ export function provisionalLabel(path: string, kind: ObjectKind, identity: strin
   const stem =
     prefixes[kind] + '-' + (/^\d/.test(hash) && (kind === 'equation' || kind === 'table') ? kind[0] : '') + hash;
   let key = stem;
-  for (let n = 2; used.has(key); n++) key = stem + '-' + n;
+  // Within a parse, labels are only added. A repeated heading can start
+  // after the last collision, still respecting all explicit labels.
+  for (let n = nextSuffix?.get(stem) ?? 2; used.has(key); n++) {
+    key = stem + '-' + n;
+    nextSuffix?.set(stem, n + 1);
+  }
   used.add(key);
   return key;
 }
@@ -151,6 +162,7 @@ export function fromMarkdown(
     if (i > 0 && !lines[i - 1].trim()) definitions.add(i - 1);
   }
   const reserved = new Set(explicitKeys(text));
+  const nextSuffix = new Map<string, number>();
   const pendingLabels: { index: number; key: string }[] = [];
   for (const block of originals) {
     // A second use needs a real Typst label, even when the first use came
@@ -176,7 +188,7 @@ export function fromMarkdown(
           : ['equation', 'table', 'code'].includes(kind)
             ? implicitBlocks?.get(line)
             : undefined;
-      key = preferred ?? provisionalLabel(path, kind, identity, reserved);
+      key = preferred ?? provisionalLabel(path, kind, identity, reserved, nextSuffix);
       if (preferred) reserved.add(preferred);
       implicitKey = key;
     }

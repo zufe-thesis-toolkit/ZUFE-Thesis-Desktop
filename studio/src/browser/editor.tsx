@@ -26,9 +26,9 @@ function setup() {
     tokenizer: {
       root: [
         [/^(\x60{3,}).*$/, 'type', '@code.$1'],
-        [/^(#{2,6}\s+.*?)(\s*\{#[^}]+\})$/, ['keyword', 'comment']],
-        [/^#{2,6}\s+.*$/, 'keyword'],
-        [/^#\s+.*$/, 'invalid'],
+        [/^( {0,3}#{2,6}\s+.*?)(\s*\{#[^}]+\})$/, ['keyword', 'comment']],
+        [/^ {0,3}#{2,6}\s+.*$/, 'keyword'],
+        [/^ {0,3}#\s+.*$/, 'invalid'],
         [/!\[.*?\]\(.*?\)/, 'string'],
         [/\{#[\w.:-]+\}/, 'type'],
         [/\[\^[^\]]+\]|\^\[[^\]]+\]|\^[^\s^]+\^|~[^\s~]+~/, 'annotation'],
@@ -271,7 +271,13 @@ export function Editor(props: EditorProps) {
       pendingValues.set(model, pending);
       const change = event.changes[0];
       const end = change ? model.getPositionAt(change.rangeOffset + change.text.length) : editor.getPosition()!;
-      last.current.onChange(value, end.lineNumber, end.column, event.isUndoing || event.isRedoing);
+      last.current.onChange(
+        value,
+        end.lineNumber,
+        end.column,
+        event.isUndoing || event.isRedoing,
+        event.changes.length === 1 ? change.range : undefined,
+      );
     });
     if (!initial.bib) menu.current = referenceMenu(editor, () => last.current, insideFence);
     const removeHover = initial.bib

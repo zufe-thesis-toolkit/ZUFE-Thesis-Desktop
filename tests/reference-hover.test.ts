@@ -2,6 +2,8 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import type { Asset, Target, ThesisTable, ThesisBlock, Paper } from '../studio/src/common/protocol';
 import { queryAt, referenceAt, referenceChoices, referenceText } from '../studio/src/browser/reference-hover';
+import { referenceLabels } from '../studio/src/common/numbering';
+import { blank, readPaper, writePaper, targets as allTargets } from '../studio/src/common/document';
 import { manuscriptNames, restoreHeadingLabels, hideHeadingLabels } from '../studio/src/common/names';
 
 const plot: Asset = { path: 'assets/流程图.png', name: '流程图', reference: 'flow' };
@@ -136,4 +138,106 @@ test('a referenced subsection keeps its hidden identifier on rename before first
   ]);
   assert.equal(next, after.replace('调查方法', '调查方法 {#sec-auto}'));
   assert.equal(hideHeadingLabels(next), after);
+});
+
+test('identical subsection titles keep distinct labels when other paragraphs change', () => {
+  const source = '## 小结\n\n甲。\n\n## 小结 {#sec-second}\n\n乙。\n\n## 小结\n\n丙。';
+  const visible = hideHeadingLabels(source);
+  assert.equal(restoreHeadingLabels(source, visible + '新句。'), source + '新句。');
+  assert.equal(
+    restoreHeadingLabels(source, visible.replace('## 小结', '## 讨论')),
+    source.replace('## 小结', '## 讨论'),
+  );
+  assert.equal(restoreHeadingLabels(source, '新行。\n' + visible), '新行。\n' + source);
+  const added = '## 小结\n\n插入。\n\n';
+  assert.equal(
+    restoreHeadingLabels(source, added + visible, [], {
+      startLineNumber: 1,
+      endLineNumber: 1,
+      endColumn: 1,
+    }),
+    added + source,
+  );
+  const second = '## 小结\n\n乙。\n\n';
+  assert.equal(
+    restoreHeadingLabels(source, visible.replace(second, ''), [], {
+      startLineNumber: 5,
+      endLineNumber: 9,
+      endColumn: 1,
+    }),
+    visible.replace(second, ''),
+  );
+  const moved = '## 乙\n\n## 甲';
+  assert.equal(
+    restoreHeadingLabels('## 甲 {#sec-a}\n\n## 乙 {#sec-b}', moved),
+    '## 乙 {#sec-b}\n\n## 甲 {#sec-a}',
+  );
+});
+
+test('editing the third identical title keeps cross-chapter citations stable before and after a save', () => {
+  const p = readPaper(blank({}));
+  const c = p.chapters.find((t) => t.kind === 'body')!;
+  const other = p.chapters.find((t) => t.kind === 'conclusion')!;
+  c.text = '## 小结\n\n甲。\n\n## 小结\n\n乙。\n\n## 小结\n\n丙。';
+  const label = allTargets(p).find((t) => t.line === 9 && t.title === '小结')!.key;
+  other.text = '参见 @' + label + '。';
+  const names = manuscriptNames(p);
+  assert.equal(names.display(other.text), '参见 @小结（3）。');
+  c.text = restoreHeadingLabels(c.text, c.text + '\n\n更新。', names.referencedHeadings(c.id));
+  for (const text of [
+    hideHeadingLabels(c.text),
+    hideHeadingLabels(c.text).replace('## 小结\n\n丙', '## 改名\n\n丙'),
+  ]) {
+    c.text = restoreHeadingLabels(c.text, text);
+    const written = writePaper(p);
+    assert.deepEqual(written.issues, []);
+    const reopened = readPaper(written.files);
+    const kept = allTargets(reopened).filter((t) => t.key === label);
+    assert.equal(kept.length, 1);
+    assert.equal(kept[0].line, 9);
+    assert.equal(kept[0].title, text.includes('改名') ? '改名' : '小结');
+    assert.deepEqual(writePaper(reopened).files, written.files);
+  }
+});
+
+test('a deleted cited heading is reported rather than silently pointing at an uncited twin', () => {
+  const p = readPaper(blank({}));
+  const c = p.chapters.find((t) => t.kind === 'body')!;
+  c.text = '## 结果\n\n甲。\n\n## 结果\n\n乙。\n\n## 结果\n\n丙。';
+  const label = allTargets(p).find((t) => t.line === 5 && t.title === '结果')!.key;
+  c.text += '\n\n见 @' + label + '。';
+  c.text = restoreHeadingLabels(
+    c.text,
+    c.text.replace('## 结果\n\n乙。\n\n', ''),
+    manuscriptNames(p).referencedHeadings(c.id),
+    {
+      startLineNumber: 5,
+      endLineNumber: 9,
+      endColumn: 1,
+    },
+  );
+  assert.ok(!allTargets(p).some((t) => t.key === label));
+  assert.ok(writePaper(p).issues.some((i) => i.message.includes(label)));
+});
+
+test('many repeated titles skip existing label and display suffixes without changing their spelling', () => {
+  const p = readPaper(blank({}));
+  const c = p.chapters.find((t) => t.kind === 'body')!;
+  c.text = '  ## 观察';
+  const base = allTargets(p).find((t) => t.title === '观察')!.key;
+  c.text = '## 保留 {#' + base + '-2}\n\n## 观察（2）\n\n' + '  ## 观察\n\n'.repeat(3200);
+  const all = allTargets(p);
+  const names = manuscriptNames(p, all);
+  const duplicates = all.filter((t) => t.title === '观察');
+  assert.equal(duplicates.length, 3200);
+  assert.equal(referenceLabels(p, duplicates).at(-1)?.title, '1.3202 观察');
+  assert.equal(duplicates[0].key, base);
+  assert.equal(duplicates[1].key, base + '-3');
+  assert.equal(names.displayName(duplicates[1].key), '观察（3）');
+  assert.equal(duplicates.at(-1)!.key, base + '-3201');
+  const raw = '见 @' + base + '-3201。';
+  assert.equal(names.display(raw), '见 @观察（3201）。');
+  assert.equal(names.encode(names.display(raw)), raw);
+  const labeled = restoreHeadingLabels(c.text, c.text, [duplicates[1]]);
+  assert.ok(labeled.includes('  ## 观察 {#' + base + '-3}'));
 });

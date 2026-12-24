@@ -1,5 +1,5 @@
 import type { Manuscript, SourceRange } from './selection-map';
-import type { ManuscriptNames } from '../common/names';
+import type { HeadingEdit, ManuscriptNames } from '../common/names';
 import type { Dialogs, ThesisService, Asset, Issue, Target, ThesisTable, ThesisBlock } from '../common/protocol';
 export interface WorkspaceProps {
   setDirty: (dirty: boolean) => void;
@@ -18,7 +18,7 @@ export interface EditorProps {
   onCursor: (line: number, column: number) => void;
   onFocus: () => void;
   value: string;
-  onChange: (value: string, line: number, column: number, undo: boolean) => void;
+  onChange: (value: string, line: number, column: number, undo: boolean, edit?: HeadingEdit) => void;
   chapterId: string;
   names: ManuscriptNames;
   onSettings: (target: Target) => void;

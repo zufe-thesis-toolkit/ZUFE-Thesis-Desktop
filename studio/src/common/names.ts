@@ -1,7 +1,7 @@
 import { labeled } from './code-blocks';
 import { targets as inspectTargets } from './document';
 import { gallery, proseLines } from './images';
-import { headingList } from './numbering';
+import { headingList, type Heading } from './numbering';
 import type { Paper, Target } from './protocol';
 
 const labels = {
@@ -70,13 +70,18 @@ export function manuscriptNames(paper: Paper, targets: Target[] = inspectTargets
   const byKey = new Map<string, string>(),
     byName = new Map<string, string>(),
     used = new Map<string, string>();
+  const nextSuffix = new Map<string, number>();
   const placementKeys = new Set<string>();
   function add(key: string, raw: string, kind: Target['kind']) {
     if (['figure', 'table', 'equation', 'code'].includes(kind)) placementKeys.add(key);
     if (byKey.has(key)) return;
     const name = kind === 'bib' ? key : clean(raw) && raw !== key ? clean(raw) : labels[kind];
     let shown = name;
-    for (let i = 2; used.has(normalized(shown)); i++) shown = name + '（' + i + '）';
+    const base = normalized(name);
+    for (let i = nextSuffix.get(base) ?? 2; used.has(normalized(shown)); i++) {
+      shown = name + '（' + i + '）';
+      nextSuffix.set(base, i + 1);
+    }
     byKey.set(key, shown);
     byName.set(shown, key);
     used.set(normalized(shown), key);
@@ -103,8 +108,9 @@ export function manuscriptNames(paper: Paper, targets: Target[] = inspectTargets
     if (key === name || !sorted[i + 1]?.startsWith(name)) continue;
     const tails: string[] = [];
     for (let j = i + 1; sorted[j]?.startsWith(name); j++) tails.push(sorted[j].slice(name.length));
+    const taken = new Set(tails.map((tail) => /^（\d+）/.exec(tail)?.[0]));
     let n = 1;
-    while (tails.some((t) => t.startsWith('（' + n + '）'))) n++;
+    while (taken.has('（' + n + '）')) n++;
     const alias = name + '（' + n + '）';
     byName.set(alias, key);
     alternatives.set(key, { alias, tails });
@@ -120,11 +126,17 @@ export function manuscriptNames(paper: Paper, targets: Target[] = inspectTargets
         const alt = alternatives.get(key);
         if (alt?.tails.some((t) => rest.startsWith(t))) return alt.alias;
       }),
-    referencedHeadings: (id: string) =>
-      targets.filter(
-        (t) =>
-          t.kind === 'section' && t.chapterId === id && paper.chapters.some((c) => c.text.includes('@' + t.key)),
-      ),
+    referencedHeadings: (id: string) => {
+      const mentioned = new Set<string>();
+      for (const c of paper.chapters) {
+        for (const hit of read.scan(c.text)) mentioned.add(hit.key);
+      }
+      const headings = targets.filter((t) => t.kind === 'section' && t.chapterId === id);
+      // Pin the identities of all twins when one is cited. Otherwise
+      // deleting the cited one may let a sibling reuse its generated key.
+      const cited = new Set(headings.filter((h) => mentioned.has(h.key)).map((h) => h.title));
+      return headings.filter((h) => cited.has(h.title));
+    },
     encode: write.translate,
     // Inserting a display object in prose always gives it its own paragraph,
     // just as dragging one from the library does. Keep literal examples intact.
@@ -168,30 +180,60 @@ export function hideHeadingLabels(text: string) {
   return lines.join('\n');
 }
 
-export function restoreHeadingLabels(before: string, after: string, referenced: Target[] = []) {
+export type HeadingEdit = { startLineNumber: number; endLineNumber: number; endColumn: number };
+export function restoreHeadingLabels(
+  before: string,
+  after: string,
+  referenced: Target[] = [],
+  edit?: HeadingEdit,
+) {
   if (!before.includes('{#') && !referenced.length) return after;
   const old = before.split('\n'),
     lines = after.split('\n');
   const original = headingList(before),
     next = headingList(after);
-  const assigned = new Set<number>();
-  const available = new Set(next);
-  for (const matchTitle of [true, false]) {
+  const refs = new Map(referenced.map((t) => [t.line, t]));
+  const free = new Map(next.map((h) => [h.line, h]));
+  const matched = new Map<number, Heading>();
+  function pair(h: Heading, n?: Heading) {
+    if (!n || n.depth !== h.depth || matched.has(h.line) || !free.delete(n.line)) return;
+    matched.set(h.line, n);
+  }
+  // A single editor change tells us exactly which lines were untouched.
+  // Reserve those first, even for headings with no label. Identical titles
+  // on either side of a paste or deletion must not steal each other's IDs.
+  if (edit) {
+    const shift = lines.length - old.length;
     for (const h of original) {
-      const key = referenced.find((t) => t.line === h.line && t.title === h.title)?.key;
-      const tail = labeled.exec(old[h.line - 1])?.[0] ?? (key ? ' {#' + key + '}' : undefined);
-      if (!tail || assigned.has(h.line)) continue;
-      const found = next.find(
-        (n) =>
-          available.has(n) &&
-          n.depth === h.depth &&
-          (matchTitle ? n.title === h.title : n.line === h.line && original.length === next.length),
-      );
-      if (!found) continue;
-      assigned.add(h.line);
-      available.delete(found);
-      if (!labeled.test(lines[found.line - 1])) lines[found.line - 1] += tail;
+      const below = h.line > edit.endLineNumber || (h.line === edit.endLineNumber && edit.endColumn === 1);
+      const n = below ? free.get(h.line + shift) : h.line < edit.startLineNumber ? free.get(h.line) : undefined;
+      if (n?.title === h.title) pair(h, n);
     }
+  }
+  const sameCount = original.length === next.length;
+  if (sameCount) {
+    original.forEach((h, i) => {
+      if (h.title === next[i].title) pair(h, next[i]);
+    });
+  }
+  // Match moved sections by depth and title in document order. Fall back
+  // to the ordinal for a rename only when no section was added or removed.
+  const byTitle = new Map<string, Heading[]>();
+  const name = (h: Heading) => h.depth + ':' + h.title;
+  for (const n of [...free.values()].reverse()) {
+    const key = name(n);
+    if (!byTitle.has(key)) byTitle.set(key, []);
+    byTitle.get(key)!.push(n);
+  }
+  for (const h of original) if (!matched.has(h.line)) pair(h, byTitle.get(name(h))?.pop());
+  if (sameCount) original.forEach((h, i) => pair(h, next[i]));
+  for (const h of original) {
+    const n = matched.get(h.line);
+    if (!n || labeled.test(lines[n.line - 1])) continue;
+    const ref = refs.get(h.line);
+    const tail =
+      labeled.exec(old[h.line - 1])?.[0] ?? (ref?.title === h.title ? ' {#' + ref.key + '}' : undefined);
+    if (tail) lines[n.line - 1] += tail;
   }
   return lines.join('\n');
 }

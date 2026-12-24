@@ -529,6 +529,45 @@ async function recovery() {
   await healthy();
   console.log('PASS 退出与重启、草稿恢复、沙箱隔离、文件被移走后重试、截断草稿隔离');
 }
+// In the editor this is @观察记录（3）. After a later edit and a full
+// reopen, both the native label and the printed cross-reference must still
+// point to the third occurrence, not the first or second with that title.
+async function duplicateHeadings() {
+  const intro = join(project, 'article', 'introduction.typ');
+  const preview = async () => {
+    await l('.view-lines').filter({ hasText: '观察记录（3）' }).waitFor();
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll('.zp-text')].some((e) =>
+        /小节定位见[^。]*1\.3[^。]*。核对丙组/.test(e.textContent.replace(/\s/g, '')),
+      ),
+    );
+    await healthy();
+  };
+  const atThird = async () => {
+    const content = await readFile(intro, 'utf8');
+    const headings = [...content.matchAll(/^== 观察记录(?: <([^>]+)>)?/gm)];
+    assert.equal(headings.length, 3);
+    const key = /小节定位见\s*@([\w-]+)/.exec(content)?.[1];
+    assert.ok(key && headings[2][1] === key, content);
+    await preview();
+  };
+  await focus();
+  await key(mod + '+a');
+  await type('## 观察记录\n\n甲组。\n\n## 观察记录\n\n乙组。\n\n## 观察记录\n\n丙组。');
+  await l('.view-lines').filter({ hasText: '丙组' }).waitFor();
+  await type('\n\n小节定位见 @观察记录（3）。');
+  await l('.view-lines').filter({ hasText: '观察记录（3）' }).waitFor();
+  await type('核对丙组。');
+  await preview();
+  await key(mod + '+s');
+  await l('.zt-status').getByText('已保存', { exact: true }).waitFor();
+  await atThird();
+  await reload();
+  await click('打开论文');
+  await atThird();
+  await record('重名小节');
+  console.log('PASS 三个同名小节，保存前后及重开后的 PDF 始终引用 1.3');
+}
 try {
   console.log('SEED', seed);
   if (shots) await mkdir(folder, { recursive: true });
@@ -552,6 +591,7 @@ try {
     console.log(JSON.stringify({ ...stats, round, elapsed: Date.now() - start }));
   }
   await recovery();
+  await duplicateHeadings();
   console.log('PASS GUI', JSON.stringify({ ...stats, elapsed: Date.now() - start }));
 } catch (error) {
   console.error('FAILED', JSON.stringify(stats), errors?.slice(0, 5));
