@@ -241,3 +241,15 @@ test('typing and backspacing from either end of incomplete student inputs preser
     }
   }
 });
+
+test('each repeated unresolved reference has its own location after protected code and emoji', () => {
+  const row = '先看 `@missing` 📕，再看 @missing 和 @other，最后看 @missing。';
+  const { errors } = check(row);
+  assert.deepEqual(
+    errors.map((e) => e.column),
+    [row.indexOf('@missing 和') + 1, row.indexOf('@other') + 1, row.lastIndexOf('@missing') + 1],
+  );
+  const repeated = check('参见 @absent。'.repeat(1500)).errors;
+  assert.equal(repeated.length, 1500);
+  assert.equal(repeated.at(-1)?.column, 1499 * '参见 @absent。'.length + 4);
+});

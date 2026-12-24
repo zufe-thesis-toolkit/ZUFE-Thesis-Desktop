@@ -54,15 +54,38 @@ export function toMarkdown(
     return children(node).map(convert).join('');
   }
 
+  // The writer escapes Typst punctuation even in one-line form fields.
+  // Drop redundant escapes there only. Paired Markdown markers, labels,
+  // math, code and escaped references must retain their own meaning.
+  function resourceText(node?: Node | null): string {
+    const body = node?.name === 'ContentBlock' ? node.getChild('Markup') : node;
+    if (!body) return unsupported();
+    const text = raw(body);
+    return children(body)
+      .map((part) => {
+        if (part.name === 'Escape') {
+          const symbol = raw(part).slice(1);
+          if (symbol === '#' && source[part.from - 1] !== '{') return symbol;
+          if (
+            (symbol === '_' || symbol === '*' || symbol === '~') &&
+            text.indexOf(symbol) === text.lastIndexOf(symbol)
+          )
+            return symbol;
+        }
+        return convert(part);
+      })
+      .join('');
+  }
+
   function figure(args: Node): string {
-    const caption = markup(named(source, args, 'caption'));
+    const caption = resourceText(named(source, args, 'caption'));
     if (
       args.getChild('CodeBlock') &&
       raw(named(source, args, 'kind')) === 'table' &&
       args.getChildren('Named').length === 2 &&
       !caption.includes('\n')
     ) {
-      return readLayoutTable(source, args, caption, markup) ?? unsupported();
+      return readLayoutTable(source, args, caption, resourceText) ?? unsupported();
     }
     const include = args.getChild('ModuleInclude');
     if (
@@ -95,7 +118,7 @@ export function toMarkdown(
     }
     if (raw(object.firstChild) !== 'thesis-table') return unsupported();
     const width = Number(raw(named(source, options, 'columns')));
-    const values = options.getChildren('ContentBlock').map((cell) => markup(cell).replace(/\|/g, '\\|'));
+    const values = options.getChildren('ContentBlock').map((cell) => resourceText(cell).replace(/\|/g, '\\|'));
     if (
       !Number.isInteger(width) ||
       width < 1 ||
@@ -144,7 +167,7 @@ export function toMarkdown(
     const lang = stringValue(raw(language));
     if (!/^[A-Za-z0-9_+#.-]+$/.test(lang)) return unsupported();
     const lines = code.getChildren('Text').map(raw);
-    return [fence + lang, ...lines, fence, ...(caption ? [': ' + markup(caption)] : [])].join('\n');
+    return [fence + lang, ...lines, fence, ...(caption ? [': ' + resourceText(caption)] : [])].join('\n');
   }
 
   function algorithm(args: Node): string {

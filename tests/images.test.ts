@@ -56,6 +56,25 @@ test('an editable alias keeps native figure labels, cross-references and caption
   assert.deepEqual(save(reopened), saved);
 });
 
+test('reopening a caption preserves literal punctuation without altering Markdown or Typst', () => {
+  const paper = readPaper(sample());
+  for (const caption of [
+    '标题 研究_对象 #1',
+    '对比 #1 与 #2',
+    '样本 A*',
+    '约 8~9',
+    '说明 **加粗** 与 *斜体*',
+    '变量 $x_i$ 与 `x_1`',
+    '控件 \\@demo',
+  ]) {
+    const draft = setFigureCaption(paper, figures(paper)[0], caption);
+    const saved = save(draft);
+    const reopened = readPaper(saved);
+    assert.equal(figures(reopened)[0].title, caption);
+    assert.deepEqual(save(reopened), saved);
+  }
+});
+
 test('newly added assets can be inserted by name and disambiguated as the gallery grows', () => {
   const asset = { name: 'workflow', path: file, data: 'aGVsbG8=' };
   const picture = { name: 'workflow', path: 'assets/workflow.png' };

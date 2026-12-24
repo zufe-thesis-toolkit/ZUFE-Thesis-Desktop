@@ -181,13 +181,25 @@ export function writingIssues(paper: Paper, targets: Target[], existing: Issue[]
   }
   // Translate only real failed lookups. Ignore matching snippets in code
   // to keep the marker and the jump anchored to the same visible reference.
+  const searched = new Map<string, { text: string; next: number }>();
   for (const issue of issues) {
     if (issue.severity !== 'error' || !issue.line || !issue.chapterId || !issue.missingReference) continue;
     const row = lines.get(issue.chapterId)?.[issue.line - 1];
     if (!row) continue;
     const key = names.displayName(issue.missingReference);
-    const at = row.replace(protectedText, mask).indexOf('@' + key);
+    // Missing references are emitted in source order. Mask literals once
+    // per affected line, and point each repeated key at its own occurrence.
+    const id = issue.chapterId + '\0' + issue.line;
+    let line = searched.get(id);
+    if (!line) {
+      line = { text: row.replace(protectedText, mask), next: 0 };
+      searched.set(id, line);
+    }
+    const needle = '@' + key;
+    let at = line.text.indexOf(needle, line.next);
+    if (at < 0 && line.next) at = line.text.indexOf(needle);
     if (at < 0) continue;
+    line.next = at + needle.length;
     issue.column = at + 1;
     issue.endColumn = at + 2 + key.length;
     issue.missingReference = key;
