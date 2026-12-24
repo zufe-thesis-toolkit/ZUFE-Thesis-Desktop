@@ -4,7 +4,7 @@ import { SectionDivider, SidebarSection } from './SidebarSection';
 import { chapterLabel, chapterNumber, chapterName, numberedHeadings, type Heading } from '../common/numbering';
 import { newChapter, visibleChapters } from '../common/document';
 import type { Chapter, Info, Issue, Paper, Target } from '../common/protocol';
-import { Confirm, Degree, IconButton, Modal, TagField, Toggle, useStored } from './ui';
+import { Confirm, Degree, IconButton, Modal, TagField, Toggle, useStoredSize } from './ui';
 
 export interface Navigator {
   go: (id: string, line?: number, titleHint?: string) => void;
@@ -191,7 +191,7 @@ export function Outline({ paper, active, change, go, issues, targets, cursorLine
   const [action, edit] = React.useState<ChapterAction>();
   const [pending, remove] = React.useState<Chapter>();
   const [menu, setMenu] = React.useState<Menu>();
-  const [height, resize] = useStored('zufe.outline.height', initialHeight);
+  const [height, resize] = useStoredSize('zufe.outline.height', initialHeight);
   const [closed, setClosed] = React.useState(() => new Set<string>());
   const [focused, setFocused] = React.useState<string>();
   const [dragging, setDragging] = React.useState<Chapter>();
@@ -492,7 +492,18 @@ export function Outline({ paper, active, change, go, issues, targets, cursorLine
           data-id={id}
           data-highlight={folder && !expanded && drop?.bucket === 'appendix'}
           data-error={!!errors.length}
-          title={errors.length ? errors.map((i) => i.message).join('\n') : label}
+          title={
+            errors.length
+              ? errors[0].message +
+                (errors.length > 1 ? ' 另有 ' + (errors.length - 1) + ' 个错误，可在“论文检查”中查看。' : '')
+              : folder
+                ? expanded
+                  ? '收起附录'
+                  : '展开附录'
+                : chapter?.detached
+                  ? '单击编辑“' + label + '”。拖到上方大纲即可加入正文。'
+                  : '转到“' + label + '”' + (editable ? '。拖动可调整顺序，右键可查看更多操作。' : '')
+          }
           draggable={editable}
           onDragStart={(e) => {
             if (!editable) return;
@@ -534,7 +545,7 @@ export function Outline({ paper, active, change, go, issues, targets, cursorLine
             <span className="zt-twist">{editable && <SymbolIcon name="gripper" />}</span>
           )}
           {locked && (
-            <span className="zt-outline-lock" title="模板固定，不能移动或删除">
+            <span className="zt-outline-lock" title="可以编辑内容。此部分由模板固定，无法移动或删除。">
               <SymbolIcon name="lock" />
             </span>
           )}
@@ -680,7 +691,12 @@ export function Outline({ paper, active, change, go, issues, targets, cursorLine
           id="outside"
           title="未进入文章"
           actions={
-            <button type="button" className="zt-new-chapter zt-link" onClick={() => edit({ kind: 'body' })}>
+            <button
+              type="button"
+              className="zt-new-chapter zt-link"
+              title="先创建一个草稿章节，完成后拖入正文"
+              onClick={() => edit({ kind: 'body' })}
+            >
               新建章节
             </button>
           }

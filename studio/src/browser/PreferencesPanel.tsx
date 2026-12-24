@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { version as applicationVersion } from '../../package.json';
 import type { Dialogs, Font, FontSource, TemplateStatus, ThesisService } from '../common/protocol';
-import { defaults, errorText, Mark, Modal, Toggle, type Preferences } from './ui';
+import { defaults, editorFontSizes, errorText, Mark, Modal, Toggle, type Preferences } from './ui';
 import '../../src/browser/preferences.css';
 
 type Controls = { service: ThesisService; dialogs: Dialogs };
@@ -80,7 +80,7 @@ function Appearance({ prefs, setPrefs }: AppearanceProps) {
           value={prefs.fontSize}
           onChange={(e) => patch({ fontSize: Number(e.currentTarget.value) })}
         >
-          {[12, 13, 14, 15, 16, 17, 18, 20, 22, 24, 28, 32].map((s) => (
+          {editorFontSizes.map((s) => (
             <option key={s} value={s}>
               {s} px
             </option>
@@ -262,7 +262,11 @@ function Fonts({ service, dialogs, changed }: Controls & { changed: () => void }
                 aria-label={name + ' 字体来源'}
                 disabled={busy || (!sources.length && !preference)}
                 value={preference ?? 'auto'}
-                title={'当前使用来源（' + active + '）'}
+                title={
+                  available
+                    ? '当前字体来源为“' + active + '”。选择其他来源可切换。'
+                    : '下载或导入此字体后即可选择来源'
+                }
                 onChange={(event) => void selectFont(name, event.currentTarget.value as FontSource | 'auto')}
               >
                 <option value="auto">自动（{automatic}）</option>
@@ -284,7 +288,11 @@ function Fonts({ service, dialogs, changed }: Controls & { changed: () => void }
                 type="button"
                 className="zt-pref-download"
                 disabled={busy}
-                title={(downloaded ? '校验并修复下载版 ' : '下载 ') + (chinese ?? name) + ' · ' + description}
+                title={
+                  downloaded
+                    ? '检查下载的' + (chinese ?? name) + '，如有损坏将重新下载。'
+                    : '下载并使用' + (chinese ?? name) + '。'
+                }
                 onClick={() => void download([font], 'single')}
               >
                 <Download size={13} />
@@ -329,11 +337,17 @@ function Fonts({ service, dialogs, changed }: Controls & { changed: () => void }
               {progress?.kind === 'all' ? `下载中 ${progress.current}/${progress.total}` : '下载全部'}
             </button>
           )}
-          <button type="button" onClick={() => void load('import')} disabled={busy}>
+          <button type="button" title="从文件夹导入已有字体" onClick={() => void load('import')} disabled={busy}>
             <FolderOpen size={15} />
             {action === 'import' ? '正在导入…' : '导入字体'}
           </button>
-          <button type="button" data-guide="scan-fonts" onClick={() => void load('scan')} disabled={busy}>
+          <button
+            type="button"
+            data-guide="scan-fonts"
+            title="重新查找本机和论文文件夹中的字体"
+            onClick={() => void load('scan')}
+            disabled={busy}
+          >
             <RefreshCw className={scanning ? 'zt-spin' : ''} size={14} />
             {scanning ? '正在检测…' : '重新检测'}
           </button>
@@ -470,7 +484,13 @@ function TemplateSettings({ service }: Pick<Controls, 'service'>) {
         <span>ZUFE-Thesis-Typst {status?.current}</span>
         <div className="zt-actions">
           {status && (status.current !== status.bundled || status.fallback) && (
-            <button type="button" className="zt-link" disabled={!!busy} onClick={() => void run('reset')}>
+            <button
+              type="button"
+              className="zt-link"
+              disabled={!!busy}
+              title="新论文将使用内置模板，已有论文保持原样"
+              onClick={() => void run('reset')}
+            >
               恢复内置模板
             </button>
           )}
@@ -479,13 +499,19 @@ function TemplateSettings({ service }: Pick<Controls, 'service'>) {
               type="button"
               className="zt-primary"
               disabled={!!busy}
+              title="下载并验证模板，供新建论文使用"
               onClick={() => void run('update', status.latest)}
             >
               <Download size={14} />
               {busy === 'update' ? '下载并校验中…' : '更新至 ' + status.latest}
             </button>
           )}
-          <button type="button" disabled={!!busy} onClick={() => void run('check')}>
+          <button
+            type="button"
+            disabled={!!busy}
+            title="查看是否有可用的正式版模板"
+            onClick={() => void run('check')}
+          >
             <RefreshCw size={14} className={busy === 'check' ? 'zt-spin' : ''} />
             {busy === 'check' ? '正在检查…' : '检查更新'}
           </button>

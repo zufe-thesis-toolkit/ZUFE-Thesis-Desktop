@@ -58,12 +58,14 @@
   border-bottom: 1px solid var(--zt-line);
 }
 .zt-workspace .zt-settings label.zt-row {
-  min-height: 35px;
+  min-height: 39px;
   height: auto;
-  padding: 3px 0;
+  padding: 5px 0;
 }
 .zt-settings label.zt-row small {
   display: block;
+  margin-top: 5px;
+  line-height: 1.5;
 }
 .zt-workspace .zt-settings label.zt-row select:not(.monaco-editor *) {
   width: min(142px, 45cqi);
@@ -227,8 +229,13 @@
 .zt-workspace .zt-settings .zt-pref-template .zt-actions {
   margin-left: auto;
 }
+.zt-pref-template > small {
+  display: block;
+  margin-top: 7px;
+  line-height: 1.6;
+}
 .zt-pref-template p {
-  margin-top: 4px;
+  margin-top: 7px;
 }
 .zt-pref-brand {
   display: flex;

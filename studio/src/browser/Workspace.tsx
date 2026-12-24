@@ -54,6 +54,8 @@ import {
   NewProject,
   useDark,
   useStored,
+  useStoredSize,
+  readPreferences,
 } from './ui';
 import '../../src/browser/workspace.css';
 import '../../src/browser/table-editor.css';
@@ -83,7 +85,13 @@ function StatusMark() {
 
 function SettingsButton({ open, onClick }: { open: boolean; onClick: () => void }) {
   return (
-    <IconButton label="设置" aria-haspopup="dialog" aria-expanded={open} onClick={onClick}>
+    <IconButton
+      label="设置"
+      title="设置外观、编辑器、字体和论文模板"
+      aria-haspopup="dialog"
+      aria-expanded={open}
+      onClick={onClick}
+    >
       <Settings size={24} strokeWidth={1.65} aria-hidden="true" />
       设置
     </IconButton>
@@ -182,7 +190,11 @@ function StartPage({
                       <span className="zt-truncate">{r.title}</span>
                       <small className="zt-truncate">{r.root}</small>
                     </button>
-                    <IconButton label="从最近打开中移除" onClick={() => forget(r.root)}>
+                    <IconButton
+                      label="从最近打开中移除"
+                      title="从列表移除，论文文件仍保留在原来的位置"
+                      onClick={() => forget(r.root)}
+                    >
                       <Icon name="close" />
                     </IconButton>
                   </div>
@@ -222,6 +234,7 @@ function Divider({
       className="zt-divider"
       role="separator"
       aria-label={label}
+      title={'拖动或使用左右方向键' + label}
       aria-orientation="vertical"
       tabIndex={0}
       onKeyDown={(e) => {
@@ -278,10 +291,16 @@ function Problems({
 
 export function Workspace(props: WorkspaceProps) {
   const { service, dialogs } = props;
-  const [prefs, setPrefs] = useStored('zufe.ui.v1', defaults);
-  const [recent, remember] = useStored<Recent[]>('zufe.recent.v1', []);
-  const [sidebar, setSidebar] = useStored('zufe.panel.width', 260);
-  const [ratio, setRatio] = useStored('zufe.editor.width', 50);
+  const [prefs, setPrefs] = useStored('zufe.ui.v1', defaults, readPreferences);
+  const [recent, remember] = useStored<Recent[]>('zufe.recent.v1', [], (saved) =>
+    Array.isArray(saved)
+      ? saved
+          .filter((item) => typeof item?.root === 'string' && item.root.trim() && typeof item.title === 'string')
+          .slice(0, 6)
+      : [],
+  );
+  const [sidebar, setSidebar] = useStoredSize('zufe.panel.width', 260, 190, 420);
+  const [ratio, setRatio] = useStoredSize('zufe.editor.width', 50, 28, 72);
   const dark = useDark(prefs.theme);
   const [preview, setPreview] = React.useState(true);
   const [notice, notify] = React.useState<{ message: string; error: boolean } | ExportedPdf>();
@@ -294,7 +313,7 @@ export function Workspace(props: WorkspaceProps) {
     save,
     discard,
     busy,
-    issues,
+    issues: diagnostics,
     pdf,
     synchronized,
     refresh,
@@ -303,6 +322,14 @@ export function Workspace(props: WorkspaceProps) {
     exportPdf,
     references: rawReferences,
   } = useProject(props, report, preview);
+  // A matching prefix is still being chosen. All save/export validation and
+  // unrelated errors remain live while the completion menu is open.
+  const [query, setQuery] = React.useState<{ chapterId: string; line: number; text: string }>();
+  const issues = query
+    ? diagnostics.filter(
+        (i) => i.missingReference !== query.text || i.chapterId !== query.chapterId || i.line !== query.line,
+      )
+    : diagnostics;
   const [settingsTarget, editResource] = React.useState<Target>();
   const [pasted, setPasted] = React.useState<string[][]>();
   const [overlay, show] = React.useState<Overlay>();
@@ -672,7 +699,12 @@ export function Workspace(props: WorkspaceProps) {
                 打开论文
               </button>
             </div>
-            <button className="zt-command" title="搜索章节" onClick={() => show('jump')}>
+            <button
+              className="zt-command"
+              title="按章节名称搜索并跳转"
+              aria-label="搜索章节"
+              onClick={() => show('jump')}
+            >
               <Icon name="search" />
               <span className="zt-truncate">{title}</span>
             </button>
@@ -775,7 +807,6 @@ export function Workspace(props: WorkspaceProps) {
                     <Resources
                       key={panel}
                       page={panel}
-                      displayName={names.displayName}
                       validateName={names.validateName}
                       {...shared}
                       paper={paper}
@@ -852,6 +883,7 @@ export function Workspace(props: WorkspaceProps) {
                               names={names}
                               chapterId={group.active}
                               onSettings={editResource}
+                              onQuery={setQuery}
                               value={bib ? paper.bib : hideHeadingLabels(names.display(current!.text))}
                               onSave={submit}
                               onFocus={() => {
@@ -929,7 +961,12 @@ export function Workspace(props: WorkspaceProps) {
                       jump={pdfJump}
                     />
                     {!!errors && (
-                      <button type="button" className="zt-stale" onClick={() => show('issues')}>
+                      <button
+                        type="button"
+                        className="zt-stale"
+                        title="查看需要修正的问题，修正后将自动更新预览"
+                        onClick={() => show('issues')}
+                      >
                         <CircleAlert size={14} />
                         {pdf ? '当前显示上次成功的预览' : '预览失败，请检查论文'}
                       </button>
@@ -942,7 +979,12 @@ export function Workspace(props: WorkspaceProps) {
 
           <footer className="zt-status">
             <StatusMark />
-            <button type="button" onClick={() => show('issues')} title="论文检查" aria-label="论文检查">
+            <button
+              type="button"
+              onClick={() => show('issues')}
+              title="查看论文中的错误和提醒"
+              aria-label="论文检查"
+            >
               <span>
                 <Icon name="error" />
                 {errors}
@@ -976,7 +1018,7 @@ export function Workspace(props: WorkspaceProps) {
               </span>
             )}
             {fontIssue && (
-              <button className="zt-warning" onClick={() => show('fonts')} title="检查字体">
+              <button className="zt-warning" onClick={() => show('fonts')} title="查看缺少的字体并下载安装">
                 <Icon name="cloud-download" />
                 下载缺失字体
               </button>
@@ -989,11 +1031,11 @@ export function Workspace(props: WorkspaceProps) {
               </span>
             )}
             {active && (
-              <span>
+              <span title="光标在当前文件中的位置">
                 行 {cursor.line}，列 {cursor.column}
               </span>
             )}
-            <span>{words?.toLocaleString('zh-CN')} 字</span>
+            <span title="已加入论文的章节字数，中文按字、英文按词统计">{words?.toLocaleString('zh-CN')} 字</span>
             <span>{degrees[degreeIndex(paper.info)][2]}</span>
             {active && (
               <span>

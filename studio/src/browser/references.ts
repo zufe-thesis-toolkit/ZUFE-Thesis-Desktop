@@ -26,7 +26,15 @@ export function referenceMenu(
     applying = false,
     scheduled = false,
     disposed = false;
+  let displayed: string | undefined;
+  function querying(line: number, text = '') {
+    const key = text ? line + ':' + text : undefined;
+    if (displayed === key) return;
+    displayed = key;
+    props().onQuery(text ? { chapterId: props().chapterId, line, text } : undefined);
+  }
   function close() {
+    querying(0);
     picker.hidden = true;
     scheduled = false;
     start = undefined;
@@ -100,21 +108,21 @@ export function referenceMenu(
       const glyph = document.createElement('i');
       glyph.className = 'codicon codicon-' + icon;
       glyph.style.color = color;
-      glyph.title = label;
       const title = document.createElement('span');
       title.className = 'zt-ref-text zt-truncate';
       if (item.kind !== 'equation' || !render(title, { latex: item.title, start: 0, end: 0, display: false }))
         title.textContent = item.kind === 'section' || item.kind === 'bib' ? item.title : item.displayName!;
       const key = document.createElement('small');
       key.className = 'zt-truncate';
-      key.textContent =
+      key.textContent = item.kind === 'bib' ? '@' + item.displayName : action;
+      row.title =
         item.kind === 'bib'
-          ? '@' + item.displayName
-          : item.kind === 'equation'
-            ? item.insert
-              ? '{@' + item.displayName + '}'
-              : '@' + item.displayName
-            : action;
+          ? '引用文献 @' + item.displayName
+          : item.kind === 'section'
+            ? '引用章节“' + item.title + '”'
+            : item.insert
+              ? '在正文中插入' + label + '“' + item.displayName + '”'
+              : '引用“' + item.displayName + '”的' + label + '编号';
       key.dataset.action = item.insert ? 'insert' : 'reference';
       row.append(glyph, title, key);
       row.onmousedown = (e) => {
@@ -158,6 +166,7 @@ export function referenceMenu(
       rows();
     }
     picker.hidden = false;
+    querying(pos.lineNumber, items.length ? query.text : '');
     place();
   }
   // Monaco emits content and cursor events separately, in both orders across
@@ -247,6 +256,7 @@ export function referenceMenu(
       host.removeEventListener('keydown', keydown, true);
       host.removeEventListener('dragover', allow, true);
       host.removeEventListener('drop', drop, true);
+      querying(0);
       picker.remove();
     },
   };

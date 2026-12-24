@@ -37,6 +37,7 @@ export function SidebarSection({
           type="button"
           className="zt-outline-section"
           aria-expanded={!closed}
+          title={(closed ? '展开' : '收起') + '“' + title + '”'}
           data-highlight={highlight && closed}
           onClick={toggle}
         >

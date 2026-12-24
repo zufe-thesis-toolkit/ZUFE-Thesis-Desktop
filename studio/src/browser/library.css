@@ -75,7 +75,7 @@
   justify-content: flex-start;
   gap: 8px;
   min-width: 0;
-  padding: 5px 5px 5px 13px;
+  padding: 7px 5px 7px 13px;
   line-height: 1.4;
   border: none;
   border-radius: 0;
@@ -95,14 +95,14 @@
   color: var(--zt-active);
 }
 /* The settings button only occupies the title line. Let the whole next line
-   show the section label and line number, even in a narrow sidebar. */
+   show the section label, even in a narrow sidebar. */
 .zt-workspace .zt-resources [data-section='manuscript'] .zt-resource-row {
   position: relative;
 }
 .zt-workspace .zt-resources [data-section='manuscript'] .zt-resource-row > button.zt-icon {
   position: absolute;
   right: 7px;
-  top: 3px;
+  top: 5px;
 }
 .zt-workspace .zt-resource-row:has(> .zt-icon) .zt-resource-name:has(+ .zt-resource-location),
 .zt-workspace .zt-equation-title {
@@ -153,7 +153,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 5px;
 }
 .zt-workspace .zt-resource-name {
   font-weight: 500;
@@ -166,16 +166,10 @@
   color: var(--zt-active);
 }
 .zt-workspace .zt-resource-location {
-  display: flex;
+  display: block;
   min-width: 0;
-  flex: 1;
-  gap: 8px;
-  align-items: baseline;
   font-variant-numeric: tabular-nums;
-  justify-content: space-between;
-}
-.zt-workspace .zt-resource-location > span:last-child {
-  flex: none;
+  line-height: 1.45;
 }
 .zt-workspace .zt-image-preview,
 .zt-workspace .zt-image-edit {
@@ -292,6 +286,7 @@
 }
 .zt-workspace .zt-eq-item button.zt-equation-location {
   display: flex;
+  justify-content: flex-start;
   align-items: center;
   width: 100%;
   text-align: left;

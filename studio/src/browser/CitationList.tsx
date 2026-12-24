@@ -26,7 +26,7 @@ export function CitationList({
             <button
               type="button"
               className="zt-citation"
-              title={'查看文献详情 · 拖到编辑区或输入 @' + t.key + ' 引用'}
+              title={'单击查看文献详情。拖到正文中或输入 @' + t.key + ' 即可引用。'}
               draggable
               onDragStart={(event) => startReferenceDrag(event, { key: t.key, image: false })}
               onClick={() => view(t)}
@@ -39,10 +39,10 @@ export function CitationList({
               <span className="zt-citation-key zt-truncate">@{t.key}</span>
             </button>
             <div className="zt-tools">
-              <IconButton label="查看源码" onClick={() => openSource(t.line)}>
+              <IconButton label="查看源码" title="在 BibTeX 源码中定位这条文献" onClick={() => openSource(t.line)}>
                 <ArrowUpRight size={14} />
               </IconButton>
-              <IconButton label="删除文献" onClick={() => remove(t)}>
+              <IconButton label="删除文献" title="从文献库中删除这条文献" onClick={() => remove(t)}>
                 <Trash2 size={13} />
               </IconButton>
             </div>

@@ -3,10 +3,54 @@ import { proseLines } from '../common/images';
 import type { Target } from '../common/protocol';
 import type { EditorProps } from './props';
 
-// Small inlay hints are decorations owned by each editor view, not text. They
-// cannot enter the clipboard, undo buffer, exported PDF or Typst sources.
+// Use each view's actual space after the resource token. An injected string
+// is measured in source columns before CSS is applied and can wrap the link
+// halfway through a word, even when the smaller caption would fit on one line.
+function captionWidget(
+  editor: monaco.editor.IStandaloneCodeEditor,
+  position: monaco.Position,
+  props: EditorProps,
+  target: Target,
+  text: string,
+): monaco.editor.IContentWidget {
+  const host = document.createElement('div');
+  const row = document.createElement('div');
+  row.className = 'zt-caption';
+  host.append(row);
+  const size = Math.round(props.fontSize * 0.82);
+  row.style.fontSize = size + 'px';
+  row.style.height = editor.getOption(monaco.editor.EditorOption.lineHeight) + 'px';
+  const hint = document.createElement('span');
+  hint.className = 'zt-caption-hint';
+  hint.title = hint.textContent = text;
+  const link = document.createElement('button');
+  link.className = 'zt-caption-link';
+  const gear = document.createElement('i');
+  gear.className = 'codicon codicon-settings-gear';
+  gear.setAttribute('aria-hidden', 'true');
+  link.append(gear, '点此进行设置');
+  link.title = target.kind === 'equation' ? '编辑公式名称和内容' : '编辑' + text.split('：')[0];
+  link.setAttribute('aria-label', link.title + '，' + text);
+  link.onclick = () => props.onSettings(target);
+  row.append(hint, link);
+  return {
+    getId: () => 'zufe.caption.' + position.lineNumber,
+    getDomNode: () => host,
+    getPosition: () => ({ position, preference: [monaco.editor.ContentWidgetPositionPreference.EXACT] }),
+    suppressMouseDown: true,
+    afterRender(_, coordinate) {
+      if (!coordinate) return;
+      const { contentWidth, verticalScrollbarWidth } = editor.getLayoutInfo();
+      const space = contentWidth - verticalScrollbarWidth - coordinate.left + editor.getScrollLeft() - 8;
+      row.style.width = Math.max(0, space) + 'px';
+      hint.hidden = space < size * 10;
+      link.classList.toggle('zt-caption-gear', space < size * 7.5);
+    },
+  };
+}
+
+// Widgets cannot enter the clipboard, undo buffer, exported PDF or Typst sources.
 export function mentionHints(editor: monaco.editor.IStandaloneCodeEditor, props: EditorProps) {
-  const host = editor.getDomNode()!;
   const model = editor.getModel()!;
   const targets = new Map<number, Target>();
   const citations = new Set<string>();
@@ -16,7 +60,7 @@ export function mentionHints(editor: monaco.editor.IStandaloneCodeEditor, props:
       targets.set(target.line, target);
   }
   const ranges: monaco.editor.IModelDeltaDecoration[] = [];
-  const hints: Array<{ range: monaco.Range; text: string; label: string }> = [];
+  const widgets: monaco.editor.IContentWidget[] = [];
   const lines = model.getLinesContent();
   proseLines(lines, (line, i) => {
     if (!line.includes('@')) return;
@@ -35,81 +79,26 @@ export function mentionHints(editor: monaco.editor.IStandaloneCodeEditor, props:
           ? 'fig-' + props.assets.find((a) => a.path === target.assetPath)?.reference
           : target.key);
       if (canonical !== key && target.key !== key) continue;
-      const label =
-        target.kind === 'equation'
-          ? '独立公式'
-          : target.kind === 'code'
-            ? '代码题注：'
-            : target.kind === 'figure'
-              ? '图注'
-              : '表注';
-      const text =
-        target.kind === 'equation'
-          ? label
-          : target.kind === 'code'
-            ? label + (target.caption || '未设置')
-            : label + ' ' + (target.title || '未设置');
-      hints.push({ range, text: props.names.display(text), label });
+      const equation = target.kind === 'equation';
+      const label = equation
+        ? ''
+        : target.kind === 'code'
+          ? '代码题注：'
+          : target.kind === 'figure'
+            ? '图注：'
+            : '表注：';
+      const value = equation
+        ? target.block?.name || target.displayName || props.names.displayName(key)
+        : props.names.display(target.kind === 'code' ? target.caption || '未设置' : target.title || '未设置');
+      widgets.push(
+        captionWidget(editor, range.getEndPosition(), props, target, label + value.replace(/\s+/g, ' ')),
+      );
     }
   });
-  const collection = editor.createDecorationsCollection();
-  const cursorStops = monaco.editor.InjectedTextCursorStops.None;
-  let columns = -1;
-  // Monaco wraps injected text using editor columns before applying its
-  // smaller CSS font. Reserve space for the whole link even in a split pane.
-  function fit(layout: monaco.editor.EditorLayoutInfo) {
-    if (columns === layout.viewportColumn) return;
-    columns = layout.viewportColumn;
-    const decorations = ranges.slice();
-    for (const { range, text, label } of hints) {
-      const end = range.collapseToEnd();
-      const available = columns + 1 - editor.getVisibleColumnFromPosition(end.getEndPosition());
-      const link = available >= 2 * text.length + 16 ? '点此进行设置' : '设置';
-      const room = available - 2 * link.length;
-      const limit = Math.min(30, Math.floor((room - 4) / 2));
-      let hint = '';
-      if (limit > label.length + 2) {
-        const letters = Array.from(text);
-        hint = '  ' + (letters.length > limit ? letters.slice(0, limit - 1).join('') + '…' : text) + '  ';
-      } else if (room >= label.length * 2 + 1) {
-        hint = ' ' + label + (label.endsWith('：') ? '' : ' ');
-      }
-      if (hint) {
-        decorations.push({
-          range,
-          options: { after: { content: hint, inlineClassName: 'zt-caption-hint', cursorStops } },
-        });
-      }
-      decorations.push({
-        range: end,
-        options: {
-          showIfCollapsed: true,
-          after: {
-            content: (hint ? '' : '  ') + link,
-            inlineClassName: 'zt-caption-link zt-edit-line-' + end.startLineNumber,
-            cursorStops,
-          },
-        },
-      });
-    }
-    collection.set(decorations);
-  }
-  fit(editor.getLayoutInfo());
-  const resize = hints.length ? editor.onDidLayoutChange(fit) : undefined;
-  function open(e: MouseEvent) {
-    if (e.button !== 0) return;
-    const el = (e.target as Element)?.closest('.zt-caption-link');
-    const line = el?.className.match(/zt-edit-line-(\d+)/)?.[1];
-    const target = line && targets.get(Number(line));
-    if (!target) return;
-    e.preventDefault();
-    e.stopPropagation();
-    props.onSettings(target);
-  }
-  host.addEventListener('mousedown', open, true);
+  const collection = editor.createDecorationsCollection(ranges);
+  for (const widget of widgets) editor.addContentWidget(widget);
   return () => {
-    host.removeEventListener('mousedown', open, true);
-    resize?.dispose();
+    for (const widget of widgets) editor.removeContentWidget(widget);
     collection.clear();
   };
 }

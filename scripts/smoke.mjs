@@ -254,7 +254,7 @@ async function checkChapters(page) {
   console.log('PASS 编辑未加入的章节、重开论文、拖入正文、自动编号');
 }
 
-async function checkResources(page) {
+async function checkResources(page, available) {
   const status = page.locator('.zt-status');
   assert.equal(await button(page, '历史版本').count(), 0);
   assert.ok(!(await readdir(project)).includes('.git'));
@@ -311,8 +311,10 @@ async function checkResources(page) {
   const item = page.locator('[data-section=manuscript] .zt-resource-link').filter({ hasText: '课堂示例' });
   await item.waitFor();
   await source.filter({ hasText: '{@课堂示例}' }).waitFor();
-  await source.locator('.zt-caption-hint').filter({ hasText: '代码题注：' }).waitFor();
+  await page.locator('.zt-caption-hint').filter({ hasText: '代码题注：' }).waitFor();
   assert.doesNotMatch(await source.innerText(), /lst-|\$literal\$/);
+  await page.locator('.zt-caption-link').filter({ hasText: '点此进行设置' }).first().waitFor();
+  assert.doesNotMatch(await item.innerText(), /第\s*\d+\s*行/);
   await button(page, '保存').click();
   await status.getByText('已保存', { exact: true }).waitFor();
   await button(page, '打开论文').click();
@@ -334,6 +336,21 @@ async function checkResources(page) {
   await dialog.getByLabel('LaTeX 源码').fill('x_2^2');
   await button(dialog, '确定').click();
   await source.filter({ hasText: '{@样本方差}' }).waitFor();
+  await page.locator('.zt-caption-hint').filter({ hasText: '样本方差' }).waitFor();
+  assert.doesNotMatch(await source.innerText(), /独立公式/);
+  await focusManuscriptEnd(page);
+  await page.keyboard.insertText('\n\n');
+  await page.keyboard.type('@');
+  await page.keyboard.insertText('样本');
+  for (const label of ['插入公式', '引用公式']) {
+    const option = page.getByRole('option', { name: label + ' @样本方差' });
+    await option.locator('.katex').waitFor();
+    assert.equal(await option.locator('small').innerText(), label);
+  }
+  if (available) await page.locator('.zt-stale').waitFor({ state: 'hidden' });
+  await page.keyboard.press('Escape');
+  await page.locator('.zt-stale').waitFor();
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Backspace');
   await focusManuscriptEnd(page);
   await page.keyboard.insertText('\n\n见 @样本方差。');
   await source.getByText('@样本方差', { exact: true }).last().hover();
@@ -377,7 +394,8 @@ async function checkPictures(page) {
   await button(dialog, '确定').click();
   await button(page, '预览图片 研究流程').waitFor();
   await lines.filter({ hasText: '{@研究流程}' }).waitFor();
-  await lines.locator('.zt-caption-link').last().click();
+  await page.locator('.zt-caption-hint').filter({ hasText: '图注：' }).waitFor();
+  await page.locator('.zt-caption-link').last().click();
   const caption = page.getByRole('dialog', { name: '编辑图注' });
   await caption.getByLabel('图注').fill('研究流程示意图');
   await button(caption, '确定').click();
@@ -431,6 +449,11 @@ async function checkTables(page) {
   const entry = page.locator('[data-section=manuscript] .zt-resource-link').first();
   await entry.waitFor();
   assert.match(await entry.innerText(), /2 调查分析/);
+  assert.doesNotMatch(await entry.innerText(), /第\s*\d+\s*行/);
+  const hint = await entry.getAttribute('title');
+  assert.match(hint, /单击转到.*2 调查分析/);
+  assert.doesNotMatch(hint, /[·@]|第\s*\d+\s*行/);
+  await page.locator('.zt-caption-hint').filter({ hasText: '表注：' }).waitFor();
   await button(page, '编辑表注 调查结果').click();
   await modal.getByLabel('表注', { exact: true }).fill('各组人数');
   await button(modal, '确定').click();
@@ -830,7 +853,7 @@ try {
   for (const label of ['新建论文', '打开论文']) await button(page, label).locator('svg').waitFor();
   await checkPdf(app, page, available);
   await checkChapters(page);
-  await checkResources(page);
+  await checkResources(page, available);
   await button(page, '关闭 2 调查分析').click();
   await button(page, '关闭 1 引言').click();
   await button(page, '打开章节').waitFor();

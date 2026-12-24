@@ -263,7 +263,7 @@
   flex-direction: column;
   font-size: var(--zt-small);
   color: var(--zt-muted);
-  gap: 4px;
+  gap: 6px;
 }
 .zt-workspace .zt-modal .zt-field {
   font-size: var(--zt-size);
@@ -850,7 +850,7 @@
   text-align: left;
   white-space: normal;
   padding: 10px 5px;
-  gap: 4px 7px;
+  gap: 6px 7px;
   line-height: 1.5;
 }
 .zt-workspace .zt-citation::before {

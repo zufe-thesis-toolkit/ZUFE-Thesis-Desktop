@@ -25,7 +25,11 @@ function FileIcon({ id }: { id: string }) {
 }
 function CloseTab({ name, dirty, close }: { name: string; dirty?: 'added' | 'dirty'; close: () => void }) {
   return (
-    <IconButton label={'关闭 ' + name} onClick={close}>
+    <IconButton
+      label={'关闭 ' + name}
+      title={dirty ? '关闭标签，保留尚未保存的更改' : '关闭此标签，内容仍保留在论文中'}
+      onClick={close}
+    >
       {dirty && <span className="zt-dot" data-state={dirty} title={dirty === 'added' ? '新增' : '未保存'} />}
       <Icon name="close" />
     </IconButton>
@@ -92,7 +96,7 @@ export function TabBar({
             <button
               role="tab"
               aria-selected={id === active}
-              title={label(paper, id)}
+              title={label(paper, id) + '。拖动标签可调整顺序或移到另一栏。'}
               onClick={() => select(index, id)}
             >
               <FileIcon id={id} />
@@ -103,7 +107,7 @@ export function TabBar({
         ))}
       </div>
       {editors.groups.length === 1 && active && (
-        <IconButton label="向右拆分编辑器" onClick={split}>
+        <IconButton label="向右拆分编辑器" title="在右侧再打开一栏，同时编辑两章" onClick={split}>
           <Icon name="split-horizontal" />
         </IconButton>
       )}
@@ -133,7 +137,7 @@ export function Breadcrumbs({
       {crumbs.map(({ line, title, label, depth }, i) => (
         <React.Fragment key={depth}>
           {i > 0 && <Icon name="chevron-right" />}
-          <button title={label} onClick={() => visit(line, title)}>
+          <button title={'转到“' + label + '”的开头'} onClick={() => visit(line, title)}>
             <Icon name={i ? 'symbol-key' : 'markdown'} />
             <span className="zt-truncate">{label}</span>
           </button>

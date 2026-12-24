@@ -3,7 +3,7 @@ import { ClipboardPaste, FileUp, Search, Settings, Plus, Upload } from 'lucide-r
 import { deleteBib, mergeBib } from '../common/bibliography';
 import { manuscriptNames } from '../common/names';
 import type { Asset, Paper, Target, ThesisService } from '../common/protocol';
-import { Confirm, Empty, errorText, IconButton, Modal, Tabs, useStored } from './ui';
+import { Confirm, Empty, errorText, IconButton, Modal, Tabs, useStoredSize } from './ui';
 import { CitationList } from './CitationList';
 import { BlockEditor } from './BlockEditor';
 import { CodeLibrary } from './CodeLibrary';
@@ -19,6 +19,7 @@ import {
   libraryTables,
   ResourceEmpty,
   ResourceLocation,
+  placementHint,
   resourceItems,
   startReferenceDrag,
   type ResourcePage,
@@ -68,7 +69,6 @@ function matches(q: string, t: Target) {
 type ResourcesProps = Pick<Common, 'paper' | 'targets' | 'report'> & {
   page: ResourcePage;
   change: (next: Paper) => void;
-  displayName: (key: string) => string;
   validateName: ValidateName;
   assets: Asset[];
   go: (id: string, line?: number, title?: string, column?: number) => void;
@@ -82,10 +82,10 @@ export function Resources(props: ResourcesProps) {
   return <ResourcePanels key={props.page} {...props} />;
 }
 
-function settingsLabel(target: Target, title: string) {
-  if (target.kind === 'figure' && target.assetPath) return '编辑图注 ' + title;
-  if (target.kind === 'table' && target.table) return '编辑表注 ' + title;
-  if (target.kind === 'code' && target.block) return '编辑代码题注 ' + title;
+function settingsLabel(target: Target) {
+  if (target.kind === 'figure' && target.assetPath) return '编辑图注';
+  if (target.kind === 'table' && target.table) return '编辑表注';
+  if (target.kind === 'code' && target.block) return '编辑代码题注';
 }
 
 function ResourcePanels({
@@ -100,12 +100,11 @@ function ResourcePanels({
   add,
   renameImage,
   change,
-  displayName,
   validateName,
 }: ResourcesProps) {
   const [filter, search] = React.useState('');
   const initialHeight = 46;
-  const [height, resize] = useStored('zufe.resources.height.' + page, initialHeight);
+  const [height, resize] = useStoredSize('zufe.resources.height.' + page, initialHeight);
   const [topClosed, closeTop] = React.useState(false);
   const [bottomClosed, closeBottom] = React.useState(false);
   const [creating, create] = React.useState(false);
@@ -140,6 +139,12 @@ function ResourcePanels({
     }
   }, [page, assets, paper, targets, items, filter]);
   const action = page === '图片' ? '导入图片' : '新建' + page;
+  const hint = {
+    图片: '选择要加入图片库的文件',
+    表格: '新建表格或导入 CSV、TSV 文件',
+    公式: '用 LaTeX 新建独立公式',
+    代码: '新建代码片段并设置编程语言',
+  }[page];
   const ActionIcon = page === '图片' ? Upload : Plus;
   const start = () => {
     closeTop(false);
@@ -151,7 +156,13 @@ function ResourcePanels({
     <div className="zt-tree-view zt-resources">
       <div className="zt-side-title">
         <h2>{page}管理</h2>
-        <button type="button" className="zt-add-resource" data-guide={'create-' + page} onClick={start}>
+        <button
+          type="button"
+          className="zt-add-resource"
+          title={hint}
+          data-guide={'create-' + page}
+          onClick={start}
+        >
           <ActionIcon size={15} aria-hidden="true" />
           {action}
         </button>
@@ -211,10 +222,7 @@ function ResourcePanels({
             toggle={() => closeBottom(!bottomClosed)}
           >
             {rows.map(({ index, title, target, chapter, chapterLabel, line }) => {
-              const settings = !chapter.readonly && settingsLabel(target, title);
-              const name = target.displayName || displayName(target.key);
-              const location = chapterLabel + ' · 第 ' + line + ' 行';
-              const hint = name && name !== target.key ? ' @' + name : '';
+              const settings = !chapter.readonly && settingsLabel(target);
               return (
                 <div
                   key={chapter.id + '/' + line + '/' + target.key}
@@ -232,17 +240,22 @@ function ResourcePanels({
                     data-guide={'cite-' + page}
                     draggable
                     onDragStart={(event) => startReferenceDrag(event, { key: target.key })}
-                    title={'「' + title + '」 · 转到' + location + ' · 拖到编辑区引用' + hint}
+                    title={placementHint(page, chapterLabel)}
                     onClick={() => go(chapter.id, line)}
                   >
                     <span className="zt-resource-index">{index}.</span>
                     <span className="zt-resource-body">
                       <span className="zt-resource-name">{title}</span>
-                      <ResourceLocation chapterLabel={chapterLabel} line={line} />
+                      <ResourceLocation chapterLabel={chapterLabel} />
                     </span>
                   </button>
                   {settings && (
-                    <IconButton label={settings} data-guide={'caption-' + page} onClick={() => edit(target)}>
+                    <IconButton
+                      label={settings + ' ' + title}
+                      title={settings + '，仅影响此处'}
+                      data-guide={'caption-' + page}
+                      onClick={() => edit(target)}
+                    >
                       <Settings size={15} />
                     </IconButton>
                   )}
@@ -351,6 +364,7 @@ export function References({
       </div>
       <div className="zt-actions zt-reference-actions">
         <button
+          title="粘贴一条或多条 BibTeX 文献"
           type="button"
           onClick={() => {
             edit('');
@@ -360,7 +374,7 @@ export function References({
           <ClipboardPaste size={14} />
           粘贴
         </button>
-        <button type="button" onClick={() => input.current?.click()}>
+        <button type="button" title="从本机文件导入 BibTeX 文献" onClick={() => input.current?.click()}>
           <FileUp size={14} />
           导入
         </button>

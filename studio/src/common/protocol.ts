@@ -64,6 +64,7 @@ export interface Paper {
 }
 export interface Issue {
   message: string;
+  missingReference?: string;
   severity: 'error' | 'warning';
   chapterId?: string;
   line?: number;

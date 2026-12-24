@@ -145,13 +145,16 @@ export function Unused({ label }: { label: string }) {
   );
 }
 
-export function ResourceLocation({ chapterLabel, line }: Pick<ResourceItem, 'chapterLabel' | 'line'>) {
-  return (
-    <small className="zt-resource-location">
-      <span className="zt-truncate">{chapterLabel}</span>
-      <span>第 {line} 行</span>
-    </small>
-  );
+export function ResourceLocation({ chapterLabel }: Pick<ResourceItem, 'chapterLabel'>) {
+  return <small className="zt-resource-location zt-truncate">{chapterLabel}</small>;
+}
+
+export function placementHint(kind: ResourcePage, chapter: string) {
+  return '单击转到“' + chapter + '”中的' + kind + '。拖到正文中可引用编号。';
+}
+
+export function resourceHint(kind: ResourcePage, name: string, insert: boolean) {
+  return '单击预览' + kind + '“' + name + '”。' + (insert ? '拖到正文中可插入' + kind + '。' : '');
 }
 
 export function ResourceEmpty({
@@ -208,7 +211,7 @@ export function LibraryEntry({
         className={classes[kind]}
         data-guide={'place-' + kind}
         draggable={!!reference}
-        title={'预览「' + name + '」' + (reference ? ' · 拖到编辑区插入' : '')}
+        title={resourceHint(kind, name, !!reference)}
         aria-label={'预览' + kind + ' ' + name}
         aria-description={warning ? detail + '，' + warning : detail}
         onClick={preview}
@@ -223,7 +226,13 @@ export function LibraryEntry({
         </span>
         {warning && <Unused label={warning} />}
       </button>
-      <IconButton label={kind + '设置 ' + name} onClick={settings}>
+      <IconButton
+        label={kind + '设置 ' + name}
+        title={
+          kind === '图片' ? '重命名图片，保存时同步更改文件名' : '修改' + kind + '名称和内容，所有使用处将同步更新'
+        }
+        onClick={settings}
+      >
         <Settings size={15} />
       </IconButton>
     </div>

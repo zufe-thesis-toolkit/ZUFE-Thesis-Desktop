@@ -48,7 +48,7 @@ export const Formula = React.memo(function Formula({ tex }: { tex: string }) {
       node.textContent = tex;
     }
   }, [tex]);
-  return <span ref={ref} className="zt-equation-preview" title={tex} />;
+  return <span ref={ref} className="zt-equation-preview" aria-label={tex} />;
 });
 
 // Accept complete display formulas pasted from an existing manuscript.

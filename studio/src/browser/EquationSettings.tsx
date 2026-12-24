@@ -5,6 +5,8 @@ import { BlockEditor, Formula } from './BlockEditor';
 import {
   ResourceEmpty,
   ResourceLocation,
+  placementHint,
+  resourceHint,
   startReferenceDrag,
   Unused,
   type LibraryProps,
@@ -44,7 +46,7 @@ export function Equations({
               onDragStart={(event) => startReferenceDrag(event, { key: block.key, block: true })}
               aria-label={'预览公式 ' + block.name}
               aria-description={placements.length ? undefined : '正文尚未使用这条公式'}
-              title={'预览「' + block.name + '」 · 拖到编辑区插入'}
+              title={resourceHint('公式', block.name, true)}
               onClick={() => show({ block, preview: true })}
             >
               <span className="zt-resource-body">
@@ -55,7 +57,11 @@ export function Equations({
                 <Formula tex={block.source} />
               </span>
             </button>
-            <IconButton label={'公式设置 ' + block.name} onClick={() => show({ block, preview: false })}>
+            <IconButton
+              label={'公式设置 ' + block.name}
+              title="编辑公式名称和内容"
+              onClick={() => show({ block, preview: false })}
+            >
               <Settings size={15} />
             </IconButton>
           </div>
@@ -66,12 +72,12 @@ export function Equations({
               className="zt-equation-location"
               data-guide="cite-公式"
               draggable
-              title={'转到' + chapterLabel + ' · 第 ' + line + ' 行 · 拖到编辑区引用'}
+              title={placementHint('公式', chapterLabel)}
               onClick={() => go(chapter.id, line)}
               onDragStart={(event) => startReferenceDrag(event, { key: target.key })}
             >
               {placements.length > 1 && <span className="zt-resource-index">{index}.</span>}
-              <ResourceLocation chapterLabel={chapterLabel} line={line} />
+              <ResourceLocation chapterLabel={chapterLabel} />
             </button>
           ))}
         </div>

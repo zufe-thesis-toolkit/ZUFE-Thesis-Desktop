@@ -21,11 +21,37 @@ export const defaults: Preferences = {
   zoom: 'width',
 };
 
-export function useStored<T>(key: string, fallback: T): [T, React.Dispatch<React.SetStateAction<T>>] {
+export const editorFontSizes = [12, 13, 14, 15, 16, 17, 18, 20, 22, 24, 28, 32];
+
+export function readPreferences(saved: unknown): Preferences {
+  if (!saved || typeof saved !== 'object') return defaults;
+  const value = saved as Partial<Preferences>;
+  return {
+    theme:
+      value.theme === 'system' || value.theme === 'light' || value.theme === 'dark' ? value.theme : defaults.theme,
+    zoom: value.zoom === 'page' || value.zoom === 'width' || value.zoom === '100' ? value.zoom : defaults.zoom,
+    fontSize: value.fontSize && editorFontSizes.includes(value.fontSize) ? value.fontSize : defaults.fontSize,
+    large: typeof value.large === 'boolean' ? value.large : defaults.large,
+    wrap: typeof value.wrap === 'boolean' ? value.wrap : defaults.wrap,
+    lineNumbers: typeof value.lineNumbers === 'boolean' ? value.lineNumbers : defaults.lineNumbers,
+  };
+}
+
+export function useStoredSize(key: string, fallback: number, min = 15, max = 85) {
+  return useStored(key, fallback, (value) =>
+    typeof value === 'number' && value >= min && value <= max ? value : fallback,
+  );
+}
+
+export function useStored<T>(
+  key: string,
+  fallback: T,
+  read: (saved: unknown) => T,
+): [T, React.Dispatch<React.SetStateAction<T>>] {
   const [value, change] = React.useState<T>(() => {
     try {
       const item = localStorage.getItem(key);
-      return item ? (JSON.parse(item) ?? fallback) : fallback;
+      return item ? read(JSON.parse(item)) : fallback;
     } catch {
       return fallback;
     }

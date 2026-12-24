@@ -164,22 +164,49 @@
 .zt-workspace[data-dark='true'] .monaco-editor .zt-block-token {
   color: #4ec9b0 !important;
 }
-.zt-workspace .monaco-editor :is(.zt-caption-hint, .zt-caption-link) {
-  color: var(--zt-muted) !important;
+.zt-workspace .monaco-editor .zt-caption {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  overflow: hidden;
+  padding-inline: 0.85em 0.25em;
+  box-sizing: border-box;
+  white-space: nowrap;
   font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei UI', sans-serif;
-  font-size: 0.82em;
+  line-height: 1.5;
   font-weight: 400;
+  color: var(--zt-muted);
+  pointer-events: none;
+  user-select: none;
 }
 .zt-workspace .monaco-editor .zt-caption-hint {
-  opacity: 0.82;
+  opacity: 0.88;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: auto;
 }
 .zt-workspace .monaco-editor .zt-caption-link {
+  flex: none;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+  pointer-events: auto;
 }
-.zt-workspace .monaco-editor .zt-caption-link:hover {
-  color: var(--zt-accent) !important;
+.zt-workspace .monaco-editor .zt-caption-link.zt-caption-gear {
+  font-size: 0;
+  text-decoration: none;
+}
+.zt-workspace .monaco-editor .zt-caption-link:not(.zt-caption-gear) i {
+  display: none;
+}
+.zt-workspace .monaco-editor .zt-caption-link:is(:hover, :focus-visible) {
+  color: var(--zt-accent);
 }
 .zt-workspace .zt-hover-code {
   background: var(--zt-bg);

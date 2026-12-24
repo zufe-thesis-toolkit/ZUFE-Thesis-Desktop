@@ -918,6 +918,7 @@ function inspectContent(paper: NativePaper, codeCitations: Set<string>) {
     if (!known.has(key))
       issues.push({
         message: '找不到 @' + key + '，请检查引用名称或补充文献。',
+        missingReference: key,
         severity: 'error',
         chapterId,
         line,
