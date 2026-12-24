@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { createElement, createRef, type DragEvent } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { CitationList } from '../studio/src/browser/CitationList';
+import { checkBibFields } from '../studio/src/common/bib-checks';
 import { ImageLibrary } from '../studio/src/browser/ImageLibrary';
 import { formulaSource, BlockEditor } from '../studio/src/browser/BlockEditor';
 import { Equations } from '../studio/src/browser/EquationSettings';
@@ -243,14 +244,16 @@ test('empty resource lists distinguish an empty search from an unused manuscript
 
 test('citation rows retain their own usage warning after searching', () => {
   const paper = manuscript('引用 @cited。');
-  paper.bib = '@book{cited,title={一},year=2025}\n@book{unused,title={二},year=2026}';
+  paper.bib = '@book{cited,title={一},year=2025}\n@book{unused,title={二},year=2026,publisher={出版社}}';
   const entries = targets(paper).filter((t) => t.kind === 'bib');
   assert.equal(entries.length, 2);
+  const issues = checkBibFields(paper.bib, { book: { enabled: true, required: ['publisher'] } });
   const list = (key: string) =>
     renderToStaticMarkup(
       createElement(CitationList, {
         entries: entries.filter((t) => t.key === key),
         usedKeys: new Set(['cited']),
+        missing: new Map(issues.map((i) => [i.key, i])),
         openSource: () => {},
         remove: () => {},
         view: () => {},
@@ -260,4 +263,6 @@ test('citation rows retain their own usage warning after searching', () => {
   assert.match(list('cited'), /draggable="true"/);
   assert.doesNotMatch(list('cited'), /正文尚未引用/);
   assert.match(list('unused'), /正文尚未引用/);
+  assert.match(list('cited'), /缺少出版者/);
+  assert.doesNotMatch(list('unused'), /缺少出版者/);
 });
