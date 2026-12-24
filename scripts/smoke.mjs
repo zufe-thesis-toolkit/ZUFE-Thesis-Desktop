@@ -25,6 +25,32 @@ async function focusManuscriptEnd(page) {
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End');
 }
 
+async function checkRecentPapers(page) {
+  const root = join(work, '研究资料'.repeat(18), '试写项目');
+  const title = '数字经济与区域创新能力研究';
+  await page.evaluate((paper) => localStorage.setItem('zufe.recent.v1', JSON.stringify([paper])), { root, title });
+  await page.reload();
+  const recent = page.locator('.zt-recent > div');
+  const entry = recent.locator('button').first();
+  await entry.waitFor();
+  assert.ok((await entry.getAttribute('title')).includes(title));
+  assert.ok(
+    await entry.evaluate((node) => {
+      const title = node.firstElementChild;
+      const folder = node.lastElementChild;
+      return (
+        title.scrollWidth <= title.clientWidth &&
+        title.getBoundingClientRect().bottom < folder.getBoundingClientRect().top &&
+        folder.scrollWidth > folder.clientWidth &&
+        getComputedStyle(folder).direction === 'rtl'
+      );
+    }),
+  );
+  await button(recent, '从最近打开中移除').click();
+  await recent.waitFor({ state: 'detached' });
+  console.log('PASS 长路径不会挤压最近论文题目，移除列表项后仍可新建论文');
+}
+
 async function checkFonts(page) {
   await button(page.getByRole('navigation', { name: '论文工具' }), '设置').click();
   const dialog = page.getByRole('dialog', { name: '设置' });
@@ -981,6 +1007,7 @@ try {
   });
   await button(page, '新建论文').first().waitFor();
   assert.equal(await page.getByRole('region', { name: '跟练引导' }).count(), 0);
+  await checkRecentPapers(page);
   await captureConnection(page);
   const available = await checkFonts(page);
   await edit(page, available);

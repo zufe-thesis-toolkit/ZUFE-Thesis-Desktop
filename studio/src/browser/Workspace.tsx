@@ -187,9 +187,15 @@ function StartPage({
               {recent.length ? (
                 recent.map((r) => (
                   <div key={r.root}>
-                    <button disabled={busy} title={r.root} onClick={() => start('open', r.root)}>
-                      <span className="zt-truncate">{r.title}</span>
-                      <small className="zt-truncate">{r.root}</small>
+                    <button
+                      disabled={busy}
+                      title={'打开“' + (r.title || '未命名论文') + '”\n' + r.root}
+                      onClick={() => start('open', r.root)}
+                    >
+                      <span className="zt-truncate">{r.title || '未命名论文'}</span>
+                      <small className="zt-truncate" dir="rtl">
+                        <bdi dir="ltr">{r.root}</bdi>
+                      </small>
                     </button>
                     <IconButton
                       label="从最近打开中移除"

@@ -1131,6 +1131,7 @@
 }
 .zt-workspace .zt-start section {
   width: min(76vw, 800px);
+  min-height: 0;
   margin: auto;
   padding-bottom: 8vh;
   display: grid;
@@ -1170,8 +1171,11 @@
   gap: 8px;
 }
 .zt-workspace .zt-begin button:hover:not(:disabled),
-.zt-workspace .zt-recent > div button:first-child:hover:not(:disabled) {
+.zt-workspace .zt-recent > div button:first-child:hover:not(:disabled) .zt-truncate:first-child {
   text-decoration: underline;
+}
+.zt-workspace .zt-begin button:hover:not(:disabled),
+.zt-workspace .zt-recent > div button:first-child:hover:not(:disabled) {
   background: none;
 }
 .zt-workspace .zt-recent > p {
@@ -1182,16 +1186,39 @@
   align-items: center;
 }
 .zt-workspace .zt-recent > div button:first-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
   min-width: 0;
   flex: 1;
+  padding: 4px 0;
   text-align: left;
-  justify-content: start;
+}
+.zt-workspace .zt-recent > div + div {
+  margin-top: 3px;
+}
+.zt-workspace .zt-recent small {
+  /* Keep the distinctive end of a long folder path visible. */
+  text-align: left;
+  line-height: 1.4;
 }
 .zt-workspace .zt-recent .zt-icon {
   opacity: 0;
 }
 .zt-workspace .zt-recent > div:is(:hover, :focus-within) .zt-icon {
   opacity: 1;
+}
+@media (max-height: 700px) {
+  .zt-workspace .zt-start section {
+    padding-block: 18px 12px;
+    row-gap: 20px;
+  }
+  .zt-workspace .zt-recent > div button:first-child {
+    padding-block: 2px;
+  }
+  .zt-workspace .zt-recent > div + div {
+    margin-top: 2px;
+  }
 }
 .zt-workspace .zt-modal.zt-quick {
   margin: 35px auto 0;
