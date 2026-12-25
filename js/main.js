@@ -24,9 +24,7 @@ const site = (() => {
     <symbol id="i-windows" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path d="M2 4.8 10.4 3.7V11H2Zm9.8-1.3 10.2-1.4V11H11.8ZM2 12.5h8.4v7.3L2 18.7Zm9.8 0H22V22l-10.2-1.7Z"/></g></symbol>
     <symbol id="i-mac" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M16.9 1.6c.2 2.3-1.7 4.9-4.4 5 .1-2.5 1.9-4.6 4.4-5Zm-4.6 6.6c2.1 0 4.8-2.9 8 1.1-3.6 2.3-2.9 7 .5 8.2-1.2 2.7-2.6 5-4.6 5-1.4 0-2.1-.9-3.8-.9s-2.5.9-3.8.9C6 22.5 3 17 3 13c0-3.5 2.5-6 5.4-6 1.6 0 2.8 1.2 3.9 1.2Z"/></symbol>
     <symbol id="i-right" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
-    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.7"/><path d="m15 15 6 6"/></symbol>
-    <symbol id="i-start" viewBox="0 0 24 24"><path d="M3 18V6c3-1 6-.5 9 1 3-1.5 6-2 9-1v12c-3-1-6-.5-9 1-3-1.5-6-2-9-1ZM12 7v12M6 10l3 .5M6 13l3 .5"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5c0-1-.5-2-2-2H5a2 2 0 0 0-2 2v8c0 1.5 1 2 2 2"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
     <symbol id="i-pdf" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 4v16M14 9h4m-4 4h3"/></symbol>
