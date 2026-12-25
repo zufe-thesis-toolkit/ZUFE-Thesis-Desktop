@@ -1,0 +1,17 @@
+ZUFE Thesis Desktop
+GNU Affero General Public License, version 3 or later. See LICENSE.
+Desktop component attributions are in
+https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/blob/main/.github/THIRD_PARTY_NOTICES.md
+
+The GitHub mark is from Octicons, see assets/octicons-LICENSE.txt.
+
+Original attribution from the earlier Oleafly-based implementation
+
+Oleafly
+Copyright 2026 Prajwal Murthy and contributors
+
+This product is licensed under the GNU Affero General Public License,
+Version 3 or later (see LICENSE).
+
+Anyone redistributing Oleafly or a derivative work must retain the attribution
+and license notices required by the AGPL-3.0-or-later license.
