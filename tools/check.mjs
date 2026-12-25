@@ -1,38 +1,65 @@
-// Local publishing check. Requires Git, Node.js and ffprobe, no web requests.
+// Run locally with Node.js, Git and ffprobe. Add --decode for a full FFmpeg pass.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
 
 process.chdir(fileURLToPath(new URL("../", import.meta.url)));
 const read = path => readFileSync(path, "utf8");
-const html = read("index.html");
-const demos = runInNewContext(read("demos.js") + "\ndemos");
-const ids = [...html.matchAll(/data-id="([^"]+)"/g)].map(match => match[1]);
-assert.deepEqual(ids, Object.keys(demos), "Match the tabs to the timelines in demos.js");
-
-const revision = read("site.js").match(/const revision = "([a-f0-9]{40})"/)?.[1];
-assert.ok(revision, "Pin a full media commit in site.js");
+const collect = (text, expression) => [...text.matchAll(expression)].map(match => match[1]);
+const pages = new Map(["index.html", "guide.html", "docs.html"].map(file => [file, read(file)]));
+const home = pages.get("index.html");
+const manual = pages.get("docs.html");
+const main = read("js/main.js");
+const demos = runInNewContext(read("js/demos.js") + "\ndemos");
+const ids = collect(home, /data-id="([^"]+)"/g);
+assert.equal(ids.length, 8);
+assert.deepEqual(ids, Object.keys(demos), "Match the tabs to the demos");
+assert.deepEqual(ids, collect(manual, /data-clip="([^"]+)"/g), "Keep manual topics in the same order");
+const revision = main.match(/const revision = "([a-f0-9]{40})"/)?.[1];
+assert.ok(revision, "Pin a full media commit in js/main.js");
 execFileSync("git", ["diff", "--exit-code", revision, "--", "assets"], { stdio: "inherit" });
 const published = new Set(execFileSync("git", ["ls-tree", "-r", "--name-only", revision, "assets"],
   { encoding: "utf8" }).trim().split("\n"));
-for (const file of ["app-icon.png", "github.svg", "xiasha-west.webp", "xiasha-east.webp", "ink-book.webp"]) {
-  assert.ok(published.has("assets/" + file), "Missing pinned illustration " + file);
+
+const download = home.match(/<a [^>]*data-download[^>]*>.+?<\/a>/)?.[0];
+assert.ok(download?.includes("下载客户端"));
+const nav = collect(home.match(/<nav [\s\S]*?<\/nav>/)[0], /href="(.+?)"/g);
+const scripts = new Set();
+for (const [name, html] of pages) {
+  const anchors = collect(html, /\sid="([^"]+)"/g);
+  assert.equal(anchors.length, new Set(anchors).size, name + " duplicate element IDs");
+  assert.deepEqual(collect(html.match(/<nav [\s\S]*?<\/nav>/)[0], /href="(.+?)"/g), nav, name + " navigation");
+  assert.ok(html.includes(download) && html.includes('aria-label="GitHub 仓库"'), name + " header links");
+  for (const tag of html.match(/<a [^>]*data-download[^>]*>.+?<\/a>/g)) assert.equal(tag, download);
+  for (const path of collect(html, /data-file="(.+?)"/g)) {
+    assert.ok(published.has("assets/" + path), name + " pinned image " + path);
+  }
+  for (const link of collect(html, /(?:href|src)="([^"]+)"/g)) {
+    if (link.startsWith("https://")) continue;
+    const [path, hash] = link.replace(/^\.\//, "").split("#");
+    if (path) assert.ok(existsSync(path), name + " missing " + path);
+    if (path.startsWith("assets/")) assert.ok(published.has(path), name + " unpinned asset " + path);
+    if (path.endsWith(".js")) scripts.add(path);
+    if (!hash) continue;
+    const target = hash.startsWith("i-") ? main : pages.get(path || name);
+    assert.ok(target?.includes('id="' + hash + '"'), name + " broken fragment " + link);
+  }
+  console.log(name, "local links, anchors, icons and navigation OK");
 }
-const sizes = { mp4: [1920, 1120], lite: [1152, 672], gif: [1200, 768], poster: [1920, 1120] };
+for (const path of scripts) execFileSync(process.execPath, ["--check", path]);
+
+const sizes = { mp4: [1920, 1120], lite: [1152, 672], gif: [1200, 700], poster: [1920, 1120] };
 let total = 0;
 for (const id of ids) {
-  const { duration, steps } = demos[id];
-  assert.equal(steps[0][0], 0);
-  const tab = html.split('id="tab-' + id + '"')[1]?.split("</a>")[0];
-  assert.ok(tab?.includes('href="#i-' + id + '"') && html.includes('<symbol id="i-' + id + '"'),
+  const { duration, description } = demos[id];
+  assert.ok(description.trim() && duration > 0, id + " needs an accessible description and duration");
+  const tab = home.split('id="tab-' + id + '"')[1]?.split("</a>")[0];
+  assert.ok(tab?.includes('href="#i-' + id + '"') && main.includes('<symbol id="i-' + id + '"'),
     id + " needs a matching icon");
-  assert.ok(html.includes('href="./assets/gif/' + id + '.gif"'), id + " needs a direct GIF link");
-  let previous = -1;
-  for (const [time, label, text] of steps) {
-    assert.ok(time > previous && time < duration && label.trim() && text.trim(), id + " has an invalid step");
-    previous = time;
+  for (const html of [home, manual]) {
+    assert.ok(html.includes('href="./assets/gif/' + id + '.gif"'), id + " needs a direct GIF link");
   }
   for (const [kind, size] of Object.entries(sizes)) {
     const ext = { gif: "gif", poster: "webp" }[kind] || "mp4";
@@ -49,16 +76,30 @@ for (const id of ids) {
     const bytes = readFileSync(path);
     if (kind === "gif") {
       assert.ok(bytes.includes("NETSCAPE2.0"), path + " must loop");
+      assert.equal(bytes.at(-1), 0x3b, path + " missing trailer");
     } else {
       assert.ok(bytes.indexOf("moov") >= 0 && bytes.indexOf("moov") < bytes.indexOf("mdat"), path + " needs faststart");
     }
+    if (process.argv.includes("--decode")) {
+      execFileSync("ffmpeg", ["-nostdin", "-v", "error", "-xerror", "-i", path, "-f", "null", "-"]);
+    }
   }
   total += duration;
-  console.log(id, steps.length + " steps", duration + "s");
+  console.log(id, duration + "s");
 }
-const version = html.match(/\/releases\/tag\/v([\w.-]+)/)[1];
+
+const version = home.match(/\/releases\/tag\/v([\w.-]+)/)[1];
+for (const html of [...pages.values(), main]) {
+  const versions = collect(html, /\/releases\/(?:tag|download)\/v([\w.-]+)/g);
+  assert.ok(versions.length > 0 && versions.every(value => value === version), "Mixed release versions");
+}
 for (const target of ["win-x64.exe", "mac-arm64.dmg", "mac-x64.dmg", "SHA256SUMS"]) {
   const file = target === "SHA256SUMS" ? target : "ZUFE-Thesis-Desktop-" + version + "-" + target;
-  assert.ok(html.includes("/releases/download/v" + version + "/" + file + '"'), file);
+  assert.ok(main.includes("/releases/download/v" + version + "/" + file + '"'), file);
+  const path = "release/v" + version + "/" + file;
+  if (existsSync(path) && target !== "SHA256SUMS") {
+    const size = (statSync(path).size / 1e6).toFixed(1) + " MB";
+    assert.ok(main.split(file)[1].split("</a>")[0].includes(size), "Check installer size for " + file);
+  }
 }
 console.log("Release v" + version + ", " + total.toFixed(2) + "s of demos, media " + revision.slice(0, 7));

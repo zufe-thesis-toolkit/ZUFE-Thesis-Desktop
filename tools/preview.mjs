@@ -13,6 +13,8 @@ const types = {
   webp: "image/webp",
   gif: "image/gif",
   mp4: "video/mp4",
+  csv: "text/csv; charset=utf-8",
+  bib: "text/plain; charset=utf-8",
 };
 const port = Number(process.env.PORT || 4173);
 const root = new URL("../", import.meta.url);
@@ -20,11 +22,13 @@ const root = new URL("../", import.meta.url);
 createServer(async (req, res) => {
   const fail = status => res.writeHead(status).end();
   if (!["HEAD", "GET"].includes(req.method)) return fail(405);
-  const { pathname } = new URL(req.url, "http://localhost");
+  const pathname = req.url.split("?")[0];
   const name = pathname.replace(/^\/(?:ZUFE-Thesis-Desktop\/)?/, "") || "index.html";
-  if (!/^(index\.html|styles\.css|(?:site|demos|particles)\.js|assets\/(?:(?:mp4|lite|gif|poster)\/)?[\w-]+\.(?:mp4|webp|gif|svg|png))$/.test(name)) {
-    return fail(404);
-  }
+  const page = /^(?:index|guide|docs)\.html$/;
+  const style = /^css\/(?:base|tokens|player|home|docs)\.css$/;
+  const script = /^js\/(?:main|demos|player|home|campus|docs)\.js$/;
+  const asset = /^assets\/(?:(?:mp4|lite|gif|poster|download)\/)?[\w-]+\.(?:mp4|webp|gif|svg|png|bib|csv)$/;
+  if (![page, style, script, asset].some(pattern => pattern.test(name))) return fail(404);
   const file = new URL(name, root);
   const info = await stat(file).catch(() => null);
   if (!info?.isFile()) return fail(404);
