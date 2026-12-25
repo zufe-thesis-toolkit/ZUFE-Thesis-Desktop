@@ -1,9 +1,19 @@
-/* Xiasha lake */
+/* The artwork and the player share the space below the navigation. */
+@media (min-width: 961px) {
+  :root { --header: clamp(56px, 7.15dvh, 70px); --gap: clamp(8px, 1.15dvh, 12px); }
+  .button { min-height: clamp(37px, 4.7dvh, 44px); }
+}
+main {
+  display: grid;
+  grid-template-rows: auto minmax(250px, 1fr);
+  height: calc(100dvh - var(--header) - 1px);
+  padding-bottom: max(clamp(14px, 2.3dvh, 32px), env(safe-area-inset-bottom));
+}
 .intro {
   position: relative;
   isolation: isolate;
-  padding: clamp(39px, 3.4vw, 62px) 12px 45px;
   text-align: center;
+  padding: clamp(12px, 6dvh - 30px, 42px) 12px clamp(16px, 5.8dvh - 25px, 48px);
 }
 .campus {
   position: absolute;
@@ -16,9 +26,9 @@
   z-index: -1;
 }
 .campus img {
-  --size: min(38vw, 670px);
+  --size: min(37vw, 59dvh, 670px);
   position: absolute;
-  /* Align the waterline (285/418 of the drawing) just above the player. */
+  /* Align the waterline of the drawing just above the player. */
   bottom: calc(176px - var(--size) * .2375);
   width: var(--size);
   height: auto;
@@ -32,241 +42,84 @@
 h1 {
   position: relative;
   color: var(--navy);
-  font-size: clamp(48px, 4.5vw, 68px);
+  font-size: clamp(38px, min(4.5vw, 6.15dvh), 68px);
   font-weight: 750;
-  line-height: 1.25;
+  line-height: 1.2;
   letter-spacing: -.025em;
   text-wrap: balance;
 }
 h1 span { position: relative; color: #085fd6; }
 h1 svg { position: absolute; left: -2%; width: 106%; bottom: -.135em; height: .24em; fill: #65b6ff; opacity: .68; z-index: -1; }
 .description {
-  margin: 19px auto 0;
-  font-size: clamp(16px, 1.26vw, 19px);
-  line-height: 1.8;
+  margin: clamp(10px, 2.5dvh - 8px, 20px) auto 0;
+  font-size: clamp(15px, min(1.3vw, 2dvh), 19px);
+  line-height: 1.58;
   color: #3d577d;
   text-wrap: balance;
 }
 .description span { white-space: nowrap; }
-.intro-actions { display: flex; justify-content: center; margin-top: 24px; gap: 14px; }
-#demo .player-bar { padding-block: 10px 4px; }
-/* Center both controls on the tab labels above their tracks. */
-#demo .circle { position: relative; bottom: 8px; }
+.intro-actions { display: flex; justify-content: center; margin-top: clamp(11px, 2.5dvh - 6px, 24px); gap: 14px; }
+
+/* Fit the entire 12:7 recording into the space left below the actual intro.
+   The player keeps its own container for wrapping labels and fullscreen. */
+.showcase {
+  container: showcase / size;
+  padding-inline: var(--edge);
+}
 #demo:not(.theater) {
+  --toolbar: clamp(48px, 6.3dvh, 62px);
+  --video-height: calc(100cqh - var(--toolbar) - var(--gap) - 2px);
+  width: min(100%, var(--container-docs), var(--video-height) * 12 / 7 + 2 * var(--gap) + 2px);
   padding-bottom: var(--gap);
-  scroll-margin-top: calc(var(--header) + 12px);
+  scroll-margin-top: calc(var(--header) + 8px);
   outline: 5px solid #ffffff83;
 }
-@media (min-width: 901px) and (max-height: 975px) {
-  #demo:not(.theater) { scroll-margin-top: 10px; }
-  #demo:not(.theater), .examples {
-    max-width: max(955px, (100svh - 109px) * 12 / 7 + 26px);
+#demo:not(.theater) .player-bar { height: var(--toolbar); padding-block: 0; }
+@container showcase (max-width: 666px) or (max-height: 439px) {
+  #demo:not(.theater) {
+    --toolbar: 88px;
+    max-width: calc(640px + var(--gap) * 2 + 2px);
   }
 }
-@media (max-width: 1080px) {
-  .intro { padding-block: 36px 42px; }
-  .description { font-size: 16px; margin-top: 15px; }
-  .intro-actions { margin-top: 21px; }
-  .campus img { --size: 35vw; }
-}
-@media (max-width: 800px) {
-  h1 { font-size: clamp(34px, 6.2vw, 48px); }
-  .intro { padding-block: 36px 55px; }
-  .description { font-size: 15px; }
-  .campus img { --size: 41vw; }
+@media (max-width: 960px) {
+  .campus img { --size: 36vw; }
   .player { border-radius: 13px; }
+  .intro { padding-bottom: clamp(32px, 20dvh - 123px, 106px); }
+}
+@media (max-width: 720px) {
+  :root { --gap: 7px; }
+  .intro { padding: clamp(16px, 22dvh - 116px, 90px) 8px clamp(45px, 23dvh - 76px, 142px); }
+  h1 { font-size: clamp(26px, 8.4vw, 44px); }
+  .description { font-size: clamp(12px, 3.7vw, 16px); line-height: 1.75; }
+  .intro-actions { gap: 10px; margin-top: 17px; }
+  .campus img { --size: 53vw; bottom: calc(169px - var(--size) * .2375); }
 }
 @media (max-width: 560px) {
-  .intro { padding: 32px 8px clamp(78px, 24vw, 133px); }
-  .intro h1 { font-size: clamp(27px, 8.6vw, 42px); }
-  .description { margin-top: 14px; font-size: clamp(12px, 3.7vw, 16px); line-height: 1.75; max-width: 23em; }
-  .intro-actions { margin-top: 18px; gap: 10px; }
-  .campus img { --size: 56vw; bottom: calc(169px - var(--size) * .2375); }
+  :root { --header: 56px; --gap: 6px; }
+  .description { max-width: 23em; }
 }
 @media (max-width: 335px) {
   .button:not(.nav-actions *) { padding-inline: 10px; font-size: 13px; }
 }
-@media (max-width: 900px) and (orientation: landscape) and (max-height: 550px) {
-  #demo:not(.theater) { scroll-margin-top: 6px; }
-  .intro { padding: 25px 10px; }
-  .description { line-height: 1.6; font-size: 14px; }
-  .intro h1 { font-size: 36px; }
-  .intro-actions { margin-top: 16px; }
-  .intro .button { min-height: 37px; font-size: 14px; }
-}
-@media (min-width: 901px) and (max-height: 975px), (orientation: landscape) and (max-height: 550px) {
-  .header { transition: transform .18s; }
-  .header.viewing-demo:not(:focus-within) { transform: translateY(-100%); }
-}
-
-/* Typeset preview */
-.paper {
-  position: relative;
-  isolation: isolate;
-  padding: 6% 8% 9%;
-  background: white;
-  border: 1px solid #d4e1f1;
-  border-radius: 5px;
-  color: #182e46;
-  font: 500 3.35cqw/1.7 "Songti SC", SimSun, serif;
-}
-.paper-head {
-  display: flex;
-  justify-content: space-between;
-  border-bottom: 1px solid #a8b5c6;
-  color: #566883;
-  font-size: 2.73cqw;
-  margin-bottom: 6%;
-  padding-bottom: 1.5%;
-}
-.paper figure { display: flex; flex-direction: column; justify-content: center; height: 44cqw; }
-.paper figcaption, .paper caption { font-weight: 600; }
-.chart { width: 100%; height: auto; }
-.paper figcaption { margin-top: 2cqw; }
-.paper-result { margin-top: 4.5cqw; text-align: left; font-size: 3.68cqw; text-indent: 2em; }
-.paper-result mark { background: #fff0a8; color: inherit; padding: .04em .19em; margin-inline: .15em; }
-.paper table { border-collapse: collapse; border-block: 1.5px solid currentColor; line-height: 2.1; }
-.paper th { border-bottom: 1px solid currentColor; }
-.paper figure p { font-size: 3.85cqw; text-indent: 2em; text-align: start; }
-.math-row { position: relative; font: 5cqw Georgia, serif; margin: 5cqw 0 2cqw; }
-.math-row span { position: absolute; right: 0; top: 50%; font-size: 3.7cqw; transform: translateY(-50%); }
-.paper pre { border-block: 1px solid #b4becb; text-align: left; padding: 3cqw 1cqw; margin-top: 2cqw; }
-.paper pre code { font: 3.65cqw/1.85 "SFMono-Regular", Consolas, monospace; }
-.paper pre b { color: #085dca; }
-
-/* Resource carousel */
-.examples {
-  display: grid;
-  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
-  align-items: center;
-  border: 1px solid #c9ddf4;
-  border-radius: 18px;
-  overflow: hidden;
-  background: #fff;
-  margin-block: clamp(26px, 3vw, 46px) clamp(32px, 4vw, 68px);
-  scroll-margin-top: calc(var(--header) + 18px);
-}
-.syntax { min-width: 0; padding: clamp(30px, 4.2vw, 74px); }
-.syntax h2 {
-  font-size: clamp(28px, 2.7vw, 42px);
-  letter-spacing: -.03em;
-  color: var(--navy);
-  line-height: 1.32;
-}
-.syntax h2 span { color: var(--blue); }
-.syntax h2 + p { margin-top: 16px; font-size: 17px; line-height: 1.9; color: #4d6382; text-wrap: balance; }
-.syntax .text-link { margin-top: 24px; }
-.choices {
-  display: grid;
-  grid-template-columns: auto repeat(4, minmax(0, 1fr));
-  align-items: center;
-  gap: clamp(6px, .7vw, 12px);
-  margin: 26px 0 19px;
-  max-width: 455px;
-}
-.choices button {
-  position: relative;
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  min-height: 38px;
-  border-radius: 7px;
-  color: #395474;
-  font-size: 15px;
-  font-weight: 550;
-  white-space: nowrap;
-}
-.choices .rotate { color: var(--blue); background: #eff6ff; width: 36px; min-height: 36px; border-radius: 50%; }
-.choices .rotate .icon { width: 17px; height: 17px; }
-.choices button:hover { color: var(--blue); background: #f2f7ff; }
-.choices button[aria-pressed="true"] { color: #075bc8; background: #eaf3ff; }
-.choices button[aria-pressed="true"]::after {
-  content: "";
-  position: absolute;
-  inset: auto 5px 0;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--blue);
-  transform-origin: left;
-  animation: advance 3.6s linear both paused;
-}
-.examples[data-cycling] .choices button[aria-pressed="true"]::after { animation-play-state: running; }
-@keyframes advance {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-.example-input { display: grid; gap: 13px; font-size: 16px; }
-.example-input p { display: flex; align-items: baseline; gap: 20px; }
-.example-input p > span:first-child { color: #556d8d; font-size: 14px; flex: none; }
-.example-input code { font-family: var(--mono); color: #095cbf; font-size: .96em; }
-.paper-stage {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  align-self: stretch;
-  background: #edf5ff;
-  padding: 7% 9%;
-  text-align: center;
-  container-type: inline-size;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .examples[data-transition] .paper figure:not([hidden]),
-  .examples[data-transition] .paper-result {
-    animation: reveal-example .28s ease-out;
+@media (orientation: landscape) and (max-height: 690px) {
+  :root { --header: 50px; --gap: 7px; --edge: 12px; }
+  main {
+    grid-template-columns: 36% minmax(0, 1fr);
+    grid-template-rows: minmax(250px, 1fr);
+    padding-block: 10px;
+    background: linear-gradient(#f7fbff, #fff);
   }
-  @keyframes reveal-example {
-    from { opacity: .2; transform: translateY(5px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+  .intro { align-content: center; padding: 0 5px min(12dvh, 64px); }
+  .campus { inset: 0; background: none; }
+  .campus img { --size: 20vw; bottom: 0; }
+  h1 { font-size: clamp(24px, 3.65vw, 42px); }
+  .description { margin-top: 11px; font-size: clamp(12px, 1.65vw, 16px); line-height: 1.6; max-width: 22em; }
+  .intro-actions { gap: 6px; margin-top: 13px; }
+  .intro-actions .button { font-size: clamp(12px, 1.6vw, 15px); min-height: 34px; gap: 4px; padding-inline: 8px; }
+  .showcase { padding-left: 0; display: grid; align-items: center; }
 }
-@media (max-width: 1050px) {
-  .syntax { padding: 32px; }
-  .syntax h2 + p { font-size: 16px; }
-  .choices { gap: 4px; }
-  .choices button { font-size: 14px; gap: 5px; }
-  .paper-stage { padding-inline: 6%; }
-}
-@media (max-width: 800px) {
-  .examples { grid-template-columns: 1fr; border-radius: 13px; }
-  .syntax { width: min(100%, 595px); justify-self: center; padding: 32px; }
-  .syntax h2 + p { margin-top: 12px; }
-  .choices { margin: 20px 0 18px; gap: 7px; }
-  .choices button { font-size: 15px; }
-  .syntax .text-link { font-size: 15px; margin-top: 19px; }
-  .paper-stage { padding: 6% max(6%, (100% - 500px) / 2); }
-}
-@media (max-width: 520px) {
-  .syntax { padding: 24px 5%; }
-  .syntax h2 { font-size: clamp(22px, 6.65vw, 30px); }
-  .syntax h2 + p { font-size: 15px; }
-  .choices { gap: 3px; }
-  .choices button { font-size: clamp(12px, 3.6vw, 15px); gap: 3px; min-height: 35px; }
-  .choices .rotate { width: 32px; min-height: 32px; }
-  .example-input { font-size: clamp(12px, 3.6vw, 15px); }
-  .example-input p { gap: 12px; }
-  .example-input p > span:first-child { font-size: 13px; }
-  .paper-stage { padding: 6% 5%; }
-}
-@media (orientation: landscape) and (max-height: 580px) {
-  #demo .player-bar { padding-block: 4px 2px; }
-}
-@media (orientation: landscape) and (min-width: 550px) and (max-width: 1050px) and (max-height: 580px) {
-  /* Keep the input and its result together when the phone is rotated. */
-  .examples {
-    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
-    scroll-margin-top: calc(var(--header) + 9px);
-    margin-bottom: 14px;
-  }
-  .syntax { padding: clamp(12px, 2.3vw, 24px); }
-  .syntax h2 { font-size: clamp(21px, 3.2vw, 28px); }
-  .syntax h2 + p { margin-top: 8px; font-size: clamp(13px, 1.8vw, 15px); line-height: 1.6; }
-  .choices { gap: 3px; margin: 12px 0; }
-  .choices .rotate { width: 30px; min-height: 30px; }
-  .choices button { font-size: clamp(12px, 1.7vw, 14px); min-height: 32px; gap: 3px; }
-  .example-input { gap: 7px; font-size: clamp(13px, 1.8vw, 15px); }
-  .example-input p { gap: 10px; }
-  .example-input p > span:first-child { font-size: 13px; }
-  .syntax .text-link { font-size: 14px; margin-top: 11px; }
-  .paper-stage { padding: 10px 5%; }
+@media (orientation: landscape) and (max-width: 660px) {
+  h1 { font-size: 3.5vw; }
+  .description { font-size: 11px; }
+  .intro-actions .icon { display: none; }
 }

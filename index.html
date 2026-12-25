@@ -17,7 +17,6 @@
   <script defer src="./js/main.js"></script>
   <script defer src="./js/demos.js"></script>
   <script defer src="./js/player.js"></script>
-  <script defer src="./js/home.js"></script>
   <script defer src="./js/campus.js"></script>
 </head>
 <body id="top">
@@ -61,87 +60,27 @@
       </div>
     </section>
 
-    <section id="demo" class="wrap player" aria-label="功能演示">
-      <div class="player-bar">
-        <div class="tab-strip">
-          <div class="tabs" role="tablist" aria-label="选择功能">
-            <a id="tab-properties" class="tab" href="./assets/gif/properties.gif" data-id="properties" role="tab" aria-controls="viewer" aria-selected="true"><svg class="icon" aria-hidden="true"><use href="#i-properties"/></svg>论文属性</a>
-            <a id="tab-chapters" class="tab" href="./assets/gif/chapters.gif" data-id="chapters" role="tab" aria-controls="viewer" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-chapters"/></svg>章节管理</a>
-            <a id="tab-markdown" class="tab" href="./assets/gif/markdown.gif" data-id="markdown" role="tab" aria-controls="viewer" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-markdown"/></svg>简单语法</a>
-            <a id="tab-images" class="tab" href="./assets/gif/images.gif" data-id="images" role="tab" aria-controls="viewer" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-images"/></svg>图片库</a>
-            <a id="tab-tables" class="tab" href="./assets/gif/tables.gif" data-id="tables" role="tab" aria-controls="viewer" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-tables"/></svg>表格库</a>
-            <a id="tab-equations" class="tab" href="./assets/gif/equations.gif" data-id="equations" role="tab" aria-controls="viewer" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-equations"/></svg>公式库</a>
-            <a id="tab-code" class="tab" href="./assets/gif/code.gif" data-id="code" role="tab" aria-controls="viewer" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>代码库</a>
-            <a id="tab-references" class="tab" href="./assets/gif/references.gif" data-id="references" role="tab" aria-controls="viewer" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-references"/></svg>文献管理</a>
+    <div class="showcase">
+      <section id="demo" class="wrap player" aria-label="功能演示">
+        <div class="player-bar">
+          <div class="tab-strip">
+            <div class="tabs" role="tablist" aria-label="选择功能">
+              <a id="tab-properties" class="tab" href="./assets/gif/properties.gif" data-id="properties" role="tab" aria-controls="viewer" aria-selected="true"><svg class="icon" aria-hidden="true"><use href="#i-properties"/></svg>论文属性</a>
+              <a id="tab-chapters" class="tab" href="./assets/gif/chapters.gif" data-id="chapters" role="tab" aria-controls="viewer" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-chapters"/></svg>章节管理</a>
+              <a id="tab-markdown" class="tab" href="./assets/gif/markdown.gif" data-id="markdown" role="tab" aria-controls="viewer" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-markdown"/></svg>简单语法</a>
+              <a id="tab-images" class="tab" href="./assets/gif/images.gif" data-id="images" role="tab" aria-controls="viewer" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-images"/></svg>图片库</a>
+              <a id="tab-tables" class="tab" href="./assets/gif/tables.gif" data-id="tables" role="tab" aria-controls="viewer" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-tables"/></svg>表格库</a>
+              <a id="tab-equations" class="tab" href="./assets/gif/equations.gif" data-id="equations" role="tab" aria-controls="viewer" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-equations"/></svg>公式库</a>
+              <a id="tab-code" class="tab" href="./assets/gif/code.gif" data-id="code" role="tab" aria-controls="viewer" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>代码库</a>
+              <a id="tab-references" class="tab" href="./assets/gif/references.gif" data-id="references" role="tab" aria-controls="viewer" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-references"/></svg>文献管理</a>
+            </div>
           </div>
         </div>
-      </div>
-      <noscript>
-        <a href="./assets/gif/properties.gif"><img src="./assets/poster/properties.webp" width="1920" height="1120" alt="点击功能名称打开 GIF 演示"></a>
-      </noscript>
-    </section>
-
-    <section class="examples wrap" id="insert" aria-labelledby="insert-title">
-      <div class="syntax">
-        <h2 id="insert-title">输入 <span>@</span>，插入或引用</h2>
-        <p>空行插入完整内容，句中只引用编号。调整章节或资源顺序，编号自动更新。</p>
-        <div class="choices js" role="group" aria-label="切换引用示例">
-          <button class="rotate" type="button" title="暂停轮播" aria-label="暂停示例轮播">
-            <svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg>
-          </button>
-          <button data-example="images" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-images"/></svg>图片</button>
-          <button data-example="tables" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-tables"/></svg>表格</button>
-          <button data-example="equations" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-equations"/></svg>公式</button>
-          <button data-example="code" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>代码</button>
-        </div>
-        <div class="example-input">
-          <p><span>空行插入</span><code id="insertText">{@研发趋势}</code></p>
-          <p><span>句中引用</span><span><span id="sentence">变化趋势见</span> <code id="citeText">@研发趋势</code>。</span></p>
-        </div>
-        <a class="text-link" id="learn" href="./docs.html#images"><span>查看图片库用法</span><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></a>
-      </div>
-      <div class="paper-stage" aria-label="排版效果" role="group">
-        <div class="paper">
-          <div class="paper-head"><span>数字金融与企业创新</span><span>浙江财经大学</span></div>
-          <figure id="sample-images">
-            <img class="chart js" data-file="download/trend.png" data-lazy width="1600" height="680" alt="样本企业的研发费用从 2022 年的 120 万元上升到 2025 年的 288 万元">
-            <noscript><img class="chart" src="./assets/download/trend.png" width="1600" height="680" loading="lazy" alt="样本企业从 2022 到 2025 年的研发费用"></noscript>
-            <figcaption>图 1.1　样本企业年度研发费用</figcaption>
-          </figure>
-          <figure id="sample-tables" hidden>
-            <table>
-              <caption>表 1.1　样本企业研发投入（万元）</caption>
-              <thead><tr><th>年度</th><th>营业收入</th><th>研发费用</th><th>研发强度</th></tr></thead>
-              <tbody>
-                <tr><td>2022</td><td>2400</td><td>120</td><td>5.0%</td></tr>
-                <tr><td>2023</td><td>2800</td><td>168</td><td>6.0%</td></tr>
-                <tr><td>2024</td><td>3200</td><td>224</td><td>7.0%</td></tr>
-                <tr><td>2025</td><td>3600</td><td>288</td><td>8.0%</td></tr>
-              </tbody>
-            </table>
-          </figure>
-          <figure id="sample-equations" hidden>
-            <p>本文用研发费用占营业收入的比例衡量企业的研发强度。</p>
-            <div class="math-row">
-              <math display="block" aria-label="第 t 年的研发强度等于当年的研发费用除以营业收入，再乘以百分之百">
-                <msub><mi>I</mi><mi>t</mi></msub><mo>=</mo>
-                <mfrac><msub><mi>R</mi><mi>t</mi></msub><msub><mi>S</mi><mi>t</mi></msub></mfrac>
-                <mo>×</mo><mn>100</mn><mo>%</mo>
-              </math>
-              <span>（1.1）</span>
-            </div>
-          </figure>
-          <figure id="sample-code" hidden>
-            <figcaption>代码 1.1　计算年度研发强度</figcaption>
-            <pre><code>cost = [120, 168, 224, 288]
-sales = [2400, 2800, 3200, 3600]
-<b>for</b> x, y <b>in</b> zip(cost, sales):
-    print(round(x / y * 100, 2))</code></pre>
-          </figure>
-          <p class="paper-result"><span>变化趋势见</span><mark>图 1.1</mark>。</p>
-        </div>
-      </div>
-    </section>
+        <noscript>
+          <a href="./assets/gif/properties.gif"><img src="./assets/poster/properties.webp" width="1920" height="1120" alt="点击功能名称打开 GIF 演示"></a>
+        </noscript>
+      </section>
+    </div>
   </main>
 </body>
 </html>

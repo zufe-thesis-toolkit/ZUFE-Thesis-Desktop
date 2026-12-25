@@ -70,7 +70,8 @@ function createPlayer(player) {
     const t = Math.min(demo.duration, current);
     seek.value = t;
     const progress = t / demo.duration;
-    seek.style.setProperty("--position", progress * 100 + "%");
+    if (strip) tabs[index].style.setProperty("--progress", progress);
+    else seek.style.setProperty("--position", progress * 100 + "%");
     seek.setAttribute("aria-valuetext", Math.round(100 * progress) + "%");
   }
   function followFrame() {
@@ -220,12 +221,12 @@ function createPlayer(player) {
     syncPlayback();
   }
 
-  // The single keyboard-accessible slider sits on the active tab's track,
-  // outside the tablist. All tracks follow their labels as the rows wrap.
+  // Center the native slider's hit area on the active tab's 2px underline.
+  // Keep the slider outside the tablist for keyboard navigation.
   function placeSlider() {
     const tab = tabs[index];
     seek.style.left = tab.offsetLeft + "px";
-    seek.style.top = tab.offsetTop + tab.offsetHeight - seek.offsetHeight + "px";
+    seek.style.top = tab.offsetTop + tab.offsetHeight - 1 - seek.offsetHeight / 2 + "px";
     seek.style.width = tab.offsetWidth + "px";
     if (strip.scrollWidth > strip.clientWidth) {
       strip.scrollLeft = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
@@ -400,3 +401,7 @@ function createPlayer(player) {
     syncPlayback();
   };
 }
+
+// The manual initializes its players separately as articles enter view.
+const homeDemo = document.getElementById("demo");
+if (homeDemo) createPlayer(homeDemo);
