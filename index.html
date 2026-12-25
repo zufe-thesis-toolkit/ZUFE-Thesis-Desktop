@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="用 ZUFE Thesis Desktop 撰写浙江财经大学论文。在桌面端用 Markdown 写作，管理章节、图表、公式、代码和参考文献，实时预览并导出 PDF。">
+  <title>ZUFE Thesis Desktop · 浙江财经大学论文写作工具</title>
+  <link rel="icon" href="./assets/app-icon.png" type="image/png">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./demos.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./particles.js"></script>
+</head>
+<body id="top">
+  <svg aria-hidden="true" class="symbols" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></symbol>
+    <symbol id="i-properties" viewBox="0 0 24 24"><path d="M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM14 3v5h5M9 12h6m-6 4h4"/></symbol>
+    <symbol id="i-chapters" viewBox="0 0 24 24"><rect x="3" y="3.5" width="5.5" height="5.5" rx="1.2"/><path d="M12 6.25h9M5.75 12v6q0 1 1 1h3M6 13h4m3 0h8m-8 6h8"/></symbol>
+    <symbol id="i-markdown" viewBox="0 0 24 24"><path d="M3 7V4h13v3M9.5 4v16m-3.5 0h7M14 12v-1.5h7V12m-3.5-1.5V20M15 20h5"/></symbol>
+    <symbol id="i-images" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="m4 19 5-5 3 3 5-6 4 4"/></symbol>
+    <symbol id="i-tables" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16.5" rx="2"/><path d="M3 9h18M3 15h18M9 9v11"/></symbol>
+    <symbol id="i-equations" viewBox="0 0 24 24"><path d="M19 7V4H5l8 8-8 8h14v-3"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="i-references" viewBox="0 0 24 24"><path d="M3 5c3-1 6-.8 9 1 3-1.8 6-2 9-1v14c-4-1-6-.6-9 1-3-1.6-5-2-9-1ZM12 6v14M16 5v7l1.8-1.6 1.7 1.3V5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6.3 4.7c0-1.25 1.3-1.95 2.4-1.32l12 7.3a1.55 1.55 0 0 1 0 2.65l-12 7.3c-1.1.64-2.4-.06-2.4-1.33Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.4" fill="currentColor" stroke="none"/><rect x="14" y="4" width="5" height="16" rx="1.4" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 9V5q0-2 2-2h4m6 0h4q2 0 2 2v4m0 6v4q0 2-2 2h-4m-6 0H5q-2 0-2-2v-4"/></symbol>
+    <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 3v4q0 2-2 2H3m12-6v4q0 2 2 2h4m0 6h-4q-2 0-2 2v4M3 15h4q2 0 2 2v4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7Z"/></symbol>
+    <symbol id="i-windows" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path d="M2 4.8 10.4 3.7V11H2Zm9.8-1.3 10.2-1.4V11H11.8ZM2 12.5h8.4v7.3L2 18.7Zm9.8 0H22V22l-10.2-1.7Z"/></g></symbol>
+    <symbol id="i-mac" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M16.9 1.6c.2 2.3-1.7 4.9-4.4 5 .1-2.5 1.9-4.6 4.4-5Zm-4.6 6.6c2.1 0 4.8-2.9 8 1.1-3.6 2.3-2.9 7 .5 8.2-1.2 2.7-2.6 5-4.6 5-1.4 0-2.1-.9-3.8-.9s-2.5.9-3.8.9C6 22.5 3 17 3 13c0-3.5 2.5-6 5.4-6 1.6 0 2.8 1.2 3.9 1.2Z"/></symbol>
+  </svg>
+  <a class="skip" href="#demo">跳到功能演示</a>
+  <header class="header">
+    <div class="wrap nav">
+      <a class="brand" href="#top"><img width="37" height="37" src="./assets/app-icon.png" alt="">ZUFE Thesis Desktop</a>
+      <nav aria-label="主导航" id="navLinks">
+        <a href="#demo">功能演示</a>
+        <a href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop#readme" target="_blank" rel="noopener noreferrer">使用手册</a>
+        <a href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases" target="_blank" rel="noopener noreferrer">更新日志</a>
+        <a href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/issues" target="_blank" rel="noopener noreferrer">问题反馈</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="github" href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库">
+          <img src="./assets/github.svg" width="20" height="20" alt=""><span>GitHub</span>
+        </a>
+        <a class="button primary small" data-download href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/tag/v1.0.0-beta.2">下载</a>
+        <button id="menuToggle" class="plain js" aria-label="打开导航" aria-controls="navLinks" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <canvas id="dust" aria-hidden="true"></canvas>
+    <section class="intro" aria-labelledby="headline">
+      <div class="campus" aria-hidden="true">
+        <img class="west" width="1280" height="955" alt="" data-file="xiasha-west.webp">
+        <img class="east" width="1280" height="955" alt="" data-file="xiasha-east.webp">
+      </div>
+      <div class="wrap hero">
+        <div class="pitch">
+          <h1 id="headline">专注写作，<span>轻松排版</span></h1>
+          <p>为浙江财经大学师生打造的论文写作工具<span class="join">，</span><br class="mobile">实时预览，一键导出 PDF<span class="punct">。</span></p>
+          <div class="intro-actions">
+            <a class="button primary" data-download href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/tag/v1.0.0-beta.2"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>下载客户端</a>
+            <a class="button secondary" href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop#readme" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>使用手册</a>
+          </div>
+        </div>
+        <div class="sky" aria-hidden="true">
+          <noscript><img src="./assets/ink-book.webp" alt=""></noscript>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo" class="wrap player" aria-label="功能演示">
+      <div class="player-bar">
+        <button class="circle toggle js" type="button" title="播放" aria-label="播放演示">
+          <svg class="dial" aria-hidden="true" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" pathLength="1"/></svg>
+          <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg>
+        </button>
+        <div class="tabs" role="tablist" aria-label="选择功能">
+          <a id="tab-properties" class="tab" href="./assets/gif/properties.gif" data-id="properties" role="tab" aria-controls="viewer" aria-selected="true"><svg class="icon" aria-hidden="true"><use href="#i-properties"/></svg>论文属性</a>
+          <a id="tab-chapters" class="tab" href="./assets/gif/chapters.gif" data-id="chapters" role="tab" aria-controls="viewer" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-chapters"/></svg>章节管理</a>
+          <a id="tab-markdown" class="tab" href="./assets/gif/markdown.gif" data-id="markdown" role="tab" aria-controls="viewer" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-markdown"/></svg>简单语法</a>
+          <a id="tab-images" class="tab" href="./assets/gif/images.gif" data-id="images" role="tab" aria-controls="viewer" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-images"/></svg>图片库</a>
+          <a id="tab-tables" class="tab" href="./assets/gif/tables.gif" data-id="tables" role="tab" aria-controls="viewer" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-tables"/></svg>表格库</a>
+          <a id="tab-equations" class="tab" href="./assets/gif/equations.gif" data-id="equations" role="tab" aria-controls="viewer" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-equations"/></svg>公式库</a>
+          <a id="tab-code" class="tab" href="./assets/gif/code.gif" data-id="code" role="tab" aria-controls="viewer" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>代码库</a>
+          <a id="tab-references" class="tab" href="./assets/gif/references.gif" data-id="references" role="tab" aria-controls="viewer" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-references"/></svg>文献管理</a>
+        </div>
+        <button id="expand" class="circle js" type="button" title="全屏" aria-label="全屏演示" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg></button>
+      </div>
+      <div id="viewer" role="tabpanel" aria-labelledby="tab-properties">
+        <div class="screen">
+          <div id="film" aria-hidden="true"></div>
+          <img id="poster" alt="" width="1920" height="1120">
+          <button id="surface" aria-label="播放当前演示" class="js">
+            <span class="big-play"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></span>
+          </button>
+          <div id="loading" role="status" hidden>正在载入演示…</div>
+          <div id="unavailable" role="status" hidden>
+            <strong>暂时无法播放</strong>
+            <button class="button primary" id="retry">重新加载</button>
+            <a class="gif" href="./assets/gif/properties.gif" target="_blank" rel="noopener noreferrer">打开 GIF <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+          <noscript>
+            <img src="./assets/poster/properties.webp" alt="论文属性和实时 PDF 预览，选择上方功能打开对应 GIF">
+          </noscript>
+        </div>
+        <div class="controls js">
+          <div class="timeline">
+            <input id="seek" aria-label="播放进度" type="range" min="0" max="100" step="0.01" value="0">
+          </div>
+          <ol id="steps" aria-label="演示步骤"></ol>
+          <div class="annotation">
+            <p id="caption"></p>
+            <a class="gif" href="./assets/gif/properties.gif" target="_blank" rel="noopener noreferrer">查看 GIF <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+      </div>
+      <noscript><p>点击功能名称即可查看对应的 GIF 演示。</p></noscript>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span>© <a href="https://github.com/zufe-thesis-toolkit" target="_blank" rel="noopener noreferrer">ZUFE Thesis Toolkit</a></span>
+    <div>
+      <a href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/tag/v1.0.0-beta.2" target="_blank" rel="noopener noreferrer">v1.0.0-beta.2</a>
+      <a href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">AGPL-3.0</a>
+      <a href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/issues" target="_blank" rel="noopener noreferrer">问题反馈 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
+  </footer>
+
+  <dialog id="downloads" aria-labelledby="downloadTitle">
+    <div class="sheet">
+      <button class="plain" id="closeDownloads" aria-label="关闭下载窗口"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <h2 id="downloadTitle">下载客户端</h2>
+      <a class="release" href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/tag/v1.0.0-beta.2" target="_blank" rel="noopener noreferrer">v1.0.0-beta.2 · 查看版本说明 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <fieldset>
+        <legend>下载线路 <small>加速服务由第三方提供</small></legend>
+        <div class="routes">
+          <label><input type="radio" name="route" value="primary" checked><span><strong><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg>国内加速</strong><small>GH-Proxy</small></span></label>
+          <label><input type="radio" name="route" value="backup"><span><strong>备用加速</strong><small>GHFast</small></span></label>
+          <label><input type="radio" name="route" value="direct"><span><strong>官方直连</strong><small>GitHub</small></span></label>
+        </div>
+      </fieldset>
+      <div class="installers">
+        <a class="installer" href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/download/v1.0.0-beta.2/ZUFE-Thesis-Desktop-1.0.0-beta.2-win-x64.exe" target="_blank" rel="noopener noreferrer">
+          <svg class="icon" aria-hidden="true"><use href="#i-windows"/></svg>
+          <span class="platform">Windows <small>x64</small></span>
+          <span class="size">183.0 MB</span>
+          <span class="get"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>EXE</span>
+        </a>
+        <a class="installer" href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/download/v1.0.0-beta.2/ZUFE-Thesis-Desktop-1.0.0-beta.2-mac-arm64.dmg" target="_blank" rel="noopener noreferrer">
+          <svg class="icon" aria-hidden="true"><use href="#i-mac"/></svg>
+          <span class="platform">macOS <small>Apple 芯片</small></span>
+          <span class="size">163.4 MB</span>
+          <span class="get"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>DMG</span>
+        </a>
+        <a class="installer" href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/download/v1.0.0-beta.2/ZUFE-Thesis-Desktop-1.0.0-beta.2-mac-x64.dmg" target="_blank" rel="noopener noreferrer">
+          <svg class="icon" aria-hidden="true"><use href="#i-mac"/></svg>
+          <span class="platform">macOS <small>Intel 芯片</small></span>
+          <span class="size">177.6 MB</span>
+          <span class="get"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>DMG</span>
+        </a>
+      </div>
+      <p class="hint">Windows 版未签名。macOS 版使用临时签名，尚未通过 Apple 公证。安装前请核对 <span class="checksum"><a href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/download/v1.0.0-beta.2/SHA256SUMS" target="_blank" rel="noopener noreferrer">SHA-256 校验值 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>。</span></p>
+      <p class="hint">首次排版前，请在「设置」中检查字体。</p>
+    </div>
+  </dialog>
+</body>
+</html>
