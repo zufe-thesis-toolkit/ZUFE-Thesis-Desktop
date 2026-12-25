@@ -17,6 +17,12 @@ const ids = collect(home, /data-id="([^"]+)"/g);
 assert.equal(ids.length, 8);
 assert.deepEqual(ids, Object.keys(demos), "Match the tabs to the demos");
 assert.deepEqual(ids, collect(manual, /data-clip="([^"]+)"/g), "Keep manual topics in the same order");
+const examples = collect(home, /data-example="([^"]+)"/g);
+assert.deepEqual(examples, ["images", "tables", "equations", "code"], "Resource carousel order");
+assert.deepEqual(examples, collect(home, /<figure id="sample-([^"]+)"/g), "Each example needs a preview");
+for (const id of examples) {
+  assert.ok(manual.includes('id="' + id + '"'), "Missing manual link for " + id);
+}
 const revision = main.match(/const revision = "([a-f0-9]{40})"/)?.[1];
 assert.ok(revision, "Pin a full media commit in js/main.js");
 execFileSync("git", ["diff", "--exit-code", revision, "--", "assets"], { stdio: "inherit" });

@@ -5,6 +5,7 @@ function createPlayer(player) {
   const { motion, saveData, narrow, downloads, loadImage, mediaOrder } = site;
   const $ = selector => player.querySelector(selector);
   const tabs = [...player.querySelectorAll(".tab")];
+  const strip = $(".tab-strip");
   const bar = $(".player-bar");
   const descriptionId = player.id + "-description";
   bar.insertAdjacentHTML("afterbegin", `
@@ -32,8 +33,9 @@ function createPlayer(player) {
           <a class="gif" target="_blank" rel="noopener noreferrer">打开 GIF <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
       </div>
-      <input class="seek" aria-label="播放进度" type="range" min="0" max="100" step="0.01" value="0">
     </div>`);
+  (strip || $(".viewer")).insertAdjacentHTML("beforeend",
+    '<input class="seek" aria-label="播放进度" type="range" min="0" max="100" step="0.01" value="0">');
   if (tabs.length) {
     $(".viewer").id = "viewer";
     $(".viewer").setAttribute("role", "tabpanel");
@@ -218,6 +220,17 @@ function createPlayer(player) {
     syncPlayback();
   }
 
+  // The single keyboard-accessible slider sits on the active tab's track,
+  // outside the tablist. All tracks follow their labels as the rows wrap.
+  function placeSlider() {
+    const tab = tabs[index];
+    seek.style.left = tab.offsetLeft + "px";
+    seek.style.top = tab.offsetTop + tab.offsetHeight - seek.offsetHeight + "px";
+    seek.style.width = tab.offsetWidth + "px";
+    if (strip.scrollWidth > strip.clientWidth) {
+      strip.scrollLeft = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
+    }
+  }
   function choose(next, autoplay) {
     const hadFocus = tabs.includes(document.activeElement);
     index = next;
@@ -228,10 +241,8 @@ function createPlayer(player) {
     const tab = tabs[index];
     $(".viewer").setAttribute("aria-labelledby", tab.id);
     if (hadFocus) tab.focus({ preventScroll: true });
-    const strip = $(".tabs");
-    if (strip.scrollWidth > strip.clientWidth) {
-      strip.scrollLeft = tab.offsetLeft - strip.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
-    }
+    seek.setAttribute("aria-label", tab.textContent + "演示进度");
+    placeSlider();
     load(tab.dataset.id, autoplay);
   }
 
@@ -349,6 +360,9 @@ function createPlayer(player) {
     }, { threshold: .15 }).observe($(".screen"));
     const name = new URLSearchParams(location.search).get("demo");
     choose(Math.max(0, tabs.findIndex(tab => tab.dataset.id === name)));
+    const resize = new ResizeObserver(placeSlider);
+    resize.observe(strip);
+    resize.observe(tabs[0]);
     return;
   }
 

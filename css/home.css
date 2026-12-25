@@ -49,13 +49,17 @@ h1 svg { position: absolute; left: -2%; width: 106%; bottom: -.135em; height: .2
 }
 .description span { white-space: nowrap; }
 .intro-actions { display: flex; justify-content: center; margin-top: 24px; gap: 14px; }
+#demo .player-bar { padding-block: 10px 4px; }
+/* Center both controls on the tab labels above their tracks. */
+#demo .circle { position: relative; bottom: 8px; }
 #demo:not(.theater) {
+  padding-bottom: var(--gap);
   scroll-margin-top: calc(var(--header) + 12px);
   outline: 5px solid #ffffff83;
 }
 @media (min-width: 901px) and (max-height: 975px) {
-  #demo:not(.theater) {
-    scroll-margin-top: 10px;
+  #demo:not(.theater) { scroll-margin-top: 10px; }
+  #demo:not(.theater), .examples {
     max-width: max(955px, (100svh - 109px) * 12 / 7 + 26px);
   }
 }
@@ -95,53 +99,7 @@ h1 svg { position: absolute; left: -2%; width: 106%; bottom: -.135em; height: .2
   .header.viewing-demo:not(:focus-within) { transform: translateY(-100%); }
 }
 
-/* One example, shown as both manuscript input and a typeset excerpt. */
-.content {
-  display: grid;
-  align-items: center;
-  grid-template-columns: minmax(0, .87fr) minmax(0, 1.2fr);
-  gap: clamp(50px, 8vw, 128px);
-  margin: auto;
-  width: min(1140px, 100% - 12vw);
-  padding: clamp(80px, 8vw, 132px) 0;
-  scroll-margin-top: var(--header);
-}
-.content h2, .closing h2 {
-  font-size: clamp(30px, 2.85vw, 42px);
-  letter-spacing: -.032em;
-  color: var(--navy);
-  line-height: 1.32;
-}
-.content h2 span { color: var(--blue); }
-.content h2 + p, .closing p { margin-top: 18px; font-size: 17px; line-height: 1.9; color: #4d6382; }
-.content .text-link { margin-top: 28px; }
-.choices { display: flex; gap: 8px; margin: 28px 0 21px; }
-.choices button {
-  display: inline-flex;
-  gap: 7px;
-  font-size: 15px;
-  padding: 8px 13px;
-  border-radius: 7px;
-  align-items: center;
-  color: #395474;
-  font-weight: 550;
-  white-space: nowrap;
-}
-.choices button:hover { color: var(--blue); }
-.choices button[aria-pressed="true"] { color: #055bc8; background: #e9f3ff; }
-.example-input { display: grid; gap: 13px; font-size: 16px; }
-.example-input p { display: flex; align-items: baseline; gap: 22px; }
-.example-input p > span:first-child { color: #556d8d; font-size: 14px; }
-.example-input code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; color: #095cbf; font-size: .96em; }
-.paper-stage {
-  border-radius: 18px;
-  position: relative;
-  background: #edf5ff;
-  padding: 9% 8%;
-  text-align: center;
-  container-type: inline-size;
-  overflow: hidden;
-}
+/* Typeset preview */
 .paper {
   position: relative;
   isolation: isolate;
@@ -176,75 +134,139 @@ h1 svg { position: absolute; left: -2%; width: 106%; bottom: -.135em; height: .2
 .paper pre code { font: 3.65cqw/1.85 "SFMono-Regular", Consolas, monospace; }
 .paper pre b { color: #085dca; }
 
-/* Frequently asked questions */
-.questions { border-top: 1px solid #e0eaf6; align-items: start; padding-block: clamp(74px, 6.6vw, 110px); }
-.questions > div:first-child { padding-top: 12px; }
-.questions .text-link { margin-top: 20px; }
-.answers details { border-bottom: 1px solid #dce6f2; }
-.answers summary {
-  display: flex;
-  justify-content: space-between;
+/* Resource carousel */
+.examples {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
   align-items: center;
-  gap: 18px;
-  cursor: pointer;
-  list-style: none;
-  padding: 22px 0;
-  font-size: 18px;
-  font-weight: 600;
-}
-.answers summary::-webkit-details-marker { display: none; }
-.answers summary::after {
-  content: "";
-  width: 16px;
-  height: 16px;
-  flex: none;
-  background: linear-gradient(currentColor 0 0) center / 100% 2px no-repeat,
-    linear-gradient(currentColor 0 0) center / 2px 100% no-repeat;
-  color: #4a678d;
-}
-.answers details[open] summary::after { background-size: 100% 2px, 0 0; }
-.answers summary:hover, .answers details[open] summary { color: var(--blue); }
-.answers p { margin: -6px 0 23px; line-height: 1.9; color: #475e7f; }
-
-/* Download area */
-.closing {
-  position: relative;
-  isolation: isolate;
+  border: 1px solid #c9ddf4;
+  border-radius: 18px;
   overflow: hidden;
-  text-align: center;
-  padding: clamp(72px, 8vw, 116px) var(--edge);
-  background: linear-gradient(#fff, #eff7ff);
+  background: #fff;
+  margin-block: clamp(26px, 3vw, 46px) clamp(32px, 4vw, 68px);
+  scroll-margin-top: calc(var(--header) + 18px);
 }
-.closing p { margin-top: 13px; }
-.closing .intro-actions { margin-top: 26px; }
+.syntax { min-width: 0; padding: clamp(30px, 4.2vw, 74px); }
+.syntax h2 {
+  font-size: clamp(28px, 2.7vw, 42px);
+  letter-spacing: -.03em;
+  color: var(--navy);
+  line-height: 1.32;
+}
+.syntax h2 span { color: var(--blue); }
+.syntax h2 + p { margin-top: 16px; font-size: 17px; line-height: 1.9; color: #4d6382; text-wrap: balance; }
+.syntax .text-link { margin-top: 24px; }
+.choices {
+  display: grid;
+  grid-template-columns: auto repeat(4, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(6px, .7vw, 12px);
+  margin: 26px 0 19px;
+  max-width: 455px;
+}
+.choices button {
+  position: relative;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  border-radius: 7px;
+  color: #395474;
+  font-size: 15px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.choices .rotate { color: var(--blue); background: #eff6ff; width: 36px; min-height: 36px; border-radius: 50%; }
+.choices .rotate .icon { width: 17px; height: 17px; }
+.choices button:hover { color: var(--blue); background: #f2f7ff; }
+.choices button[aria-pressed="true"] { color: #075bc8; background: #eaf3ff; }
+.choices button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 5px 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--blue);
+  transform-origin: left;
+  animation: advance 3.6s linear both paused;
+}
+.examples[data-cycling] .choices button[aria-pressed="true"]::after { animation-play-state: running; }
+@keyframes advance {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.example-input { display: grid; gap: 13px; font-size: 16px; }
+.example-input p { display: flex; align-items: baseline; gap: 20px; }
+.example-input p > span:first-child { color: #556d8d; font-size: 14px; flex: none; }
+.example-input code { font-family: var(--mono); color: #095cbf; font-size: .96em; }
+.paper-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  align-self: stretch;
+  background: #edf5ff;
+  padding: 7% 9%;
+  text-align: center;
+  container-type: inline-size;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .examples[data-transition] .paper figure:not([hidden]),
+  .examples[data-transition] .paper-result {
+    animation: reveal-example .28s ease-out;
+  }
+  @keyframes reveal-example {
+    from { opacity: .2; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
 @media (max-width: 1050px) {
-  .content { gap: 5vw; width: 91%; grid-template-columns: 1fr 1.1fr; }
-  .content h2 + p, .closing p { font-size: 16px; }
-  .choices { gap: 3px; }
-  .choices button { font-size: 14px; padding-inline: 9px; gap: 5px; }
-  .answers summary { font-size: 16px; }
+  .syntax { padding: 32px; }
+  .syntax h2 + p { font-size: 16px; }
+  .choices { gap: 4px; }
+  .choices button { font-size: 14px; gap: 5px; }
+  .paper-stage { padding-inline: 6%; }
 }
 @media (max-width: 800px) {
-  .content { width: min(90%, 545px); grid-template-columns: minmax(0, 1fr); padding-block: 62px; gap: 31px; }
-  .content h2 + p { margin-top: 12px; }
-  .choices { margin: 22px 0 18px; gap: 8px; }
-  .choices button { font-size: 15px; padding-inline: 12px; }
-  .questions > div:first-child { padding: 0; }
-  .questions { gap: 10px; padding-bottom: 38px; }
-  .questions .text-link { margin-top: 12px; }
-  .closing { padding-block: 68px; }
-  .content .text-link { font-size: 15px; }
+  .examples { grid-template-columns: 1fr; border-radius: 13px; }
+  .syntax { width: min(100%, 595px); justify-self: center; padding: 32px; }
+  .syntax h2 + p { margin-top: 12px; }
+  .choices { margin: 20px 0 18px; gap: 7px; }
+  .choices button { font-size: 15px; }
+  .syntax .text-link { font-size: 15px; margin-top: 19px; }
+  .paper-stage { padding: 6% max(6%, (100% - 500px) / 2); }
 }
-@media (max-width: 470px) {
-  .content h2, .closing h2 { font-size: clamp(22px, 6.65vw, 30px); }
-  .content h2 + p, .answers p { font-size: 15px; }
-  .choices { justify-content: space-between; gap: 0; }
-  .choices button { font-size: 3.6vw; padding-inline: 2.4vw; }
-  .example-input { font-size: 14px; }
+@media (max-width: 520px) {
+  .syntax { padding: 24px 5%; }
+  .syntax h2 { font-size: clamp(22px, 6.65vw, 30px); }
+  .syntax h2 + p { font-size: 15px; }
+  .choices { gap: 3px; }
+  .choices button { font-size: clamp(12px, 3.6vw, 15px); gap: 3px; min-height: 35px; }
+  .choices .rotate { width: 32px; min-height: 32px; }
+  .example-input { font-size: clamp(12px, 3.6vw, 15px); }
   .example-input p { gap: 12px; }
   .example-input p > span:first-child { font-size: 13px; }
-  .content .text-link { margin-top: 21px; }
-  .paper-stage { padding: 6% 5%; border-radius: 12px; }
-  .closing p { font-size: clamp(11px, 3.33vw, 15px); }
-  .closing .intro-actions { margin-top: 19px; }
+  .paper-stage { padding: 6% 5%; }
+}
+@media (orientation: landscape) and (max-height: 580px) {
+  #demo .player-bar { padding-block: 4px 2px; }
+}
+@media (orientation: landscape) and (min-width: 550px) and (max-width: 1050px) and (max-height: 580px) {
+  /* Keep the input and its result together when the phone is rotated. */
+  .examples {
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+    scroll-margin-top: calc(var(--header) + 9px);
+    margin-bottom: 14px;
+  }
+  .syntax { padding: clamp(12px, 2.3vw, 24px); }
+  .syntax h2 { font-size: clamp(21px, 3.2vw, 28px); }
+  .syntax h2 + p { margin-top: 8px; font-size: clamp(13px, 1.8vw, 15px); line-height: 1.6; }
+  .choices { gap: 3px; margin: 12px 0; }
+  .choices .rotate { width: 30px; min-height: 30px; }
+  .choices button { font-size: clamp(12px, 1.7vw, 14px); min-height: 32px; gap: 3px; }
+  .example-input { gap: 7px; font-size: clamp(13px, 1.8vw, 15px); }
+  .example-input p { gap: 10px; }
+  .example-input p > span:first-child { font-size: 13px; }
+  .syntax .text-link { font-size: 14px; margin-top: 11px; }
+  .paper-stage { padding: 10px 5%; }
 }
