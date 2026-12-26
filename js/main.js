@@ -68,7 +68,10 @@ const site = (() => {
         <h3>使用 Homebrew 安装 <small>macOS</small></h3>
         <pre class="brew-command" data-copy="Homebrew 安装命令"><code>brew install --cask zufe-thesis-toolkit/tap/zufe-thesis-desktop</code></pre>
       </div>
-      <p class="hint">首次排版前，请在「设置 → 论文字体」中检查字体。</p>
+      <div class="hint install-help">
+        <a class="text-link" href="./guide.html#mac-open">Mac 无法打开？查看解决方法<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></a>
+        <p>首次排版前，请在「设置 → 论文字体」中检查字体。</p>
+      </div>
     </div>
   </dialog>
   `);
@@ -229,7 +232,7 @@ const site = (() => {
   downloads.addEventListener("change", setRoute);
   $("#closeDownloads").addEventListener("click", () => downloads.close());
   downloads.addEventListener("click", event => {
-    if (event.target === downloads) downloads.close();
+    if (event.target === downloads || event.target.closest(".install-help a")) downloads.close();
   });
   $$("[data-download]").forEach(link => {
     link.setAttribute("aria-haspopup", "dialog");

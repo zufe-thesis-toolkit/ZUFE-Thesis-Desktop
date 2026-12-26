@@ -151,6 +151,7 @@ kbd { font: .86em var(--mono); background: #f7faff; border: 1px solid var(--line
 .instructions li + li { margin-top: 9px; }
 .instructions li::marker { color: #085ac9; font-weight: 600; }
 .instructions p + ol, .instructions .callout { margin-top: 16px; }
+#mac-open li strong { display: inline-block; max-width: 100%; }
 .tutorial:not(.theater) { margin-top: 24px; padding-inline: 8px; border-radius: 12px; }
 .ready .tutorial .player-bar { grid-template-columns: 36px minmax(0, 1fr) 36px; padding-block: 7px; gap: 9px; }
 .tutorial .circle { width: 36px; height: 36px; }

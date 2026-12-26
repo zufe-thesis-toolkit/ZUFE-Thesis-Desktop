@@ -11,6 +11,7 @@ const read = path => readFileSync(path, "utf8");
 const collect = (text, expression) => [...text.matchAll(expression)].map(match => match[1]);
 const pages = new Map(["index.html", "guide.html", "docs.html"].map(file => [file, read(file)]));
 const home = pages.get("index.html");
+const guide = pages.get("guide.html");
 const manual = pages.get("docs.html");
 const main = read("js/main.js");
 const demos = runInNewContext(read("js/demos.js") + "\ndemos");
@@ -36,9 +37,11 @@ const published = new Set(execFileSync("git", ["ls-tree", "-r", "--name-only", r
 const downloads = html => collect(html, /<a [^>]*data-download[^>]*href="([^"]+)"/g);
 const [download] = downloads(home);
 const brewCommand = "brew install --cask zufe-thesis-toolkit/tap/zufe-thesis-desktop";
-for (const source of [pages.get("guide.html"), main]) {
+for (const source of [guide, main]) {
   assert.ok(source.includes('data-copy="Homebrew 安装命令"><code>' + brewCommand + "</code>"), "Homebrew command");
 }
+assert.ok(main.includes('href="./guide.html#mac-open"') && guide.includes('href="#mac-open"'),
+  "Link Mac opening help from the download dialog and guide sidebar");
 assert.ok(download && downloads(home).length === 2 && home.includes("阅读文档"));
 const footer = html => html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0];
 const homeFooter = footer(home);

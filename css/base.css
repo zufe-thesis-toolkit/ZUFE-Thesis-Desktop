@@ -253,6 +253,7 @@ legend small { margin-left: 5px; font-size: 12px; font-weight: 400; color: var(-
 .size { margin-left: auto; }
 .get { gap: 4px; color: var(--blue); font-weight: 650; font-size: 14px; min-width: 56px; }
 .hint { line-height: 1.75; color: var(--muted); font-size: 13px; }
+.install-help { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
 
 @media (hover: hover) {
   #navLinks a:hover, .github:hover, footer a:hover { color: var(--blue); }
@@ -388,7 +389,7 @@ legend small { margin-left: 5px; font-size: 12px; font-weight: 400; color: var(-
   .sheet { display: grid; grid-template-columns: 43% 1fr; gap: 0 22px; padding-inline: 20px; }
   .release { align-self: center; justify-self: start; }
   .installers { grid-column: 2; grid-row: 2 / 5; align-self: center; margin: 8px 0 0; }
-  .brew-install, .sheet > .hint:last-child { grid-column: 1 / -1; }
+  .brew-install, .install-help { grid-column: 1 / -1; }
   .brew-install { margin-block: 7px; }
   .installer { padding: 11px; gap: 8px; }
   .platform { font-size: 14px; }
