@@ -87,11 +87,18 @@ const healthy = async () => {
 };
 async function drafts() {
   const dir = join(profile, 'drafts');
-  const files = await readdir(dir).catch((e) => {
-    if (e.code !== 'ENOENT') throw e;
-    return [];
-  });
-  return Promise.all(files.sort().map(async (f) => [f, await readFile(join(dir, f), 'utf8')]));
+  // atomicWrite flushes a temporary .zufe-<uuid> before renaming it. Don't
+  // use a partially published draft as the baseline for restart or corruption.
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const files = await readdir(dir).catch((e) => {
+      if (e.code !== 'ENOENT') throw e;
+      return [];
+    });
+    if (!files.some((file) => file.startsWith('.zufe-')))
+      return Promise.all(files.sort().map(async (f) => [f, await readFile(join(dir, f), 'utf8')]));
+    await delay(50);
+  }
+  throw new Error('草稿写入未完成，请检查临时文件。');
 }
 const disk = async () => {
   const paths = (await readdir(project, { recursive: true, withFileTypes: true }))
