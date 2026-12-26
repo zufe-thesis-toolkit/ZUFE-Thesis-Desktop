@@ -693,42 +693,24 @@ export function Workspace(props: WorkspaceProps) {
   };
   const start = async (action: Start, path?: string, confirmed = false) => {
     if (blocked) return;
-    if (action === 'open' && !path) {
-      setOpening(true);
-      try {
-        path = await dialogs.workspace.choose();
-        if (!path) return;
-      } catch (err) {
-        report(errorText(err), true);
-        return;
-      } finally {
-        setOpening(false);
-      }
-    }
-    if (!confirmed && dirty && !sandbox) {
-      // A system picker can return a same-suffix regular file, and a recent
-      // paper can have moved. Check it before offering to discard any edits.
-      if (action === 'open' && path) {
-        setOpening(true);
-        try {
-          await service.checkOpen(path);
-        } catch (err) {
-          report(errorText(err), true);
-          return;
-        } finally {
-          setOpening(false);
-        }
-      }
-      ask({ action, path });
-      return;
-    }
+    const protect = !confirmed && dirty && !sandbox;
     if (action === 'new') {
-      show(action);
+      if (protect) ask({ action });
+      else show(action);
       return;
     }
+    // Keep the old editor inactive throughout selection, validation and load.
+    // The first chapter may have the same name in both workspaces.
     setOpening(true);
     try {
-      if (path) loaded(await service.open(path));
+      const target = path ?? (await dialogs.workspace.choose());
+      if (!target) return;
+      if (protect) {
+        // Validate even recent entries and Finder events before offering to
+        // discard edits. A .zufe suffix alone cannot establish the format.
+        await service.checkOpen(target);
+        ask({ action, path: target });
+      } else loaded(await service.open(target));
     } catch (err) {
       report(errorText(err), true);
     } finally {
@@ -880,7 +862,7 @@ export function Workspace(props: WorkspaceProps) {
         />
       ) : (
         <>
-          <header className="zt-bar">
+          <header className="zt-bar" inert={opening}>
             <div className="zt-actions">
               <Mark size={28} />
               <button
@@ -980,7 +962,7 @@ export function Workspace(props: WorkspaceProps) {
               )}
             </div>
           </header>
-          <main className="zt-row-body" key={session.project.root}>
+          <main className="zt-row-body" inert={opening} key={session.project.root}>
             <nav className="zt-rail" aria-label="论文工具" onKeyDown={railKeys}>
               {views.map(([id, label, Tool, hint]) => (
                 <IconButton

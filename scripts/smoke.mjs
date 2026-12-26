@@ -952,7 +952,7 @@ async function checkBibRules(page, available) {
   console.log('PASS 文献导入纠错、按类型检查、缺项定位、补齐、保存及重启后保留设置');
 }
 
-async function checkTableLayout(page) {
+async function checkTableLayout(app, page) {
   const modal = page.getByRole('dialog');
   const at = (address) => modal.getByLabel(address, { exact: true });
   const click = (label) => button(modal, label).click();
@@ -1002,7 +1002,36 @@ async function checkTableLayout(page) {
   const data = JSON.parse(await readFile(join(project, 'assets', 'zufe-tables.json'), 'utf8'));
   assert.equal(data.tables[0].cells[0].diagonal.upper, '组别');
   assert.equal(data.tables[0].cells[1].colSpan, 2);
+  // Hold the chooser open while the first chapter is already selected.
+  // The old tab must not be mistaken for the newly loaded editor.
+  await app.evaluate(({ dialog, ipcMain }, file) => {
+    const gate = new Promise((resolve) => {
+      globalThis.finishOpen = resolve;
+    });
+    if (process.platform === 'win32') {
+      ipcMain.removeHandler('zufe:workspace:choose');
+      ipcMain.handle('zufe:workspace:choose', async () => {
+        await gate;
+        return file;
+      });
+    } else {
+      const choose = dialog.showOpenDialog;
+      dialog.showOpenDialog = async (...args) => {
+        dialog.showOpenDialog = choose;
+        await gate;
+        return choose(...args);
+      };
+    }
+  }, project);
+  const tableTool = page.locator('nav.zt-rail button[aria-label="表格"]');
+  const point = await tableTool.boundingBox();
+  assert.equal(await tableTool.getAttribute('aria-expanded'), 'true');
   await button(page, '打开论文').click();
+  await page.locator('main.zt-row-body[inert]').waitFor({ state: 'attached' });
+  await page.mouse.click(point.x + point.width / 2, point.y + point.height / 2);
+  assert.equal(await tableTool.getAttribute('aria-expanded'), 'true');
+  await app.evaluate(() => globalThis.finishOpen());
+  await page.getByRole('button', { name: '大纲', exact: true, expanded: true }).waitFor();
   await page.getByRole('tab', { name: '1 引言', selected: true, exact: true }).waitFor();
   await button(page, '表格').click();
   await button(page, '预览表格 调查人数').click();
@@ -1345,7 +1374,7 @@ try {
   console.log('PASS 关键词校验、撤销重做与属性自动保存，关闭全部标签后保持空白');
   await checkPictures(page);
   await checkTables(page);
-  await checkTableLayout(page);
+  await checkTableLayout(app, page);
   await button(page, '大纲').click();
   const firstChapter = page.getByRole('treeitem', { name: '1 引言', exact: true });
   await firstChapter.locator(':scope > .zt-outline-row').click({ button: 'right' });
