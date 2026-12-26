@@ -57,7 +57,7 @@ export function checkWorkspace(entries: Entries): void {
   try {
     format = JSON.parse(entries.get(workspaceFile)?.toString() ?? '')?.format;
   } catch {
-    throw new Error('工作区标识缺失或损坏，请选择完整的 .zufe 论文文件夹。');
+    throw new Error('工作区标识缺失或损坏，请选择完整的 .zufe 论文工作区。');
   }
   if (format !== workspaceFormat)
     throw new Error('当前版本无法读取此工作区格式。请在“设置 → 关于”中检查更新。论文文件未更改。');
@@ -105,9 +105,9 @@ async function checkDestination(root: string, path: string, expected?: Buffer): 
 
 export async function scan(root: string, template = false): Promise<Entries> {
   const entries: Entries = new Map();
-  if (!(await inspect(root))?.isDirectory()) throw new Error('找不到论文文件夹，请选择完整的 .zufe 文件夹。');
+  if (!(await inspect(root))?.isDirectory()) throw new Error('找不到有效的论文工作区，请选择完整的 .zufe 工作区。');
   if (!template && (await inspect(join(root, '.thesis'))))
-    throw new Error('这里是旧版论文，请选择原生 Typst 论文文件夹。');
+    throw new Error('无法打开旧版论文。请选择由正式版创建的 .zufe 工作区。');
   if (!template) {
     const layout = await inspect(join(root, '.zufe'));
     if (layout?.isSymbolicLink()) throw new Error('论文文件夹内不能使用链接，请复制实际文件。');
@@ -116,7 +116,7 @@ export async function scan(root: string, template = false): Promise<Entries> {
       !(await inspect(join(root, 'index.typ')))?.isFile() ||
       !(await inspect(join(root, '.zufe/lib.typ')))?.isFile()
     )
-      throw new Error('论文工作区不完整，请选择包含 index.typ 和 .zufe 子文件夹的论文文件夹。');
+      throw new Error('论文工作区不完整。请确认工作区已完整复制，或从备份中恢复。');
   }
   async function visit(dir: string): Promise<void> {
     for (const item of await readdir(join(root, dir), { withFileTypes: true })) {

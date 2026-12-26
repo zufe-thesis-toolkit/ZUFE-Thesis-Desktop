@@ -68,7 +68,8 @@ test('a suffix is required before scanning and cannot by itself authorize an inv
   const current = await app.open(paper.root);
   const invalid = join(work, '无效.zufe');
   await writeFile(invalid, '普通文件');
-  await assert.rejects(app.open(invalid), /文件夹/);
+  await assert.rejects(app.open(invalid), /工作区/);
+  await assert.rejects(app.checkOpen(invalid), /工作区/);
   await rm(invalid);
   await mkdir(invalid);
   await assert.rejects(app.open(invalid), /不完整/);
@@ -79,6 +80,9 @@ test('a suffix is required before scanning and cannot by itself authorize an inv
   await writeFile(join(invalid, '.zufe/workspace.json'), '{"format":"zufe-workspace-v1"}');
   await assert.rejects(app.open(invalid));
   await assert.rejects(app.save({ ...current, root: invalid }), /请先打开论文/);
+  const other = await new Service(options).create(join(work, '另一篇'), { title: '另一篇' });
+  await app.checkOpen(other.root);
+  await assert.rejects(app.save(other), /请先打开论文/);
   assert.equal((await app.save(current)).revision, paper.revision);
 });
 

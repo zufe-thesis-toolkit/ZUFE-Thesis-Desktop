@@ -136,6 +136,7 @@ export interface Font {
   preference?: FontSource;
 }
 export interface ThesisService {
+  checkOpen(root: string): Promise<void>;
   open(root: string): Promise<Project>;
   create(root: string, info: Info): Promise<Project>; // root is new or empty
   /** A retry after transport loss reuses the same request id. Never persisted to the thesis. */

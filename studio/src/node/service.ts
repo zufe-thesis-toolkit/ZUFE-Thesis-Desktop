@@ -88,12 +88,14 @@ export class Service implements ThesisService {
   private async project(
     root: string,
     entries: Entries,
-    mode: 'open' | 'new' | { savedFrom: string } = 'open',
+    mode: 'check' | 'open' | 'new' | { savedFrom: string } = 'open',
   ): Promise<Project> {
     // Reject malformed papers before changing the active session or touching drafts.
-    if (mode === 'open') checkWorkspace(entries);
+    const opening = mode === 'open' || mode === 'check';
+    if (opening) checkWorkspace(entries);
     const project: Project = { root, ...describe(entries) };
-    if (mode === 'open') readPaper(project.files, project.assets);
+    if (opening) readPaper(project.files, project.assets);
+    if (mode === 'check') return project;
     try {
       // Saving after an undo can reproduce the old revision. Its current
       // draft is about to be retired, not a separate backup to quarantine.
@@ -119,11 +121,19 @@ export class Service implements ThesisService {
     }
   }
 
-  async open(path: string): Promise<Project> {
+  private async readWorkspace(path: string, mode: 'check' | 'open'): Promise<Project> {
     const root = absolute(path);
     if (!isWorkspacePath(root)) throw new Error('请选择后缀为 .zufe 的论文工作区，例如“我的论文.zufe”。');
     await this.checkLocation(root);
-    return this.serial(root, async () => this.project(root, await scan(root)));
+    return this.serial(root, async () => this.project(root, await scan(root), mode));
+  }
+
+  async checkOpen(path: string): Promise<void> {
+    await this.readWorkspace(path, 'check');
+  }
+
+  open(path: string): Promise<Project> {
+    return this.readWorkspace(path, 'open');
   }
 
   async create(path: string, info: Info): Promise<Project> {

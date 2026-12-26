@@ -706,6 +706,19 @@ export function Workspace(props: WorkspaceProps) {
       }
     }
     if (!confirmed && dirty && !sandbox) {
+      // A system picker can return a same-suffix regular file, and a recent
+      // paper can have moved. Check it before offering to discard any edits.
+      if (action === 'open' && path) {
+        setOpening(true);
+        try {
+          await service.checkOpen(path);
+        } catch (err) {
+          report(errorText(err), true);
+          return;
+        } finally {
+          setOpening(false);
+        }
+      }
       ask({ action, path });
       return;
     }

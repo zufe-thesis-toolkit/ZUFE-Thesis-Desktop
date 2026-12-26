@@ -237,6 +237,15 @@ async function edit(page, available) {
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowUp' : 'Control+Home');
   await page.keyboard.insertText(manuscript);
   await status.getByText('未保存', { exact: true }).waitFor();
+  const invalid = join(work, '普通文件.zufe');
+  await writeFile(invalid, '同名后缀的单个文件');
+  await app.evaluate(({ app }, file) => app.emit('open-file', { preventDefault() {} }, file), invalid);
+  await page.getByRole('alert').filter({ hasText: '找不到有效的论文工作区' }).waitFor();
+  assert.equal(await button(page, '放弃修改').count(), 0);
+  await button(page, '关闭提示').click();
+  assert.equal(await readFile(intro, 'utf8'), before);
+  await status.getByText('未保存', { exact: true }).waitFor();
+  console.log('PASS 无效的 .zufe 文件不能触发放弃草稿，已打开的论文仍可编辑');
   await checkSaveBadge(page);
   await page.locator('.zt-tab[data-active=true] [data-state=dirty]').waitFor();
   assert.equal(
