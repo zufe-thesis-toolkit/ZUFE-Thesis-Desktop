@@ -11,6 +11,7 @@ import {
   Settings,
   Save,
   FilePlus2,
+  FolderOpen,
   ClipboardCheck,
   FlaskConical,
   SlidersHorizontal,
@@ -186,6 +187,7 @@ export const icons = {
   settings: Settings,
   save: Save,
   new: FilePlus2,
+  open: FolderOpen,
   checks: ClipboardCheck,
   sandbox: FlaskConical,
 } as const;
@@ -324,7 +326,7 @@ export function NewProject({
             />
           </label>
           <Degree info={info} onChange={(patch) => update({ ...info, ...patch })} />
-          <div className="zt-muted">论文将保存在独立的文件夹中，文件夹名会自动加上 .zufe 后缀。</div>
+          <div className="zt-muted">将创建后缀为 .zufe 的论文工作区。</div>
           {error && (
             <div role="alert" className="zt-error">
               {error}

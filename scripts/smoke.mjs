@@ -1,11 +1,11 @@
 // Usage: node scripts/smoke.mjs [packaged-executable]
 // Set ZUFE_FONT_PATH to a licensed font directory to exercise import and PDF export.
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { launchDesktop, closeDesktop, checkFonts, focusManuscriptEnd } from './test-desktop.mjs';
+import { launchDesktop, closeDesktop, checkFonts, focusManuscriptEnd, openPaper } from './test-desktop.mjs';
 import { checkManual, checkSandboxReturn } from './manual-smoke.mjs';
 
 const executablePath = process.argv[2] && resolve(process.argv[2]);
@@ -34,7 +34,7 @@ async function undoToSaved(page) {
   await status.getByText('已保存', { exact: true }).waitFor();
 }
 
-async function checkRecentPapers(app, page) {
+async function checkRecentPapers(page) {
   const root = join(work, '研究资料'.repeat(18), '试写项目.ZUFE');
   const title = '数字经济与区域创新能力研究';
   await page.evaluate(
@@ -50,16 +50,25 @@ async function checkRecentPapers(app, page) {
   const entry = recent.locator('button').first();
   await entry.waitFor();
   assert.equal(await recent.count(), 1);
-  await app.evaluate(({ dialog }, path) => {
-    const original = dialog.showOpenDialog;
-    dialog.showOpenDialog = async () => {
-      dialog.showOpenDialog = original;
-      return { canceled: false, filePaths: [path] };
-    };
-  }, work);
+  await mkdir(join(work, '普通目录'));
+  await mkdir(join(work, '损坏.zufe'));
+  await writeFile(join(work, '单个文件.zufe'), '文件');
   await button(page, '打开论文').click();
-  await page.getByRole('alert').filter({ hasText: '请选择以 .zufe 结尾' }).waitFor();
-  await button(page, '关闭提示').click();
+  const picker = page.getByRole('dialog', { name: '打开论文工作区' });
+  const open = button(picker, '打开');
+  const ordinary = button(picker, '进入 普通目录');
+  await ordinary.waitFor();
+  assert.equal(await ordinary.getAttribute('aria-pressed'), null);
+  assert.ok(await open.isDisabled());
+  assert.ok(await picker.getByRole('button', { name: /损坏.zufe/ }).isDisabled());
+  assert.equal(await picker.getByText('单个文件.zufe').count(), 0);
+  await ordinary.click();
+  await picker.getByText('此位置没有论文工作区。').waitFor();
+  assert.ok(await open.isDisabled());
+  await button(picker, '上一级').click();
+  await ordinary.waitFor();
+  await page.keyboard.press('Escape');
+  await picker.waitFor({ state: 'hidden' });
   await entry.waitFor();
   assert.ok((await entry.getAttribute('title')).includes(title));
   assert.ok(
@@ -340,7 +349,7 @@ async function checkChapters(page) {
   const [file] = additions;
   assert.match(await readFile(join(article, file), 'utf8'), /暂不纳入正文的内容/);
   assert.ok(!(await index()).includes(file));
-  await button(page, '打开论文').click();
+  await openPaper(page, project);
   await page.getByRole('tab', { name: '1 引言', selected: true, exact: true }).waitFor();
   await row('调查分析').click();
   await page.locator('.monaco-editor .view-lines').filter({ hasText: '暂不纳入正文的内容' }).waitFor();
@@ -417,7 +426,7 @@ async function checkResources(page, available) {
   assert.doesNotMatch(await item.innerText(), /第\s*\d+\s*行/);
   await button(page, '保存').click();
   await status.getByText('已保存', { exact: true }).waitFor();
-  await button(page, '打开论文').click();
+  await openPaper(page, project);
   await page.getByRole('tab', { name: '1 引言', selected: true, exact: true }).waitFor();
   await button(page, '代码').click();
   await item.click();
@@ -644,7 +653,7 @@ async function checkTables(page) {
   const edited = bodies.find((s) => s.includes('<' + key + '>'));
   assert.ok(edited?.includes('各组人数') && edited.includes('59') && edited.includes('@' + key));
   assert.doesNotMatch(edited, /@调查人数/);
-  await button(page, '打开论文').click();
+  await openPaper(page, project);
   await page.getByRole('tab', { name: '1 引言', selected: true, exact: true }).waitFor();
   await button(page, '表格').click();
   await button(page, '编辑表注 各组人数').waitFor();
@@ -781,7 +790,7 @@ async function checkAboutAndSyntax(app, page) {
   await settings.getByText('Copyright © 2026 Xinlei Zhou').waitFor();
   const { version } = JSON.parse(await readFile(new URL('../desktop/package.json', import.meta.url), 'utf8'));
   await settings.getByText(version, { exact: true }).waitFor();
-  assert.doesNotMatch(await settings.innerText(), /模板|检查更新|ZUFE-Thesis-Typst/);
+  assert.doesNotMatch(await settings.innerText(), /模板|ZUFE-Thesis-Typst/);
   if (executablePath) assert.equal(await app.evaluate(({ app }) => app.getVersion()), version);
   assert.equal(await button(settings, '重新运行新手教程').count(), 0);
   await button(settings, '关闭').click();
@@ -921,7 +930,7 @@ async function checkBibRules(page, available) {
     assert.equal((await readFile(output)).subarray(0, 5).toString(), '%PDF-');
   }
   await page.reload();
-  await button(page, '打开论文').first().click();
+  await openPaper(page, project);
   await button(page, '文献').click();
   await open.click();
   assert.ok(await check('检查 book').isChecked());
@@ -981,7 +990,7 @@ async function checkTableLayout(page) {
   const data = JSON.parse(await readFile(join(project, 'assets', 'zufe-tables.json'), 'utf8'));
   assert.equal(data.tables[0].cells[0].diagonal.upper, '组别');
   assert.equal(data.tables[0].cells[1].colSpan, 2);
-  await button(page, '打开论文').click();
+  await openPaper(page, project);
   await page.getByRole('tab', { name: '1 引言', selected: true, exact: true }).waitFor();
   await button(page, '表格').click();
   await button(page, '预览表格 调查人数').click();
@@ -1198,7 +1207,7 @@ async function checkProtectedParts(page) {
   const input = page.locator('.zt-properties').getByLabel('论文类型');
   const open = async () => {
     await page.reload();
-    await button(page, '打开论文').first().click();
+    await openPaper(page, project);
     await saved.waitFor();
   };
   const path = join(project, 'article', 'acknowledgements.typ');
@@ -1266,7 +1275,7 @@ let app, page;
 try {
   let errors;
   ({ app, page, errors } = await launchDesktop({ profile, executablePath, project, output, fontDir }));
-  await checkRecentPapers(app, page);
+  await checkRecentPapers(page);
   await captureConnection(page);
   const available = await checkFonts(page, profile, fontDir);
   await checkManual(page, profile, available);

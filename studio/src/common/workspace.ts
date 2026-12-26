@@ -1,4 +1,4 @@
-export const workspaceSuffix = '.zufe';
+const workspaceSuffix = '.zufe';
 
 export function workspaceName(name: string): string {
   return name.toLowerCase().endsWith(workspaceSuffix) ? name : name + workspaceSuffix;

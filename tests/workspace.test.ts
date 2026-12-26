@@ -35,6 +35,27 @@ test('create adds the extension once and never overwrites a colliding paper or a
   assert.equal((await app.open(upper)).root, upper);
   assert.equal(existsSync(upper + '.zufe'), false);
   await assert.rejects(app.create(join(work, '.zufe'), info), /名称/);
+  const broken = join(work, '空白.zufe');
+  await mkdir(broken);
+  await writeFile(join(work, '假冒.zufe'), '普通文件');
+  const directory = await app.browse(work);
+  assert.deepEqual(
+    directory.items
+      .filter((i) => i.kind === 'workspace')
+      .map((i) => i.path)
+      .sort(),
+    [first.root, upper].sort(),
+  );
+  assert.equal(directory.items.find((i) => i.path === plain)?.kind, 'folder');
+  assert.equal(directory.items.find((i) => i.path === broken)?.kind, 'invalid');
+  assert.equal(
+    directory.items.some((i) => i.name === '假冒.zufe'),
+    false,
+  );
+  assert.equal((await app.browse(plain)).selected, undefined);
+  assert.equal((await app.browse(upper)).selected, upper);
+  await assert.rejects(app.browse(broken), /没有可打开/);
+  await assert.rejects(app.browse(join(upper, '.zufe')), /位置/);
 });
 
 test('a suffix is required before scanning and cannot by itself authorize an invalid folder', async (t) => {

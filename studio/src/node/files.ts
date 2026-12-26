@@ -52,15 +52,36 @@ export function newWorkspace(template: Entries, files: Files): Entries {
   return entries;
 }
 
-export function checkWorkspace(entries: Entries): void {
+function checkFormat(data?: Buffer): void {
   let format: unknown;
   try {
-    format = JSON.parse(entries.get(workspaceFile)?.toString() ?? '')?.format;
+    format = JSON.parse(data?.toString() ?? '')?.format;
   } catch {
     throw new Error('工作区标识缺失或损坏，请选择完整的 .zufe 论文文件夹。');
   }
   if (format !== workspaceFormat)
     throw new Error('当前版本无法读取此工作区格式。请在“设置 → 关于”中检查更新。论文文件未更改。');
+}
+
+export function checkWorkspace(entries: Entries): void {
+  checkFormat(entries.get(workspaceFile));
+}
+
+// The picker reads only the small format marker. Full validation still
+// takes place at open time, including after a folder was moved or replaced.
+export async function isWorkspaceFolder(root: string): Promise<boolean> {
+  try {
+    if (!(await inspect(root))?.isDirectory() || !(await inspect(join(root, '.zufe')))?.isDirectory())
+      return false;
+    for (const name of [workspaceFile, 'index.typ', '.zufe/lib.typ']) {
+      const file = await inspect(join(root, name));
+      if (!file?.isFile() || !file.size || (name === workspaceFile && file.size > 4096)) return false;
+    }
+    checkFormat(await readFile(join(root, workspaceFile)));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function absolute(path: string): string {

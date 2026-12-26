@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, readdir, readFile, rm, rename, writeFile } from 'node:f
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { checkFonts, launchDesktop, closeDesktop, focusManuscriptEnd } from './test-desktop.mjs';
+import { checkFonts, launchDesktop, closeDesktop, focusManuscriptEnd, openPaper } from './test-desktop.mjs';
 import { stressLessons } from './stress-lessons.mjs';
 
 const seed = Number(process.env.ZUFE_STRESS_SEED || 24122026);
@@ -485,7 +485,7 @@ async function recovery() {
   await leave();
   assert.deepEqual(await drafts(), savedDrafts);
   assert.deepEqual(await disk(), initial);
-  await click('打开论文');
+  await openPaper(page, project);
   await l('.view-lines').filter({ hasText: unsaved }).waitFor();
   await key(mod + '+s');
   await l('.zt-status').getByText('已保存', { exact: true }).waitFor();
@@ -519,7 +519,7 @@ async function recovery() {
   await writeFile(join(profile, 'drafts', file[0]), partial);
   await launch();
   stats.restarts++;
-  await click('打开论文');
+  await openPaper(page, project);
   await l('.view-lines').filter({ hasText: next }).waitFor();
   assert.equal(await l('.view-lines').filter({ hasText: '被截断' }).count(), 0);
   assert.ok((await drafts()).some(([name, text]) => name.endsWith('.bak') && text === partial));
@@ -560,7 +560,7 @@ async function duplicateHeadings() {
   await l('.zt-status').getByText('已保存', { exact: true }).waitFor();
   await atThird();
   await reload();
-  await click('打开论文');
+  await openPaper(page, project);
   await atThird();
   await record('重名小节');
   console.log('PASS 三个同名小节，保存前后及重开后的 PDF 始终引用 1.3');

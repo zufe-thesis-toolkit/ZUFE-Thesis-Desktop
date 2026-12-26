@@ -47,6 +47,7 @@ import { TableEditor } from './TableEditor';
 import { Resources, References, ResourceSettings } from './Library';
 import { PreferencesPanel } from './PreferencesPanel';
 import { safeName, useProject } from './useProject';
+import { OpenProject } from './OpenProject';
 import {
   Confirm,
   defaults,
@@ -77,7 +78,7 @@ const views = [
 ] as const;
 const mac = navigator.platform.startsWith('Mac');
 type View = (typeof views)[number][0];
-type Overlay = 'jump' | 'settings' | 'fonts' | 'manual' | 'new' | 'issues';
+type Overlay = 'open' | 'jump' | 'settings' | 'fonts' | 'manual' | 'new' | 'issues';
 type Recent = { root: string; title: string };
 type Start = 'new' | 'open';
 
@@ -156,7 +157,7 @@ function StartPage({
       </header>
       <main className="zt-row-body">
         <nav className="zt-rail" aria-label="论文工具" onKeyDown={railKeys}>
-          <IconButton label="打开论文文件夹" disabled={busy} onClick={() => start('open')}>
+          <IconButton label="打开论文工作区" disabled={busy} onClick={() => start('open')}>
             <Icon name="folder-opened" />
             打开
           </IconButton>
@@ -182,7 +183,7 @@ function StartPage({
                 <Icon name="new-file" />
                 新建论文
               </button>
-              <button disabled={busy} onClick={() => start('open')} title="选择以 .zufe 结尾的论文文件夹">
+              <button disabled={busy} onClick={() => start('open')} title="选择 .zufe 论文工作区">
                 <Icon name="folder-opened" />
                 打开论文
               </button>
@@ -391,7 +392,7 @@ export function Workspace(props: WorkspaceProps) {
   const [pasted, setPasted] = React.useState<string[][]>();
   const [overlay, show] = React.useState<Overlay>();
   const [removed, undoDelete] = React.useState<{ chapter: Chapter; index: number; label: string }>();
-  const [pending, ask] = React.useState<Start>();
+  const [pending, ask] = React.useState<{ action: Start; path?: string }>();
   const [opening, setOpening] = React.useState(false);
   const [panel, select] = React.useState<View>('outline');
   const [visible, toggle] = React.useState(true);
@@ -693,8 +694,12 @@ export function Workspace(props: WorkspaceProps) {
   };
   const start = async (action: Start, path?: string, confirmed = false) => {
     if (blocked) return;
+    if (action === 'open' && !path) {
+      show('open');
+      return;
+    }
     if (!confirmed && dirty && !sandbox) {
-      ask(action);
+      ask({ action, path });
       return;
     }
     if (action === 'new') {
@@ -703,8 +708,7 @@ export function Workspace(props: WorkspaceProps) {
     }
     setOpening(true);
     try {
-      const root = path || (await dialogs.folder('打开 .zufe 论文工作区'));
-      if (root) loaded(await service.open(root));
+      if (path) loaded(await service.open(path));
     } catch (err) {
       report(errorText(err), true);
     } finally {
@@ -1303,13 +1307,25 @@ export function Workspace(props: WorkspaceProps) {
             action: '放弃修改',
             run: async () => {
               ask(undefined);
-              if (await discard()) void start(pending, undefined, true);
+              if (await discard()) void start(pending.action, pending.path, true);
             },
           }}
           onClose={() => ask(undefined)}
           onAction={async () => {
             ask(undefined);
-            if (await save()) void start(pending, undefined, true);
+            if (await save()) void start(pending.action, pending.path, true);
+          }}
+        />
+      )}
+      {overlay === 'open' && (
+        <OpenProject
+          dialogs={dialogs}
+          service={service}
+          nearby={sandbox ? returnPoint?.root : root}
+          onClose={close}
+          onOpen={(path) => {
+            close();
+            void start('open', path);
           }}
         />
       )}

@@ -26,6 +26,34 @@ function isWorkspace({ sender, senderFrame }) {
   );
 }
 
+ipcMain.handle('zufe:workspace:places', async (event) => {
+  if (!isWorkspace(event)) return [];
+  const places = [
+    { name: '文稿', path: app.getPath('documents') },
+    { name: '桌面', path: app.getPath('desktop') },
+    { name: '下载', path: app.getPath('downloads') },
+    { name: '个人文件夹', path: app.getPath('home') },
+  ];
+  if (process.platform === 'darwin') places.push({ name: '磁盘', path: '/Volumes' });
+  if (process.platform === 'win32') {
+    const drives = await Promise.all(
+      Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ', async (drive) => {
+        const root = drive + ':\\';
+        const found = await Promise.race([
+          fs.promises.access(root).then(
+            () => true,
+            () => false,
+          ),
+          new Promise((resolve) => setTimeout(() => resolve(false), 300).unref()),
+        ]);
+        return found ? { name: drive + ':', path: root } : undefined;
+      }),
+    );
+    places.push(...drives.filter(Boolean));
+  }
+  return places;
+});
+
 ipcMain.handle('zufe:pdf:choose', async (event, name) => {
   if (!isWorkspace(event) || typeof name !== 'string') return;
   const win = BrowserWindow.fromWebContents(event.sender);

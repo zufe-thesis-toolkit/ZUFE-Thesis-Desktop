@@ -18,6 +18,7 @@ import { projectClient } from './project-client';
 import '../../src/browser/host.css';
 
 const dialogs: Dialogs = {
+  places: window.thesisPlaces,
   async folder(title) {
     const paths = await window.electronTheiaFilesystem.showOpenDialog({
       title,

@@ -1,0 +1,60 @@
+.zt-picker {
+  display: grid;
+  grid-template-columns: minmax(128px, 22%) minmax(0, 1fr);
+  height: min(390px, 58vh);
+}
+.zt-picker nav {
+  padding: 14px 8px;
+  background: var(--zt-panel);
+  border-right: 1px solid var(--zt-line);
+}
+.zt-picker section {
+  display: grid;
+  min-width: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.zt-picker form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px;
+  border-bottom: 1px solid var(--zt-line);
+}
+.zt-picker input {
+  flex: 1;
+  min-width: 0;
+}
+.zt-picker-items {
+  padding: 6px;
+}
+.zt-picker-items > div {
+  color: var(--zt-muted);
+  padding: 24px 12px;
+  text-align: center;
+}
+.zt-workspace .zt-picker :is(nav, .zt-picker-items) button:not(.monaco-editor *) {
+  display: flex;
+  width: 100%;
+  padding: 7px 10px;
+  justify-content: flex-start;
+  gap: 9px;
+  min-height: 34px;
+}
+.zt-picker-items button :is(small, svg:last-child) {
+  margin-left: auto;
+  color: var(--zt-muted);
+}
+.zt-picker svg {
+  flex: none;
+}
+.zt-picker button[aria-pressed] svg {
+  color: var(--zt-accent);
+}
+.zt-workspace .zt-picker button:is([aria-current='true'], [aria-pressed='true']):not(.monaco-editor *) {
+  background: var(--zt-selected);
+  color: var(--zt-active);
+}
+.zt-picker + footer span {
+  margin-right: auto;
+  font-size: var(--zt-small);
+}
