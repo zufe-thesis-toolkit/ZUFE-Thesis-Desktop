@@ -32,6 +32,7 @@ const dialogs: Dialogs = {
     return window.electronTheiaFilesystem.showSaveDialog({
       title,
       path: name,
+      filters: [{ name: 'ZUFE 论文工作区', extensions: ['zufe'] }],
       modal: true,
       buttonLabel: '创建',
     });

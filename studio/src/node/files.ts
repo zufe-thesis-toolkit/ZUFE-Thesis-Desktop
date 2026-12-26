@@ -14,6 +14,8 @@ const resource = /^assets\/.+\.(?:typ|csv|json|yaml|yml|pdf|txt|xml|toml|gif)$/i
 const school =
   /^\.zufe\/(?:lib\.typ|compile\.py|SOURCES\.md|(?:assets|src)\/.+\.(?:typ|png|jpg|svg|csl|json|sublime-syntax|tmTheme))$/;
 const notice = /^(?:LICENSE(?:-MIT)?|typst\.toml)$/;
+const workspaceFile = '.zufe/workspace.json';
+const workspaceFormat = 'zufe-workspace-v1';
 
 export type Entries = Map<string, Buffer>;
 export const digest = (s: Buffer | string): string => createHash('sha256').update(s).digest('hex');
@@ -35,10 +37,30 @@ function safe(path: string): boolean {
 
 export function managed(path: string): boolean {
   return (
+    path === workspaceFile ||
     path === '.gitignore' ||
     (safe(path) &&
       (source.test(path) || image.test(path) || resource.test(path) || school.test(path) || notice.test(path)))
   );
+}
+
+// The disk format is independent of the application and bundled template versions.
+// Include it in the revision so another app cannot upgrade a paper under an open editor.
+export function newWorkspace(template: Entries, files: Files): Entries {
+  const entries = compose(template, { files, assets: [] });
+  entries.set(workspaceFile, Buffer.from(JSON.stringify({ format: workspaceFormat }) + '\n'));
+  return entries;
+}
+
+export function checkWorkspace(entries: Entries): void {
+  let format: unknown;
+  try {
+    format = JSON.parse(entries.get(workspaceFile)?.toString() ?? '')?.format;
+  } catch {
+    throw new Error('工作区标识缺失或损坏，请选择完整的 .zufe 论文文件夹。');
+  }
+  if (format !== workspaceFormat)
+    throw new Error('当前版本无法读取此工作区格式。请在“设置 → 关于”中检查更新。论文文件未更改。');
 }
 
 export function absolute(path: string): string {
@@ -83,9 +105,19 @@ async function checkDestination(root: string, path: string, expected?: Buffer): 
 
 export async function scan(root: string, template = false): Promise<Entries> {
   const entries: Entries = new Map();
-  if (!(await inspect(root))?.isDirectory()) throw new Error('找不到论文文件夹，请重新选择。');
+  if (!(await inspect(root))?.isDirectory()) throw new Error('找不到论文文件夹，请选择完整的 .zufe 文件夹。');
   if (!template && (await inspect(join(root, '.thesis'))))
     throw new Error('这里是旧版论文，请选择原生 Typst 论文文件夹。');
+  if (!template) {
+    const layout = await inspect(join(root, '.zufe'));
+    if (layout?.isSymbolicLink()) throw new Error('论文文件夹内不能使用链接，请复制实际文件。');
+    if (
+      !layout?.isDirectory() ||
+      !(await inspect(join(root, 'index.typ')))?.isFile() ||
+      !(await inspect(join(root, '.zufe/lib.typ')))?.isFile()
+    )
+      throw new Error('论文工作区不完整，请选择包含 index.typ 和 .zufe 子文件夹的论文文件夹。');
+  }
   async function visit(dir: string): Promise<void> {
     for (const item of await readdir(join(root, dir), { withFileTypes: true })) {
       const path = dir ? dir + '/' + item.name : item.name;
@@ -120,8 +152,8 @@ export async function scan(root: string, template = false): Promise<Entries> {
       !/^version\s*=\s*"\d+\.\d+\.\d+"\s*$/m.test(manifest)
     )
       throw new Error('内置排版文件不完整，请重新安装应用。');
-  } else if (!entries.has('.zufe/lib.typ') || !entries.has('index.typ')) {
-    throw new Error('请选择包含 index.typ 和 .zufe 的浙财论文文件夹。');
+  } else if (!entries.get('.zufe/lib.typ')?.length || !entries.get('index.typ')?.length) {
+    throw new Error('论文工作区不完整，请检查 index.typ 和 .zufe/lib.typ。');
   }
   return entries;
 }

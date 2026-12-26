@@ -143,7 +143,7 @@ test('a transport error can retry a reconnect, but never repeat an uncertain PDF
 test('a window can resume after a backend restart without losing edits or replacing an external revision', async (t) => {
   const work = await mkdtemp(join(tmpdir(), 'zufe-connect-'));
   t.after(() => rm(work, { recursive: true, force: true }));
-  const root = join(work, '新论文');
+  const root = join(work, '新论文.zufe');
   const options = { template: resolve('resources/template'), dataDir: join(work, 'profile'), typst: 'unused' };
   let remote = new Service(options);
   let reconnect!: () => void;
@@ -191,7 +191,7 @@ test('a window can resume after a backend restart without losing edits or replac
 test('a lost save reply is acknowledged exactly once and cannot hide a newer external edit', async (t) => {
   const work = await mkdtemp(join(tmpdir(), 'zufe-reply-'));
   t.after(() => rm(work, { recursive: true, force: true }));
-  const root = join(work, '论文');
+  const root = join(work, '论文.zufe');
   const options = { template: resolve('resources/template'), dataDir: join(work, 'data'), typst: 'unused' };
   const file = 'article/introduction.typ';
   let remote = new Service(options);

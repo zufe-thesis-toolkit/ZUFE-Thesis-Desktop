@@ -11,7 +11,7 @@ const chapter = 'article/introduction.typ';
 async function fixture(t: TestContext) {
   const work = await mkdtemp(join(tmpdir(), 'zufe-fault-test-'));
   t.after(() => rm(work, { recursive: true, force: true, maxRetries: 4 }));
-  const root = join(work, '手稿 ①');
+  const root = join(work, '手稿 ①.zufe');
   const options = {
     template: resolve('resources/template'),
     typst: resolve('runtime/typst/typst'),

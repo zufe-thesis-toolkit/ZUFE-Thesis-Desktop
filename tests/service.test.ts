@@ -10,6 +10,7 @@ import type { Draft, Files } from '../studio/src/common/protocol';
 import { downloadFolder, supportsDownload } from '../studio/src/node/font-download';
 import { chooseFonts, families, type LocatedFace } from '../studio/src/node/font-sources';
 import { diagnostics } from '../studio/src/node/compiler';
+import { describe, scan } from '../studio/src/node/files';
 import { Service } from '../studio/src/node/service';
 
 const win = process.platform === 'win32';
@@ -48,7 +49,7 @@ const source = (review = 'none', anonymous = false): Files => ({
 async function fixture(t: TestContext) {
   const work = await mkdtemp(join(tmpdir(), 'zufe-test-'));
   t.after(() => rm(work, { recursive: true, force: true }));
-  const root = join(work, '论文 ①');
+  const root = join(work, '论文 ①.zufe');
   const options = { template, typst, dataDir: join(work, 'private'), fonts };
   const service = new Service(options);
   const empty = await service.create(root, { title: '我的测试' });
@@ -327,8 +328,8 @@ test(
       typst,
       dataDir,
     });
-    const original = await service.open(upstream);
-    const root = join(work, '副本');
+    const original = describe(await scan(upstream));
+    const root = join(work, '副本.zufe');
     const empty = await service.create(root, { title: '副本' });
     await service.save({ ...empty, files: original.files });
     await cp(join(upstream, 'assets'), join(root, 'assets'), { recursive: true });
@@ -590,7 +591,7 @@ test('broken recovery JSON and malformed drafts are preserved without blocking a
 
 test('creating a new paper with a reused path and identical revision does not adopt an old recovery copy', async (t) => {
   const { work, service, options } = await fixture(t);
-  const second = join(work, '同名');
+  const second = join(work, '同名.zufe');
   const info = { title: '同名论文', date: '2026-01-01' };
   const prior = await service.create(second, info);
   const { readPaper } = await import('../studio/src/common/document');

@@ -324,6 +324,7 @@ export function NewProject({
             />
           </label>
           <Degree info={info} onChange={(patch) => update({ ...info, ...patch })} />
+          <div className="zt-muted">论文将保存在独立的文件夹中，文件夹名会自动加上 .zufe 后缀。</div>
           {error && (
             <div role="alert" className="zt-error">
               {error}

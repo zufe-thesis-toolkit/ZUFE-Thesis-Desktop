@@ -28,13 +28,20 @@ test('new projects always use the application bundle, ignoring old update caches
   for (const name of ['checkTemplate', 'resetTemplate', 'updateTemplate', 'templateStatus'])
     assert.equal(name in app, false);
   const first = await app.create(join(dataDir, 'first'), { title: '旧论文' });
+  const draft = { paper: readPaper(first.files), assets: first.assets };
+  draft.paper.chapters[0].text = '升级前的未保存内容';
+  await app.draft(first.root, first.revision, draft);
   const core = '.zufe/src/document.typ';
   const before = await readFile(join(template, core), 'utf8');
   await writeFile(join(bundled, core), before + '\n// Desktop upgrade');
-  const second = await app.create(join(dataDir, 'second'), { title: '新论文' });
+  const upgraded = new Service({ template: bundled, typst, dataDir });
+  const second = await upgraded.create(join(dataDir, 'second'), { title: '新论文' });
   assert.equal(await readFile(join(second.root, core), 'utf8'), before + '\n// Desktop upgrade');
+  const reopened = await upgraded.open(first.root);
+  assert.deepEqual(reopened.draft, JSON.parse(JSON.stringify(draft)));
+  assert.equal(reopened.revision, first.revision);
+  assert.deepEqual(reopened.files, first.files);
   assert.equal(await readFile(join(first.root, core), 'utf8'), before);
-  assert.equal((await app.open(first.root)).revision, first.revision);
   assert.equal(await readFile(join(old, 'current.json'), 'utf8'), state);
 });
 
@@ -50,7 +57,7 @@ test('the bundled template cannot inject example assets, a missing core file fai
   assert.deepEqual(project.assets, []);
   assert.equal(existsSync(join(project.root, 'assets/sample.svg')), false);
   await rm(join(bundled, '.zufe/src/structure.typ'));
-  const root = join(dataDir, 'broken');
+  const root = join(dataDir, 'broken.zufe');
   await assert.rejects(app.create(root, { title: '测试' }), /排版文件不完整/);
   assert.equal(existsSync(root), false);
   assert.equal((await app.open(project.root)).revision, project.revision);

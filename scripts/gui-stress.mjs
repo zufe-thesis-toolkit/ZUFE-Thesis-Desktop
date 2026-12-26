@@ -24,7 +24,7 @@ const pick = (values) => {
 };
 const work = await mkdtemp(join(tmpdir(), 'zufe-desktop-stress-'));
 const profile = join(work, 'profile'),
-  project = join(work, '试写 𝟙');
+  project = join(work, '试写 𝟙.zufe');
 const options = {
   profile,
   project,

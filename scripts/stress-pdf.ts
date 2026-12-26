@@ -76,7 +76,7 @@ async function run() {
   });
   const stats = { papers: 0, pages: 0, anonymous: 0, reviews: 0 };
   try {
-    const root = join(dataDir, '试写手稿');
+    const root = join(dataDir, '试写手稿.zufe');
     let saved = await service.create(root, { title: '试写论文' });
     const sample = sandboxProject();
     for (let i = 0; i < count; i++) {

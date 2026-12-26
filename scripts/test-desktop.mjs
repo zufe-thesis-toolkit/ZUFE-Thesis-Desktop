@@ -40,12 +40,22 @@ export async function launchDesktop({ profile, executablePath, project, output, 
       ({ app, dialog }, { fontDir, project, output }) => {
         dialog.showOpenDialog = async (...args) => {
           const title = args.at(-1).title;
-          const folder = title.includes('字体') ? fontDir : title === '打开论文文件夹' ? project : undefined;
+          const folder = title.includes('字体')
+            ? fontDir
+            : title === '打开 .zufe 论文工作区'
+              ? project
+              : undefined;
           return { canceled: !folder, filePaths: folder ? [folder] : [] };
         };
         dialog.showSaveDialog = async (...args) => {
-          const title = args.at(-1).title;
-          const filePath = title === '新建论文文件夹' ? project : title === '导出 PDF' ? output : undefined;
+          const { title, defaultPath, filters } = args.at(-1);
+          if (title === '新建 .zufe 论文工作区') {
+            if (!defaultPath.toLowerCase().endsWith('.zufe') || filters[0].extensions[0] !== 'zufe')
+              throw new Error('工作区默认名称或类型不正确。');
+            // Simulate deleting the suggested extension in the system dialog.
+            return { canceled: false, filePath: project.slice(0, -5) };
+          }
+          const filePath = title === '导出 PDF' ? output : undefined;
           return { canceled: !filePath, filePath };
         };
         return [app.getPath('userData'), process.env.ZUFE_DATA];

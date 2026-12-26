@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { sandboxProject } from '../common/sandbox';
 import { isSandbox } from '../common/protocol';
+import { isWorkspacePath, workspaceName } from '../common/workspace';
 import { Course } from './Course';
 import type { Lesson } from './tour-types';
 import type { LessonFocus } from './lesson-preview';
@@ -181,7 +182,7 @@ function StartPage({
                 <Icon name="new-file" />
                 新建论文
               </button>
-              <button disabled={busy} onClick={() => start('open')}>
+              <button disabled={busy} onClick={() => start('open')} title="选择以 .zufe 结尾的论文文件夹">
                 <Icon name="folder-opened" />
                 打开论文
               </button>
@@ -332,7 +333,10 @@ export function Workspace(props: WorkspaceProps) {
   const [recent, remember] = useStored<Recent[]>('zufe.recent.v1', [], (saved) =>
     Array.isArray(saved)
       ? saved
-          .filter((item) => typeof item?.root === 'string' && item.root.trim() && typeof item.title === 'string')
+          .filter(
+            (item) =>
+              typeof item?.root === 'string' && isWorkspacePath(item.root) && typeof item.title === 'string',
+          )
           .slice(0, 6)
       : [],
   );
@@ -699,7 +703,7 @@ export function Workspace(props: WorkspaceProps) {
     }
     setOpening(true);
     try {
-      const root = path || (await dialogs.folder('打开论文文件夹'));
+      const root = path || (await dialogs.folder('打开 .zufe 论文工作区'));
       if (root) loaded(await service.open(root));
     } catch (err) {
       report(errorText(err), true);
@@ -1313,7 +1317,7 @@ export function Workspace(props: WorkspaceProps) {
         <NewProject
           onClose={close}
           onCreate={async (info) => {
-            const root = await dialogs.save('新建论文文件夹', safeName(info.title));
+            const root = await dialogs.save('新建 .zufe 论文工作区', workspaceName(safeName(info.title)));
             if (root) loaded(await service.create(root, info));
           }}
         />

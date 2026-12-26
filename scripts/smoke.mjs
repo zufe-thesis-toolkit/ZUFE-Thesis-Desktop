@@ -12,7 +12,7 @@ const executablePath = process.argv[2] && resolve(process.argv[2]);
 const fontDir = process.env.ZUFE_FONT_PATH && resolve(process.env.ZUFE_FONT_PATH);
 const work = await mkdtemp(join(tmpdir(), 'zufe-smoke-'));
 const profile = join(work, 'profile');
-const project = join(work, '论文 ①');
+const project = join(work, '论文 ①.zufe');
 const intro = join(project, 'article', 'introduction.typ');
 const output = join(work, '论文 ① #%25.pdf');
 const sentence = '数字化转型对学生的影响有待进一步研究。';
@@ -34,13 +34,32 @@ async function undoToSaved(page) {
   await status.getByText('已保存', { exact: true }).waitFor();
 }
 
-async function checkRecentPapers(page) {
-  const root = join(work, '研究资料'.repeat(18), '试写项目');
+async function checkRecentPapers(app, page) {
+  const root = join(work, '研究资料'.repeat(18), '试写项目.ZUFE');
   const title = '数字经济与区域创新能力研究';
-  await page.evaluate((paper) => localStorage.setItem('zufe.recent.v1', JSON.stringify([paper])), { root, title });
+  await page.evaluate(
+    (papers) => localStorage.setItem('zufe.recent.v1', JSON.stringify(papers)),
+    [
+      { root: work, title: '普通文件夹' },
+      { root: join(work, '.zufe'), title: '内部目录' },
+      { root, title },
+    ],
+  );
   await page.reload();
   const recent = page.locator('.zt-recent > div');
   const entry = recent.locator('button').first();
+  await entry.waitFor();
+  assert.equal(await recent.count(), 1);
+  await app.evaluate(({ dialog }, path) => {
+    const original = dialog.showOpenDialog;
+    dialog.showOpenDialog = async () => {
+      dialog.showOpenDialog = original;
+      return { canceled: false, filePaths: [path] };
+    };
+  }, work);
+  await button(page, '打开论文').click();
+  await page.getByRole('alert').filter({ hasText: '请选择以 .zufe 结尾' }).waitFor();
+  await button(page, '关闭提示').click();
   await entry.waitFor();
   assert.ok((await entry.getAttribute('title')).includes(title));
   assert.ok(
@@ -68,7 +87,7 @@ async function checkRecentPapers(page) {
   assert.equal(await entry.locator('span').first().textContent(), title);
   await button(recent, '从最近打开中移除').click();
   await recent.waitFor({ state: 'detached' });
-  console.log('PASS 长路径不会挤压最近论文题目，移除列表项后仍可新建论文');
+  console.log('PASS 拒绝普通文件夹，最近论文只显示 .zufe 工作区，移除列表项后仍可新建论文');
 }
 
 // The recovery copy is debounced. Wait for its contents, not a fixed number of frames.
@@ -1247,7 +1266,7 @@ let app, page;
 try {
   let errors;
   ({ app, page, errors } = await launchDesktop({ profile, executablePath, project, output, fontDir }));
-  await checkRecentPapers(page);
+  await checkRecentPapers(app, page);
   await captureConnection(page);
   const available = await checkFonts(page, profile, fontDir);
   await checkManual(page, profile, available);

@@ -3,10 +3,12 @@ import { basename, dirname, extname, join, relative, sep } from 'node:path';
 import type { Draft, Info, Font, FontSource, Project, Render, Snapshot, ThesisService } from '../common/protocol';
 import { isSandbox, PROJECT_NOT_OPEN } from '../common/protocol';
 import { Compiler } from './compiler';
-import { blank, writeInfo } from '../common/document';
+import { blank, readPaper, writeInfo } from '../common/document';
+import { isWorkspacePath, workspaceName } from '../common/workspace';
 import {
   absolute,
   atomicWrite,
+  checkWorkspace,
   compose,
   conflict,
   describe,
@@ -15,6 +17,7 @@ import {
   imageData,
   inspect,
   newFolder,
+  newWorkspace,
   publish,
   revision,
   scan,
@@ -86,7 +89,10 @@ export class Service implements ThesisService {
     entries: Entries,
     mode: 'open' | 'new' | { savedFrom: string } = 'open',
   ): Promise<Project> {
+    // Reject malformed papers before changing the active session or touching drafts.
+    if (mode === 'open') checkWorkspace(entries);
     const project: Project = { root, ...describe(entries) };
+    if (mode === 'open') readPaper(project.files, project.assets);
     try {
       // Saving after an undo can reproduce the old revision. Its current
       // draft is about to be retired, not a separate backup to quarantine.
@@ -105,17 +111,21 @@ export class Service implements ThesisService {
 
   async open(path: string): Promise<Project> {
     const root = absolute(path);
+    if (!isWorkspacePath(root)) throw new Error('请选择以 .zufe 结尾的论文文件夹，例如“我的论文.zufe”。');
     return this.serial(root, async () => this.project(root, await scan(root)));
   }
 
   async create(path: string, info: Info): Promise<Project> {
-    const root = absolute(path);
+    const selected = absolute(path);
+    const name = workspaceName(basename(path));
+    if (!basename(selected) || !isWorkspacePath(name)) throw new Error('请在 .zufe 前填写论文文件夹名称。');
+    const root = join(dirname(selected), name);
     if (typeof info?.title !== 'string' || !info.title.trim()) throw new Error('请填写论文题目。');
     // Every new project owns a copy of the layout shipped with this app.
     const template = await scan(this.options.template, true);
     const files = blank({ ...info, title: info.title.trim() });
     return this.serial(root, async () => {
-      const entries = compose(template, { files, assets: [] });
+      const entries = newWorkspace(template, files);
       await newFolder(root, entries);
       return this.project(root, entries, 'new');
     });
