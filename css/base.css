@@ -91,65 +91,72 @@ button, a, input, summary { transition: background-color .16s, color .16s, borde
 .github { gap: 7px; min-height: 38px; font-size: 15px; font-weight: 600; color: #132137; }
 #menuToggle { display: none; border-radius: 50%; }
 
-/* The blue wordmark is decorative. Keep the navigation readable without it. */
+/* Match the Quarto footer's introduction, artwork and separate credit line. */
 .site-footer {
   overflow: hidden;
-  padding-top: clamp(42px, 5vw, 76px);
+  padding-top: 38px;
   border-top: 1px solid #e5eefa;
   background: linear-gradient(#f8fbff, #edf5ff);
   color: var(--muted);
   font-size: 14px;
 }
+.site-footer .wrap { max-width: 1132px; }
 .footer-grid {
-  max-width: var(--content);
   display: grid;
-  grid-template-columns: minmax(285px, 2.85fr) repeat(3, 1fr) auto;
-  gap: clamp(18px, 1.8vw, 30px);
+  grid-template-columns: minmax(0, 500px) auto;
+  justify-content: space-between;
+  align-items: center;
+  gap: 28px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
 }
 .site-footer a { white-space: nowrap; }
 .footer-brand {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
   align-items: center;
-  gap: 9px;
-  font-size: 19px;
-  letter-spacing: -.035em;
-  font-weight: 700;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 650;
   color: var(--navy);
 }
 .footer-brand img { border-radius: 7px; }
-.footer-about p { margin-top: 14px; line-height: 1.8; }
-.credits { font-size: 13px; }
-.footer-grid nav { display: flex; flex-direction: column; align-items: flex-start; }
-.footer-grid h2 { font-size: 15px; color: var(--navy); line-height: 32px; margin-bottom: 6px; }
-.footer-grid nav a { display: inline-flex; gap: 3px; align-items: center; min-height: 34px; }
-.footer-grid .icon { height: 14px; width: 14px; }
+.footer-about p { margin-top: 10px; line-height: 1.65; }
+.footer-about p span { display: inline-block; }
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding-top: 20px;
+  font-size: 13px;
+}
 .footer-art {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  align-self: center;
-  gap: clamp(6px, .8vw, 12px);
+  gap: 12px;
 }
 .footer-art a {
   display: block;
-  padding: 6px;
+  padding: 6px 8px;
   border: 1px solid #d7e4f6;
   border-radius: 6px;
   background: white;
   transition: border-color .2s, transform .2s;
 }
-.footer-art img { display: block; height: min(4.2vw, 52px); width: auto; border-radius: 2px; }
+.footer-art img { display: block; height: clamp(40px, 5vw, 52px); width: auto; border-radius: 2px; }
 /* Keep the declared image proportions while the footer is offscreen. */
 .footer-art img:not([src]) { font-size: 0; }
 .footer-art .poster-link { padding: 3px; }
-.footer-art .poster-link img { height: min(6vw, 74px); }
+.footer-art .poster-link img { height: clamp(56px, 7.1vw, 74px); }
 .footer-art a:is(:hover, :focus-visible) { border-color: #94b9ec; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .footer-art a:hover { transform: translateY(-2px) rotate(-1.2deg); }
   .footer-art a:nth-child(even):hover { transform: translateY(-2px) rotate(1.2deg); }
 }
 .wordmark {
-  margin: clamp(32px, 4.8vw, 76px) auto -.09em;
+  margin: clamp(24px, 2.6vw, 40px) auto -.09em;
   text-align: center;
   white-space: nowrap;
   font: 750 min(14.8vw, 186px)/.98 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
@@ -266,10 +273,6 @@ legend small { margin-left: 5px; font-size: 12px; font-weight: 400; color: var(-
   .nav { display: flex; justify-content: space-between; }
   #navLinks { gap: 20px; }
   .nav-actions { gap: 16px; }
-  .footer-grid { grid-template-columns: minmax(280px, 2.4fr) repeat(3, 1fr); }
-  .footer-art { grid-column: 1 / -1; justify-self: end; gap: 10px; }
-  .footer-art img { height: 48px; }
-  .footer-art .poster-link img { height: 68px; }
 }
 @media (max-width: 860px) {
   :root { --edge: 20px; --header: 70px; }
@@ -313,13 +316,11 @@ legend small { margin-left: 5px; font-size: 12px; font-weight: 400; color: var(-
 }
 @media (max-width: 720px) {
   :root { --gap: 8px; --edge: 14px; }
-  .site-footer { font-size: 13px; }
-  .footer-grid { grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 26px 10px; padding-inline: 12px; }
-  .footer-about { grid-column: 1 / -1; }
-  .footer-about p { margin-top: 9px; }
-  .footer-grid nav a { min-height: 38px; }
-  .footer-grid h2 { margin-bottom: 3px; font-size: 14px; }
-  .footer-art { width: 100%; justify-content: center; gap: min(2vw, 11px); }
+  .site-footer { font-size: 13px; padding-top: 30px; }
+  .site-footer .wrap { max-width: 500px; }
+  .footer-grid { grid-template-columns: 1fr; gap: 20px; padding-bottom: 20px; }
+  .footer-bottom { font-size: 12px; padding-top: 14px; }
+  .footer-art { justify-content: center; gap: min(2vw, 11px); }
   .footer-art a { padding: min(.95vw, 6px); }
   .footer-art .poster-link { padding: 2px; }
   .footer-art img { height: min(11vw, 48px); }

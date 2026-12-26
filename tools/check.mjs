@@ -39,9 +39,12 @@ const brewCommand = "brew install --cask zufe-thesis-toolkit/tap/zufe-thesis-des
 for (const source of [pages.get("guide.html"), main]) {
   assert.ok(source.includes('data-copy="Homebrew 安装命令"><code>' + brewCommand + "</code>"), "Homebrew command");
 }
-assert.ok(download && downloads(home).length === 3 && home.includes("阅读文档"));
+assert.ok(download && downloads(home).length === 2 && home.includes("阅读文档"));
 const footer = html => html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0];
-assert.ok(footer(home)?.includes("ZUFE Thesis"));
+const homeFooter = footer(home);
+assert.ok(homeFooter?.includes("ZUFE Thesis") && homeFooter.includes("AGPL-3.0"));
+assert.doesNotMatch(homeFooter, /<nav\b/, "Keep navigation out of the footer");
+assert.equal(collect(homeFooter, /data-file="([^"]+\.svg)"/g).length, 4, "Keep all four footer illustrations");
 const nav = html => collect(html.match(/<nav [\s\S]*?<\/nav>/)[0], /<a [^>]*href="([^"]+)"/g)
   .map(link => link.replace(/^\.\/index\.html#/, "#"));
 const scripts = new Set();
@@ -50,7 +53,7 @@ for (const [name, html] of pages) {
   const anchors = collect(html, /\sid="([^"]+)"/g);
   assert.equal(anchors.length, new Set(anchors).size, name + " duplicate element IDs");
   assert.deepEqual(nav(html), nav(home), name + " navigation");
-  assert.equal(footer(html), footer(home), name + " footer");
+  assert.equal(footer(html), homeFooter, name + " footer");
   assert.ok(downloads(html).length && html.includes('aria-label="GitHub 仓库"'), name + " header links");
   for (const link of downloads(html)) assert.equal(link, download);
   for (const path of collect(html, /data-file="(.+?)"/g)) {
