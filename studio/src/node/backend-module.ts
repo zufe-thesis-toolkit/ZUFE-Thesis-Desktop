@@ -24,7 +24,6 @@ function session(connection: RpcConnectionEventEmitter): ThesisService {
   });
   connection.onDidCloseConnection(() => service.dispose());
   return {
-    browse: (root) => service.browse(root),
     open: (root) => service.open(root),
     create: (...args) => service.create(...args),
     save: (...args) => service.save(...args),

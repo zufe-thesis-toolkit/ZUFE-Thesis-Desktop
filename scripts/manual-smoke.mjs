@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { focusManuscriptEnd, openPaper } from './test-desktop.mjs';
+import { focusManuscriptEnd } from './test-desktop.mjs';
 
 const button = (scope, name) => scope.getByRole('button', { name, exact: true });
 const topic = (page, name) =>
@@ -418,7 +418,7 @@ export async function checkSandboxReturn(page, { profile, project, intro }) {
   await second.locator('.view-lines').filter({ hasText: '结论里的未完成思路' }).waitFor();
   await page.locator('.zt-status').getByText('行 1，列 10', { exact: true }).waitFor();
   assert.equal(await page.locator('.zt-source .zt-tab[data-active=true]').count(), 2);
-  await openPaper(page, project);
+  await button(page, '打开论文').first().click();
   await button(page.getByRole('dialog', { name: '保存当前论文？' }), '放弃修改').click();
   await page.locator('.zt-status').getByText('已保存', { exact: true }).waitFor();
   assert.deepEqual(await drafts(profile), [], '放弃修改后，延迟备份不应重新写入旧草稿');
@@ -426,7 +426,7 @@ export async function checkSandboxReturn(page, { profile, project, intro }) {
   await launch(page);
   await button(page, '属性').click();
   await page.getByLabel('中文题目', { exact: true }).fill('打开其他论文后自动清除');
-  await openPaper(page, project);
+  await button(page, '打开论文').first().click();
   await page.locator('.zt-sandbox-label').waitFor({ state: 'detached' });
   assert.equal(await page.getByRole('dialog').count(), 0);
   assert.equal(await readFile(intro, 'utf8'), body);

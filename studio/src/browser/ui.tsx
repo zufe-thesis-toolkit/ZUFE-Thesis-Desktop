@@ -11,7 +11,6 @@ import {
   Settings,
   Save,
   FilePlus2,
-  FolderOpen,
   ClipboardCheck,
   FlaskConical,
   SlidersHorizontal,
@@ -187,7 +186,6 @@ export const icons = {
   settings: Settings,
   save: Save,
   new: FilePlus2,
-  open: FolderOpen,
   checks: ClipboardCheck,
   sandbox: FlaskConical,
 } as const;

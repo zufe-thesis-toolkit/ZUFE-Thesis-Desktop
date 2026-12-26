@@ -24,7 +24,6 @@ import {
 } from './files';
 import { downloadFont, supportsDownload } from './font-download';
 import { recover, removeDraft } from './recovery';
-import { browseWorkspaces } from './workspaces';
 
 export interface ServiceOptions {
   template: string;
@@ -112,12 +111,8 @@ export class Service implements ThesisService {
 
   async open(path: string): Promise<Project> {
     const root = absolute(path);
-    if (!isWorkspacePath(root)) throw new Error('请选择以 .zufe 结尾的论文文件夹，例如“我的论文.zufe”。');
+    if (!isWorkspacePath(root)) throw new Error('请选择后缀为 .zufe 的论文工作区，例如“我的论文.zufe”。');
     return this.serial(root, async () => this.project(root, await scan(root)));
-  }
-
-  browse(path: string) {
-    return browseWorkspaces(path);
   }
 
   async create(path: string, info: Info): Promise<Project> {

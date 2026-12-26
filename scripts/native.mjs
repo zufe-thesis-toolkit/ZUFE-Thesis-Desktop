@@ -30,6 +30,12 @@ if (!existsSync(join(electron, 'dist', executable)) || !existsSync(join(electron
 }
 checkBinary(join(electron, 'dist', executable), platform);
 
+if (windows) {
+  const cwd = fileURLToPath(new URL('../desktop/native/', import.meta.url));
+  execFileSync(process.execPath, [nodeGyp, 'rebuild', '--arch=x64'], { cwd, stdio: 'inherit' });
+  checkBinary(join(cwd, 'build/Release/workspace.exe'), platform);
+}
+
 for (const [name, target] of [
   ['@theia/ffmpeg', 'ffmpeg.node'],
   ['keytar', 'keytar.node'],

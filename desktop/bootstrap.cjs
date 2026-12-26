@@ -2,6 +2,8 @@ const { app, BrowserWindow, Menu, dialog, ipcMain, shell } = require('electron')
 const { fileURLToPath } = require('node:url');
 const path = require('node:path');
 const fs = require('node:fs');
+const { execFile } = require('node:child_process');
+const { promisify } = require('node:util');
 
 const root = app.isPackaged ? process.resourcesPath : path.dirname(__dirname);
 const runtime = path.join(root, 'runtime');
@@ -26,32 +28,40 @@ function isWorkspace({ sender, senderFrame }) {
   );
 }
 
-ipcMain.handle('zufe:workspace:places', async (event) => {
-  if (!isWorkspace(event)) return [];
-  const places = [
-    { name: '文稿', path: app.getPath('documents') },
-    { name: '桌面', path: app.getPath('desktop') },
-    { name: '下载', path: app.getPath('downloads') },
-    { name: '个人文件夹', path: app.getPath('home') },
-  ];
-  if (process.platform === 'darwin') places.push({ name: '磁盘', path: '/Volumes' });
+// Finder treats a registered .zufe package as one document. Windows uses
+// Explorer's native file dialog with a folder navigation event sink.
+ipcMain.handle('zufe:workspace:choose', async (event) => {
+  if (!isWorkspace(event)) return;
+  const win = BrowserWindow.fromWebContents(event.sender);
+  if (!win) return;
   if (process.platform === 'win32') {
-    const drives = await Promise.all(
-      Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ', async (drive) => {
-        const root = drive + ':\\';
-        const found = await Promise.race([
-          fs.promises.access(root).then(
-            () => true,
-            () => false,
-          ),
-          new Promise((resolve) => setTimeout(() => resolve(false), 300).unref()),
-        ]);
-        return found ? { name: drive + ':', path: root } : undefined;
-      }),
-    );
-    places.push(...drives.filter(Boolean));
+    const helper = path.join(__dirname, app.isPackaged ? 'workspace.exe' : 'native/build/Release/workspace.exe');
+    const owner = win.getNativeWindowHandle().readBigUInt64LE().toString();
+    const { stdout } = await promisify(execFile)(helper, [owner], { encoding: 'buffer', windowsHide: true });
+    return stdout.toString('utf16le') || undefined;
   }
-  return places;
+  const { canceled, filePaths } = await dialog.showOpenDialog(win, {
+    title: '打开 .zufe 论文工作区',
+    buttonLabel: '打开',
+    properties: ['openFile'],
+    filters: [{ name: 'ZUFE 论文工作区', extensions: ['zufe'] }],
+  });
+  if (!canceled) return filePaths[0];
+});
+
+let pendingWorkspace;
+let recipient;
+app.on('open-file', (event, file) => {
+  event.preventDefault();
+  if (!path.isAbsolute(file) || path.extname(file).toLowerCase() !== '.zufe') return;
+  if (!recipient || recipient.isDestroyed() || recipient.isLoading()) pendingWorkspace = file;
+  else recipient.send('zufe:workspace:open', file);
+});
+ipcMain.on('zufe:workspace:ready', (event) => {
+  if (!isWorkspace(event)) return;
+  recipient = event.sender;
+  if (pendingWorkspace) recipient.send('zufe:workspace:open', pendingWorkspace);
+  pendingWorkspace = undefined;
 });
 
 ipcMain.handle('zufe:pdf:choose', async (event, name) => {

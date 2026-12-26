@@ -2,7 +2,7 @@
 // the service data directory and every file chosen through a native dialog.
 import assert from 'node:assert/strict';
 import { mkdir, realpath, readdir } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { _electron } from 'playwright-core';
 
 const button = (scope, name) => scope.getByRole('button', { name, exact: true });
@@ -23,14 +23,6 @@ export async function closeDesktop(app) {
   await app.close().catch(() => {});
 }
 
-export async function openPaper(page, project) {
-  await button(page, '打开论文').first().click();
-  const picker = page.getByRole('dialog', { name: '打开论文工作区' });
-  await picker.getByText(project.split(/[\\/]/).at(-1), { exact: true }).click();
-  await button(picker, '打开').click();
-  await picker.waitFor({ state: 'hidden' });
-}
-
 export async function launchDesktop({ profile, executablePath, project, output, fontDir }) {
   let app;
   try {
@@ -45,11 +37,23 @@ export async function launchDesktop({ profile, executablePath, project, output, 
       timeout: 60_000,
     });
     const paths = await app.evaluate(
-      ({ app, dialog }, { fontDir, project, output, documents }) => {
-        app.setPath('documents', documents);
+      ({ app, dialog, ipcMain }, { fontDir, project, output }) => {
+        if (process.platform === 'win32') {
+          ipcMain.removeHandler('zufe:workspace:choose');
+          ipcMain.handle('zufe:workspace:choose', () => project);
+        }
         dialog.showOpenDialog = async (...args) => {
-          const title = args.at(-1).title;
-          const folder = title.includes('字体') ? fontDir : undefined;
+          const { title, properties, filters } = args.at(-1);
+          if (
+            title === '打开 .zufe 论文工作区' &&
+            (properties.join() !== 'openFile' || filters[0].extensions.join() !== 'zufe')
+          )
+            throw new Error('只能选择 .zufe 论文工作区。');
+          const folder = title.includes('字体')
+            ? fontDir
+            : title === '打开 .zufe 论文工作区'
+              ? project
+              : undefined;
           return { canceled: !folder, filePaths: folder ? [folder] : [] };
         };
         dialog.showSaveDialog = async (...args) => {
@@ -65,7 +69,7 @@ export async function launchDesktop({ profile, executablePath, project, output, 
         };
         return [app.getPath('userData'), process.env.ZUFE_DATA];
       },
-      { fontDir, project, output, documents: dirname(project) },
+      { fontDir, project, output },
     );
     for (const path of paths) assert.equal(await realpath(path), await realpath(profile));
 

@@ -135,15 +135,7 @@ export interface Font {
   selected?: FontSource;
   preference?: FontSource;
 }
-export type WorkspacePlace = { name: string; path: string };
-export interface WorkspaceDirectory {
-  path: string;
-  parent: string;
-  items: (WorkspacePlace & { kind: 'folder' | 'workspace' | 'invalid' })[];
-  selected?: string;
-}
 export interface ThesisService {
-  browse(path: string): Promise<WorkspaceDirectory>;
   open(root: string): Promise<Project>;
   create(root: string, info: Info): Promise<Project>; // root is new or empty
   /** A retry after transport loss reuses the same request id. Never persisted to the thesis. */
@@ -160,7 +152,10 @@ export interface ThesisService {
   asset(root: string, path: string): Promise<string>; // raw base64 for preview
 }
 export interface Dialogs {
-  places(): Promise<WorkspacePlace[]>;
+  workspace: {
+    choose(): Promise<string | undefined>;
+    onOpen(callback: (path: string) => void): () => void;
+  };
   folder(title: string): Promise<string | undefined>;
   save(title: string, name: string): Promise<string | undefined>;
   pdf: {

@@ -12,6 +12,7 @@ coverage/
 .playwright-cli/
 studio/lib/
 desktop/lib/
+desktop/native/build/
 desktop/src-gen/
 desktop/webpack.config.js
 desktop/gen-webpack*.js

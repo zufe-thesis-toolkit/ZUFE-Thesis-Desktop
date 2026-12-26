@@ -4,12 +4,28 @@ import type { Dialogs } from '../common/protocol';
 declare global {
   interface Window {
     thesisPdf: Dialogs['pdf'];
-    thesisPlaces: Dialogs['places'];
+    thesisWorkspace: Dialogs['workspace'];
   }
 }
 
 export function preload(): void {
-  contextBridge.exposeInMainWorld('thesisPlaces', () => ipcRenderer.invoke('zufe:workspace:places'));
+  contextBridge.exposeInMainWorld('thesisWorkspace', {
+    async choose() {
+      try {
+        return await ipcRenderer.invoke('zufe:workspace:choose');
+      } catch {
+        throw new Error('无法打开系统选择窗口，请稍后再试。');
+      }
+    },
+    onOpen(callback) {
+      const listener = (_event: unknown, path: string) => callback(path);
+      ipcRenderer.on('zufe:workspace:open', listener);
+      ipcRenderer.send('zufe:workspace:ready');
+      return () => {
+        ipcRenderer.off('zufe:workspace:open', listener);
+      };
+    },
+  } satisfies Dialogs['workspace']);
   contextBridge.exposeInMainWorld('thesisPdf', {
     async choose(name) {
       try {

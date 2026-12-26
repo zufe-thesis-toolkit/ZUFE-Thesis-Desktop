@@ -52,6 +52,7 @@ async function checkPackage({ appOutDir, packager }) {
   checkElectron(mac ? join(resources, '..') : appOutDir, productName);
   checkRuntime(join(resources, 'runtime'), platform);
   checkTheia(join(app, 'lib'), platform);
+  if (!mac) checkBinary(join(app, 'workspace.exe'), platform);
   for (const file of [
     main,
     'lib/backend/electron-main.js',
@@ -144,6 +145,7 @@ try {
     JSON.stringify({ name, productName, description, author, version, license, main }, null, 2),
   );
   copyFileSync(join(desktop, main), join(app, main));
+  if (!mac) copyFileSync(join(desktop, 'native/build/Release/workspace.exe'), join(app, 'workspace.exe'));
   cpSync(join(desktop, 'lib'), join(app, 'lib'), {
     recursive: true,
     // Our split views live in one React workspace. Theia also builds a
@@ -169,12 +171,32 @@ try {
       asar: false,
       npmRebuild: false,
       directories: { output },
-      files: ['package.json', main, 'lib/**/*'],
+      files: ['package.json', main, 'workspace.exe', 'lib/**/*'],
       extraResources: [{ from: runtime, to: 'runtime' }],
       mac: {
         icon: join(root, 'resources/brand/icon.icns'),
         identity: null,
         category: 'public.app-category.education',
+        extendInfo: {
+          CFBundleDocumentTypes: [
+            {
+              CFBundleTypeName: 'ZUFE 论文工作区',
+              CFBundleTypeRole: 'Editor',
+              LSHandlerRank: 'Owner',
+              LSTypeIsPackage: true,
+              LSItemContentTypes: ['org.zufe-thesis-toolkit.workspace'],
+              CFBundleTypeExtensions: ['zufe'],
+            },
+          ],
+          UTExportedTypeDeclarations: [
+            {
+              UTTypeIdentifier: 'org.zufe-thesis-toolkit.workspace',
+              UTTypeDescription: 'ZUFE 论文工作区',
+              UTTypeConformsTo: ['com.apple.package'],
+              UTTypeTagSpecification: { 'public.filename-extension': ['zufe'] },
+            },
+          ],
+        },
       },
       win: { icon: join(root, 'resources/brand/icon.ico') },
       nsis: { artifactName: filename, oneClick: true, perMachine: false },

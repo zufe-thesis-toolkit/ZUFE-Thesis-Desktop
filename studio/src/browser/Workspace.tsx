@@ -47,7 +47,6 @@ import { TableEditor } from './TableEditor';
 import { Resources, References, ResourceSettings } from './Library';
 import { PreferencesPanel } from './PreferencesPanel';
 import { safeName, useProject } from './useProject';
-import { OpenProject } from './OpenProject';
 import {
   Confirm,
   defaults,
@@ -78,7 +77,7 @@ const views = [
 ] as const;
 const mac = navigator.platform.startsWith('Mac');
 type View = (typeof views)[number][0];
-type Overlay = 'open' | 'jump' | 'settings' | 'fonts' | 'manual' | 'new' | 'issues';
+type Overlay = 'jump' | 'settings' | 'fonts' | 'manual' | 'new' | 'issues';
 type Recent = { root: string; title: string };
 type Start = 'new' | 'open';
 
@@ -695,8 +694,16 @@ export function Workspace(props: WorkspaceProps) {
   const start = async (action: Start, path?: string, confirmed = false) => {
     if (blocked) return;
     if (action === 'open' && !path) {
-      show('open');
-      return;
+      setOpening(true);
+      try {
+        path = await dialogs.workspace.choose();
+        if (!path) return;
+      } catch (err) {
+        report(errorText(err), true);
+        return;
+      } finally {
+        setOpening(false);
+      }
     }
     if (!confirmed && dirty && !sandbox) {
       ask({ action, path });
@@ -715,6 +722,9 @@ export function Workspace(props: WorkspaceProps) {
       setOpening(false);
     }
   };
+  const openFromFinder = React.useRef(start);
+  openFromFinder.current = start;
+  React.useEffect(() => dialogs.workspace.onOpen((path) => void openFromFinder.current('open', path)), [dialogs]);
   const visit = (issue: Issue) => {
     close();
     if (issue.chapterId) {
@@ -1314,18 +1324,6 @@ export function Workspace(props: WorkspaceProps) {
           onAction={async () => {
             ask(undefined);
             if (await save()) void start(pending.action, pending.path, true);
-          }}
-        />
-      )}
-      {overlay === 'open' && (
-        <OpenProject
-          dialogs={dialogs}
-          service={service}
-          nearby={sandbox ? returnPoint?.root : root}
-          onClose={close}
-          onOpen={(path) => {
-            close();
-            void start('open', path);
           }}
         />
       )}
