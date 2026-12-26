@@ -34,8 +34,6 @@ brew install --cask zufe-thesis-toolkit/tap/zufe-thesis-desktop
 > [!TIP]
 > 「新建论文」会创建后缀为 `.zufe` 的工作区，例如「我的论文.zufe」。再次打开时，在系统窗口中选择这个工作区。复制或备份时，请保留整个工作区。
 
-应用会在后台下载并验证新版本，正常退出时自动安装。已有论文继续使用各自的排版文件，新建论文使用新版内置的排版文件。
-
 ## 一、论文属性
 
 1. 在「属性 → 基本信息」里选择论文类型。支持本科毕业论文、本科专业实践一和二、硕士及博士学位论文。
@@ -116,9 +114,8 @@ brew install --cask zufe-thesis-toolkit/tap/zufe-thesis-desktop
 
 ---
 
-演示中的研发数据为模拟值。首次使用可在欢迎页选择「启动沙箱工作区」练习。正式写作时，按 **⌘S** 或 **Ctrl+S** 保存论文，再选择「导出 PDF」。
+<p align="center"><a href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/issues">问题反馈</a> · <a href="CONTRIBUTING.md">贡献指南</a> · <a href="CODE_OF_CONDUCT.md">行为准则</a> · <a href="../LICENSE">项目许可</a> · <a href="NOTICE">署名</a> · <a href="THIRD_PARTY_NOTICES.md">第三方声明</a></p>
 
-> [!IMPORTANT]
-> 盲审时只提交核对过的匿名主 PDF。单独导出的评阅表可能包含姓名和学号，请勿一并提交。
-
-[问题反馈](https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/issues) · [贡献指南](CONTRIBUTING.md) · [行为准则](CODE_OF_CONDUCT.md) · [项目许可](../LICENSE) · [署名](NOTICE) · [第三方声明](THIRD_PARTY_NOTICES.md)
+<div align="center">
+  <p>Made with ❤️ by SeraphinaGlacia / Xinlei Zhou</p>
+</div>
