@@ -64,6 +64,10 @@ const site = (() => {
           <span class="get"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>DMG</span>
         </a>
       </div>
+      <div class="brew-install">
+        <h3>使用 Homebrew 安装 <small>macOS</small></h3>
+        <pre class="brew-command" data-copy="Homebrew 安装命令"><code>brew install --cask zufe-thesis-toolkit/tap/zufe-thesis-desktop</code></pre>
+      </div>
       <p class="hint">首次排版前，请在「设置 → 论文字体」中检查字体。</p>
     </div>
   </dialog>
@@ -246,6 +250,41 @@ const site = (() => {
   document.addEventListener("click", event => {
     if (nav.classList.contains("open") && !menu.contains(event.target)) setMenu(false);
   });
+
+  for (const sample of $$("[data-copy]")) {
+    const code = sample.querySelector("code");
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "copy";
+    copy.title = "复制" + sample.dataset.copy;
+    copy.setAttribute("aria-label", copy.title);
+    copy.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>';
+    const note = document.createElement("span");
+    note.setAttribute("role", "status");
+    note.className = "copy-note";
+    note.hidden = true;
+    sample.append(copy, note);
+    let reset;
+    copy.addEventListener("click", async () => {
+      let success = true;
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+      } catch {
+        const selection = getSelection();
+        selection.selectAllChildren(code);
+        success = document.execCommand?.("copy") || false;
+        if (success) selection.removeAllRanges();
+      }
+      if (success) copy.querySelector("use").setAttribute("href", "#i-check");
+      note.hidden = false;
+      note.textContent = success ? "已复制" : "已选中，请手动复制";
+      clearTimeout(reset);
+      reset = setTimeout(() => {
+        note.hidden = true;
+        copy.querySelector("use").setAttribute("href", "#i-copy");
+      }, 1700);
+    });
+  }
 
   document.documentElement.classList.add("ready");
   for (const image of $$("img[data-file]")) {

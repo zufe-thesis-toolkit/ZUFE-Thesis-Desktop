@@ -106,40 +106,6 @@
     } else if (document.activeElement === find) find.blur();
   });
 
-  for (const sample of all("[data-copy]")) {
-    const code = sample.querySelector("code");
-    const copy = document.createElement("button");
-    copy.className = "copy";
-    copy.title = "复制" + sample.dataset.copy;
-    copy.setAttribute("aria-label", copy.title);
-    copy.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>';
-    const note = document.createElement("span");
-    note.setAttribute("role", "status");
-    note.className = "copy-note";
-    note.hidden = true;
-    sample.append(copy, note);
-    let reset;
-    copy.addEventListener("click", async () => {
-      let success = true;
-      try {
-        await navigator.clipboard.writeText(code.textContent);
-      } catch {
-        const selection = getSelection();
-        selection.selectAllChildren(code);
-        success = document.execCommand("copy");
-        if (success) selection.removeAllRanges();
-      }
-      if (success) copy.querySelector("use").setAttribute("href", "#i-check");
-      note.hidden = false;
-      note.textContent = success ? "已复制" : "已选中，请手动复制";
-      clearTimeout(reset);
-      reset = setTimeout(() => {
-        note.hidden = true;
-        copy.querySelector("use").setAttribute("href", "#i-copy");
-      }, 1700);
-    });
-  }
-
   // Scrolling through the manual should never start all eight recordings.
   // Keep an explicit click or keyboard selection until its player leaves view.
   let chosen, active, raf;

@@ -35,6 +35,10 @@ const published = new Set(execFileSync("git", ["ls-tree", "-r", "--name-only", r
 
 const downloads = html => collect(html, /<a [^>]*data-download[^>]*href="([^"]+)"/g);
 const [download] = downloads(home);
+const brewCommand = "brew install --cask zufe-thesis-toolkit/tap/zufe-thesis-desktop";
+for (const source of [pages.get("guide.html"), main]) {
+  assert.ok(source.includes('data-copy="Homebrew 安装命令"><code>' + brewCommand + "</code>"), "Homebrew command");
+}
 assert.ok(download && downloads(home).length === 3 && home.includes("阅读文档"));
 const footer = html => html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0];
 assert.ok(footer(home)?.includes("ZUFE Thesis"));

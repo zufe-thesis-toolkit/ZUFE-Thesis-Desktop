@@ -109,33 +109,6 @@ kbd { font: .86em var(--mono); background: #f7faff; border: 1px solid var(--line
   tab-size: 4;
 }
 .doc-section .snippet code { background: none; font-size: inherit; padding: 0; }
-[data-copy] { position: relative; }
-.copy {
-  display: inline-grid;
-  place-items: center;
-  position: absolute;
-  right: 5px;
-  top: 6px;
-  width: 32px;
-  height: 32px;
-  color: #345c8a;
-  border-radius: 5px;
-  font-size: 14px;
-}
-.copy:hover, .copy:focus-visible { background: #deedff; color: var(--blue); }
-.copy-note {
-  z-index: 1;
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 2px);
-  font: 13px/1.7 -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif;
-  white-space: nowrap;
-  background: #0b57b8;
-  color: white;
-  padding: 2px 8px;
-  border-radius: 5px;
-}
-
 /* Quick start */
 .guide { max-width: 915px; }
 .install-actions { display: flex; align-items: center; gap: 24px; margin: 18px 0 25px; flex-wrap: wrap; }

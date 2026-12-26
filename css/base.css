@@ -163,10 +163,45 @@ button, a, input, summary { transition: background-color .16s, color .16s, borde
   user-select: none;
 }
 
+/* Shared copy controls for tutorials and installation commands. */
+[data-copy] { position: relative; }
+.copy {
+  display: inline-grid;
+  place-items: center;
+  position: absolute;
+  right: 5px;
+  top: 6px;
+  width: 32px;
+  height: 32px;
+  color: #345c8a;
+  border-radius: 5px;
+  font-size: 14px;
+}
+.copy:hover, .copy:focus-visible { background: #deedff; color: var(--blue); }
+.copy-note {
+  z-index: 1;
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 2px);
+  font: 13px/1.7 -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif;
+  white-space: nowrap;
+  background: #0b57b8;
+  color: white;
+  padding: 2px 8px;
+  border-radius: 5px;
+}
+
 /* Download choices */
+.brew-command { overflow-wrap: anywhere; white-space: pre-wrap; }
+.brew-command .copy { top: 50%; transform: translateY(-50%); }
+.brew-install { margin: 0 0 15px; }
+.brew-install h3 { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.brew-install small { color: var(--muted); font-weight: 450; margin-left: 4px; }
+.brew-install pre { padding: 12px 45px 12px 13px; background: #f2f7fe; border-radius: 8px; color: #105499; }
+.brew-install pre, .brew-install code { font: 12px/1.7 var(--mono); }
 html:has(dialog[open]), html:has(.theater) { overflow: hidden; }
 dialog {
-  width: min(474px, 100% - 28px);
+  width: min(586px, 100% - 28px);
   max-height: calc(100dvh - 40px);
   color: var(--ink);
   background: white;
@@ -358,6 +393,8 @@ legend small { margin-left: 5px; font-size: 12px; font-weight: 400; color: var(-
   .sheet { display: grid; grid-template-columns: 43% 1fr; gap: 0 22px; padding-inline: 20px; }
   .release { align-self: center; justify-self: start; }
   .installers { grid-column: 2; grid-row: 2 / 5; align-self: center; margin: 8px 0 0; }
+  .brew-install, .sheet > .hint:last-child { grid-column: 1 / -1; }
+  .brew-install { margin-block: 7px; }
   .installer { padding: 11px; gap: 8px; }
   .platform { font-size: 14px; }
   .size { display: none; }
