@@ -7,6 +7,7 @@
 <p align="center">为浙江财经大学师生打造的论文写作工具<br>边写边看排版效果，一键导出 PDF</p>
 
 <p align="center">
+  <a href="https://desktop.zufethesis.com/"><strong>项目官网</strong></a> ·
   <a href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases"><strong>下载客户端</strong></a>
   · Windows x64 · macOS
 </p>
@@ -21,6 +22,14 @@
   <a href="#七代码库">代码库</a> ·
   <a href="#八文献管理">文献管理</a>
 </p>
+
+**使用 Homebrew 安装（macOS 13 及以上）**
+
+在「终端」运行以下命令，Homebrew 会根据 Mac 的芯片类型自动选择安装包。
+
+```sh
+brew install --cask zufe-thesis-toolkit/tap/zufe-thesis-desktop
+```
 
 ## 一、论文属性
 
