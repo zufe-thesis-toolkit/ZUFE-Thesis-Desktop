@@ -13,32 +13,55 @@
     linear-gradient(180deg, #f9fcff, #eef6ff 37%, #fff 86%);
 }
 .intro {
+  position: relative;
   text-align: center;
   padding: clamp(26px, 6svh, 80px) var(--edge) clamp(28px, 4.4svh, 52px);
 }
-.release-link {
+.campus {
+  --size: min(39vw, 50vw - 164px, 75svh, 800px);
+  --offset: calc(var(--size) * -.085);
+  --bank: clamp(16px, 3.7vw, 68px);
+  /* Fade into white before the longest line of copy starts. */
+  --fade-end: min(100%, 50vw - clamp(250px, 19.5vw, 310px) - var(--offset));
+  position: absolute;
+  inset: 0 0 -90px;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  z-index: -1;
+}
+.campus img {
+  position: absolute;
+  width: var(--size);
+  height: auto;
+  bottom: calc(90px + var(--bank) - var(--size) * var(--reflection));
+  opacity: .76;
+  mask-image: linear-gradient(var(--direction), black calc(var(--fade-end) - 30%), transparent var(--fade-end));
+}
+/* Raise the tree line to the foot of the library, above its stone steps. */
+.lake { --reflection: .248; --direction: to right; left: var(--offset); }
+.library { --reflection: .275; --direction: to left; right: var(--offset); }
+.license {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 11px;
   font-size: 13px;
   font-weight: 550;
-  padding: 4px 10px 4px 13px;
+  padding: 5px 14px;
   border-radius: 22px;
   border: 1px solid #c9dffb;
   background: #f2f8ff;
   color: #0d55b1;
   line-height: 1.6;
 }
-.release-link::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  background: var(--blue);
-  border-radius: 50%;
+.systems {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding-left: 11px;
+  border-left: 1px solid #b5cef0;
 }
-.version { border-left: 1px solid #bad4f5; padding-left: 10px; line-height: 1.1; }
-.release-link .icon { width: 14px; height: 14px; }
-.release-link:hover { background: #e7f2ff; }
+.license:hover { background: #e7f2ff; }
 h1 {
   color: #0b2041;
   margin-block: clamp(15px, 2.1svh, 25px) 0;
@@ -47,9 +70,10 @@ h1 {
   line-height: 1.22;
   letter-spacing: -.045em;
 }
-h1 span { color: var(--blue); }
+h1 span { position: relative; color: var(--blue); }
+h1 svg { position: absolute; left: -2%; width: 106%; bottom: -.135em; height: .24em; fill: #65b6ff; opacity: .68; z-index: -1; }
 .description {
-  margin: clamp(14px, 2svh, 24px) auto 0;
+  margin: clamp(18px, 2.7svh, 30px) auto 0;
   font-size: clamp(16px, 1.25vw, 19px);
   line-height: 1.7;
   color: #455e7b;
@@ -81,10 +105,14 @@ h1 span { color: var(--blue); }
   .intro-actions .button { font-size: 15px; padding-inline: 19px; }
   #demo:not(.theater) { border-radius: 15px; }
 }
+@media (max-width: 740px) {
+  .intro { padding-bottom: min(17vw, 108px); }
+  .campus { --bank: min(3.2vw, 22px); --size: min(43vw, 275px); --fade-end: 100%; }
+}
 @media (max-width: 600px) {
-  .intro { padding-block: clamp(30px, 6svh, 55px) 32px; }
+  .intro { padding-top: clamp(30px, 6svh, 55px); }
   h1 { font-size: clamp(28px, 9.5vw, 48px); }
-  .release-link { font-size: 12px; }
+  .license { font-size: 12px; }
   .description { font-size: clamp(13px, 3.7vw, 16px); max-width: 23em; }
   .intro-actions { gap: 9px; margin-top: 22px; }
   .intro-actions .button { font-size: 14px; padding-inline: 16px; min-height: 42px; gap: 6px; }

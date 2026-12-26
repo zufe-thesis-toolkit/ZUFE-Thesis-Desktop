@@ -64,7 +64,6 @@ const site = (() => {
           <span class="get"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>DMG</span>
         </a>
       </div>
-      <p class="hint"><span data-signing>Windows 版未签名。macOS 版使用临时签名，尚未通过 Apple 公证。</span>安装前请核对 <span class="checksum"><a data-checksum href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/download/v1.0.0-beta.2/SHA256SUMS" target="_blank" rel="noopener noreferrer">SHA-256 校验值 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>。</span></p>
       <p class="hint">首次排版前，请在「设置 → 论文字体」中检查字体。</p>
     </div>
   </dialog>
@@ -74,7 +73,7 @@ const site = (() => {
   const $$ = selector => [...document.querySelectorAll(selector)];
   const routes = { primary: "https://gh-proxy.org/", backup: "https://ghfast.top/", direct: "" };
   // Pinned to the commit containing the media so a mirror cannot mix revisions.
-  const revision = "0146972a9da9f73b128a39e28210edc6d145e167";
+  const revision = "be5b8002299034a41f60d690882e6b0ac5b228b1";
   const raw = "https://raw.githubusercontent.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/" + revision + "/assets/";
   const hosted = location.protocol === "https:" && !["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   const local = "./assets/";
@@ -128,7 +127,7 @@ const site = (() => {
     const os = mac ? "Mac" : "Windows";
     for (const button of $$("main [data-download]")) {
       button.querySelector("use").setAttribute("href", mac ? "#i-mac" : "#i-windows");
-      button.querySelector("span").textContent = "下载适用于 " + os + " 的 ZUFE Thesis";
+      button.querySelector("span").textContent = "下载适用于 " + os + " 的桌面客户端";
     }
     if (mac) {
       $(".installers").append($('[data-target="win-x64"]'));
@@ -187,11 +186,9 @@ const site = (() => {
         return;
       }
       const url = releasePath + "download/" + tag + "/";
-      for (const link of $$(".release-link, .release, [data-download]")) link.href = releasePath + "tag/" + tag;
-      for (const label of $$(".version")) label.textContent = tag;
+      for (const link of $$(".version, .release, [data-download]")) link.href = releasePath + "tag/" + tag;
+      $(".version").textContent = tag;
       $(".release").firstChild.textContent = tag + " · 查看版本说明 ";
-      for (const link of $$("[data-checksum]")) link.href = url + "SHA256SUMS";
-      for (const note of $$("[data-signing]")) note.textContent = "签名信息请以该版本的发布说明为准。";
       installers.forEach((item, index) => {
         const target = targets[index];
         item.direct = url + filename(tag, target);

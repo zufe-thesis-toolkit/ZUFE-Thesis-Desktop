@@ -1,9 +1,22 @@
 /* Each feature is a link. The illustrations use the same example as the tutorial. */
 .features {
-  width: min(var(--content), 100% - var(--edge) * 2);
+  position: relative;
+  isolation: isolate;
   padding-block: clamp(98px, 8vw, 122px) clamp(70px, 8vw, 125px);
   text-align: center;
+  background: linear-gradient(180deg, #fff0, #edf5ff 40%, #f4f9ff 88%, #f8fbff);
 }
+.features::before, .features::after {
+  position: absolute;
+  content: "";
+  pointer-events: none;
+  z-index: -1;
+  inset-block: 0;
+  width: min(39vw, 750px);
+  background: url("../assets/page-lines.svg") left top / 100% 100% no-repeat;
+}
+.features::before { left: 0; }
+.features::after { right: 0; transform: rotate(180deg); }
 .features h2 {
   color: var(--navy);
   font-size: clamp(31px, 3.35vw, 48px);
@@ -14,11 +27,47 @@
 .features-intro { color: var(--muted); margin: 15px auto 0; font-size: 17px; text-wrap: balance; }
 .features-intro span { display: inline-block; }
 .feature-grid {
-  margin-top: clamp(30px, 3.6vw, 52px);
+  width: min(var(--content), 100% - var(--edge) * 2);
+  margin: clamp(30px, 3.6vw, 52px) auto 0;
   text-align: left;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
+}
+/* The two short tracks stagger the card edges without breaking reading order. */
+@media (width > 1050px) {
+  .feature-grid {
+    grid-template-columns: 8fr 12fr 1fr 9fr;
+    grid-template-rows: auto 26px auto 32px auto;
+    grid-template-areas:
+      "live    live    formats formats"
+      "outline figures formats formats"
+      "outline figures table   table"
+      "math    figures table   table"
+      "math    code    code    refs";
+  }
+}
+@media (720px < width <= 1050px) {
+  .feature-grid {
+    grid-template-columns: 43fr 14fr 43fr;
+    grid-template-areas:
+      "live    live    formats"
+      "outline figures figures"
+      "table   table   math"
+      "code    refs    refs";
+  }
+}
+@media (width > 720px) {
+  .live-preview { grid-area: live; }
+  .formats { grid-area: formats; }
+  .outline { grid-area: outline; }
+  .figures { grid-area: figures; }
+  .data-table { grid-area: table; }
+  .math { grid-area: math; }
+  .code-sample { grid-area: code; }
+  .bibliography { grid-area: refs; }
+  .outline .illustration { font-size: min(16px, 6cqw); }
+  .figures .illustration { font-size: min(21px, 5.4cqw); }
+  .code-sample .illustration { font-size: min(18px, 5cqw); }
 }
 .feature {
   container-type: inline-size;
@@ -37,7 +86,7 @@
   align-items: center;
   color: var(--navy);
   gap: 6px;
-  font-size: clamp(20px, 1.6vw, 24px);
+  font-size: min(9.6cqw, clamp(20px, 1.6vw, 24px));
   letter-spacing: -.025em;
   line-height: 1.45;
   font-weight: 650;
@@ -53,6 +102,7 @@
   pointer-events: none;
   user-select: none;
   display: grid;
+  flex-grow: 1;
   place-items: center;
   color: var(--text);
   font-size: min(16px, 5cqw);
@@ -83,7 +133,6 @@
 
 /* The source highlight and the PDF selection follow one another. */
 .live-preview {
-  grid-column: span 2;
   display: grid;
   align-content: center;
   grid-template-columns: 32% minmax(0, 1fr);
@@ -364,15 +413,15 @@
   .feature:hover h3 .icon { transform: none; }
 }
 @media (max-width: 1050px) {
-  .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .live-preview { grid-column: auto; display: flex; }
+  .live-preview { display: flex; }
   .live-preview h3 { align-self: auto; }
   .live-preview .illustration { margin-top: auto; height: 100%; min-height: 14em; padding-top: 1.3em; font-size: min(16px, 3.6cqw); }
 }
 @media (max-width: 720px) {
-  .feature-grid { grid-template-columns: minmax(0, 1fr); gap: 15px; }
-  .features { max-width: 500px; padding-block: 86px 60px; }
-  .features-intro { font-size: 15px; }
+  .feature-grid { max-width: 500px; grid-template-columns: minmax(0, 1fr); gap: 15px; }
+  .features { padding-block: 86px 60px; }
+  .features-intro { font-size: 15px; padding-inline: var(--edge); }
+  .features::before, .features::after { background-size: 100% 50%; background-repeat: repeat-y; opacity: .62; }
   .feature { padding: 23px; border-radius: 16px; }
   .feature p { font-size: 14px; }
   .illustration { height: 11.5em; padding-top: .9em; }

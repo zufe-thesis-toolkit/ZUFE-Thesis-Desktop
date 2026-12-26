@@ -24,7 +24,10 @@
   <a class="skip" href="#demo">跳到功能演示</a>
   <header class="header">
     <div class="wrap nav">
-      <a class="brand" href="#top"><img width="32" height="32" src="./assets/app-icon.png" alt=""><span>ZUFE Thesis <span>Desktop</span></span></a>
+      <div class="identity">
+        <a class="brand" href="#top"><img width="32" height="32" src="./assets/app-icon.png" alt=""><span>ZUFE Thesis <span>Desktop</span></span></a>
+        <a class="version" href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/tag/v1.0.0-beta.2" target="_blank" rel="noopener noreferrer" title="查看版本说明">v1.0.0-beta.2</a>
+      </div>
       <nav aria-label="主导航" id="navLinks">
         <a href="#features">功能</a>
         <a href="./guide.html">快速开始</a>
@@ -42,8 +45,25 @@
   <main>
     <section class="hero" aria-labelledby="headline">
       <div class="intro">
-        <a class="release-link" href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/tag/v1.0.0-beta.2" target="_blank" rel="noopener noreferrer">免费开源<span class="version">v1.0.0-beta.2</span><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></a>
-        <h1 id="headline">专注写作，<span>轻松排版</span></h1>
+        <div class="campus" aria-hidden="true">
+          <img class="lake" width="1200" height="800" alt="" data-file="xiasha-lake.webp">
+          <img class="library" width="1200" height="800" alt="" data-file="xiasha-library.webp">
+          <noscript>
+            <img class="lake" width="1200" height="800" alt="" src="./assets/xiasha-lake.webp">
+            <img class="library" width="1200" height="800" alt="" src="./assets/xiasha-library.webp">
+          </noscript>
+        </div>
+        <a class="license" href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" aria-label="免费开源，AGPL-3.0 许可证，支持 macOS 和 Windows">
+          免费开源 · AGPL-3.0
+          <span class="systems js" aria-hidden="true">
+            <svg class="icon"><use href="#i-mac"/></svg>
+            <svg class="icon"><use href="#i-windows"/></svg>
+          </span>
+        </a>
+        <h1 id="headline">专注写作，<span>轻松排版<svg viewBox="0 0 240 20" aria-hidden="true" preserveAspectRatio="none">
+          <path d="M2 15Q77-5 203 3C225 5 236 7 239 10Q235 11 216 9Q112 3 7 18C1 19-1 17 2 15Z"/>
+          <path d="M77 16Q123 8 202 10Q135 10 77 18Z"/>
+        </svg></span></h1>
         <p class="description">为浙江财经大学师生打造的桌面论文编辑器。<br>章节、图表和文献自动编号，<span>边写边看排版效果，一键导出 PDF。</span></p>
         <div class="intro-actions">
           <a class="button primary download" data-download href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/tag/v1.0.0-beta.2"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>下载客户端</span></a>
@@ -71,7 +91,7 @@
       </div>
     </section>
 
-    <section class="features wrap" id="features" aria-labelledby="features-title">
+    <section class="features" id="features" aria-labelledby="features-title">
       <h2 id="features-title">从封面到参考文献</h2>
       <p class="features-intro">在一个窗口里写正文、管理资料，<span>随时查看排版结果。</span></p>
 
@@ -231,5 +251,51 @@
       </div>
     </section>
   </main>
+  <footer class="site-footer">
+    <div class="footer-grid wrap">
+      <div class="footer-about">
+        <a class="footer-brand" href="./index.html"><img src="./assets/app-icon.png" width="32" height="32" alt="">ZUFE Thesis Desktop</a>
+        <p>为浙江财经大学师生打造的开源论文编辑器。<br>支持学位论文与本科专业实践报告。</p>
+        <p class="credits">© <a href="https://github.com/zufe-thesis-toolkit" target="_blank" rel="noopener noreferrer">ZUFE Thesis Toolkit</a> · <a href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">AGPL-3.0</a></p>
+      </div>
+      <nav aria-label="产品">
+        <h2>产品</h2>
+        <a href="./index.html#demo">功能演示</a>
+        <a data-download href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/tag/v1.0.0-beta.2">下载客户端</a>
+        <a href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases" target="_blank" rel="noopener noreferrer">更新日志</a>
+      </nav>
+      <nav aria-label="文档">
+        <h2>文档</h2>
+        <a href="./guide.html">快速开始</a>
+        <a href="./docs.html">使用教程</a>
+        <a href="./docs.html#syntax">语法速查</a>
+      </nav>
+      <nav aria-label="社区">
+        <h2>社区</h2>
+        <a href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop" target="_blank" rel="noopener noreferrer">GitHub<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/issues" target="_blank" rel="noopener noreferrer">问题反馈</a>
+        <a href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/blob/main/.github/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">贡献指南</a>
+      </nav>
+      <div class="footer-art">
+        <a href="./assets/zufe-maga-classic.svg" target="_blank" rel="noopener noreferrer" title="查看原图">
+          <img class="js" data-file="zufe-maga-classic.svg" data-lazy alt="Make ZUFE Great Again! 经典版" width="104" height="52">
+          <noscript><img src="./assets/zufe-maga-classic.svg" alt="Make ZUFE Great Again! 经典版" width="104" height="52" loading="lazy"></noscript>
+        </a>
+        <a href="./assets/zufe-maga-2024.svg" target="_blank" rel="noopener noreferrer" title="查看原图">
+          <img class="js" data-file="zufe-maga-2024.svg" data-lazy alt="Make ZUFE Great Again 2024 版" width="131" height="52">
+          <noscript><img src="./assets/zufe-maga-2024.svg" alt="Make ZUFE Great Again 2024 版" width="131" height="52" loading="lazy"></noscript>
+        </a>
+        <a class="poster-link" href="./assets/keep-calm-zufe.svg" target="_blank" rel="noopener noreferrer" title="查看原图">
+          <img class="js" data-file="keep-calm-zufe.svg" data-lazy alt="Keep Calm and Carry On · ZUFE 1974" width="53" height="74">
+          <noscript><img src="./assets/keep-calm-zufe.svg" alt="Keep Calm and Carry On · ZUFE 1974" width="53" height="74" loading="lazy"></noscript>
+        </a>
+        <a class="poster-link" href="./assets/weijiang-k-maq-centered.svg" target="_blank" rel="noopener noreferrer" title="查看原图">
+          <img class="js" data-file="weijiang-k-maq-centered.svg" data-lazy alt="浙财波普风格人物海报" width="49" height="74">
+          <noscript><img src="./assets/weijiang-k-maq-centered.svg" alt="浙财波普风格人物海报" width="49" height="74" loading="lazy"></noscript>
+        </a>
+      </div>
+    </div>
+    <div class="wordmark" aria-hidden="true">ZUFE Thesis</div>
+  </footer>
 </body>
 </html>

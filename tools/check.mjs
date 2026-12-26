@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
 
@@ -34,14 +35,18 @@ const published = new Set(execFileSync("git", ["ls-tree", "-r", "--name-only", r
 
 const downloads = html => collect(html, /<a [^>]*data-download[^>]*href="([^"]+)"/g);
 const [download] = downloads(home);
-assert.ok(download && downloads(home).length === 2 && home.includes("阅读文档"));
+assert.ok(download && downloads(home).length === 3 && home.includes("阅读文档"));
+const footer = html => html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0];
+assert.ok(footer(home)?.includes("ZUFE Thesis"));
 const nav = html => collect(html.match(/<nav [\s\S]*?<\/nav>/)[0], /<a [^>]*href="([^"]+)"/g)
   .map(link => link.replace(/^\.\/index\.html#/, "#"));
 const scripts = new Set();
+const styles = new Set();
 for (const [name, html] of pages) {
   const anchors = collect(html, /\sid="([^"]+)"/g);
   assert.equal(anchors.length, new Set(anchors).size, name + " duplicate element IDs");
   assert.deepEqual(nav(html), nav(home), name + " navigation");
+  assert.equal(footer(html), footer(home), name + " footer");
   assert.ok(downloads(html).length && html.includes('aria-label="GitHub 仓库"'), name + " header links");
   for (const link of downloads(html)) assert.equal(link, download);
   for (const path of collect(html, /data-file="(.+?)"/g)) {
@@ -53,6 +58,7 @@ for (const [name, html] of pages) {
     if (path) assert.ok(existsSync(path), name + " missing " + path);
     if (path.startsWith("assets/")) assert.ok(published.has(path), name + " unpinned asset " + path);
     if (path.endsWith(".js")) scripts.add(path);
+    if (path.endsWith(".css")) styles.add(path);
     if (!hash) continue;
     const target = hash.startsWith("i-") ? main : pages.get(path || name);
     assert.ok(target?.includes('id="' + hash + '"'), name + " broken fragment " + link);
@@ -60,6 +66,11 @@ for (const [name, html] of pages) {
   console.log(name, "local links, anchors, icons and navigation OK");
 }
 for (const path of scripts) execFileSync(process.execPath, ["--check", path]);
+for (const path of styles) {
+  for (const src of collect(read(path), /url\(["']?(\.\.?\/[^"')]+)["']?\)/g)) {
+    assert.ok(existsSync(join(dirname(path), src)), path + " missing " + src);
+  }
+}
 
 const sizes = { mp4: [1920, 1120], lite: [1152, 672], gif: [1200, 700], poster: [1920, 1120] };
 let total = 0;
@@ -104,11 +115,16 @@ for (const html of [...pages.values(), main]) {
   const versions = collect(html, /\/releases\/(?:tag|download)\/v([\w.-]+)/g);
   assert.ok(versions.length > 0 && versions.every(value => value === version), "Mixed release versions");
 }
-for (const target of ["win-x64.exe", "mac-arm64.dmg", "mac-x64.dmg", "SHA256SUMS"]) {
-  const file = target === "SHA256SUMS" ? target : "ZUFE-Thesis-Desktop-" + version + "-" + target;
+for (const [name, html] of pages) {
+  const badge = html.match(/<a class="version" href="([^"]+)"[^>]*>([^<]+)<\/a>/);
+  assert.equal(badge?.[1], download, name + " version link");
+  assert.equal(badge?.[2], "v" + version, name + " version badge");
+}
+for (const target of ["win-x64.exe", "mac-arm64.dmg", "mac-x64.dmg"]) {
+  const file = "ZUFE-Thesis-Desktop-" + version + "-" + target;
   assert.ok(main.includes("/releases/download/v" + version + "/" + file + '"'), file);
   const path = "release/v" + version + "/" + file;
-  if (existsSync(path) && target !== "SHA256SUMS") {
+  if (existsSync(path)) {
     const size = (statSync(path).size / 1e6).toFixed(1) + " MB";
     assert.ok(main.split(file)[1].split("</a>")[0].includes(size), "Check installer size for " + file);
   }

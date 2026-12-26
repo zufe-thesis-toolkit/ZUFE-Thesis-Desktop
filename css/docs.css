@@ -98,7 +98,6 @@ kbd { font: .86em var(--mono); background: #f7faff; border: 1px solid var(--line
 }
 .doc-section samp { color: #263b55; background: #f1f3f6; }
 .docs-main :is(p, li, dd) code { display: inline-block; max-width: 100%; line-height: 1.5; }
-.doc-section .aside-note { color: var(--muted); font-size: 14px; }
 .doc-section .callout { padding: 13px 20px; border-left: 3px solid #478cec; background: #f1f7ff; }
 .snippet {
   white-space: pre-wrap;
@@ -136,7 +135,6 @@ kbd { font: .86em var(--mono); background: #f7faff; border: 1px solid var(--line
   padding: 2px 8px;
   border-radius: 5px;
 }
-footer.wrap { border-top: 1px solid var(--line); }
 
 /* Quick start */
 .guide { max-width: 915px; }
