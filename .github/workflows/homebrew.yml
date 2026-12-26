@@ -1,0 +1,58 @@
+name: Update Homebrew tap
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 已发布的 Desktop 标签，例如 v1.0.0-beta.2
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-homebrew
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.repository == 'zufe-thesis-toolkit/ZUFE-Thesis-Desktop' && (github.event_name == 'release' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      CASK: repos/zufe-thesis-toolkit/homebrew-tap/contents/Casks/zufe-thesis-desktop.rb
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Verify the release and prepare the cask
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-z]+(\.[0-9]+)?)?$ ]] || exit 1
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > release.json
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p SHA256SUMS -O SHA256SUMS
+          gh api "$CASK?ref=main" > cask.json
+          ruby "$GITHUB_WORKSPACE/.github/scripts/homebrew.rb" "$TAG"
+
+      - name: Commit the verified update to the tap
+        if: steps.prepare.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${GH_TOKEN:?Set HOMEBREW_TAP_TOKEN with Contents write access to homebrew-tap}"
+          gh api --method PUT "$CASK" --input update.json --jq '.commit.html_url'

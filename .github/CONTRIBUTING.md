@@ -57,6 +57,8 @@ npm run dev
 - `npm run package` 在 `release/` 生成当前平台的安装包和 SHA-256 校验文件。追加 `-- --dir` 只生成应用目录。用 `node scripts/smoke.mjs "应用可执行文件路径"` 检查打包版本。
 - `npm run package:all` 会通过 GitHub CLI 触发 [Desktop checks](workflows/ci.yml)。需要 Actions 写权限、干净的工作区，以及与本地 `HEAD` 一致的远程分支或标签。可追加 `-- --ref <分支或标签>` 指定版本。
 - Windows x64、macOS Apple 芯片和 macOS Intel 版分别在原生环境中构建及测试。校验通过的安装包会下载到 `release/runs/<运行编号>/`。此命令不会创建 GitHub Release。
+- 发布前把两个 macOS 安装包和 `SHA256SUMS` 上传至同一份草稿。发布正式版或预发布版后，[Homebrew 工作流](workflows/homebrew.yml) 会核对两份安装包的摘要，更新 [tap](https://github.com/zufe-thesis-toolkit/homebrew-tap)。如果缺少文件，补齐后可从 Actions 选择 `main`，输入完整标签手动重试。工作流拒绝降级或替换同版本的安装包。
+- 跨仓库写入使用 Desktop 的 Actions 密钥 `HOMEBREW_TAP_TOKEN`，只需授予 `homebrew-tap` 仓库的 Contents 读写权限。
 - 对外分发前请核对签名、公证、[项目许可](../LICENSE)、[原始署名](NOTICE)、[第三方声明](THIRD_PARTY_NOTICES.md)和对应源码。更新版本时同步核对[首页](README.md)的界面演示与功能说明。
 
 </details>
