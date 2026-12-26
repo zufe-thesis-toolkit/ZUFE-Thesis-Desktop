@@ -345,25 +345,20 @@ legend small { margin-left: 5px; font-size: 12px; font-weight: 400; color: var(-
   .routes span { font-size: 13px; }
 }
 @media (max-width: 448px) {
-  .brand { font-size: 14px; gap: 5px; line-height: 1.1; }
-  .brand span span { display: block; }
+  .identity .version { display: none; }
   .sheet { padding-inline: 15px; }
   .routes span { font-size: 12px; }
 }
 @media (max-width: 380px) {
   :root { --edge: 8px; }
   main .button.download { padding-inline: 10px; font-size: 13px; }
-  .brand { font-size: 13px; line-height: 1.15; }
-  .version { font-size: 10px; padding-inline: 4px; }
+  .brand { font-size: 14px; gap: 5px; }
   .installer { padding: 10px 7px; gap: 5px; }
   .installer > .icon { width: 18px; }
 }
 @media (max-width: 359px) {
-  .identity { position: relative; flex-direction: column; align-items: flex-start; gap: 1px; padding-left: 30px; }
   .brand { font-size: 12px; }
-  .brand img { position: absolute; left: 0; top: 2px; width: 25px; height: 25px; }
-  .brand span span { display: inline; }
-  .version { padding-block: 0; line-height: 1.4; }
+  .brand img { width: 25px; height: 25px; }
 }
 @media (max-width: 320px) {
   main .button.download { font-size: 12px; gap: 4px; }
@@ -374,7 +369,6 @@ legend small { margin-left: 5px; font-size: 12px; font-weight: 400; color: var(-
 }
 @media (max-width: 302px) {
   .nav { padding-inline: 7px 2px; }
-  .identity { padding-left: 26px; }
   .brand { font-size: 11px; }
   .brand img { width: 22px; height: 22px; }
   #menuToggle, .nav-actions .github { width: 28px; }
