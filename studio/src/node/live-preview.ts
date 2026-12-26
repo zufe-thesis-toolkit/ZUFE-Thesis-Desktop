@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { createMessageConnection } from 'vscode-jsonrpc/node';
+import { createMessageConnection, StreamMessageReader, StreamMessageWriter } from 'vscode-jsonrpc/node';
 import { materialize, type Entries } from './files';
 import { stageFaces } from './font-sources';
 
@@ -29,7 +29,12 @@ async function start(executable: string, root: string, setup: Setup, entries: En
       windowsHide: true,
       stdio: ['pipe', 'pipe', 'ignore'],
     });
-    const rpc = createMessageConnection(proc.stdout, proc.stdin);
+    const reader = new StreamMessageReader(proc.stdout);
+    // A compiler can exit midway through a notification. The JSON-RPC
+    // partial-message timer otherwise reschedules forever after dispose().
+    // The render deadline below already bounds the entire request.
+    reader.partialMessageTimeout = 0;
+    const rpc = createMessageConnection(reader, new StreamMessageWriter(proc.stdin));
     let stopped = false;
     const finish = () => {
       proc.kill();

@@ -81,3 +81,23 @@ test(
       await assert.rejects(live.render('temporary', { files: [], fallback: [] }, entries));
   },
 );
+
+test(
+  'an interrupted compiler message does not leave a repeating timeout behind',
+  { timeout: 10000 },
+  async (t) => {
+    const live = new LivePreview(process.execPath);
+    t.after(() => live.dispose());
+    // The compiler is started with "lsp" as its argument. Let Node run a
+    // tiny stand-in which exits halfway through a framed message.
+    const entries = new Map([
+      ['index.typ', Buffer.from('Example')],
+      ['lsp', Buffer.from("process.stdout.write('Content-Length: 200\\r\\n\\r\\n{')")],
+    ]);
+    const timers = () => process.getActiveResourcesInfo().filter((name) => name === 'Timeout').length;
+    const before = timers();
+    await assert.rejects(live.render('interrupted', { files: [], fallback: [] }, entries));
+    live.dispose();
+    assert.ok(timers() <= before, 'compiler shutdown left an active timer');
+  },
+);
