@@ -17,25 +17,35 @@ const ids = collect(home, /data-id="([^"]+)"/g);
 assert.equal(ids.length, 8);
 assert.deepEqual(ids, Object.keys(demos), "Match the tabs to the demos");
 assert.deepEqual(ids, collect(manual, /data-clip="([^"]+)"/g), "Keep manual topics in the same order");
+assert.equal(home.match(/<section\b/g).length, 2, "Keep the homepage to the showcase and cards");
+const topics = collect(home, /<a class="feature [^"]+" href="\.\/docs\.html#([^"]+)"/g);
+assert.deepEqual(topics.sort(), [...ids].sort(), "Every feature links to its tutorial");
+const titles = collect(home, /class="tab" .+?<\/svg>([^<]+)<\/a>/g);
+assert.deepEqual(collect(manual, /<h2>[一二三四五六七八]、([^<]+)<\/h2>/g), titles, "Keep tutorial and tab names aligned");
 for (const id of ids) assert.ok(manual.includes('id="' + id + '"'), "Missing manual topic " + id);
 const revision = main.match(/const revision = "([a-f0-9]{40})"/)?.[1];
 assert.ok(revision, "Pin a full media commit in js/main.js");
-execFileSync("git", ["diff", "--exit-code", revision, "--", "assets"], { stdio: "inherit" });
+// Retired artwork may remain in the pinned commit. Files still used on the
+// site must be identical to their counterparts served through the proxies.
+const assets = execFileSync("git", ["ls-files", "assets"], { encoding: "utf8" }).trim().split("\n");
+execFileSync("git", ["diff", "--exit-code", revision, "--", ...assets], { stdio: "inherit" });
 const published = new Set(execFileSync("git", ["ls-tree", "-r", "--name-only", revision, "assets"],
   { encoding: "utf8" }).trim().split("\n"));
 
-const download = home.match(/<a [^>]*data-download[^>]*>.+?<\/a>/)?.[0];
-assert.ok(download?.includes("下载客户端"));
-const nav = collect(home.match(/<nav [\s\S]*?<\/nav>/)[0], /href="(.+?)"/g);
+const downloads = html => collect(html, /<a [^>]*data-download[^>]*href="([^"]+)"/g);
+const [download] = downloads(home);
+assert.ok(download && downloads(home).length === 2 && home.includes("阅读文档"));
+const nav = html => collect(html.match(/<nav [\s\S]*?<\/nav>/)[0], /<a [^>]*href="([^"]+)"/g)
+  .map(link => link.replace(/^\.\/index\.html#/, "#"));
 const scripts = new Set();
 for (const [name, html] of pages) {
   const anchors = collect(html, /\sid="([^"]+)"/g);
   assert.equal(anchors.length, new Set(anchors).size, name + " duplicate element IDs");
-  assert.deepEqual(collect(html.match(/<nav [\s\S]*?<\/nav>/)[0], /href="(.+?)"/g), nav, name + " navigation");
-  assert.ok(html.includes(download) && html.includes('aria-label="GitHub 仓库"'), name + " header links");
-  for (const tag of html.match(/<a [^>]*data-download[^>]*>.+?<\/a>/g)) assert.equal(tag, download);
+  assert.deepEqual(nav(html), nav(home), name + " navigation");
+  assert.ok(downloads(html).length && html.includes('aria-label="GitHub 仓库"'), name + " header links");
+  for (const link of downloads(html)) assert.equal(link, download);
   for (const path of collect(html, /data-file="(.+?)"/g)) {
-    assert.ok(published.has("assets/" + path), name + " pinned image " + path);
+    assert.ok(existsSync("assets/" + path) && published.has("assets/" + path), name + " pinned image " + path);
   }
   for (const link of collect(html, /(?:href|src)="([^"]+)"/g)) {
     if (link.startsWith("https://")) continue;

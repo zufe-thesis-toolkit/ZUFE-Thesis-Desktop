@@ -5,10 +5,9 @@ function createPlayer(player) {
   const { motion, saveData, narrow, downloads, loadImage, mediaOrder } = site;
   const $ = selector => player.querySelector(selector);
   const tabs = [...player.querySelectorAll(".tab")];
-  const strip = $(".tab-strip");
   const bar = $(".player-bar");
   const descriptionId = player.id + "-description";
-  bar.insertAdjacentHTML("afterbegin", `
+  if (!tabs.length) bar.insertAdjacentHTML("afterbegin", `
     <button class="circle toggle" type="button" title="播放" aria-label="播放演示">
       <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>
       <svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg>
@@ -34,11 +33,12 @@ function createPlayer(player) {
         </div>
       </div>
     </div>`);
-  (strip || $(".viewer")).insertAdjacentHTML("beforeend",
-    '<input class="seek" aria-label="播放进度" type="range" min="0" max="100" step="0.01" value="0">');
   if (tabs.length) {
     $(".viewer").id = "viewer";
     $(".viewer").setAttribute("role", "tabpanel");
+  } else {
+    $(".viewer").insertAdjacentHTML("beforeend",
+      '<input class="seek" aria-label="播放进度" type="range" min="0" max="100" step="0.01" value="0">');
   }
   const toggle = $(".toggle");
   const surface = $(".surface");
@@ -64,14 +64,14 @@ function createPlayer(player) {
   function showError(failed) {
     errorPanel.hidden = !failed;
     surface.hidden = failed;
-    toggle.disabled = seek.disabled = failed;
+    if (toggle) toggle.disabled = seek.disabled = failed;
   }
   function updateTime(current) {
+    if (!seek) return;
     const t = Math.min(demo.duration, current);
     seek.value = t;
     const progress = t / demo.duration;
-    if (strip) tabs[index].style.setProperty("--progress", progress);
-    else seek.style.setProperty("--position", progress * 100 + "%");
+    seek.style.setProperty("--position", progress * 100 + "%");
     seek.setAttribute("aria-valuetext", Math.round(100 * progress) + "%");
   }
   function followFrame() {
@@ -86,9 +86,12 @@ function createPlayer(player) {
     if (!id) return;
     const run = wantsPlayback();
     player.toggleAttribute("data-playing", playing);
-    toggle.title = playing ? "暂停" : "播放";
-    toggle.setAttribute("aria-label", toggle.title + "演示");
-    surface.setAttribute("aria-label", toggle.title + "当前演示");
+    const action = playing ? "暂停" : "播放";
+    if (toggle) {
+      toggle.title = action;
+      toggle.setAttribute("aria-label", action + "演示");
+    }
+    surface.setAttribute("aria-label", action + "当前演示");
     if (run && !video) {
       startClip();
       return;
@@ -172,7 +175,7 @@ function createPlayer(player) {
       ready();
       player.toggleAttribute("data-started", true);
       cancelAnimationFrame(frame);
-      followFrame();
+      if (seek) followFrame();
     });
     on("seeked", () => {
       if (!dragging) updateTime(el.currentTime);
@@ -214,24 +217,13 @@ function createPlayer(player) {
     showError(false);
     $(".scene").textContent = demo.description;
     $(".gif").href = "./assets/gif/" + id + ".gif";
-    seek.max = demo.duration;
+    if (seek) seek.max = demo.duration;
     updateTime(0);
     poster.hidden = false;
     if (tabs.length) cancelPoster = loadImage(poster, "poster/" + id + ".webp");
     syncPlayback();
   }
 
-  // Center the native slider's hit area on the active tab's 2px underline.
-  // Keep the slider outside the tablist for keyboard navigation.
-  function placeSlider() {
-    const tab = tabs[index];
-    seek.style.left = tab.offsetLeft + "px";
-    seek.style.top = tab.offsetTop + tab.offsetHeight - 1 - seek.offsetHeight / 2 + "px";
-    seek.style.width = tab.offsetWidth + "px";
-    if (strip.scrollWidth > strip.clientWidth) {
-      strip.scrollLeft = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
-    }
-  }
   function choose(next, autoplay) {
     const hadFocus = tabs.includes(document.activeElement);
     index = next;
@@ -242,8 +234,6 @@ function createPlayer(player) {
     const tab = tabs[index];
     $(".viewer").setAttribute("aria-labelledby", tab.id);
     if (hadFocus) tab.focus({ preventScroll: true });
-    seek.setAttribute("aria-label", tab.textContent + "演示进度");
-    placeSlider();
     load(tab.dataset.id, autoplay);
   }
 
@@ -274,7 +264,7 @@ function createPlayer(player) {
       choose((to + tabs.length) % tabs.length, true);
     });
   });
-  toggle.addEventListener("click", togglePlay);
+  toggle?.addEventListener("click", togglePlay);
   surface.addEventListener("click", togglePlay);
   function skipTime(event) {
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
@@ -285,28 +275,10 @@ function createPlayer(player) {
     }
   }
   surface.addEventListener("keydown", skipTime);
-  seek.addEventListener("keydown", skipTime);
   $(".retry").addEventListener("click", () => {
     goTo(pendingTime, true);
-    toggle.focus({ preventScroll: true });
+    (toggle || surface).focus({ preventScroll: true });
   });
-  // Let the native slider own pointer capture, including WebKit's shadow thumb.
-  seek.addEventListener("pointerdown", () => {
-    dragging = true;
-    syncPlayback();
-  });
-  seek.addEventListener("input", () => {
-    if (!video) startClip();
-    goTo(seek.valueAsNumber);
-  });
-  function finishDrag() {
-    if (!dragging) return;
-    dragging = false;
-    syncPlayback();
-  }
-  window.addEventListener("pointerup", finishDrag);
-  window.addEventListener("pointercancel", finishDrag);
-  window.addEventListener("blur", finishDrag);
   document.addEventListener("visibilitychange", syncPlayback);
   new MutationObserver(syncPlayback).observe(downloads, { attributes: true, attributeFilter: ["open"] });
   motion.addEventListener("change", () => {
@@ -361,11 +333,27 @@ function createPlayer(player) {
     }, { threshold: .15 }).observe($(".screen"));
     const name = new URLSearchParams(location.search).get("demo");
     choose(Math.max(0, tabs.findIndex(tab => tab.dataset.id === name)));
-    const resize = new ResizeObserver(placeSlider);
-    resize.observe(strip);
-    resize.observe(tabs[0]);
     return;
   }
+
+  // Only tutorials have a separate pause control and a scrubbable timeline.
+  seek.addEventListener("keydown", skipTime);
+  seek.addEventListener("pointerdown", () => {
+    dragging = true;
+    syncPlayback();
+  });
+  seek.addEventListener("input", () => {
+    if (!video) startClip();
+    goTo(seek.valueAsNumber);
+  });
+  function finishDrag() {
+    if (!dragging) return;
+    dragging = false;
+    syncPlayback();
+  }
+  window.addEventListener("pointerup", finishDrag);
+  window.addEventListener("pointercancel", finishDrag);
+  window.addEventListener("blur", finishDrag);
 
   // In the manual, each example keeps its own playhead. Only the selected
   // example gets a video source. Nearby examples only need their posters.

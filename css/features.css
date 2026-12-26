@@ -1,0 +1,386 @@
+/* Each feature is a link. The illustrations use the same example as the tutorial. */
+.features {
+  width: min(var(--content), 100% - var(--edge) * 2);
+  padding-block: clamp(98px, 8vw, 122px) clamp(70px, 8vw, 125px);
+  text-align: center;
+}
+.features h2 {
+  color: var(--navy);
+  font-size: clamp(31px, 3.35vw, 48px);
+  line-height: 1.3;
+  letter-spacing: -.04em;
+  font-weight: 700;
+}
+.features-intro { color: var(--muted); margin: 15px auto 0; font-size: 17px; text-wrap: balance; }
+.features-intro span { display: inline-block; }
+.feature-grid {
+  margin-top: clamp(30px, 3.6vw, 52px);
+  text-align: left;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.feature {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(20px, 2.1vw, 30px);
+  gap: 9px;
+  border: 1px solid #dce6f3;
+  background: linear-gradient(170deg, #fff 50%, #f3f8ff 110%);
+  border-radius: 20px;
+  color: #435875;
+}
+.feature h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--navy);
+  gap: 6px;
+  font-size: clamp(20px, 1.6vw, 24px);
+  letter-spacing: -.025em;
+  line-height: 1.45;
+  font-weight: 650;
+}
+.feature h3 .icon { height: 18px; width: 18px; color: #607da2; transition: transform .2s; }
+.feature p { line-height: 1.75; font-size: 15px; text-wrap: pretty; }
+.feature:is(:hover, :focus-visible) { border-color: #97bff6; }
+.feature:is(:hover, :focus-visible) h3 .icon { color: var(--blue); transform: translateX(3px); }
+.illustration {
+  --duration: 6s;
+  --line: #cfddf0;
+  --text: #304a6a;
+  pointer-events: none;
+  user-select: none;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  font-size: min(16px, 5cqw);
+  height: 12.4em;
+  padding-top: 1.3em;
+  margin-top: auto;
+  line-height: 1.5;
+}
+.sample-window {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: .85em;
+  box-shadow: 0 7px 20px -9px #29558723, 0 2px 4px #29558704;
+}
+.pane-title {
+  padding-inline: 1.1em;
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  height: 2.8em;
+  background: #f7faff;
+  border-bottom: 1px solid #e4ebf7;
+  font-size: .79em;
+  font-weight: 550;
+}
+.pane-title .icon { color: var(--blue); }
+.blue, .illustration strong { color: var(--blue); }
+
+/* The source highlight and the PDF selection follow one another. */
+.live-preview {
+  grid-column: span 2;
+  display: grid;
+  align-content: center;
+  grid-template-columns: 32% minmax(0, 1fr);
+  gap: 11px 4%;
+  background: linear-gradient(113deg, #fff 20%, #ecf5ff);
+}
+.live-preview .illustration {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  padding-top: 0;
+  margin-block: 0;
+  height: auto;
+  font-size: min(17px, 2.27cqw);
+  --duration: 6.8s;
+}
+.live-preview h3 { align-self: end; }
+.workbench { overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+.edit-lines {
+  padding: 1.3em .75em 1.4em;
+  font-size: .77em;
+  line-height: 2.15;
+  white-space: nowrap;
+}
+.edit-lines b, .program-lines b {
+  display: inline-block;
+  width: 1.9em;
+  color: #8ea0b8;
+  font: inherit;
+  user-select: none;
+}
+.typed {
+  display: inline-block;
+  line-height: 1.55;
+  vertical-align: middle;
+  overflow: hidden;
+  border-right: 2px solid var(--blue);
+  animation: enter-text var(--duration) steps(12, end) infinite;
+}
+@keyframes enter-text {
+  0%, 8% { width: 0; }
+  36%, 91% { width: 10.4em; }
+  99%, 100% { width: 0; }
+}
+.print-pane { border-left: 1px solid #dde7f5; background: #f0f5fc; overflow: hidden; }
+.print-pane .icon { color: #d6565e; }
+.page-preview {
+  margin: 1.25em 1em 0;
+  padding: 1.25em 1.15em 0;
+  height: 100%;
+  background: white;
+  font: .83em/1.6 "Songti SC", SimSun, serif;
+  color: #142d46;
+  border: 1px solid #dfe7f3;
+}
+.page-preview span {
+  display: block;
+  width: max-content;
+  margin: .8em 0 .8em .6em;
+  animation: pdf-mark var(--duration) infinite;
+}
+.page-preview strong { color: inherit; }
+@keyframes pdf-mark {
+  0%, 25%, 100% { opacity: 0; }
+  38%, 92% { opacity: 1; }
+  30%, 83% { background: transparent; }
+  45%, 72% { background: #ffeb99; }
+}
+
+/* Switch the selected degree and its cover in sync. */
+.formats .illustration { --duration: 10s; }
+.paper-choice { display: flex; justify-content: center; align-items: center; gap: 1.1em; }
+.options { position: relative; padding: .4em; }
+.options span {
+  display: flex;
+  align-items: center;
+  gap: .55em;
+  padding-inline: .7em;
+  height: 2.25em;
+  border-radius: .45em;
+  font-size: .8em;
+}
+.options span::before { content: ""; width: .52em; height: .52em; border: 1px solid; border-radius: 50%; }
+.options span, .degree span { animation: select-degree var(--duration) infinite; }
+.degree span { animation-name: print-degree; }
+:is(.options, .degree) span:nth-child(2) { animation-delay: -8s; }
+:is(.options, .degree) span:nth-child(3) { animation-delay: -6s; }
+:is(.options, .degree) span:nth-child(4) { animation-delay: -4s; }
+:is(.options, .degree) span:nth-child(5) { animation-delay: -2s; }
+@keyframes select-degree {
+  0%, 17%, 100% { color: #075bdb; background-color: #e7f2ff; }
+  20%, 97% { color: inherit; background-color: transparent; }
+}
+@keyframes print-degree {
+  0% { visibility: visible; transform: translateY(.25em); }
+  2%, 17% { visibility: visible; transform: none; }
+  20%, 100% { visibility: hidden; transform: none; }
+}
+.paper { width: 7.4em; height: 9.9em; border-radius: .4em; text-align: center; padding-top: .95em; }
+.paper strong { display: block; color: #203b5c; font-size: .79em; letter-spacing: .1em; font-family: "Songti SC", SimSun, serif; }
+.cap { width: 2.1em; height: 2.1em; color: var(--blue); }
+.degree { display: grid; font-size: .78em; font-weight: 600; margin-block: .7em 1.1em; }
+.degree span { grid-area: 1/1; }
+.paper i { display: block; margin: .35em auto; height: 3px; width: 54%; border-radius: 1em; background: #d9e3f2; }
+
+/* Reorder the last two rows, swapping their numbers when they cross. */
+.chapter-list { position: relative; width: 15em; }
+.chapter {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  height: 3.1em;
+  border-radius: .6em;
+  padding: 0 1.1em;
+  font-size: .9em;
+  font-weight: 500;
+}
+.chapter + .chapter { margin-top: .5em; }
+.chapter i { width: 10px; height: 16px; background: radial-gradient(#9fb2ce 1px, transparent 1.5px) 0 0/5px 5px; }
+.chapter b { display: grid; font-size: .95em; }
+.chapter b span { grid-area: 1/1; }
+.chapter:nth-child(2) { animation: move-down var(--duration) ease-in-out infinite; }
+.chapter:nth-child(3) {
+  position: relative;
+  color: #085bcb;
+  background-color: #f4f9ff;
+  border-color: #6aa6f8;
+  animation: move-up var(--duration) ease-in-out infinite;
+}
+.sort-cursor { position: absolute; right: 1em; bottom: -.25em; color: var(--blue); animation: move-up var(--duration) ease-in-out infinite; font-size: .9em; }
+.sort-cursor svg { display: block; width: 1.55em; }
+.chapter b span:last-child, .citation-preview sup span:last-child, .width-label b:last-child { opacity: 0; }
+.chapter b span, .width-label b, .citation-preview sup span { animation: swap var(--duration) step-end infinite; }
+.chapter b span:last-child, .width-label b:last-child, .citation-preview sup span:last-child { animation-name: replace; }
+@keyframes swap { 0%, 76% { opacity: 1; } 26% { opacity: 0; } }
+@keyframes replace { 0%, 76% { opacity: 0; } 26% { opacity: 1; } }
+@keyframes move-down { 0%, 19%, 84%, 100% { transform: translateY(0); } 34%, 69% { transform: translateY(3.6em); } }
+@keyframes move-up {
+  0%, 12%, 86%, 100% { transform: none; }
+  20% { transform: translate(.7em, -.18em); }
+  34%, 67% { transform: translateY(-3.6em); }
+  77% { transform: translate(.7em, -1.65em); }
+}
+
+/* Change the width of the figure, leaving the caption in place. */
+.figures .illustration { --duration: 6.6s; }
+.figure-layout { text-align: center; width: 16em; height: 10.5em; display: grid; grid-template-rows: 1fr auto; align-items: center; }
+.figure-layout > span { font: .79em "Songti SC", SimSun, serif; }
+.chart {
+  position: relative;
+  border: 1px solid #73aefc;
+  padding: .6em;
+  border-radius: .2em;
+  margin: 0 auto;
+  width: 100%;
+  animation: resize-chart var(--duration) infinite;
+}
+.chart svg { display: block; width: 100%; }
+.chart::after { position: absolute; content: ""; width: 7px; height: 7px; border: 1px solid var(--blue); bottom: -5px; right: -5px; background: white; }
+.width-label {
+  display: grid;
+  position: absolute;
+  top: -.7em;
+  left: -.6em;
+  color: white;
+  font-size: .75em;
+  background: var(--blue);
+  padding: .13em .6em;
+  border-radius: .45em;
+}
+.width-label b { grid-area: 1/1; font-weight: 550; }
+@keyframes resize-chart {
+  0%, 19%, 83%, 100% { width: 100%; }
+  33%, 69% { width: 75%; }
+}
+
+/* Paste the CSV rows and select the new range. */
+.grid-sheet {
+  font-size: .78em;
+  text-align: center;
+  position: relative;
+  width: 22em;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  --duration: 6.4s;
+}
+.grid-sheet div { display: grid; grid-template-columns: 21% 29% 29% 21%; }
+.grid-sheet div + div { border-top: 1px solid #e1eaf6; }
+.grid-sheet span, .grid-sheet b { padding-block: .49em; }
+.grid-sheet b { font-weight: 550; background: #f1f6fc; }
+.grid-sheet :is(span, b) + :is(span, b) { border-left: 1px solid #e1eaf6; }
+.grid-sheet span { animation: insert-data var(--duration) infinite; }
+.grid-sheet div:nth-child(3) span { animation-delay: .2s; }
+.grid-sheet div:nth-child(4) span { animation-delay: .4s; }
+.grid-sheet div:nth-child(5) span { animation-delay: .6s; }
+.grid-sheet i {
+  position: absolute;
+  inset: 20% 0 0;
+  border: 1px solid #438cf5;
+  background: #1275ff0f;
+  animation: select-range var(--duration) infinite;
+}
+.grid-sheet i::after { content: ""; position: absolute; right: 0; bottom: 0; width: 6px; height: 6px; background: var(--blue); }
+@keyframes insert-data { 0%, 100% { opacity: 0; transform: translateY(-4px); } 7%, 90% { opacity: 1; transform: none; } }
+@keyframes select-range {
+  0%, 18% { opacity: 0; right: 79%; bottom: 60%; }
+  24% { opacity: 1; right: 79%; bottom: 60%; }
+  43%, 62% { opacity: 1; right: 0; bottom: 0; }
+  73%, 100% { opacity: 0; right: 0; bottom: 0; }
+}
+
+/* Toggle the percentage term in both the LaTeX source and the equation. */
+.equation { overflow: hidden; width: 18.5em; }
+.latex {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  border-bottom: 1px solid #e5edf7;
+  background-color: #f7faff;
+  padding-block: 1.4em;
+  font: .76em var(--mono);
+  white-space: pre;
+}
+.latex b, .latex span { color: var(--blue); font-weight: 550; }
+.latex span { overflow: hidden; animation: add-term var(--duration) steps(12, end) infinite; }
+.rendered { display: flex; align-items: center; justify-content: center; position: relative; height: 3.9em; gap: .4em; color: var(--navy); font: italic 1.45em/1.25 "Times New Roman", serif; }
+.rendered sub { font-size: .65em; }
+.fraction { display: flex; flex-direction: column; text-align: center; }
+.fraction span { padding: .05em .22em; }
+.fraction span + span { border-top: 1.4px solid; }
+.percent { overflow: hidden; white-space: nowrap; font-style: normal; animation: set-percent var(--duration) infinite; }
+.rendered small { position: absolute; right: 1em; font: .58em Georgia, serif; }
+@keyframes add-term { 0%, 9%, 96%, 100% { width: 0; } 36%, 86% { width: 13.2ch; } }
+@keyframes set-percent { 0%, 34%, 96%, 100% { width: 0; opacity: 0; } 45%, 86% { width: 3.45em; opacity: 1; } }
+
+/* Type the function call, then highlight its definition. */
+.program { width: 18em; overflow: hidden; --duration: 5.9s; }
+.program .pane-title span { font: .96em var(--mono); color: #45678f; margin-left: auto; }
+.program-lines { padding-block: .82em; font: .785em/1.9 var(--mono); }
+.program-lines > div { padding-inline: 1.3em .25em; white-space: pre; }
+.program-lines > div:first-child { animation: mark-definition var(--duration) infinite; }
+.program-lines em { color: #884bb8; font-style: normal; }
+.program-lines i { color: #137963; font-style: normal; }
+.program-lines span { display: inline-block; vertical-align: middle; line-height: 1.42; border-right: 2px solid var(--blue); overflow: hidden; animation: call var(--duration) steps(16, end) infinite; }
+@keyframes call { 0%, 14%, 100% { width: 0; } 44%, 92% { width: calc(16ch + 3px); } }
+@keyframes mark-definition { 0%, 42%, 90%, 100% { background: white; } 48%, 76% { background: #e9f3ff; } }
+
+/* One reference becomes a combined citation. */
+.citation { width: 16em; --duration: 5.6s; }
+.bib-item {
+  display: flex;
+  align-items: center;
+  gap: .8em;
+  padding: .8em 1em;
+  margin-bottom: .55em;
+  font: .9em var(--mono);
+  border-radius: .7em;
+  color: #135bc6;
+  border-color: #9ac1fb;
+}
+.bib-item .icon:last-child { margin-left: auto; }
+.bib-item:nth-child(2) { animation: cite-second var(--duration) infinite; }
+.bib-item:nth-child(2) .icon:last-child { animation: replace var(--duration) step-end infinite; }
+.citation-preview { text-align: center; font: 1.25em "Songti SC", SimSun, serif; margin-top: .82em; color: var(--navy); }
+.citation-preview sup { display: inline-grid; font-size: .7em; color: var(--blue); }
+.citation-preview sup span { grid-area: 1/1; }
+@keyframes cite-second {
+  0%, 19%, 82%, 100% { color: #596e86; border-color: var(--line); }
+  26%, 76% { color: #135bc6; border-color: #9ac1fb; background: #ecf5ff; }
+}
+
+.feature:not(.animating) .illustration * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .feature .illustration * { animation: none !important; }
+  .degree span:not(:first-child) { visibility: hidden; }
+  .options span:first-child { color: #075bdb; background: #e7f2ff; }
+  .citation-preview sup span:first-child { opacity: 0; }
+  .citation-preview sup span:last-child { opacity: 1; }
+  .feature:hover h3 .icon { transform: none; }
+}
+@media (max-width: 1050px) {
+  .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .live-preview { grid-column: auto; display: flex; }
+  .live-preview h3 { align-self: auto; }
+  .live-preview .illustration { margin-top: auto; height: 100%; min-height: 14em; padding-top: 1.3em; font-size: min(16px, 3.6cqw); }
+}
+@media (max-width: 720px) {
+  .feature-grid { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+  .features { max-width: 500px; padding-block: 86px 60px; }
+  .features-intro { font-size: 15px; }
+  .feature { padding: 23px; border-radius: 16px; }
+  .feature p { font-size: 14px; }
+  .illustration { height: 11.5em; padding-top: .9em; }
+  .live-preview .illustration { min-height: 13em; height: auto; }
+}
+@media (max-width: 375px) {
+  .feature { padding: 17px; }
+  .feature h3 { font-size: 19px; }
+  .feature p { font-size: 14px; }
+  .features-intro { max-width: 17em; }
+}

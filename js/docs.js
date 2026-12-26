@@ -172,12 +172,11 @@
       for (const { link } of links) link.removeAttribute("aria-current");
       current.link.setAttribute("aria-current", "location");
       $(".docs-mobile-bar span").textContent = current.title;
-      if (players.length) {
-        const syntax = current.section.id === "syntax";
-        const manualLink = $('#navLinks [href="./docs.html"]');
-        const syntaxLink = $('#navLinks [href="./docs.html#syntax"]');
-        (syntax ? manualLink : syntaxLink).removeAttribute("aria-current");
-        (syntax ? syntaxLink : manualLink).setAttribute("aria-current", syntax ? "location" : "page");
+      if (!compact.matches && !find.value && sidebar.scrollHeight > sidebar.clientHeight) {
+        const view = sidebar.getBoundingClientRect();
+        const row = current.link.getBoundingClientRect();
+        if (row.top < view.top) sidebar.scrollTop += row.top - view.top;
+        if (row.bottom > view.bottom) sidebar.scrollTop += row.bottom - view.bottom;
       }
     }
     if (!players.length) return;

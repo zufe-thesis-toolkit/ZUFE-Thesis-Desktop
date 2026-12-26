@@ -35,6 +35,7 @@ const site = (() => {
       <button class="plain" id="closeDownloads" aria-label="关闭下载窗口"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
       <h2 id="downloadTitle">下载客户端</h2>
       <a class="release" href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/tag/v1.0.0-beta.2" target="_blank" rel="noopener noreferrer">v1.0.0-beta.2 · 查看版本说明 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <p class="hint mac-help" hidden>在苹果菜单的「关于本机」里查看芯片型号，再选择对应版本。</p>
       <fieldset>
         <legend>下载线路 <small>加速服务由第三方提供</small></legend>
         <div class="routes">
@@ -44,19 +45,19 @@ const site = (() => {
         </div>
       </fieldset>
       <div class="installers">
-        <a class="installer" href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/download/v1.0.0-beta.2/ZUFE-Thesis-Desktop-1.0.0-beta.2-win-x64.exe" target="_blank" rel="noopener noreferrer">
+        <a class="installer" data-target="win-x64" href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/download/v1.0.0-beta.2/ZUFE-Thesis-Desktop-1.0.0-beta.2-win-x64.exe" target="_blank" rel="noopener noreferrer">
           <svg class="icon" aria-hidden="true"><use href="#i-windows"/></svg>
           <span class="platform">Windows <small>x64</small></span>
           <span class="size">183.0 MB</span>
           <span class="get"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>EXE</span>
         </a>
-        <a class="installer" href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/download/v1.0.0-beta.2/ZUFE-Thesis-Desktop-1.0.0-beta.2-mac-arm64.dmg" target="_blank" rel="noopener noreferrer">
+        <a class="installer" data-target="mac-arm64" href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/download/v1.0.0-beta.2/ZUFE-Thesis-Desktop-1.0.0-beta.2-mac-arm64.dmg" target="_blank" rel="noopener noreferrer">
           <svg class="icon" aria-hidden="true"><use href="#i-mac"/></svg>
           <span class="platform">macOS <small>Apple 芯片</small></span>
           <span class="size">163.4 MB</span>
           <span class="get"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>DMG</span>
         </a>
-        <a class="installer" href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/download/v1.0.0-beta.2/ZUFE-Thesis-Desktop-1.0.0-beta.2-mac-x64.dmg" target="_blank" rel="noopener noreferrer">
+        <a class="installer" data-target="mac-x64" href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/download/v1.0.0-beta.2/ZUFE-Thesis-Desktop-1.0.0-beta.2-mac-x64.dmg" target="_blank" rel="noopener noreferrer">
           <svg class="icon" aria-hidden="true"><use href="#i-mac"/></svg>
           <span class="platform">macOS <small>Intel 芯片</small></span>
           <span class="size">177.6 MB</span>
@@ -113,6 +114,49 @@ const site = (() => {
   const menu = $("#menuToggle");
   const downloads = $("#downloads");
   const installers = $$(".installer").map(link => ({ link, direct: link.href }));
+
+  // Keep every build available. Safari reports "Intel" even on Apple silicon.
+  async function adaptDownload() {
+    const hints = navigator.userAgentData;
+    const ua = navigator.userAgent;
+    const platform = hints?.platform || (/Windows|Macintosh|Linux|CrOS/i.test(ua) ? ua : navigator.platform);
+    const mac = /mac/i.test(platform);
+    const windows = /^Win|Windows/i.test(platform);
+    if (hints?.mobile || /Android|iPhone|iPad|iPod|Mobile/i.test(ua) ||
+        (mac && navigator.maxTouchPoints > 1) || (!mac && !windows)) return;
+
+    const os = mac ? "Mac" : "Windows";
+    for (const button of $$("main [data-download]")) {
+      button.querySelector("use").setAttribute("href", mac ? "#i-mac" : "#i-windows");
+      button.querySelector("span").textContent = "下载适用于 " + os + " 的 ZUFE Thesis";
+    }
+    if (mac) {
+      $(".installers").append($('[data-target="win-x64"]'));
+      $(".mac-help").hidden = false;
+    }
+    let target = "";
+    if (hints?.getHighEntropyValues) {
+      try {
+        const { architecture, bitness } = await hints.getHighEntropyValues(["architecture", "bitness"]);
+        if (bitness === "64" && architecture === "x86") target = mac ? "mac-x64" : "win-x64";
+        if (mac && architecture === "arm" && bitness === "64") target = "mac-arm64";
+      } catch { /* The browser can withhold CPU details. */ }
+    } else if (windows && /Win64; x64|WOW64/i.test(ua)) {
+      target = "win-x64";
+    }
+    if (!target) return;
+    const recommend = () => {
+      const build = $('.installer[data-target="' + target + '"]');
+      build.classList.add("suggested");
+      build.querySelector(".platform").insertAdjacentHTML("afterend", '<span class="pick">推荐</span>');
+      $(".installers").prepend(build);
+      $(".mac-help").hidden = true;
+    };
+    // Never move a target while the user is choosing a file.
+    if (downloads.open) downloads.addEventListener("close", recommend, { once: true });
+    else recommend();
+  }
+  adaptDownload();
   function setMenu(open) {
     nav.classList.toggle("open", open);
     menu.setAttribute("aria-expanded", String(open));
@@ -129,7 +173,7 @@ const site = (() => {
   async function checkRelease() {
     const repo = "zufe-thesis-toolkit/ZUFE-Thesis-Desktop";
     const key = "zufe-thesis-desktop.release";
-    const fallback = $(".version").textContent;
+    const fallback = $(".release").href.split("/").pop();
     const releasePath = "https://github.com/" + repo + "/releases/";
     const targets = installers.map(item => item.direct.split(fallback.slice(1) + "-").pop());
     const filename = (tag, target) => "ZUFE-Thesis-Desktop-" + tag.slice(1) + "-" + target;
@@ -143,8 +187,8 @@ const site = (() => {
         return;
       }
       const url = releasePath + "download/" + tag + "/";
-      for (const link of $$(".version, .release, [data-download]")) link.href = releasePath + "tag/" + tag;
-      $(".version").textContent = tag;
+      for (const link of $$(".release-link, .release, [data-download]")) link.href = releasePath + "tag/" + tag;
+      for (const label of $$(".version")) label.textContent = tag;
       $(".release").firstChild.textContent = tag + " · 查看版本说明 ";
       for (const link of $$("[data-checksum]")) link.href = url + "SHA256SUMS";
       for (const note of $$("[data-signing]")) note.textContent = "签名信息请以该版本的发布说明为准。";
@@ -206,10 +250,8 @@ const site = (() => {
     if (nav.classList.contains("open") && !menu.contains(event.target)) setMenu(false);
   });
 
-
   document.documentElement.classList.add("ready");
   for (const image of $$("img[data-file]")) {
-    if (hosted && image.closest(".campus")) image.crossOrigin = "anonymous";
     if (image.hasAttribute("data-lazy") && "IntersectionObserver" in window) {
       const lazy = new IntersectionObserver(([entry]) => {
         if (!entry.isIntersecting) return;

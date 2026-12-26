@@ -2,6 +2,7 @@
   --topbar: calc(var(--header) + 1px);
   --pad: clamp(32px, 3vw, 50px);
 }
+.header { background: #fff; }
 .docs-mobile-bar, .drawer-title { display: none; }
 .docs-shell {
   display: grid;
@@ -81,10 +82,10 @@ kbd { font: .86em var(--mono); background: #f7faff; border: 1px solid var(--line
 .doc-section h2 .icon { width: 1em; height: 1em; color: var(--blue); }
 .doc-section p + p, .doc-section .text-link:not(.recording *, .install-actions *) { margin-top: 14px; }
 .doc-section p { text-wrap: pretty; }
-.doc-section p code, .doc-section p kbd { white-space: nowrap; }
-.doc-section p a, .doc-section .text-link { color: #055dc9; }
-.doc-section p a { border-bottom: 1px solid #b3d2fc; }
-.doc-section p a:hover { border-bottom-color: currentColor; }
+.docs-main kbd { white-space: nowrap; }
+.docs-main :is(p, li) a, .doc-section .text-link { color: #055dc9; }
+.docs-main :is(p, li) a { border-bottom: 1px solid #b3d2fc; }
+.docs-main :is(p, li) a:hover { border-bottom-color: currentColor; }
 .doc-section code, .doc-section samp {
   font-family: var(--mono);
   font-size: .9em;
@@ -96,6 +97,7 @@ kbd { font: .86em var(--mono); background: #f7faff; border: 1px solid var(--line
   box-decoration-break: clone;
 }
 .doc-section samp { color: #263b55; background: #f1f3f6; }
+.docs-main :is(p, li, dd) code { display: inline-block; max-width: 100%; line-height: 1.5; }
 .doc-section .aside-note { color: var(--muted); font-size: 14px; }
 .doc-section .callout { padding: 13px 20px; border-left: 3px solid #478cec; background: #f1f7ff; }
 .snippet {
@@ -174,14 +176,11 @@ footer.wrap { border-top: 1px solid var(--line); }
 }
 
 /* Manual */
-.doc-split {
-  display: grid;
-  grid-template-columns: minmax(345px, 36%) minmax(0, 1fr);
-  gap: clamp(24px, 2.6vw, 45px);
-  align-items: start;
-}
-.instructions { min-width: 0; font-size: 15px; }
-.tutorial:not(.theater) { padding-inline: 8px; border-radius: 12px; }
+.instructions :is(ol, ul) { padding-left: 1.45em; }
+.instructions li + li { margin-top: 9px; }
+.instructions li::marker { color: #085ac9; font-weight: 600; }
+.instructions p + ol, .instructions .callout { margin-top: 16px; }
+.tutorial:not(.theater) { margin-top: 24px; padding-inline: 8px; border-radius: 12px; }
 .ready .tutorial .player-bar { grid-template-columns: 36px minmax(0, 1fr) 36px; padding-block: 7px; gap: 9px; }
 .tutorial .circle { width: 36px; height: 36px; }
 .tutorial .expand { grid-area: auto; }
@@ -189,11 +188,6 @@ footer.wrap { border-top: 1px solid var(--line); }
 .recording span { color: var(--ink); font-size: 14px; font-weight: 550; }
 .recording a { font-size: 13px; gap: 3px; white-space: nowrap; }
 .tutorial .seek { height: 22px; }
-.cite-example { padding: 12px 15px; background: #f2f7fe; border-radius: 8px; margin-block: 16px; }
-.cite-example p { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.cite-example p + p { margin-top: 4px; }
-.cite-example span { white-space: nowrap; }
-.cite-example code { padding: 0; }
 .syntax-table { width: 100%; margin: 21px auto; text-align: start; border-collapse: collapse; font-size: 15px; }
 .syntax-table th, .syntax-table td { padding: 10px 17px; text-align: left; border-bottom: 1px solid var(--line); }
 .syntax-table thead { color: var(--navy); background: #f1f7ff; }
@@ -205,12 +199,9 @@ footer.wrap { border-top: 1px solid var(--line); }
 @media (max-width: 1200px) {
   :root { --sidebar: 208px; }
   .docs-shell { gap: 24px; }
-  .doc-split { grid-template-columns: 325px minmax(0, 1fr); gap: 22px; }
   .snippet { padding-left: 13px; font-size: 13px; }
 }
 @media (max-width: 1100px) {
-  .doc-split { grid-template-columns: minmax(0, 1fr); gap: 19px; }
-  .instructions { font-size: 16px; }
   .syntax-table th, .syntax-table td { padding-inline: 9px; }
   .syntax-table .copy { right: 5px; }
   .docs-main h2 { font-size: 24px; }
@@ -256,7 +247,7 @@ footer.wrap { border-top: 1px solid var(--line); }
   html:has(.docs-sidebar.open) { overflow: hidden; }
 }
 @media (max-width: 650px) {
-  .docs-main, .instructions { font-size: 15px; }
+  .docs-main { font-size: 15px; }
   .docs-intro p { font-size: 15px; }
   .docs-shell { width: calc(100% - 36px); }
   .doc-section h2 { font-size: 22px; margin-bottom: 13px; gap: 8px; }
@@ -290,7 +281,6 @@ footer.wrap { border-top: 1px solid var(--line); }
   .syntax-table th[scope=row] { width: 4.9em; }
   .syntax-table td[data-copy] { padding-right: 30px; }
   .snippet { font-size: 12px; }
-  .cite-example { font-size: 13px; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .ready .tutorial .player-bar { padding-block: 2px; }

@@ -14,54 +14,43 @@
   <link rel="stylesheet" href="./css/base.css">
   <link rel="stylesheet" href="./css/player.css">
   <link rel="stylesheet" href="./css/home.css">
+  <link rel="stylesheet" href="./css/features.css">
   <script defer src="./js/main.js"></script>
   <script defer src="./js/demos.js"></script>
   <script defer src="./js/player.js"></script>
-  <script defer src="./js/campus.js"></script>
+  <script defer src="./js/features.js"></script>
 </head>
 <body id="top">
   <a class="skip" href="#demo">跳到功能演示</a>
   <header class="header">
     <div class="wrap nav">
-      <div class="identity">
-        <a class="brand" href="#top"><img width="37" height="37" src="./assets/app-icon.png" alt=""><span>ZUFE Thesis <span>Desktop</span></span></a>
-        <a class="version" href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/tag/v1.0.0-beta.2" target="_blank" rel="noopener noreferrer">v1.0.0-beta.2</a>
-      </div>
+      <a class="brand" href="#top"><img width="32" height="32" src="./assets/app-icon.png" alt=""><span>ZUFE Thesis <span>Desktop</span></span></a>
       <nav aria-label="主导航" id="navLinks">
-        <a href="./index.html" aria-current="page">首页</a>
+        <a href="#features">功能</a>
         <a href="./guide.html">快速开始</a>
-        <a href="./docs.html">参考手册</a>
-        <a href="./docs.html#syntax">语法速查</a>
+        <a href="./docs.html">使用教程</a>
+        <a href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases" target="_blank" rel="noopener noreferrer">更新日志<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </nav>
       <div class="nav-actions">
-        <a class="button secondary github" aria-label="GitHub 仓库" href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop" target="_blank" rel="noopener noreferrer"><img src="./assets/github.svg" width="19" height="19" alt=""><span>GitHub</span></a>
-        <a class="button primary download" data-download href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/tag/v1.0.0-beta.2"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>下载客户端</a>
+        <a class="github" aria-label="GitHub 仓库" href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop" target="_blank" rel="noopener noreferrer"><img src="./assets/github.svg" width="18" height="18" alt=""><span>GitHub</span></a>
+        <a class="button primary download" data-download href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/tag/v1.0.0-beta.2">下载</a>
         <button id="menuToggle" class="plain js" aria-label="打开导航" aria-controls="navLinks" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
       </div>
     </div>
   </header>
 
   <main>
-    <section class="intro" aria-labelledby="headline">
-      <div class="campus" aria-hidden="true">
-        <canvas id="campus" hidden></canvas>
-        <img class="west" width="1280" height="955" alt="" data-file="xiasha-west.webp">
-        <img class="east" width="1280" height="955" alt="" data-file="xiasha-east.webp">
-        <noscript><img class="west" alt="" src="./assets/xiasha-west.webp"><img class="east" alt="" src="./assets/xiasha-east.webp"></noscript>
+    <section class="hero" aria-labelledby="headline">
+      <div class="intro">
+        <a class="release-link" href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/tag/v1.0.0-beta.2" target="_blank" rel="noopener noreferrer">免费开源<span class="version">v1.0.0-beta.2</span><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></a>
+        <h1 id="headline">专注写作，<span>轻松排版</span></h1>
+        <p class="description">为浙江财经大学师生打造的桌面论文编辑器。<br>章节、图表和文献自动编号，<span>边写边看排版效果，一键导出 PDF。</span></p>
+        <div class="intro-actions">
+          <a class="button primary download" data-download href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/tag/v1.0.0-beta.2"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>下载客户端</span></a>
+          <a class="button secondary" href="./docs.html"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>阅读文档</a>
+        </div>
       </div>
-      <h1 id="headline">专注写作，<span>轻松排版<svg viewBox="0 0 240 20" aria-hidden="true" preserveAspectRatio="none">
-        <path d="M2 15Q77-5 203 3C225 5 236 7 239 10Q235 11 216 9Q112 3 7 18C1 19-1 17 2 15Z"/>
-        <path d="M77 16Q123 8 202 10Q135 10 77 18Z"/>
-      </svg></span></h1>
-      <p class="description">为浙江财经大学师生打造的桌面论文写作工具。<br>章节、图表和文献自动编号，<wbr><span>边写边看排版效果，一键导出 PDF。</span></p>
-      <div class="intro-actions">
-        <a class="button primary download" data-download href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/tag/v1.0.0-beta.2"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>下载客户端</a>
-        <a class="button secondary" href="./docs.html"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>参考手册</a>
-      </div>
-    </section>
-
-    <div class="showcase">
-      <section id="demo" class="wrap player" aria-label="功能演示">
+      <div id="demo" class="wrap player" role="group" aria-label="功能演示">
         <div class="player-bar">
           <div class="tab-strip">
             <div class="tabs" role="tablist" aria-label="选择功能">
@@ -79,8 +68,168 @@
         <noscript>
           <a href="./assets/gif/properties.gif"><img src="./assets/poster/properties.webp" width="1920" height="1120" alt="点击功能名称打开 GIF 演示"></a>
         </noscript>
-      </section>
-    </div>
+      </div>
+    </section>
+
+    <section class="features wrap" id="features" aria-labelledby="features-title">
+      <h2 id="features-title">从封面到参考文献</h2>
+      <p class="features-intro">在一个窗口里写正文、管理资料，<span>随时查看排版结果。</span></p>
+
+      <div class="feature-grid">
+        <a class="feature live-preview" href="./docs.html#markdown">
+          <h3>边写边看 PDF<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></h3>
+          <p>用简单语法写标题和正文，右侧同步排版。选中文字或点击 PDF，快速定位到另一侧。</p>
+          <div class="illustration" aria-hidden="true">
+            <div class="workbench sample-window">
+              <div class="edit-pane">
+                <div class="pane-title"><svg class="icon"><use href="#i-properties"/></svg>引言</div>
+                <div class="edit-lines">
+                  <div class="blue"><b>1</b>## 研究设计</div>
+                  <div><b>2</b></div>
+                  <div><b>3</b><span class="typed">以<strong>**研发强度**</strong>为例。</span></div>
+                  <div><b>4</b></div>
+                  <div class="blue"><b>5</b>### 指标选取</div>
+                </div>
+              </div>
+              <div class="print-pane">
+                <div class="pane-title"><svg class="icon"><use href="#i-pdf"/></svg>PDF 预览</div>
+                <div class="page-preview">
+                  <b>1.1　研究设计</b>
+                  <span>以<strong>研发强度</strong>为例。</span>
+                  <b>1.1.1　指标选取</b>
+                </div>
+              </div>
+            </div>
+          </div>
+        </a>
+
+        <a class="feature formats" href="./docs.html#properties">
+          <h3>五种论文格式<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></h3>
+          <p>本科毕业论文、两类本科专业实践、硕士和博士学位论文，选好类型就能预览封面。</p>
+          <div class="illustration" aria-hidden="true">
+            <div class="paper-choice">
+              <div class="options sample-window">
+                <span>本科毕业论文</span><span>本科专业实践一</span><span>本科专业实践二</span>
+                <span>硕士学位论文</span><span>博士学位论文</span>
+              </div>
+              <div class="paper sample-window">
+                <svg class="cap" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round">
+                  <path d="M2 12 16 5l14 7-14 7zM7 15v7q9 7 18 0v-7m4-2v10"/>
+                </svg>
+                <strong>浙江财经大学</strong>
+                <div class="degree">
+                  <span>本科毕业论文</span><span>本科专业实践一</span><span>本科专业实践二</span>
+                  <span>硕士学位论文</span><span>博士学位论文</span>
+                </div>
+                <i></i><i></i><i></i>
+              </div>
+            </div>
+          </div>
+        </a>
+
+        <a class="feature outline" href="./docs.html#chapters">
+          <h3>拖动章节，自动编号<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></h3>
+          <p>把章节拖到合适的位置，小节和目录一起更新，正文里的章号引用也跟着变。</p>
+          <div class="illustration" aria-hidden="true">
+            <div class="chapter-list">
+              <div class="chapter sample-window"><i></i><b>1</b>引言</div>
+              <div class="chapter sample-window"><i></i><b><span>2</span><span>3</span></b>实证结果</div>
+              <div class="chapter sample-window"><i></i><b><span>3</span><span>2</span></b>研究设计</div>
+              <div class="sort-cursor">
+                <svg viewBox="0 0 24 24"><path d="M3 2 22 12 14 14 10 22Z" fill="currentColor" stroke="white" stroke-width="1.4" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+          </div>
+        </a>
+
+        <a class="feature figures" href="./docs.html#images">
+          <h3>图片与交叉引用<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></h3>
+          <p>同一张图可以配不同的图注和宽度。在句中输入 @ 搜索图片，直接引用图号。</p>
+          <div class="illustration" aria-hidden="true">
+            <div class="figure-layout">
+              <div class="chart sample-window">
+                <svg viewBox="0 0 226 94" fill="none">
+                  <defs>
+                    <linearGradient id="area" x2="0" y2="1">
+                      <stop stop-color="#60a5ff" stop-opacity=".44"/>
+                      <stop offset="1" stop-color="#60a5ff" stop-opacity=".02"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M8 14H218M8 45H218M8 76H218" stroke="#d4dfef" stroke-dasharray="3 3"/>
+                  <path d="M12 68 79 51 146 34 213 17V76H12Z" fill="url(#area)"/>
+                  <path d="M12 68 79 51 146 34 213 17" stroke="#126bf0" stroke-width="2.5"/>
+                  <g stroke="#126bf0" stroke-width="2.2" fill="white">
+                    <circle cx="12" cy="68" r="4"/><circle cx="79" cy="51" r="4"/><circle cx="146" cy="34" r="4"/><circle cx="213" cy="17" r="4"/>
+                  </g>
+                  <g text-anchor="middle" font-size="10" fill="#657895">
+                    <text x="12" y="91">2022</text><text x="79" y="91">2023</text><text x="146" y="91">2024</text><text x="213" y="91">2025</text>
+                  </g>
+                </svg>
+                <span class="width-label"><b>100%</b><b>75%</b></span>
+              </div>
+              <span>图 1.1　年度研发强度</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="feature data-table" href="./docs.html#tables">
+          <h3>表格导入与排版<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></h3>
+          <p>从 Excel 粘贴或导入 CSV，合并单元格、调整对齐。改一次数据，正文里的表格同步更新。</p>
+          <div class="illustration" aria-hidden="true">
+            <div class="grid-sheet sample-window">
+              <div><b>年度</b><b>营业收入</b><b>研发费用</b><b>占比</b></div>
+              <div><span>2022</span><span>2,400</span><span>120</span><span>5%</span></div>
+              <div><span>2023</span><span>2,800</span><span>168</span><span>6%</span></div>
+              <div><span>2024</span><span>3,200</span><span>224</span><span>7%</span></div>
+              <div><span>2025</span><span>3,600</span><span>288</span><span>8%</span></div>
+              <i></i>
+            </div>
+          </div>
+        </a>
+
+        <a class="feature math" href="./docs.html#equations">
+          <h3>LaTeX 公式排版<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></h3>
+          <p>在公式库里写一次算式，就能在正文里反复使用。修改源码，预览同步更新，式号自动编排。</p>
+          <div class="illustration" aria-hidden="true">
+            <div class="equation sample-window">
+              <div class="latex">I_t = <b>\frac</b>{R_t}{S_t}<span> \times 100\%</span></div>
+              <div class="rendered"><span>I<sub>t</sub> =</span>
+                <span class="fraction"><span>R<sub>t</sub></span><span>S<sub>t</sub></span></span>
+                <span class="percent">× 100%</span><small>(1.1)</small>
+              </div>
+            </div>
+          </div>
+        </a>
+
+        <a class="feature code-sample" href="./docs.html#code">
+          <h3>代码高亮与题注<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></h3>
+          <p>保存代码时选择语言，保留缩进和语法高亮。插入后添加题注，按编号说明计算过程。</p>
+          <div class="illustration" aria-hidden="true">
+            <div class="program sample-window">
+              <div class="pane-title"><svg class="icon"><use href="#i-code"/></svg>强度计算<span>Python</span></div>
+              <div class="program-lines">
+                <div><b>1</b><em>def</em> <strong>ratio</strong>(cost, sales):</div>
+                <div><b>2</b>　 <em>return</em> cost / sales * <i>100</i></div>
+                <div><b>3</b></div>
+                <div><b>4</b><span><strong>ratio</strong>(<i>288</i>, <i>3600</i>)</span></div>
+              </div>
+            </div>
+          </div>
+        </a>
+
+        <a class="feature bibliography" href="./docs.html#references">
+          <h3>文献引用与自动检查<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></h3>
+          <p>导入 BibTeX，按引用键搜索并合并引用。自定义必填字段，直接定位缺少页码的文献。</p>
+          <div class="illustration" aria-hidden="true">
+            <div class="citation">
+              <div class="sample-window bib-item"><svg class="icon"><use href="#i-book"/></svg>@romer<svg class="icon"><use href="#i-check"/></svg></div>
+              <div class="sample-window bib-item"><svg class="icon"><use href="#i-book"/></svg>@schumpeter<svg class="icon"><use href="#i-check"/></svg></div>
+              <div class="citation-preview">相关研究见<sup><span>[1]</span><span>[1-2]</span></sup>。</div>
+            </div>
+          </div>
+        </a>
+      </div>
+    </section>
   </main>
 </body>
 </html>
