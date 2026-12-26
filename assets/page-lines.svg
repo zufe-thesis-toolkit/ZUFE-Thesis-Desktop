@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 560 1480" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="ink">
+      <stop stop-color="#75aff6" stop-opacity=".48"/>
+      <stop offset=".58" stop-color="#8abcf9" stop-opacity=".27"/>
+      <stop offset="1" stop-color="#8dbfff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="wash">
+      <stop stop-color="#a6d3ff" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#a6d3ff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#7caeed" opacity=".45"/>
+    </pattern>
+    <g id="sheets" fill="none" stroke="url(#ink)" stroke-width="1">
+      <path d="M-12 48C145 36 155 263 560 154"/>
+      <path d="M-12 62C151 41 164 260 560 147"/>
+      <path d="M-12 76C157 46 173 257 560 140"/>
+      <path d="M-12 90C163 51 182 254 560 133"/>
+      <path d="M-12 104C169 56 191 251 560 126"/>
+      <path d="M-12 118C175 61 200 248 560 119"/>
+      <path d="M-12 132C181 66 209 245 560 112"/>
+      <path d="M-12 146C187 71 218 242 560 105"/>
+      <path d="M-12 160C193 76 227 239 560 98"/>
+      <path d="M-12 174C199 81 236 236 560 91"/>
+      <path d="M-12 188C205 86 245 233 560 84"/>
+      <path d="M-12 202C211 91 254 230 560 77"/>
+      <path d="M-12 216C217 96 263 227 560 70"/>
+    </g>
+  </defs>
+  <ellipse cx="65" cy="208" rx="490" ry="208" fill="url(#wash)"/>
+  <ellipse cx="0" cy="884" rx="364" ry="492" fill="url(#wash)"/>
+  <ellipse cx="0" cy="1240" rx="440" ry="240" fill="url(#wash)"/>
+  <g fill="url(#dots)">
+    <path d="M0 325h160v184H0zM-1 980h130v146H-1z"/>
+  </g>
+  <use xlink:href="#sheets"/>
+  <use xlink:href="#sheets" transform="translate(-30 950) scale(.85 -2.1)" opacity=".65"/>
+  <use xlink:href="#sheets" transform="translate(-20 1160) scale(1.1 1.24)" opacity=".8"/>
+</svg>
