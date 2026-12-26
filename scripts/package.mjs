@@ -52,9 +52,13 @@ async function checkPackage({ appOutDir, packager }) {
   checkElectron(mac ? join(resources, '..') : appOutDir, productName);
   checkRuntime(join(resources, 'runtime'), platform);
   checkTheia(join(app, 'lib'), platform);
-  if (!mac) checkBinary(join(app, 'workspace.exe'), platform);
+  checkBinary(join(app, mac ? 'swap' : 'workspace.exe'), platform);
   for (const file of [
     main,
+    'update/index.cjs',
+    'update/manifest.cjs',
+    'update/download.cjs',
+    'update/install.cjs',
     'lib/backend/electron-main.js',
     'lib/backend/main.js',
     'lib/backend/package.json',
@@ -145,7 +149,20 @@ try {
     JSON.stringify({ name, productName, description, author, version, license, main }, null, 2),
   );
   copyFileSync(join(desktop, main), join(app, main));
-  if (!mac) copyFileSync(join(desktop, 'native/build/Release/workspace.exe'), join(app, 'workspace.exe'));
+  cpSync(join(desktop, 'update'), join(app, 'update'), { recursive: true });
+  if (mac) {
+    const swap = join(app, 'swap');
+    run('/usr/bin/clang', [
+      '-arch',
+      process.arch === 'arm64' ? 'arm64' : 'x86_64',
+      '-mmacosx-version-min=13.0',
+      '-O2',
+      join(desktop, 'native/swap.c'),
+      '-o',
+      swap,
+    ]);
+    run('codesign', ['--force', '--sign', '-', '--timestamp=none', swap]);
+  } else copyFileSync(join(desktop, 'native/build/Release/workspace.exe'), join(app, 'workspace.exe'));
   cpSync(join(desktop, 'lib'), join(app, 'lib'), {
     recursive: true,
     // Our split views live in one React workspace. Theia also builds a
@@ -171,7 +188,7 @@ try {
       asar: false,
       npmRebuild: false,
       directories: { output },
-      files: ['package.json', main, 'workspace.exe', 'lib/**/*'],
+      files: ['package.json', main, 'workspace.exe', 'swap', 'update/*.cjs', 'lib/**/*'],
       extraResources: [{ from: runtime, to: 'runtime' }],
       mac: {
         icon: join(root, 'resources/brand/icon.icns'),
@@ -199,7 +216,12 @@ try {
         },
       },
       win: { icon: join(root, 'resources/brand/icon.ico') },
-      nsis: { artifactName: filename, oneClick: true, perMachine: false },
+      nsis: {
+        artifactName: filename,
+        oneClick: true,
+        perMachine: false,
+        include: join(desktop, 'native/installer.nsh'),
+      },
       afterPack: checkPackage,
     },
   });

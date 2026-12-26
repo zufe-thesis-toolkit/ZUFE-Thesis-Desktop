@@ -1,5 +1,5 @@
 import { mkdir, realpath } from 'node:fs/promises';
-import { basename, dirname, extname, join, relative, sep } from 'node:path';
+import { basename, dirname, extname, isAbsolute, join, relative, sep } from 'node:path';
 import type { Draft, Info, Font, FontSource, Project, Render, Snapshot, ThesisService } from '../common/protocol';
 import { isSandbox, PROJECT_NOT_OPEN } from '../common/protocol';
 import { Compiler } from './compiler';
@@ -29,6 +29,7 @@ export interface ServiceOptions {
   template: string;
   typst: string;
   dataDir: string;
+  installDir?: string;
   fonts?: string;
   runtime?: string;
   livePreview?: boolean;
@@ -109,17 +110,28 @@ export class Service implements ThesisService {
     return project;
   }
 
+  private async checkLocation(root: string) {
+    for (const location of [this.options.installDir, join(this.options.dataDir, 'desktop-updates')]) {
+      if (!location || !(await inspect(location))) continue;
+      const local = await destinationPath(location, root);
+      if (!isAbsolute(local) && local !== '..' && !local.startsWith('..' + sep))
+        throw new Error('请将论文工作区放在应用安装目录和更新目录之外，例如“文稿”中。');
+    }
+  }
+
   async open(path: string): Promise<Project> {
     const root = absolute(path);
     if (!isWorkspacePath(root)) throw new Error('请选择后缀为 .zufe 的论文工作区，例如“我的论文.zufe”。');
+    await this.checkLocation(root);
     return this.serial(root, async () => this.project(root, await scan(root)));
   }
 
   async create(path: string, info: Info): Promise<Project> {
     const selected = absolute(path);
     const name = workspaceName(basename(path));
-    if (!basename(selected) || !isWorkspacePath(name)) throw new Error('请在 .zufe 前填写论文文件夹名称。');
+    if (!basename(selected) || !isWorkspacePath(name)) throw new Error('请在 .zufe 前填写工作区名称。');
     const root = join(dirname(selected), name);
+    await this.checkLocation(root);
     if (typeof info?.title !== 'string' || !info.title.trim()) throw new Error('请填写论文题目。');
     // Every new project owns a copy of the layout shipped with this app.
     const template = await scan(this.options.template, true);

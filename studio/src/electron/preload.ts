@@ -3,12 +3,19 @@ import type { Dialogs } from '../common/protocol';
 
 declare global {
   interface Window {
+    thesisUpdate: (manual?: boolean) => Promise<{
+      status: 'idle' | 'disabled' | 'checking' | 'downloading' | 'ready' | 'current' | 'error';
+      version?: string;
+    }>;
     thesisPdf: Dialogs['pdf'];
     thesisWorkspace: Dialogs['workspace'];
   }
 }
 
 export function preload(): void {
+  contextBridge.exposeInMainWorld('thesisUpdate', (manual = false) =>
+    ipcRenderer.invoke('zufe:update:status', manual === true),
+  );
   contextBridge.exposeInMainWorld('thesisWorkspace', {
     async choose() {
       try {

@@ -789,7 +789,12 @@ async function checkAboutAndSyntax(app, page) {
   const { version } = JSON.parse(await readFile(new URL('../desktop/package.json', import.meta.url), 'utf8'));
   await settings.getByText(version, { exact: true }).waitFor();
   assert.doesNotMatch(await settings.innerText(), /模板|检查更新|ZUFE-Thesis-Typst/);
-  if (executablePath) assert.equal(await app.evaluate(({ app }) => app.getVersion()), version);
+  if (executablePath) {
+    assert.equal(await app.evaluate(({ app }) => app.getVersion()), version);
+    await button(settings, '检查更新').click();
+    await settings.getByText('暂时无法更新，稍后将自动重试').waitFor();
+    assert.equal(await button(settings, '下载安装包').count(), 0);
+  }
   assert.equal(await button(settings, '重新运行新手教程').count(), 0);
   await button(settings, '关闭').click();
   await button(page, '文献').click();

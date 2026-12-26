@@ -1237,8 +1237,8 @@ export function Workspace(props: WorkspaceProps) {
                   busy || opening
                     ? undefined
                     : dirty
-                      ? '有更改尚未写入论文文件夹，请单击右上角的保存图标'
-                      : '所有更改已写入论文文件夹'
+                      ? '有更改尚未写入论文工作区，请单击右上角的保存图标'
+                      : '所有更改已写入论文工作区'
                 }
               >
                 {busy || opening ? (

@@ -56,8 +56,12 @@ npm run dev
 
 - `npm run package` 在 `release/` 生成当前平台的安装包和 SHA-256 校验文件。追加 `-- --dir` 只生成应用目录。用 `node scripts/smoke.mjs "应用可执行文件路径"` 检查打包版本。
 - `npm run package:all` 会通过 GitHub CLI 触发 [Desktop checks](workflows/ci.yml)。需要 Actions 写权限、干净的工作区，以及与本地 `HEAD` 一致的远程分支或标签。可追加 `-- --ref <分支或标签>` 指定版本。
+- 工作区格式由 `.zufe/workspace.json` 标识，独立于应用和排版组件的版本。升级回归应保留已有论文的排版文件和本机草稿，并验证遇到未知格式时会拒绝读写。
+- 应用只接受本仓库最新正式版中通过签名校验的更新。更改安装包命名时，请同步核对[清单校验](../desktop/update/manifest.cjs)和[打包规则](../scripts/targets.mjs)，并运行三平台的安装包冒烟测试。
 - Windows x64、macOS Apple 芯片和 macOS Intel 版分别在原生环境中构建及测试。校验通过的安装包会下载到 `release/runs/<运行编号>/`。此命令不会创建 GitHub Release。
-- 发布前把两个 macOS 安装包和 `SHA256SUMS` 上传至同一份草稿。发布正式版或预发布版后，[Homebrew 工作流](workflows/homebrew.yml) 会核对两份安装包的摘要，更新 [tap](https://github.com/zufe-thesis-toolkit/homebrew-tap)。如果缺少文件，补齐后可从 Actions 选择 `main`，输入完整标签手动重试。工作流拒绝降级或替换同版本的安装包。
+- 发布正式版时，将三份安装包和汇总的 `SHA256SUMS` 放入同一目录。由发布者在本机运行 `node scripts/sign-update.mjs <目录>`，把生成的 `update.json` 与前述四个文件一起上传至同一份草稿。逐一核对摘要后再发布为最新正式版。预发布版不签发更新清单。
+- 签名密钥默认位于 `~/.config/zufe-thesis-desktop/release-ed25519.pem`，也可用 `ZUFE_UPDATE_KEY_FILE` 指定文件。私钥仅由发布者离线保管和备份，切勿提交、打包或上传。更换密钥前，需先用旧密钥发布包含新公钥的过渡版本。
+- 发布正式版或预发布版后，[Homebrew 工作流](workflows/homebrew.yml) 会核对两份 macOS 安装包的摘要，更新 [tap](https://github.com/zufe-thesis-toolkit/homebrew-tap)。如果缺少文件，补齐后可从 Actions 选择 `main`，输入完整标签手动重试。工作流拒绝降级或替换同版本的安装包。
 - 跨仓库写入使用 Desktop 的 Actions 密钥 `HOMEBREW_TAP_TOKEN`，只需授予 `homebrew-tap` 仓库的 Contents 读写权限。
 - 对外分发前请核对签名、公证、[项目许可](../LICENSE)、[原始署名](NOTICE)、[第三方声明](THIRD_PARTY_NOTICES.md)和对应源码。更新版本时同步核对[首页](README.md)的界面演示与功能说明。
 

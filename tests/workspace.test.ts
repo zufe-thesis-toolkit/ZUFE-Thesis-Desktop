@@ -17,6 +17,22 @@ test('only a named final folder can identify a workspace, including in Windows r
     assert.equal(isWorkspacePath(path), false, path);
 });
 
+test('papers stay outside the installation and update cache', async (t) => {
+  const dataDir = await mkdtemp(join(tmpdir(), 'zufe-location-'));
+  t.after(() => rm(dataDir, { recursive: true, force: true }));
+  const installDir = join(dataDir, 'Program');
+  const app = new Service({ dataDir, installDir, template: resolve('resources/template'), typst: 'unused' });
+  for (const base of [installDir, join(dataDir, 'desktop-updates')]) {
+    await mkdir(join(base, 'nested'), { recursive: true });
+    const root = join(base, 'nested', '论文.zufe');
+    await assert.rejects(app.create(root, { title: '测试' }), /安装目录/);
+    assert.equal(existsSync(root), false);
+    await assert.rejects(app.open(root), /安装目录/);
+  }
+  await mkdir(installDir + '-other');
+  await app.create(join(installDir + '-other', '论文.zufe'), { title: '测试' });
+});
+
 test('create adds the extension once and never overwrites a colliding paper or an unrelated folder', async (t) => {
   const work = await mkdtemp(join(tmpdir(), 'zufe-create-'));
   t.after(() => rm(work, { recursive: true, force: true }));

@@ -37,7 +37,13 @@ export async function launchDesktop({ profile, executablePath, project, output, 
       timeout: 60_000,
     });
     const paths = await app.evaluate(
-      ({ app, dialog, ipcMain }, { fontDir, project, output }) => {
+      ({ app, dialog, ipcMain, net }, { fontDir, project, output }) => {
+        const request = net.fetch.bind(net);
+        net.fetch = async (url, init) => {
+          if (String(url).endsWith('/releases/latest/download/update.json'))
+            return new Response('', { status: 503 });
+          return request(url, init);
+        };
         if (process.platform === 'win32') {
           ipcMain.removeHandler('zufe:workspace:choose');
           ipcMain.handle('zufe:workspace:choose', () => project);

@@ -16,6 +16,7 @@ function session(connection: RpcConnectionEventEmitter): ThesisService {
   const win = process.platform === 'win32';
   const service = new Service({
     template: join(runtime, 'template'),
+    installDir: process.env.ZUFE_INSTALL_DIR,
     dataDir,
     fonts: process.env.ZUFE_FONT_PATH,
     runtime,

@@ -442,6 +442,61 @@ function FontLicense() {
   );
 }
 
+function AppVersion() {
+  const [update, setUpdate] = React.useState<Awaited<ReturnType<Window['thesisUpdate']>>>({ status: 'idle' });
+  const [request, setRequest] = React.useState(0);
+  const busy = update.status === 'checking' || update.status === 'downloading';
+  React.useEffect(() => {
+    let current = true;
+    let timer: ReturnType<typeof setTimeout>;
+    async function read(check: boolean) {
+      try {
+        const state = await window.thesisUpdate(check);
+        if (!current) return;
+        setUpdate(state);
+        if (state.status === 'checking' || state.status === 'downloading')
+          timer = setTimeout(() => void read(false), 1000);
+      } catch {
+        if (current) setUpdate({ status: 'error' });
+      }
+    }
+    void read(request > 0);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [request]);
+  const message = {
+    idle: '',
+    disabled: '',
+    checking: '正在检查更新…',
+    downloading: '正在后台下载 ' + update.version + '…',
+    ready: '退出应用时将自动安装 ' + update.version,
+    current: '已是最新版本',
+    error: '暂时无法更新，稍后将自动重试',
+  }[update.status];
+  return (
+    <dd className="zt-app-version">
+      <span>{applicationVersion}</span>
+      {update.status !== 'disabled' && update.status !== 'ready' && (
+        <button
+          type="button"
+          className="zt-icon"
+          title="检查更新"
+          aria-label="检查更新"
+          disabled={busy}
+          onClick={() => setRequest((previous) => previous + 1)}
+        >
+          <RefreshCw size={14} />
+        </button>
+      )}
+      <span role="status" className="zt-muted">
+        {request > 0 || update.status === 'ready' ? message : ''}
+      </span>
+    </dd>
+  );
+}
+
 function About() {
   return (
     <>
@@ -456,7 +511,7 @@ function About() {
       <Heading icon={Info}>应用信息</Heading>
       <dl>
         <dt>应用版本</dt>
-        <dd>{applicationVersion}</dd>
+        <AppVersion />
         <dt>软件许可</dt>
         <dd>AGPL-3.0-or-later</dd>
       </dl>

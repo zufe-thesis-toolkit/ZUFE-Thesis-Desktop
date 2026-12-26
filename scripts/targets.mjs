@@ -1,11 +1,12 @@
 import { createHash } from 'node:crypto';
 import { closeSync, createReadStream, openSync, readSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import manifest from '../desktop/update/manifest.cjs';
 
 export const targets = {
-  'darwin-arm64': { directory: 'mac-arm64', suffix: 'mac-arm64.dmg' },
-  'darwin-x64': { directory: 'mac', suffix: 'mac-x64.dmg' },
-  'win32-x64': { directory: 'win-unpacked', suffix: 'win-x64.exe' },
+  'darwin-arm64': { directory: 'mac-arm64' },
+  'darwin-x64': { directory: 'mac' },
+  'win32-x64': { directory: 'win-unpacked' },
 };
 
 export function hostTarget(expected = process.env.ZUFE_TARGET) {
@@ -15,7 +16,7 @@ export function hostTarget(expected = process.env.ZUFE_TARGET) {
   return id;
 }
 
-export const installer = (target, version) => 'ZUFE-Thesis-Desktop-' + version + '-' + targets[target].suffix;
+export const installer = manifest.installer;
 
 export async function sha256(path) {
   const hash = createHash('sha256');

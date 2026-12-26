@@ -1,4 +1,5 @@
-const { app, BrowserWindow, Menu, dialog, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, net, shell } = require('electron');
+const { createUpdater } = require('./update/index.cjs');
 const { fileURLToPath } = require('node:url');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -14,7 +15,11 @@ if (!fs.existsSync(path.join(runtime, 'template', '.zufe', 'lib.typ'))) {
 process.env.ZUFE_RUNTIME = runtime;
 process.env.ZUFE_DATA = data;
 process.env.THEIA_CONFIG_DIR = path.join(data, 'workbench');
-if (app.isPackaged) delete process.env.ZUFE_FONT_PATH;
+if (app.isPackaged) {
+  delete process.env.ZUFE_FONT_PATH;
+  process.env.ZUFE_INSTALL_DIR =
+    process.platform === 'darwin' ? path.dirname(path.dirname(root)) : path.dirname(process.execPath);
+}
 
 // Only the window that chose this destination can act on its most recent PDF.
 // Never forward arbitrary renderer paths, URLs or shell commands to the OS.
@@ -49,6 +54,42 @@ ipcMain.handle('zufe:workspace:choose', async (event) => {
   if (!canceled) return filePaths[0];
 });
 
+// Theia acquires the single-instance lock before opening the first editor.
+// Never run an installer while windows are open or a draft write can veto quit.
+let updater;
+let cleanExit = false;
+let crashed = false;
+function startUpdates() {
+  if (updater || !app.isPackaged || !app.hasSingleInstanceLock()) return;
+  updater = createUpdater({
+    root: process.env.ZUFE_INSTALL_DIR,
+    cache: path.join(data, 'desktop-updates'),
+    current: app.getVersion(),
+    target: process.platform + '-' + process.arch,
+    request: (url, init) => net.fetch(url, init),
+  });
+  void updater.check();
+  setInterval(() => void updater.check(), 12 * 60 * 60 * 1000).unref();
+}
+app.on('render-process-gone', (_event, _contents, details) => {
+  if (details.reason !== 'clean-exit') crashed = true;
+});
+app.on('will-quit', (event) => {
+  const pending = updater?.staging();
+  if (pending && !crashed) {
+    event.preventDefault();
+    void pending.then(() => app.quit());
+    return;
+  }
+  cleanExit = true;
+});
+app.on('quit', (_event, code) => updater?.quit(code === 0 && cleanExit && !crashed));
+ipcMain.handle('zufe:update:status', (event, manual) => {
+  if (!isWorkspace(event) || !updater) return { status: 'disabled' };
+  if (manual === true) void updater.check();
+  return updater.state();
+});
+
 let pendingWorkspace;
 let recipient;
 app.on('open-file', (event, file) => {
@@ -60,6 +101,7 @@ app.on('open-file', (event, file) => {
 ipcMain.on('zufe:workspace:ready', (event) => {
   if (!isWorkspace(event)) return;
   recipient = event.sender;
+  startUpdates();
   if (pendingWorkspace) recipient.send('zufe:workspace:open', pendingWorkspace);
   pendingWorkspace = undefined;
 });
