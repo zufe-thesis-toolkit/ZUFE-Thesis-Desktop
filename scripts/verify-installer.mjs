@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdir, mkdtemp, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -20,7 +20,7 @@ assert.equal((await readFile(file + '.sha256', 'utf8')).trim(), item.sha256 + ' 
 if (win && (process.env.GITHUB_ACTIONS !== 'true' || process.env.RUNNER_KIND !== 'github-hosted'))
   throw new Error('Windows 安装测试仅限临时 GitHub 托管运行器。');
 
-const temp = await mkdtemp(join(tmpdir(), 'zufe-install-'));
+const temp = await realpath(await mkdtemp(join(tmpdir(), 'zufe-install-')));
 const cache = join(temp, 'update');
 const root = join(temp, win ? 'program' : app);
 const options = { root, cache, current: version };
@@ -41,7 +41,8 @@ try {
       [temp, paper, invalid, hidden],
       { timeout: 20000 },
     );
-    assert.equal(selected.toString('utf16le').toLowerCase(), paper.toLowerCase());
+    // Explorer expands short paths such as RUNNER~1 in the system temp path.
+    assert.equal(await realpath(selected.toString('utf16le')), await realpath(paper));
     console.log('PASS Windows Explorer navigated a folder and accepted only a workspace');
     execFileSync(file, ['/S', '/D=' + root], { windowsVerbatimArguments: true, timeout: 120000 });
   } else {
