@@ -5,6 +5,7 @@ function createPlayer(player) {
   const { motion, saveData, narrow, downloads, loadImage, mediaOrder } = site;
   const $ = selector => player.querySelector(selector);
   const tabs = [...player.querySelectorAll(".tab")];
+  const tabList = $(".tabs");
   const bar = $(".player-bar");
   const descriptionId = player.id + "-description";
   if (!tabs.length) bar.insertAdjacentHTML("afterbegin", `
@@ -224,7 +225,18 @@ function createPlayer(player) {
     syncPlayback();
   }
 
+  // Keep the active tab in view without scrolling the page during autoplay.
+  function centerTab(behavior = "auto") {
+    if (tabList.scrollWidth <= tabList.clientWidth) return;
+    const tab = tabs[index];
+    tabList.scrollTo({
+      left: tab.offsetLeft + (tab.offsetWidth - tabList.clientWidth) / 2,
+      behavior: motion.matches ? "auto" : behavior,
+    });
+  }
+
   function choose(next, autoplay) {
+    const initial = index === undefined;
     const hadFocus = tabs.includes(document.activeElement);
     index = next;
     tabs.forEach((tab, i) => {
@@ -234,6 +246,7 @@ function createPlayer(player) {
     const tab = tabs[index];
     $(".viewer").setAttribute("aria-labelledby", tab.id);
     if (hadFocus) tab.focus({ preventScroll: true });
+    centerTab(initial ? "auto" : "smooth");
     load(tab.dataset.id, autoplay);
   }
 
@@ -333,6 +346,16 @@ function createPlayer(player) {
     }, { threshold: .15 }).observe($(".screen"));
     const name = new URLSearchParams(location.search).get("demo");
     choose(Math.max(0, tabs.findIndex(tab => tab.dataset.id === name)));
+    function updateEdges() {
+      const { scrollLeft, scrollWidth, clientWidth } = tabList;
+      tabList.toggleAttribute("data-more-left", scrollLeft > 1);
+      tabList.toggleAttribute("data-more-right", scrollWidth - clientWidth - scrollLeft > 1);
+    }
+    tabList.addEventListener("scroll", updateEdges, { passive: true });
+    new ResizeObserver(() => {
+      centerTab();
+      updateEdges();
+    }).observe(tabList);
     return;
   }
 

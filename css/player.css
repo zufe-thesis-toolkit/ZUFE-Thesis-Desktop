@@ -18,17 +18,22 @@
 }
 
 /* The home player keeps the tabs centered independently of the fullscreen control. */
-#demo .tab-strip { grid-column: 2; justify-self: center; }
+#demo .tab-strip {
+  grid-column: 2;
+  justify-self: center;
+  border-radius: 30px;
+  border: 1px solid #dce6f3;
+  background: #f5f8fc;
+}
 #demo .expand { grid-column: 3; justify-self: end; border: 1px solid #d7e2f0; }
-html:not(.ready) #demo .tab-strip { grid-column: 1; }
+html:not(.ready) #demo .tab-strip { grid-column: 1 / -1; }
 .tabs {
+  position: relative;
   display: flex;
   align-items: center;
   padding: 4px;
   gap: 3px;
-  border-radius: 30px;
-  border: 1px solid #dce6f3;
-  background: #f5f8fc;
+  border-radius: inherit;
 }
 .tab {
   padding-inline: clamp(9px, 1.23cqw, 16px);
@@ -133,24 +138,25 @@ html:not(.ready) .player .player-bar { grid-template-columns: 1fr; }
   .tabs { gap: 1px; }
 }
 @container player (max-width: 745px) {
-  #demo .tab-strip { width: min(100%, 510px); }
-  .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; border-radius: 17px; }
-  .tab { font-size: 14px; gap: 5px; padding: 0; }
-  .tab .icon { width: 1.18em; height: 1.18em; }
-}
-@container player (max-width: 470px) {
-  #demo .player-bar { grid-template-columns: minmax(0, 1fr) 32px; gap: 5px; padding-block: 7px; }
-  #demo .tab-strip { grid-column: 1; }
+  /* Only the tab list scrolls. The fullscreen button keeps its own column. */
+  #demo .player-bar { grid-template-columns: minmax(0, 1fr) 36px; gap: 7px; padding-block: 7px; }
+  #demo .tab-strip { grid-column: 1; justify-self: stretch; min-width: 0; }
   #demo .expand { grid-column: 2; }
-  #demo .expand.circle { width: 31px; height: 31px; }
-  .tabs { padding: 0; grid-gap: 3px; border: 0; background: none; }
-  .tab { font-size: clamp(10px, 3.75cqw, 14px); gap: 3px; min-height: 33px; }
-}
-@container player (max-width: 320px) {
-  #demo .player-bar { grid-template-columns: minmax(0, 1fr) 26px; gap: 2px; }
-  #demo .expand.circle { width: 26px; height: 28px; }
-  .tabs { column-gap: 1px; }
-  .tab { font-size: 3.65cqw; gap: 2px; }
+  #demo .expand.circle { width: 36px; height: 36px; }
+  .tabs {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    gap: 3px;
+    padding: 3px;
+    mask-image: linear-gradient(to right, transparent, black var(--fade-left, 0px),
+      black calc(100% - var(--fade-right, 0px)), transparent);
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs[data-more-left] { --fade-left: 26px; }
+  .tabs[data-more-right] { --fade-right: 26px; }
+  .tab { flex: none; font-size: 14px; min-height: 36px; padding-inline: 7px; gap: 4px; }
+  .tab .icon { width: 16px; height: 16px; }
 }
 .player.theater {
   position: fixed;
