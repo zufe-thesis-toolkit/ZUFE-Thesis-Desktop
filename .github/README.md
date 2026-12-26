@@ -8,8 +8,7 @@
 
 <p align="center">
   <a href="https://desktop.zufethesis.com/"><strong>项目官网</strong></a> ·
-  <a href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases"><strong>下载客户端</strong></a>
-  · Windows x64 · macOS
+  <a href="https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Desktop/releases/latest"><strong>下载客户端</strong></a>
 </p>
 
 <p align="center">
@@ -22,14 +21,6 @@
   <a href="#七代码库">代码库</a> ·
   <a href="#八文献管理">文献管理</a>
 </p>
-
-**使用 Homebrew 安装（macOS 13 及以上）**
-
-在「终端」运行以下命令，Homebrew 会根据 Mac 的芯片类型自动选择安装包。
-
-```sh
-brew install --cask zufe-thesis-toolkit/tap/zufe-thesis-desktop
-```
 
 > [!TIP]
 > 「新建论文」会创建后缀为 `.zufe` 的工作区，例如「我的论文.zufe」。再次打开时，在系统窗口中选择这个工作区。复制或备份时，请保留整个工作区。
