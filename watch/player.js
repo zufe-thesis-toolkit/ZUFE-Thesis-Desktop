@@ -2,19 +2,12 @@
   "use strict";
 
   const video = document.querySelector("video");
-  const { latest, initial, proxy, read } = desktopMedia;
+  const { latest } = desktopMedia;
 
-  async function addCaptions({ movie, captions }) {
-    let src;
-    if (movie.digest === initial.movie.digest) {
-      src = "./full.vtt";
-    } else if (captions && captions.size <= 512 * 1024) {
-      const text = await read(proxy + "/assets/" + captions.id, "text", 6000, true).catch(() => "");
-      if (/^WEBVTT(?:\s|$)/.test(text)) {
-        src = URL.createObjectURL(new Blob([text], { type: "text/vtt" }));
-      }
-    }
-    if (!src) return;
+  async function addCaptions(demo) {
+    const data = await desktopMedia.captionFile(demo).catch(() => null);
+    if (!data) return;
+    const src = URL.createObjectURL(new Blob([data], { type: "text/vtt" }));
     const track = document.createElement("track");
     track.kind = "subtitles";
     track.srclang = "zh";
@@ -26,6 +19,7 @@
   // Resolve once per visit. Seeks and route changes must use the same cut.
   const demo = await latest();
   const url = demo.movie.url;
+  document.querySelector("[role=status] a[download]").href = url;
   document.querySelector("[role=status] a:last-child").href = demo.page;
   addCaptions(demo);
   const sources = {

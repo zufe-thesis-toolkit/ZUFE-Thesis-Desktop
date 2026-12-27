@@ -8,18 +8,26 @@ const desktopMedia = (() => {
   const releases = "https://github.com/" + repo + "/releases/";
   const api = "https://api.github.com/repos/" + repo + "/releases";
   const proxy = "https://gh-proxy.org/https://api.github.com/repositories/1456110949/releases";
-  const initialTag = "desktop-demo-2026-12-27";
   const initial = {
-    page: releases + "tag/" + initialTag,
-    movie: {
-      id: 952722659,
-      url: releases + "download/" + initialTag + "/" + name + ".mp4",
-      digest: "sha256:861be59f43e69093a54c8a11bc1a6aa30b7ba30e3a32475242860aa57c6b1cd9"
+    "page": "https://github.com/zufe-thesis-toolkit/.github/releases/tag/desktop-demo-2026-12-27-v2",
+    "publishedAt": "2026-12-27T15:09:43Z",
+    "movie": {
+      "id": 952846908,
+      "url": "https://github.com/zufe-thesis-toolkit/.github/releases/download/desktop-demo-2026-12-27-v2/ZUFE-Thesis-Desktop.mp4",
+      "digest": "sha256:5795734bb39503aa49da3a32f0147bbf5709959501d89355642c2f211e324375",
+      "size": 221976233
     },
-    paper: {
-      id: 952722682,
-      url: releases + "download/" + initialTag + "/" + name + ".pdf",
-      digest: "sha256:44bd0ac0e67424d5b83e4befc1b907ddff12365c65e3ca3e06e5794fb456a67b"
+    "captions": {
+      "id": 952846924,
+      "url": "https://github.com/zufe-thesis-toolkit/.github/releases/download/desktop-demo-2026-12-27-v2/ZUFE-Thesis-Desktop.vtt",
+      "digest": "sha256:8b7333d3fd0096df3e8ab0229a1c0fc3f52656e4fcf8b729d55678ae43a5bc5e",
+      "size": 10945
+    },
+    "paper": {
+      "id": 952846898,
+      "url": "https://github.com/zufe-thesis-toolkit/.github/releases/download/desktop-demo-2026-12-27-v2/ZUFE-Thesis-Desktop.pdf",
+      "digest": "sha256:44bd0ac0e67424d5b83e4befc1b907ddff12365c65e3ca3e06e5794fb456a67b",
+      "size": 752142
     }
   };
 
@@ -50,23 +58,39 @@ const desktopMedia = (() => {
       if (item) return { url, id: item.id, digest: item.digest, size: item.size };
     }
     const movie = asset("mp4");
+    const captions = asset("vtt");
     const paper = asset("pdf");
-    if (movie && paper && /^sha256:[0-9a-f]{64}$/.test(paper.digest)) {
-      return { page: releases + "tag/" + tag, movie, paper, captions: asset("vtt") };
-    }
+    if (![movie, captions, paper].every(a => a && /^sha256:[a-f0-9]{64}$/.test(a.digest))) return;
+    if (captions.size > 512 * 1024) return;
+    return { page: releases + "tag/" + tag, publishedAt: release.published_at, movie, captions, paper };
   }
 
-  // Only trust GitHub itself for the PDF digest. On an API outage the
-  // original film and its local paper still work, even if Latest is Quarto.
+  // Other projects share this repository. Never make the org's Latest tag the
+  // source of a Desktop clip, or regress to a stale cut when the API is cached.
   async function latest() {
+    let best = initial;
     try {
       const list = await read(api, "json", 2600);
       for (const release of list) {
         const match = select(release);
-        if (match) return match;
+        if (match && Date.parse(match.publishedAt) > Date.parse(best.publishedAt)) best = match;
       }
-    } catch { /* Use the known original below. */ }
-    return initial;
+    } catch { /* Offline or rate limited. Keep the pinned release. */ }
+    return best;
   }
-  return { latest, initial, proxy, read };
+
+  async function captionFile({ movie, captions }) {
+    if (!movie || !captions || !/^sha256:[a-f0-9]{64}$/.test(movie.digest) ||
+        !/^sha256:[a-f0-9]{64}$/.test(captions.digest) || captions.size > 512 * 1024) return;
+    const local = movie.digest === initial.movie.digest && captions.digest === initial.captions.digest;
+    const url = local ? "./full.vtt?asset=" + captions.id : proxy + "/assets/" + captions.id;
+    const bytes = await read(url, "arrayBuffer", 6000, !local);
+    if (bytes.byteLength !== captions.size) return;
+    const hash = await crypto.subtle.digest("SHA-256", bytes);
+    const hex = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, "0")).join("");
+    if ("sha256:" + hex !== captions.digest) return;
+    if (/^WEBVTT(?:\s|$)/.test(new TextDecoder().decode(bytes))) return bytes;
+  }
+
+  return { latest, initial, proxy, read, captionFile };
 })();
