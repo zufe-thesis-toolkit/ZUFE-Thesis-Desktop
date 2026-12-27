@@ -9,23 +9,23 @@ const desktopMedia = (() => {
   const api = "https://api.github.com/repos/" + repo + "/releases";
   const proxy = "https://gh-proxy.org/https://api.github.com/repositories/1456110949/releases";
   const initial = {
-    "page": "https://github.com/zufe-thesis-toolkit/.github/releases/tag/desktop-demo-2026-12-27-v2",
-    "publishedAt": "2026-12-27T15:09:43Z",
+    "page": "https://github.com/zufe-thesis-toolkit/.github/releases/tag/desktop-demo-2026-12-28-v3",
+    "publishedAt": "2026-12-27T23:50:40Z",
     "movie": {
-      "id": 952846908,
-      "url": "https://github.com/zufe-thesis-toolkit/.github/releases/download/desktop-demo-2026-12-27-v2/ZUFE-Thesis-Desktop.mp4",
-      "digest": "sha256:5795734bb39503aa49da3a32f0147bbf5709959501d89355642c2f211e324375",
-      "size": 221976233
+      "id": 955100474,
+      "url": "https://github.com/zufe-thesis-toolkit/.github/releases/download/desktop-demo-2026-12-28-v3/ZUFE-Thesis-Desktop.mp4",
+      "digest": "sha256:399d81fe57380bf952d9399a83b51df1dc2cd256cfb4e25d1766209816510475",
+      "size": 228973143
     },
     "captions": {
-      "id": 952846924,
-      "url": "https://github.com/zufe-thesis-toolkit/.github/releases/download/desktop-demo-2026-12-27-v2/ZUFE-Thesis-Desktop.vtt",
-      "digest": "sha256:8b7333d3fd0096df3e8ab0229a1c0fc3f52656e4fcf8b729d55678ae43a5bc5e",
-      "size": 10945
+      "id": 955100491,
+      "url": "https://github.com/zufe-thesis-toolkit/.github/releases/download/desktop-demo-2026-12-28-v3/ZUFE-Thesis-Desktop.vtt",
+      "digest": "sha256:449e2e6bff4ee43d2fdc9db5d20a2f4efaf3c5c22c6c5cd520e8bc4879fbbbe1",
+      "size": 11378
     },
     "paper": {
-      "id": 952846898,
-      "url": "https://github.com/zufe-thesis-toolkit/.github/releases/download/desktop-demo-2026-12-27-v2/ZUFE-Thesis-Desktop.pdf",
+      "id": 955100477,
+      "url": "https://github.com/zufe-thesis-toolkit/.github/releases/download/desktop-demo-2026-12-28-v3/ZUFE-Thesis-Desktop.pdf",
       "digest": "sha256:44bd0ac0e67424d5b83e4befc1b907ddff12365c65e3ca3e06e5794fb456a67b",
       "size": 752142
     }
