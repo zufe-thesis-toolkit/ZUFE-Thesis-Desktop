@@ -140,3 +140,5 @@ for (const target of ["win-x64.exe", "mac-arm64.dmg", "mac-x64.dmg"]) {
   }
 }
 console.log("Release v" + version + ", " + total.toFixed(2) + "s of demos, media " + revision.slice(0, 7));
+
+await import("./check-media.mjs");

@@ -1,0 +1,30 @@
+"use strict";
+
+importScripts("../js/media.js", "./sample.js");
+
+self.addEventListener("install", event => event.waitUntil(self.skipWaiting()));
+
+async function preview() {
+  let sample;
+  try {
+    sample = await latestSample();
+    const bytes = await fetchSample(sample);
+    return new Response(bytes, {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": 'inline; filename="' + sample.filename + '"',
+        "Cache-Control": "no-store"
+      }
+    });
+  } catch {
+    return Response.redirect(self.registration.scope + (sample ? "?error=pdf" : "?error=release"));
+  }
+}
+
+self.addEventListener("fetch", event => {
+  const url = event.request.url.split("#")[0];
+  const scope = self.registration.scope;
+  if (event.request.mode === "navigate" && url === scope + "?latest") {
+    event.respondWith(preview());
+  }
+});

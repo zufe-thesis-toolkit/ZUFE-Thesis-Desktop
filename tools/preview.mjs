@@ -6,6 +6,8 @@ import { pipeline } from "node:stream/promises";
 
 const types = {
   html: "text/html; charset=utf-8",
+  pdf: "application/pdf",
+  vtt: "text/vtt; charset=utf-8",
   css: "text/css; charset=utf-8",
   js: "text/javascript; charset=utf-8",
   svg: "image/svg+xml",
@@ -23,12 +25,13 @@ createServer(async (req, res) => {
   const fail = status => res.writeHead(status).end();
   if (!["HEAD", "GET"].includes(req.method)) return fail(405);
   const pathname = req.url.split("?")[0];
-  const name = pathname.replace(/^\/(?:ZUFE-Thesis-Desktop\/)?/, "") || "index.html";
+  const name = pathname.replace(/^\/(?:ZUFE-Thesis-Desktop\/)?/, "").replace(/^(watch|preview)\/$/, "$1/index.html") || "index.html";
   const page = /^(?:index|guide|docs)\.html$/;
   const style = /^css\/(?:base|tokens|player|home|features|docs)\.css$/;
-  const script = /^js\/(?:main|demos|player|features|docs)\.js$/;
+  const script = /^js\/(?:main|demos|player|features|docs|media)\.js$/;
   const asset = /^assets\/(?:(?:mp4|lite|gif|poster|download)\/)?[\w-]+\.(?:mp4|webp|gif|svg|png|bib|csv)$/;
-  if (![page, style, script, asset].some(pattern => pattern.test(name))) return fail(404);
+  const media = /^(?:watch\/(?:index\.html|cover\.webp|full\.vtt|(?:worker|player)\.js)|preview\/(?:ZUFE-Thesis-Desktop\.pdf|index\.html|(?:worker|sample)\.js))$/;
+  if (![page, style, script, asset, media].some(pattern => pattern.test(name))) return fail(404);
   const file = new URL(name, root);
   const info = await stat(file).catch(() => null);
   if (!info?.isFile()) return fail(404);

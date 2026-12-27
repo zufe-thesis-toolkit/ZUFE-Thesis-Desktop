@@ -123,3 +123,30 @@ h1 svg { position: absolute; left: -2%; width: 106%; bottom: -.135em; height: .2
 @media (max-width: 400px) {
   .intro-actions .button { padding-inline: 12px; font-size: 13px; }
 }
+
+/* Open the full film or its paper without loading either in the short demo. */
+.sample-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(10px, 1.4vw, 20px);
+  margin-top: 10px;
+  font-size: clamp(13px, 1.1vw, 15px);
+  font-weight: 550;
+  color: #145ab9;
+}
+.sample-links a { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; }
+.sample-links a:hover { color: #0045a1; text-decoration: underline; text-underline-offset: 4px; }
+.sample-links span { width: 1px; height: 14px; background-color: #b4c9e2; }
+.sample-links a:last-child .icon { width: 1.1em; height: 1.1em; }
+@media (min-width: 741px) {
+  .intro { padding-bottom: clamp(16px, 2.6svh, 32px); }
+}
+@media (max-width: 480px) {
+  .sample-links { gap: 12px; margin-top: 6px; }
+  .sample-links a { min-height: 44px; }
+}
+@media (max-width: 310px) {
+  .sample-links { gap: 7px; font-size: 12px; }
+  .sample-links a { gap: 2px; }
+}

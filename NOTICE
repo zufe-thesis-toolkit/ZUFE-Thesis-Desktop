@@ -25,3 +25,7 @@ Version 3 or later (see LICENSE).
 
 Anyone redistributing Oleafly or a derivative work must retain the attribution
 and license notices required by the AGPL-3.0-or-later license.
+
+The demo player and thesis viewer adapt the watch/ and preview/ pages
+of ZUFE Thesis Quarto, with shared release selection for Desktop.
+https://github.com/zufe-thesis-toolkit/ZUFE-Thesis-Quarto/tree/df2c173c2650a52753fc7b83dab194ab0546c80c
