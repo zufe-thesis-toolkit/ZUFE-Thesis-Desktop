@@ -14,7 +14,7 @@ async function fetchSample(sample) {
     [desktopMedia.proxy + "/assets/" + sample.id, true],
     ["https://ghfast.top/" + sample.url, false]
   ];
-  if (original) urls.unshift(["./" + filename, false]);
+  if (original) urls.unshift(["./" + filename + "?asset=" + sample.id, false]);
   for (const [url, binary] of urls) {
     try {
       const bytes = await desktopMedia.read(url, "arrayBuffer", 8000, binary);

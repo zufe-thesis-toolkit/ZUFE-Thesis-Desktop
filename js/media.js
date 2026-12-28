@@ -9,25 +9,25 @@ const desktopMedia = (() => {
   const api = "https://api.github.com/repos/" + repo + "/releases";
   const proxy = "https://gh-proxy.org/https://api.github.com/repositories/1456110949/releases";
   const initial = {
-    "page": "https://github.com/zufe-thesis-toolkit/.github/releases/tag/desktop-demo-2026-12-28-v5",
-    "publishedAt": "2026-12-28T00:21:13Z",
+    "page": "https://github.com/zufe-thesis-toolkit/.github/releases/tag/desktop-demo-2026-12-28-v6",
+    "publishedAt": "2026-12-28T02:42:15Z",
     "movie": {
-      "id": 955218051,
-      "url": "https://github.com/zufe-thesis-toolkit/.github/releases/download/desktop-demo-2026-12-28-v5/ZUFE-Thesis-Desktop.mp4",
-      "digest": "sha256:43286ace23071e5a6a3f164753ff574d6a9eab77394fe581b904a105d46118e0",
-      "size": 215868403
+      "id": 955777585,
+      "url": "https://github.com/zufe-thesis-toolkit/.github/releases/download/desktop-demo-2026-12-28-v6/ZUFE-Thesis-Desktop.mp4",
+      "digest": "sha256:204aa024616ec85277484e8d804f65677853565eb121ac00b75399b3612ff4d6",
+      "size": 215834534
     },
     "captions": {
-      "id": 955218049,
-      "url": "https://github.com/zufe-thesis-toolkit/.github/releases/download/desktop-demo-2026-12-28-v5/ZUFE-Thesis-Desktop.vtt",
-      "digest": "sha256:42dd3d792e1a4427e184aad243875036df706d495c60c86416c1f93c6ac53227",
-      "size": 10665
+      "id": 955777601,
+      "url": "https://github.com/zufe-thesis-toolkit/.github/releases/download/desktop-demo-2026-12-28-v6/ZUFE-Thesis-Desktop.vtt",
+      "digest": "sha256:e1d4117b6050f1ca7add99ac5d4b3446daf161f5e280d126cba1a2639f283e93",
+      "size": 10653
     },
     "paper": {
-      "id": 955218066,
-      "url": "https://github.com/zufe-thesis-toolkit/.github/releases/download/desktop-demo-2026-12-28-v5/ZUFE-Thesis-Desktop.pdf",
-      "digest": "sha256:44bd0ac0e67424d5b83e4befc1b907ddff12365c65e3ca3e06e5794fb456a67b",
-      "size": 752142
+      "id": 955777580,
+      "url": "https://github.com/zufe-thesis-toolkit/.github/releases/download/desktop-demo-2026-12-28-v6/ZUFE-Thesis-Desktop.pdf",
+      "digest": "sha256:8cb85b6a238ac12fb9beee6ec2b14bd0dcb8e7fcc7c9cbe4e025ed18cef1f06a",
+      "size": 751904
     }
   };
 

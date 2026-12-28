@@ -21,8 +21,8 @@
       <a id="official" href="./ZUFE-Thesis-Desktop.pdf">打开本科论文 PDF</a>
     </p>
   </main>
-  <script src="../js/media.js"></script>
-  <script src="./sample.js"></script>
+  <script src="../js/media.js?v=955777580"></script>
+  <script src="./sample.js?v=955777580"></script>
   <script>
     (async function () {
       const status = document.getElementById("status");
@@ -66,7 +66,7 @@
       const worker = navigator.serviceWorker;
       const directVisit = location.search === "?latest";
       if (worker && !(directVisit && worker.controller)) {
-        const ready = worker.register("./worker.js").then(() => worker.ready).catch(() => null);
+        const ready = worker.register("./worker.js?v=955777580").then(() => worker.ready).catch(() => null);
         const timeout = new Promise(resolve => setTimeout(resolve, 4000, null));
         if (await Promise.race([ready, timeout])) {
           // A shared URL may already have the viewer fragment. A fragment-only

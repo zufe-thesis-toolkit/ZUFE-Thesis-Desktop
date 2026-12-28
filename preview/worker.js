@@ -1,6 +1,6 @@
 "use strict";
 
-importScripts("../js/media.js", "./sample.js");
+importScripts("../js/media.js?v=955777580", "./sample.js?v=955777580");
 
 self.addEventListener("install", event => event.waitUntil(self.skipWaiting()));
 
